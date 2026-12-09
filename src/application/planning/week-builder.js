@@ -1,0 +1,385 @@
+import { collectAllDemands } from './demand-sources/index.js';
+import {
+  addDaysIso,
+  buildWeekGrid,
+  getDayPart,
+  hhmmToMinutes,
+  minutesToIso,
+  parseIsoLocal,
+} from './week-grid.js';
+
+export const DEFAULT_WEEK_RULES = Object.freeze({
+  slotMinutes: 30,
+  wakeStartMin: 360,   // 06:00
+  sleepStartMin: 1380, // 23:00
+  scoring: {
+    dailyCapMinutes: 660,
+  },
+  fill: {
+    minGapMinutes: 30,
+    cognitiveBreakAfterMinutes: 180,
+    breakMinutes: 30,
+  },
+});
+
+const TIER_ORDER = Object.freeze({
+  ESSENTIAL: 1,
+  IMPORTANT: 2,
+  COMPLEMENTARY: 3,
+  OPTIONAL: 4,
+});
+
+const COGNITIVE_KINDS = new Set(['work', 'project_work', 'task', 'learning']);
+
+function reserveSlots(grid, dayIndex, startSlot, slotCount, item) {
+  const day = grid.days[dayIndex];
+  for (let i = startSlot; i < startSlot + slotCount; i += 1) {
+    day.slots[i].occupiedBy = item.id;
+    day.slots[i].kind = item.kind;
+  }
+  grid.items.push(item);
+}
+
+function isRangeFree(day, startSlot, slotCount) {
+  if (startSlot < 0 || startSlot + slotCount > day.slots.length) return false;
+  for (let i = startSlot; i < startSlot + slotCount; i += 1) {
+    if (day.slots[i].occupiedBy !== null) return false;
+  }
+  return true;
+}
+
+export function expandProfileAnchors(grid, anchors = {}) {
+  const slotMin = grid.slotMinutes;
+  const sleep = anchors.sleep || { start: '23:00', end: '06:00' };
+  const wakeMin = hhmmToMinutes(sleep.end || '06:00');
+  const sleepMin = hhmmToMinutes(sleep.start || '23:00');
+
+  for (const day of grid.days) {
+    if (wakeMin > 0) {
+      const count = Math.ceil(wakeMin / slotMin);
+      reserveSlots(grid, day.dayIndex, 0, count, {
+        id: `anchor-sleep-am-${day.date}`,
+        kind: 'sleep',
+        title: 'Descanso nocturno',
+        startsAt: minutesToIso(day.date, 0),
+        endsAt: minutesToIso(day.date, count * slotMin),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        sourceArea: 'health',
+        sourceEntityType: 'anchor',
+        sourceEntityId: 'sleep',
+        explanation: 'Anclaje fijo de sueño',
+        details: {},
+      });
+    }
+    if (sleepMin < 1440) {
+      const startSlot = Math.floor(sleepMin / slotMin);
+      const count = grid.slotsPerDay - startSlot;
+      reserveSlots(grid, day.dayIndex, startSlot, count, {
+        id: `anchor-sleep-pm-${day.date}`,
+        kind: 'sleep',
+        title: 'Descanso nocturno',
+        startsAt: minutesToIso(day.date, startSlot * slotMin),
+        endsAt: minutesToIso(day.date, 1440),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        sourceArea: 'health',
+        sourceEntityType: 'anchor',
+        sourceEntityId: 'sleep',
+        explanation: 'Anclaje fijo de sueño',
+        details: {},
+      });
+    }
+  }
+
+  const works = Array.isArray(anchors.work)
+    ? anchors.work
+    : anchors.work
+      ? [anchors.work]
+      : [];
+
+  for (let wIdx = 0; wIdx < works.length; wIdx += 1) {
+    const w = works[wIdx];
+    const days = Array.isArray(w.days) ? w.days : [1, 2, 3, 4, 5];
+    const startM = hhmmToMinutes(w.start || '07:00');
+    const endM = hhmmToMinutes(w.end || '16:00');
+    const startSlot = Math.floor(startM / slotMin);
+    const count = Math.max(1, Math.ceil((endM - startM) / slotMin));
+
+    for (const dow of days) {
+      const day = grid.days[dow];
+      if (!day || !isRangeFree(day, startSlot, count)) continue;
+      reserveSlots(grid, day.dayIndex, startSlot, count, {
+        id: `anchor-work-${wIdx}-${day.date}`,
+        kind: 'work',
+        title: w.title || w.name || 'Trabajo',
+        startsAt: minutesToIso(day.date, startSlot * slotMin),
+        endsAt: minutesToIso(day.date, (startSlot + count) * slotMin),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        sourceArea: 'career',
+        sourceEntityType: 'anchor',
+        sourceEntityId: `work-${wIdx}`,
+        explanation: 'Anclaje fijo laboral',
+        details: {},
+      });
+    }
+  }
+
+  const fixed = Array.isArray(anchors.fixed) ? anchors.fixed : [];
+  for (const fx of fixed) {
+    const s = parseIsoLocal(fx.startsAt);
+    const e = parseIsoLocal(fx.endsAt);
+    if (!s || !e) continue;
+    const day = grid.days.find((d) => d.date === s.date);
+    if (!day) continue;
+    const startSlot = Math.floor(s.minutes / slotMin);
+    const count = Math.max(1, Math.ceil((e.minutes - s.minutes) / slotMin));
+    if (!isRangeFree(day, startSlot, count)) continue;
+    reserveSlots(grid, day.dayIndex, startSlot, count, {
+      id: fx.id,
+      kind: fx.kind || 'calendar_event',
+      title: fx.title,
+      startsAt: fx.startsAt,
+      endsAt: fx.endsAt,
+      priorityTier: 'ESSENTIAL',
+      flexibility: 'FIXED',
+      sourceArea: fx.source?.area || 'calendar',
+      sourceEntityType: fx.source?.entityType || 'calendar_event',
+      sourceEntityId: fx.source?.entityId || fx.id,
+      explanation: fx.explanation || 'Evento fijo',
+      details: fx.details || {},
+    });
+  }
+}
+
+function dayAllocatedMinutes(day) {
+  return day.slots.filter((s) => s.occupiedBy !== null && s.kind !== 'sleep').length * 30;
+}
+
+function violatesMinGap(grid, demand, candidateDayIndex, candidateStartMin, placedByKey) {
+  if (!demand.minGapHours || demand.minGapHours <= 0) return false;
+  const candidateAbsMin = candidateDayIndex * 1440 + candidateStartMin;
+  const gapMin = demand.minGapHours * 60;
+  const keys = [demand.id, ...(demand.tags || []).map((t) => `tag:${t}`)];
+
+  for (const k of keys) {
+    const list = placedByKey.get(k) || [];
+    for (const prevAbsMin of list) {
+      if (Math.abs(candidateAbsMin - prevAbsMin) < gapMin) return true;
+    }
+  }
+  return false;
+}
+
+function scoreSlot(day, startMin, demand, rules, learned) {
+  let score = 0;
+  const part = getDayPart(startMin);
+  if (demand.preferredParts?.includes(part)) score += 3;
+  if (demand.energy === 'high' && part === 'morning') score += 2;
+  if (learned && typeof learned.slotSuccess === 'function') {
+    score += Number(learned.slotSuccess(demand.kind, part, day.dayIndex) || 0) * 4;
+  }
+  const dailyCap = rules?.scoring?.dailyCapMinutes ?? 660;
+  if (dayAllocatedMinutes(day) > dailyCap) score -= 5;
+  return score;
+}
+
+export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, learned = null) {
+  const slotMin = grid.slotMinutes;
+  const wakeMin = rules.wakeStartMin ?? 360;
+  const sleepMin = rules.sleepStartMin ?? 1380;
+  const unplaced = [];
+  const placedByKey = new Map();
+
+  const sorted = [...demands].sort((a, b) => {
+    const ta = TIER_ORDER[a.priorityTier] ?? 9;
+    const tb = TIER_ORDER[b.priorityTier] ?? 9;
+    if (ta !== tb) return ta - tb;
+    if (a.dueDate && !b.dueDate) return -1;
+    if (!a.dueDate && b.dueDate) return 1;
+    if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+    return a.id.localeCompare(b.id);
+  });
+
+  for (const demand of sorted) {
+    let remaining = Math.round(Number(demand.minutesPerWeek || 0));
+    const ideal = Math.max(slotMin, Math.round((demand.session?.ideal ?? 60) / slotMin) * slotMin);
+    const minSession = Math.max(slotMin, Math.round((demand.session?.min ?? 30) / slotMin) * slotMin);
+    let sessionIdx = 0;
+
+    while (remaining >= slotMin) {
+      const targetMin = remaining >= ideal ? ideal : Math.max(minSession, Math.floor(remaining / slotMin) * slotMin);
+      const slotCount = Math.max(1, Math.round(targetMin / slotMin));
+
+      let best = null;
+      for (const day of grid.days) {
+        if (demand.dueDate && day.date > demand.dueDate) continue;
+        for (let s = 0; s <= grid.slotsPerDay - slotCount; s += 1) {
+          const startMin = s * slotMin;
+          const endMin = startMin + slotCount * slotMin;
+          if (startMin < wakeMin || endMin > sleepMin) continue;
+          if (!isRangeFree(day, s, slotCount)) continue;
+          if (violatesMinGap(grid, demand, day.dayIndex, startMin, placedByKey)) continue;
+
+          const sc = scoreSlot(day, startMin, demand, rules, learned);
+          if (!best || sc > best.score) {
+            best = { dayIndex: day.dayIndex, startSlot: s, startMin, score: sc };
+          }
+        }
+      }
+
+      if (!best) {
+        unplaced.push({
+          demandId: demand.id,
+          title: demand.title,
+          kind: demand.kind,
+          missingMinutes: remaining,
+          reason: demand.dueDate
+            ? `Sin espacio disponible antes de ${demand.dueDate}`
+            : 'Sin espacio disponible respetando anclajes y separación mínima',
+        });
+        break;
+      }
+
+      sessionIdx += 1;
+      const day = grid.days[best.dayIndex];
+      reserveSlots(grid, best.dayIndex, best.startSlot, slotCount, {
+        id: `${demand.id}#${sessionIdx}`,
+        kind: demand.kind,
+        title: demand.title,
+        startsAt: minutesToIso(day.date, best.startMin),
+        endsAt: minutesToIso(day.date, best.startMin + slotCount * slotMin),
+        priorityTier: demand.priorityTier,
+        flexibility: demand.flexibility,
+        sourceArea: demand.source.area,
+        sourceEntityType: demand.source.entityType,
+        sourceEntityId: demand.source.entityId,
+        sourceApp: demand.source.app,
+        explanation: demand.explanation,
+        details: demand.details,
+      });
+
+      const absMin = best.dayIndex * 1440 + best.startMin;
+      for (const k of [demand.id, ...(demand.tags || []).map((t) => `tag:${t}`)]) {
+        if (!placedByKey.has(k)) placedByKey.set(k, []);
+        placedByKey.get(k).push(absMin);
+      }
+
+      remaining -= slotCount * slotMin;
+    }
+  }
+
+  return unplaced;
+}
+
+export function fillRemaining(grid, rules = DEFAULT_WEEK_RULES) {
+  const slotMin = grid.slotMinutes;
+  const wakeSlot = Math.floor((rules.wakeStartMin ?? 360) / slotMin);
+  const sleepSlot = Math.floor((rules.sleepStartMin ?? 1380) / slotMin);
+  const cogThreshold = rules.fill?.cognitiveBreakAfterMinutes ?? 180;
+
+  for (const day of grid.days) {
+    let cogStreakMin = 0;
+    let s = wakeSlot;
+    while (s < sleepSlot) {
+      const slot = day.slots[s];
+      if (slot.occupiedBy !== null) {
+        if (COGNITIVE_KINDS.has(slot.kind)) cogStreakMin += slotMin;
+        else cogStreakMin = 0;
+        s += 1;
+        continue;
+      }
+
+      let endS = s;
+      while (endS < sleepSlot && day.slots[endS].occupiedBy === null) {
+        endS += 1;
+      }
+
+      if (cogStreakMin >= cogThreshold) {
+        reserveSlots(grid, day.dayIndex, s, 1, {
+          id: `fill-break-${day.date}-${s}`,
+          kind: 'rest',
+          title: 'Pausa de recuperación',
+          startsAt: minutesToIso(day.date, s * slotMin),
+          endsAt: minutesToIso(day.date, (s + 1) * slotMin),
+          priorityTier: 'OPTIONAL',
+          flexibility: 'FLEXIBLE',
+          sourceArea: 'wellbeing',
+          sourceEntityType: 'fill_rule',
+          sourceEntityId: 'cognitive_break',
+          explanation: 'Pausa tras bloque prolongado de carga cognitiva',
+          details: {},
+        });
+        cogStreakMin = 0;
+        s += 1;
+        continue;
+      }
+
+      const count = endS - s;
+      const part = day.slots[s].part;
+      const isSundayAfternoon = day.dayIndex === 0 && part === 'afternoon';
+      const kind = part === 'evening' ? 'rest' : 'leisure';
+      const title = isSundayAfternoon
+        ? 'Descanso y ocio de domingo'
+        : kind === 'rest'
+          ? 'Desconexión y relajación'
+          : 'Tiempo libre con intención';
+
+      reserveSlots(grid, day.dayIndex, s, count, {
+        id: `fill-${kind}-${day.date}-${s}`,
+        kind,
+        title,
+        startsAt: minutesToIso(day.date, s * slotMin),
+        endsAt: minutesToIso(day.date, endS * slotMin),
+        priorityTier: 'OPTIONAL',
+        flexibility: 'FLEXIBLE',
+        sourceArea: 'wellbeing',
+        sourceEntityType: 'fill_rule',
+        sourceEntityId: kind,
+        explanation: 'Bloque intencional para cubrir tiempo disponible (R-06)',
+        details: {},
+      });
+      cogStreakMin = 0;
+      s = endS;
+    }
+  }
+}
+
+export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
+  const mergedRules = {
+    ...DEFAULT_WEEK_RULES,
+    ...(rules || {}),
+    scoring: { ...DEFAULT_WEEK_RULES.scoring, ...(rules?.scoring || {}) },
+    fill: { ...DEFAULT_WEEK_RULES.fill, ...(rules?.fill || {}) },
+  };
+  const grid = buildWeekGrid(ctx.weekStart, ctx.timezone || 'America/Mexico_City', mergedRules.slotMinutes);
+  expandProfileAnchors(grid, ctx.anchors || {});
+
+  const demands = collectAllDemands(ctx, mergedRules);
+  const unplaced = placeDemands(grid, demands, mergedRules, ctx.learned || null);
+  fillRemaining(grid, mergedRules);
+
+  const items = [...grid.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const scheduleByDay = grid.days.map((d) => ({
+    dayIndex: d.dayIndex,
+    date: d.date,
+    items: items.filter((it) => it.startsAt.startsWith(d.date)),
+  }));
+
+  return {
+    weekStart: grid.weekStart,
+    weekEnd: addDaysIso(grid.weekStart, 6),
+    timezone: grid.timezone,
+    load: ctx.load || { factor: 1, isRelief: false, reasons: [] },
+    items,
+    unplaced,
+    deliverables: {
+      scheduleByDay,
+    },
+    summary: {
+      totalItems: items.length,
+      unplacedCount: unplaced.length,
+    },
+  };
+}
