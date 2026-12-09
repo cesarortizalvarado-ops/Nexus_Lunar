@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 URL="http://127.0.0.1:4318"
-APP_PROFILE_DIR="${PWD}/data/app-window-profile"
+APP_PROFILE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nexus-lunar/app-window-profile"
 
 is_running() {
   node -e "fetch('${URL}/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" >/dev/null 2>&1

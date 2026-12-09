@@ -26,10 +26,10 @@ async function startServer(core) {
   return { server, baseUrl: `http://127.0.0.1:${port}` };
 }
 
-async function apiJson(baseUrl, reqPath, { method = 'GET', body = null } = {}) {
+async function apiJson(baseUrl, reqPath, { method = 'GET', body = null, headers = {} } = {}) {
   const res = await fetch(`${baseUrl}${reqPath}`, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...headers },
     body: body !== null ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -227,16 +227,18 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   assert.equal(okPassImp.status, 201);
   assert.equal(okPassImp.json.data.imported, true);
 
-  // 5. P0-1: Purga segura de datos de prueba con respaldo automático previo
-  const purgeDenied = await apiJson(baseUrl, '/api/system/purge-test-data', {
+  // 5. P0-1: Purga segura de datos de prueba con respaldo automático previo (endpoint aislado + token UI + frase)
+  const purgeDenied = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
-    body: { confirm: false },
+    headers: { 'x-nexus-ui-token': server.uiSessionToken },
+    body: { confirm: false, phrase: 'BORRAR TODO' },
   });
   assert.notEqual(purgeDenied.status, 200);
 
-  const purgeOk = await apiJson(baseUrl, '/api/system/purge-test-data', {
+  const purgeOk = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
-    body: { confirm: true },
+    headers: { 'x-nexus-ui-token': server.uiSessionToken },
+    body: { confirm: true, phrase: 'BORRAR TODO' },
   });
   assert.equal(purgeOk.status, 200);
   assert.equal(purgeOk.json.data.purged, true);

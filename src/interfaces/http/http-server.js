@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -762,21 +763,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   },
   { method: 'GET', path: '/api/system/purge-preview', status: 200, operation_type: 'system.purgePreview' },
   {
-    method: 'POST',
-    path: '/api/system/purge-test-data',
-    status: 200,
-    operation_type: 'system.purgeTestData',
-    readBody: true,
-    buildPayload: ({ body }) => ({
-      ...body,
-      authorization:
-        body?.authorization ??
-        (body?.confirm === true
-          ? { approved: true, authorized_by: 'local-user', scope: 'system.purgeTestData' }
-          : null),
-    }),
-  },
-  {
     method: 'GET',
     path: '/api/system/production-mode',
     status: 200,
@@ -923,11 +909,18 @@ function resolveSafeStaticFile(pathname) {
   return { targetPath, contentType };
 }
 
-async function servePublic(req, res, pathname) {
+async function servePublic(req, res, pathname, uiSessionToken = null) {
   if (req.method !== 'GET') return false;
   const entry = publicFiles[pathname];
   if (entry) {
-    const content = await readFile(path.join(publicDir, entry[0]));
+    let content = await readFile(path.join(publicDir, entry[0]));
+    if ((pathname === '/' || pathname === '/index.html') && uiSessionToken) {
+      const html = content.toString('utf8').replace(
+        '</head>',
+        `  <meta name="nexus-ui-token" content="${uiSessionToken}">\n</head>`
+      );
+      content = Buffer.from(html, 'utf8');
+    }
     res.writeHead(200, {
       ...SECURITY_HEADERS,
       'content-type': entry[1],
@@ -985,7 +978,18 @@ async function readJsonBody(req, { maxBytes = 1048576 } = {}) {
   }
 }
 
-export function createCoreHttpServer(core) {
+export function createCoreHttpServer(core, options = {}) {
+  const uiSessionToken = options.uiSessionToken || randomBytes(24).toString('hex');
+
+  function hasValidUiToken(req) {
+    const provided = String(req.headers['x-nexus-ui-token'] || '');
+    if (!provided || provided.length !== uiSessionToken.length) return false;
+    try {
+      return timingSafeEqual(Buffer.from(provided, 'utf8'), Buffer.from(uiSessionToken, 'utf8'));
+    } catch {
+      return false;
+    }
+  }
   // Verificación estructural al construir el servidor: impide registrar rutas REST con métodos incompatibles
   for (const route of HTTP_REST_ROUTE_DEFINITIONS) {
     const spec = core.operations.getOperationSpec(route.operation_type);
@@ -1034,7 +1038,7 @@ export function createCoreHttpServer(core) {
     });
   }
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const p = url.pathname;
     const m = req.method;
@@ -1042,7 +1046,38 @@ export function createCoreHttpServer(core) {
     try {
       // 1. Controles de seguridad locales y CSRF antes de leer cuerpos o despachar operaciones
       assertLocalHttpSecurity(req, { allowPublicBind: core.config?.allowPublicBind });
-      if (await servePublic(req, res, p)) return;
+      if (await servePublic(req, res, p, uiSessionToken)) return;
+
+      // 1b. Purga total aislada: requiere token de sesión UI por arranque y frase de confirmación
+      if (m === 'POST' && p === '/api/system/purge') {
+        if (!hasValidUiToken(req)) {
+          return sendJson(res, 403, {
+            error: {
+              code: ERROR_CODES.FORBIDDEN || 'FORBIDDEN',
+              message: 'Token de sesión UI requerido o inválido para purga del sistema.',
+            },
+          });
+        }
+        const body = await readJsonBody(req);
+        const result = core.purgeService.purgeAll({
+          confirm: body?.confirm === true,
+          phrase: body?.phrase ?? body?.confirmPhrase ?? '',
+        });
+        return sendJson(res, 200, { data: result });
+      }
+
+      if (
+        (m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE') &&
+        options.requireUiToken === true &&
+        !hasValidUiToken(req)
+      ) {
+        return sendJson(res, 403, {
+          error: {
+            code: ERROR_CODES.FORBIDDEN || 'FORBIDDEN',
+            message: 'Token de sesión UI inválido para petición mutante.',
+          },
+        });
+      }
 
       // 2. Catálogo y frontera universal de operaciones (protegida también por compatibilidad de método HTTP)
       if (m === 'GET' && p === '/api/operations/catalog') {
@@ -1150,4 +1185,7 @@ export function createCoreHttpServer(core) {
       return sendJson(res, normalized.statusCode, { error: normalized.toJSON() });
     }
   });
+
+  server.uiSessionToken = uiSessionToken;
+  return server;
 }

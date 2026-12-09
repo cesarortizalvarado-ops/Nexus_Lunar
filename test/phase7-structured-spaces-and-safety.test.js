@@ -25,10 +25,10 @@ async function startServer(core) {
   return { server, baseUrl: `http://127.0.0.1:${port}` };
 }
 
-async function apiJson(baseUrl, reqPath, { method = 'GET', body = null } = {}) {
+async function apiJson(baseUrl, reqPath, { method = 'GET', body = null, headers = {} } = {}) {
   const res = await fetch(`${baseUrl}${reqPath}`, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...headers },
     body: body !== null ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -268,15 +268,17 @@ test('Phase 7 · 2 — Aislamiento is_sensitive ante MCP, Bitácora Undo v2, Seg
   assert.equal(prodOn.status, 200);
   assert.equal(prodOn.json.data.enabled, true);
 
-  const blockedPurge = await apiJson(baseUrl, '/api/system/purge-test-data', {
+  const blockedPurge = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
-    body: { confirm: true, confirmPhrase: 'otra cosa' },
+    headers: { 'x-nexus-ui-token': server.uiSessionToken },
+    body: { confirm: true, phrase: 'otra cosa' },
   });
   assert.equal(blockedPurge.status, 403);
 
-  const allowedPurge = await apiJson(baseUrl, '/api/system/purge-test-data', {
+  const allowedPurge = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
-    body: { confirm: true, confirmPhrase: 'BORRAR DATOS REALES' },
+    headers: { 'x-nexus-ui-token': server.uiSessionToken },
+    body: { confirm: true, phrase: 'BORRAR DATOS REALES' },
   });
   assert.equal(allowedPurge.status, 200);
   assert.equal(allowedPurge.json.data.purged, true);

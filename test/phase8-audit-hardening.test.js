@@ -266,7 +266,7 @@ test('Phase 8 · 2 (A5–A10, Gepeto, M-9/M-10) — Bóveda sin techo 300, Desha
   );
 
   // A10: Purga completa vacía audit_records, archivos físicos en files/vault y todas las tablas de usuario
-  const purgeRes = core.ecosystemHubService.purgeTestData({ confirm: true });
+  const purgeRes = core.purgeService.purgeAll({ confirm: true, phrase: 'BORRAR TODO' });
   assert.equal(purgeRes.purged, true);
   assert.ok(purgeRes.deletedVaultFiles >= 2);
   const roDb = core.persistenceService.getReadDatabase();

@@ -111,9 +111,20 @@ export function showToast(message, { type = 'info', remediation = null } = {}) {
   }, 5500);
 }
 
+function getUiSessionToken() {
+  if (typeof document === 'undefined') return '';
+  return document.querySelector('meta[name="nexus-ui-token"]')?.getAttribute('content') || '';
+}
+
 export async function apiFetch(url, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const extraHeaders = {};
+  if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+    const token = getUiSessionToken();
+    if (token) extraHeaders['x-nexus-ui-token'] = token;
+  }
   const res = await fetch(url, {
-    headers: { 'content-type': 'application/json', ...(options.headers || {}) },
+    headers: { 'content-type': 'application/json', ...extraHeaders, ...(options.headers || {}) },
     ...options,
   });
   const body = await res.json().catch(() => ({}));

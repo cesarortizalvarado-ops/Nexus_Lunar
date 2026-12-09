@@ -53,6 +53,7 @@ import { createDoctorService } from '../application/system/doctor-service.js';
 import { createProactiveReadinessService } from '../application/system/proactive-readiness-service.js';
 import { createSyncBundleService } from '../application/system/sync-bundle-service.js';
 import { createEcosystemHubService } from '../application/system/ecosystem-hub-service.js';
+import { createPurgeService } from '../application/system/purge-service.js';
 import { createStructuredSpacesService } from '../application/spaces/structured-spaces-service.js';
 import { createHabitService } from '../application/habits/habit-service.js';
 import { createRoutineService } from '../application/routines/routine-service.js';
@@ -424,6 +425,13 @@ export function createNexusCore(configOverrides = {}) {
     ollamaRuntimeService,
     clock,
   });
+  // Purga aislada (R-19): solo accesible desde core.purgeService por la ruta dedicada de la UI
+  const purgeService = createPurgeService({
+    persistenceService,
+    backupService,
+    filesDir: cfg.filesDir,
+    getProductionMode: () => ecosystemHubService.getProductionMode(),
+  });
   const structuredSpacesService = createStructuredSpacesService({
     structuredSpacesRepository,
     financialAccountService,
@@ -498,6 +506,7 @@ export function createNexusCore(configOverrides = {}) {
     syncBundleService,
     ecosystemHubService,
     structuredSpacesService,
+    purgeService,
     localVoiceService,
     habitService,
     routineService,

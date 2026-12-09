@@ -125,19 +125,85 @@ export function createBackupService({ config, persistenceService }) {
     });
   }
 
-  function pruneBackups(retention) {
-    const keep = Math.max(1, Number.isInteger(retention) ? retention : 10);
-    const list = fs.readdirSync(backupDir, { withFileTypes: true })
+  function readBackupManifests() {
+    if (!fs.existsSync(backupDir)) return [];
+    return fs.readdirSync(backupDir, { withFileTypes: true })
       .filter(d => d.isDirectory() && fs.existsSync(path.join(backupDir, d.name, 'manifest.json')))
-      .map(d => d.name)
-      .sort()
-      .reverse();
-    for (const old of list.slice(keep)) {
-      fs.rmSync(path.join(backupDir, old), { recursive: true, force: true });
+      .map(d => {
+        try {
+          const m = JSON.parse(fs.readFileSync(path.join(backupDir, d.name, 'manifest.json'), 'utf8'));
+          return { dirName: d.name, reason: String(m.reason ?? ''), createdAt: String(m.created_at ?? '') };
+        } catch {
+          return { dirName: d.name, reason: '', createdAt: '' };
+        }
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.dirName.localeCompare(a.dirName));
+  }
+
+  function isoWeekKey(isoDate) {
+    const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+    const day = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - day + 3);
+    const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+    const week = 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+    return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+  }
+
+  /**
+   * Retención escalonada: 7 diarios, 4 semanales, 6 mensuales (el más reciente de cada periodo).
+   * Los respaldos `pre-*` y los creados con retention = Infinity nunca se rotan.
+   */
+  function pruneBackups(retention) {
+    if (retention === Infinity) return;
+    const all = readBackupManifests();
+    const protectedNames = new Set(all.filter(b => b.reason.startsWith('pre-')).map(b => b.dirName));
+    const candidates = all.filter(b => !protectedNames.has(b.dirName));
+
+    const keep = new Set();
+    if (Number.isInteger(retention) && retention > 0) {
+      for (const b of candidates.slice(0, retention)) keep.add(b.dirName);
+    } else {
+      const dayKeys = new Set();
+      const weekKeys = new Set();
+      const monthKeys = new Set();
+      for (const b of candidates) {
+        const day = b.createdAt.slice(0, 10);
+        const week = isoWeekKey(day || '1970-01-01');
+        const month = day.slice(0, 7);
+        if (dayKeys.size < 7 && !dayKeys.has(day)) {
+          dayKeys.add(day);
+          keep.add(b.dirName);
+        }
+        if (weekKeys.size < 4 && !weekKeys.has(week)) {
+          weekKeys.add(week);
+          keep.add(b.dirName);
+        }
+        if (monthKeys.size < 6 && !monthKeys.has(month)) {
+          monthKeys.add(month);
+          keep.add(b.dirName);
+        }
+      }
+    }
+    if (candidates[0]) keep.add(candidates[0].dirName);
+
+    for (const b of candidates) {
+      if (!keep.has(b.dirName)) {
+        fs.rmSync(path.join(backupDir, b.dirName), { recursive: true, force: true });
+      }
     }
   }
 
   return {
+    ensureDaily({ maxAgeHours = 24, nowMs = Date.now() } = {}) {
+      const latest = this.listBackups()[0] ?? null;
+      const ageHours = latest ? (nowMs - Date.parse(latest.created_at)) / 3600000 : Infinity;
+      if (latest && Number.isFinite(ageHours) && ageHours < maxAgeHours) {
+        return { created: false, latestBackup: latest };
+      }
+      const backup = this.createBackup({ reason: 'daily-auto', retention: null });
+      return { created: true, backup };
+    },
+
     createBackup({ reason = 'manual', retention = 10, includeFiles = true } = {}) {
       fs.mkdirSync(backupDir, { recursive: true });
       const db = persistenceService.getReadDatabase();

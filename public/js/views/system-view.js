@@ -678,16 +678,10 @@ export async function renderSystemView(contentEl) {
             <input type="checkbox" name="confirmPurge" required>
             <span>Confirmo que deseo vaciar los datos de prueba (se creará un respaldo automático previo)</span>
           </label>
-          ${
-            state.productionMode?.enabled
-              ? `
-            <label class="field" style="min-width:240px;">
-              <span>Modo datos reales activo · Escribe <strong>BORRAR DATOS REALES</strong></span>
-              <input type="text" name="confirmPhrase" required placeholder="BORRAR DATOS REALES" autocomplete="off">
-            </label>
-          `
-              : ''
-          }
+          <label class="field" style="min-width:240px;">
+            <span>${state.productionMode?.enabled ? 'Modo datos reales activo · Escribe <strong>BORRAR DATOS REALES</strong>' : 'Escribe <strong>BORRAR TODO</strong> para confirmar'}</span>
+            <input type="text" name="confirmPhrase" required placeholder="${state.productionMode?.enabled ? 'BORRAR DATOS REALES' : 'BORRAR TODO'}" autocomplete="off">
+          </label>
           <button type="submit" class="btn btn-danger btn-sm">Vaciar Datos de Prueba</button>
         </form>
       </article>
@@ -1008,11 +1002,11 @@ export async function handleSystemSubmit(form, rerender) {
       showToast('Marca la casilla de confirmación antes de vaciar.', { type: 'err' });
       return true;
     }
-    const res = await apiFetch('/api/system/purge-test-data', {
+    const res = await apiFetch('/api/system/purge', {
       method: 'POST',
       body: JSON.stringify({
         confirm: true,
-        confirmPhrase: fd.get('confirmPhrase') ? String(fd.get('confirmPhrase')).trim() : null,
+        phrase: fd.get('confirmPhrase') ? String(fd.get('confirmPhrase')).trim() : '',
       }),
     });
     showToast(`Datos de prueba vaciados (${res.clearedRows} filas). Respaldo previo: ${res.backupCreated?.id || 'creado'}.`, { type: 'ok' });

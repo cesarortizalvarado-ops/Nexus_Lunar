@@ -99,4 +99,12 @@ test('B06.3 — Guardia estática de fronteras arquitectónicas entre capas y au
       assert.equal(txt.includes(pattern), false, `${rel} no debe saltarse OperationDispatcher llamando a ${pattern}`);
     }
   }
+
+  // 6. purge-service no debe ser importado por integración/MCP ni por planning
+  for (const dirRel of ['src/integration', 'src/application/planning']) {
+    for (const file of listJsFiles(path.join(repoRoot, dirRel))) {
+      const txt = fs.readFileSync(file, 'utf8');
+      assert.equal(txt.includes('purge-service'), false, `${path.relative(repoRoot, file)} no debe importar purge-service`);
+    }
+  }
 });

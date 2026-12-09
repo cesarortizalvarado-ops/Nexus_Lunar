@@ -592,8 +592,7 @@ export function createOperationRegistry(core) {
   q('vault.receipts.list', 'finance', req => core.ecosystemHubService.listReceipts(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('vault.receipts.save', 'finance', 'CREATE', async req => core.ecosystemHubService.saveReceipt(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('vault.receipts.recordExpense', 'finance', 'EXECUTE', req => core.ecosystemHubService.recordExpenseFromReceipt(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
-  q('system.purgePreview', 'system', () => core.ecosystemHubService.getPurgePreview(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
-  m('system.purgeTestData', 'system', 'EXECUTE', req => core.ecosystemHubService.purgeTestData(req.payload ?? {}), { atomic: false, sensitiveOperation: true, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('system.purgePreview', 'system', () => core.purgeService.getPurgePreview(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('spacesV2.catalog', 'memory', req => core.structuredSpacesService.getCatalog(req.payload ?? {}), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('spacesV2.items.query', 'memory', req => core.structuredSpacesService.queryItems(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('spacesV2.items.get', 'memory', req => core.structuredSpacesService.getItem(req.payload?.id, req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
