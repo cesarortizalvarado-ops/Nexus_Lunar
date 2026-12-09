@@ -120,9 +120,22 @@ export function closeWeekAndAnalyze(baseline, executionLog = [], revisionsLog = 
     }
   }
 
-  const confirmedBlocks = totalTrackableBlocks - statusCounts.unconfirmed;
+  let confirmedBlocks = 0;
+  let justifiedBlocks = 0;
+  const JUSTIFIED_STATUSES = new Set(['interrupted', 'blocked', 'missed_with_reason', 'cancelled']);
+
+  for (const entry of latestByBlock.values()) {
+    if (entry.status !== 'unconfirmed') confirmedBlocks++;
+    if (JUSTIFIED_STATUSES.has(entry.status) && typeof entry.reason === 'string' && entry.reason.trim()) {
+      justifiedBlocks++;
+    }
+  }
+  const recomputedConfirmed = totalTrackableBlocks - statusCounts.unconfirmed;
+  const effectiveConfirmedBlocks = Math.max(0, recomputedConfirmed - justifiedBlocks);
   const confirmedCompletionRate =
-    confirmedBlocks > 0 ? Number((statusCounts.completed / confirmedBlocks).toFixed(4)) : 0;
+    recomputedConfirmed > 0 ? Number((statusCounts.completed / recomputedConfirmed).toFixed(4)) : 0;
+  const adjustedCompletionRate =
+    effectiveConfirmedBlocks > 0 ? Number((statusCounts.completed / effectiveConfirmedBlocks).toFixed(4)) : null;
   const overallCompletionRate =
     totalTrackableBlocks > 0 ? Number((statusCounts.completed / totalTrackableBlocks).toFixed(4)) : 0;
 
@@ -131,10 +144,13 @@ export function closeWeekAndAnalyze(baseline, executionLog = [], revisionsLog = 
     weekStartDate: baseline.plan.weekStartDate,
     integrityVerified: true,
     totalTrackableBlocks,
-    confirmedBlocks,
+    confirmedBlocks: recomputedConfirmed,
+    justifiedBlocks,
+    effectiveConfirmedBlocks,
     unconfirmedBlocks: statusCounts.unconfirmed,
     statusCounts,
     confirmedCompletionRate,
+    adjustedCompletionRate,
     overallCompletionRate,
     revisionsCount: revisionsLog.length,
     adherenceByCategory,

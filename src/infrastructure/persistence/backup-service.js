@@ -1,10 +1,58 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { SYSTEM_VERSION } from '../../core/system-service.js';
 import { resolveInsideRoot } from './file-storage-service.js';
+
+const ENCRYPTED_ARCHIVE_MAGIC = Buffer.from('NLENC1', 'ascii');
+
+function encryptArchiveBuffer(plainBuf, passphrase) {
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const key = scryptSync(String(passphrase), salt, 32);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(plainBuf), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  return Buffer.concat([ENCRYPTED_ARCHIVE_MAGIC, salt, iv, authTag, encrypted]);
+}
+
+function decryptArchiveBuffer(encBuf, passphrase) {
+  if (typeof passphrase !== 'string' || !passphrase) {
+    throw new NexusError(
+      ERROR_CODES.VALIDATION_ERROR,
+      'Este respaldo está cifrado. Ingresa la contraseña para poder importarlo.',
+      { field: 'passphrase' }
+    );
+  }
+  const minLength = ENCRYPTED_ARCHIVE_MAGIC.length + 16 + 12 + 16;
+  if (encBuf.length <= minLength) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Archivo cifrado corrupto o truncado.');
+  }
+  let offset = ENCRYPTED_ARCHIVE_MAGIC.length;
+  const salt = encBuf.subarray(offset, offset + 16);
+  offset += 16;
+  const iv = encBuf.subarray(offset, offset + 12);
+  offset += 12;
+  const authTag = encBuf.subarray(offset, offset + 16);
+  offset += 16;
+  const ciphertext = encBuf.subarray(offset);
+
+  try {
+    const key = scryptSync(String(passphrase), salt, 32);
+    const decipher = createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(authTag);
+    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  } catch {
+    throw new NexusError(
+      ERROR_CODES.PERMISSION_DENIED,
+      'Contraseña incorrecta o archivo cifrado alterado.',
+      { field: 'passphrase', statusCode: 403 }
+    );
+  }
+}
 
 function quoteSql(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
@@ -259,6 +307,149 @@ export function createBackupService({ config, persistenceService }) {
       }
       fs.rmSync(dirPath, { recursive: true, force: true });
       return { id, deleted: true };
+    },
+
+    exportPortableArchive(backupId, { passphrase = null } = {}) {
+      const { manifestPath } = resolveManifestPath(backupId);
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const tempRoot = config.tempDir || path.join(path.dirname(backupDir), 'tmp');
+      fs.mkdirSync(tempRoot, { recursive: true });
+      const tmpArchive = path.join(tempRoot, `${backupId}-${randomUUID().slice(0, 8)}.tar.gz`);
+      try {
+        execFileSync('tar', ['-czf', tmpArchive, '-C', backupDir, backupId], { stdio: 'pipe' });
+        const rawBuf = fs.readFileSync(tmpArchive);
+        const useEncryption = typeof passphrase === 'string' && passphrase.length > 0;
+        const outBuf = useEncryption ? encryptArchiveBuffer(rawBuf, passphrase) : rawBuf;
+        const archiveHash = createHash('sha256').update(outBuf).digest('hex');
+        return {
+          backupId,
+          filename: useEncryption ? `${backupId}.tar.gz.enc` : `${backupId}.tar.gz`,
+          mimeType: useEncryption ? 'application/octet-stream' : 'application/gzip',
+          encrypted: useEncryption,
+          size_bytes: outBuf.length,
+          sha256: archiveHash,
+          schema_version: manifest.schema_version,
+          base64: outBuf.toString('base64'),
+        };
+      } catch (err) {
+        if (err instanceof NexusError) throw err;
+        throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `Error exportando respaldo portátil: ${err.message}`);
+      } finally {
+        fs.rmSync(tmpArchive, { force: true });
+      }
+    },
+
+    importPortableArchive({ filename = 'backup.tar.gz', base64Content, passphrase = null } = {}) {
+      if (typeof base64Content !== 'string' || !base64Content.trim()) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'base64Content es obligatorio para importar un respaldo.', {
+          field: 'base64Content',
+        });
+      }
+      const cleaned = base64Content.trim().replace(/^data:[^;]+;base64,/i, '');
+      const rawBuf = Buffer.from(cleaned, 'base64');
+      if (rawBuf.length === 0) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El archivo de respaldo está vacío o no es base64 válido.', {
+          field: 'base64Content',
+        });
+      }
+      const isEncrypted =
+        rawBuf.length > ENCRYPTED_ARCHIVE_MAGIC.length &&
+        rawBuf.subarray(0, ENCRYPTED_ARCHIVE_MAGIC.length).equals(ENCRYPTED_ARCHIVE_MAGIC);
+      const archiveBuf = isEncrypted ? decryptArchiveBuffer(rawBuf, passphrase) : rawBuf;
+
+      const tempRootBase = config.tempDir || path.join(path.dirname(backupDir), 'tmp');
+      fs.mkdirSync(tempRootBase, { recursive: true });
+      fs.mkdirSync(backupDir, { recursive: true });
+      const workDir = fs.mkdtempSync(path.join(tempRootBase, 'bkp-import-'));
+      const tmpArchive = path.join(workDir, path.basename(String(filename || 'backup.tar.gz')));
+      const extractDir = path.join(workDir, 'extract');
+      let destDir = null;
+
+      try {
+        fs.writeFileSync(tmpArchive, archiveBuf);
+        const listOut = execFileSync('tar', ['-tzf', tmpArchive], { encoding: 'utf8', stdio: 'pipe' });
+        const entries = listOut.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (entries.length === 0) {
+          throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El archivo .tar.gz no contiene entradas válidas.');
+        }
+        for (const entry of entries) {
+          const normalized = entry.replace(/^\.\//, '');
+          if (normalized.startsWith('/') || normalized.split('/').includes('..')) {
+            throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Ruta insegura detectada dentro del respaldo: ${entry}`);
+          }
+        }
+
+        fs.mkdirSync(extractDir, { recursive: true });
+        execFileSync('tar', ['-xzf', tmpArchive, '-C', extractDir, '--no-same-owner'], { stdio: 'pipe' });
+
+        function assertNoSymlinks(dir) {
+          for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, item.name);
+            const stat = fs.lstatSync(full);
+            if (stat.isSymbolicLink()) {
+              throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Enlace simbólico no permitido en respaldo: ${item.name}`);
+            }
+            if (stat.isDirectory()) assertNoSymlinks(full);
+          }
+        }
+        assertNoSymlinks(extractDir);
+
+        const topEntries = fs.readdirSync(extractDir, { withFileTypes: true });
+        let pkgSourceDir = null;
+        if (topEntries.some((e) => e.isFile() && e.name === 'manifest.json')) {
+          pkgSourceDir = extractDir;
+        } else {
+          const topDirs = topEntries.filter((e) => e.isDirectory());
+          if (topDirs.length !== 1) {
+            throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El paquete debe contener una carpeta raíz única con manifest.json.');
+          }
+          pkgSourceDir = path.join(extractDir, topDirs[0].name);
+        }
+
+        const srcManifestPath = path.join(pkgSourceDir, 'manifest.json');
+        if (!fs.existsSync(srcManifestPath)) {
+          throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Falta manifest.json dentro del archivo de respaldo.');
+        }
+
+        const rawManifest = JSON.parse(fs.readFileSync(srcManifestPath, 'utf8'));
+        const baseId = typeof rawManifest?.id === 'string' && rawManifest.id.trim()
+          ? path.basename(rawManifest.id.trim())
+          : `bkp_imp_${randomUUID().slice(0, 8)}`;
+        ensureSafeName(baseId);
+
+        let finalId = baseId;
+        if (fs.existsSync(path.join(backupDir, finalId))) {
+          finalId = `${baseId}_imp_${randomUUID().slice(0, 6)}`;
+        }
+        destDir = path.join(backupDir, finalId);
+        fs.cpSync(pkgSourceDir, destDir, { recursive: true });
+
+        if (rawManifest.id !== finalId) {
+          rawManifest.id = finalId;
+          fs.writeFileSync(path.join(destDir, 'manifest.json'), `${JSON.stringify(rawManifest, null, 2)}\n`, 'utf8');
+        }
+
+        const verification = this.verifyBackup(finalId);
+        if (!verification.ok) {
+          throw new NexusError(ERROR_CODES.INTEGRITY_ERROR, 'El respaldo importado no superó la verificación de integridad.', {
+            details: verification.errors,
+          });
+        }
+
+        return {
+          imported: true,
+          backup: this.getBackup(finalId),
+          verification,
+        };
+      } catch (err) {
+        if (destDir && fs.existsSync(destDir)) {
+          fs.rmSync(destDir, { recursive: true, force: true });
+        }
+        if (err instanceof NexusError) throw err;
+        throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `No se pudo importar el respaldo portátil: ${err.message}`);
+      } finally {
+        fs.rmSync(workDir, { recursive: true, force: true });
+      }
     },
   };
 }

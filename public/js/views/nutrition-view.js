@@ -1,0 +1,187 @@
+import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { state } from '../state.js';
+import { loadAreasData, renderInventoryTab } from './areas-view.js';
+import {
+  filterLibrariesForSpace,
+  loadSpaceLibraries,
+  renderSpaceLibrariesSection,
+  renderSpaceSubTabs,
+} from './space-libraries-widget.js';
+
+export async function renderNutritionView(contentEl) {
+  const refDate = todayLocalIso(state.health?.timezone);
+  const [_, spaceLibs, mealsMemory] = await Promise.all([
+    loadAreasData(),
+    loadSpaceLibraries('nutrition'),
+    apiFetch('/api/memory?q=Comida').catch(() => []),
+  ]);
+
+  const activeTab = state.spaceTabs?.nutrition || 'progress';
+  const recentMeals = (Array.isArray(mealsMemory) ? mealsMemory : []).slice(0, 8);
+  const nutritionDocCount = (state.libraryDocuments || []).filter((d) =>
+    spaceLibs.some((l) => l.id === d.library_id)
+  ).length;
+
+  let bodyHtml = '';
+  if (activeTab === 'progress') {
+    bodyHtml = `
+      <div class="stats-grid">
+        <div class="stat-box"><span>CATÁLOGO DE ALIMENTOS</span><strong>${state.inventoryProducts.length}</strong><small>Fichas base (no implica stock en casa)</small></div>
+        <div class="stat-box"><span>EXISTENCIAS EN DESPENSA</span><strong>${state.inventoryStock.length}</strong><small>${state.inventoryStock.length > 0 ? 'Lotes físicos disponibles hoy' : 'Sin lotes en casa aún'}</small></div>
+        <div class="stat-box"><span>RECETAS Y GUÍAS</span><strong>${nutritionDocCount}</strong><small>${spaceLibs.length} biblioteca(s) de nutrición</small></div>
+        <div class="stat-box"><span>COMIDAS REGISTRADAS</span><strong>${recentMeals.length}</strong><small>${recentMeals.length > 0 ? 'Historial reciente de ingesta' : 'Sin comidas registradas hoy'}</small></div>
+      </div>
+
+      ${
+        state.inventoryProducts.length === 0 || spaceLibs.length === 0
+          ? `
+        <div class="alert-banner warn">
+          <span>Aún faltan recetas o insumos base para armar tu menú semanal automático.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="nutrition-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>
+        </div>
+      `
+          : ''
+      }
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Avances de Alimentación</h3>
+              <small>Últimas comidas o registros nutricionales capturados</small>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="nutrition" data-space-tab="update">✏️ Registrar comida</button>
+          </div>
+          <div class="list-stack">
+            ${
+              recentMeals.length > 0
+                ? recentMeals
+                    .map(
+                      (m) => `
+                  <div class="list-row">
+                    <span>${escapeHtml(m.summary || 'Comida')}</span>
+                    <small>${escapeHtml(String(m.content || '').slice(0, 120))}</small>
+                  </div>
+                `
+                    )
+                    .join('')
+                : '<small style="color:var(--text-secondary);">Sin comidas registradas todavía. Captura una o pídele al Copiloto que anote lo que comiste.</small>'
+            }
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Conexión con Agenda y Lista del Súper</h3>
+              <small>Las recetas y tu despensa descuentan faltantes automáticamente en tu plan semanal</small>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver Agenda Semanal y Menú</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="configure">⚙️ Editar Despensa</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="libraries">📚 Ver Recetas y Alimentos</button>
+          </div>
+        </article>
+      </div>
+    `;
+  } else if (activeTab === 'update') {
+    bodyHtml = `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Registrar Comida o Consumo del Día</h3>
+            <small>Lleva bitácora rápida de lo que comes; luego la Agenda Semanal y los análisis cruzan tus macros</small>
+          </div>
+        </div>
+        <form id="nutrition-meal-form" class="field-row" style="align-items:end;">
+          <label class="field"><span>Fecha</span><input type="date" name="meal_date" value="${escapeHtml(refDate)}" required></label>
+          <label class="field"><span>Tiempo</span>
+            <select name="meal_slot">
+              <option value="Desayuno">Desayuno</option>
+              <option value="Comida" selected>Comida</option>
+              <option value="Cena">Cena</option>
+              <option value="Colación">Colación</option>
+            </select>
+          </label>
+          <label class="field"><span>Platillo o alimento *</span><input type="text" name="meal_name" required placeholder="Ej. Pechuga a la plancha con arroz"></label>
+          <label class="field"><span>Calorías aprox.</span><input type="number" name="calories" min="0" step="10" placeholder="550"></label>
+          <label class="field"><span>Notas / Hidratación</span><input type="text" name="meal_note" placeholder="Ej. 1.5L de agua"></label>
+          <button type="submit" class="btn btn-primary">Guardar Comida</button>
+        </form>
+      </article>
+      ${renderInventoryTab()}
+    `;
+  } else if (activeTab === 'configure') {
+    bodyHtml = `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Catálogo Inicial MX</h3>
+            <small>Carga o sincroniza los 27 insumos base y 15 recetas saludables sin duplicar registros</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="nutrition-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>
+        </div>
+      </article>
+      ${renderInventoryTab()}
+    `;
+  } else {
+    bodyHtml = renderSpaceLibrariesSection('nutrition', {
+      spaceTitle: 'Nutrición y Alimentación',
+      allowFoodForm: true,
+      allowSeedMx: true,
+    });
+  }
+
+  const libCount = filterLibrariesForSpace('nutrition', state.libraries).length;
+
+  contentEl.innerHTML = `
+    <section class="notion-page-hero">
+      <div class="notion-hero-title">
+        <div class="notion-hero-icon" aria-hidden="true">🥗</div>
+        <div>
+          <h2>Nutrición y Alimentación</h2>
+          <p>Menús, registro diario de comidas, despensa, lista del súper, recetas y catálogo de alimentos.</p>
+        </div>
+      </div>
+      <span class="badge badge-ok">${libCount} biblioteca(s)</span>
+    </section>
+
+    ${renderSpaceSubTabs('nutrition', activeTab, { libraries: libCount })}
+    ${bodyHtml}
+  `;
+}
+
+export async function handleNutritionClick(e, rerender) {
+  if (e.target.id === 'nutrition-seed-btn') {
+    const result = await apiFetch('/api/knowledge/seed-starter', { method: 'POST', body: JSON.stringify({}) });
+    state.seedResult = result;
+    showToast(`Catálogo MX cargado: ${result.recipesCreated} recetas nuevas, ${result.productsCreated} insumos nuevos.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  return false;
+}
+
+export async function handleNutritionSubmit(form, rerender) {
+  if (form.id !== 'nutrition-meal-form') return false;
+  const fd = new FormData(form);
+  const date = fd.get('meal_date');
+  const slot = fd.get('meal_slot');
+  const name = String(fd.get('meal_name') || '').trim();
+  const calories = fd.get('calories') ? `${fd.get('calories')} kcal` : 'calorías N/D';
+  const note = String(fd.get('meal_note') || '').trim();
+
+  await apiFetch('/api/memory', {
+    method: 'POST',
+    body: JSON.stringify({
+      information_type: 'FACT',
+      summary: `Comida ${date} (${slot}): ${name}`,
+      content: `${slot} del ${date}: ${name} (${calories}).${note ? ` Nota: ${note}` : ''}`,
+      sensitivity: 'PERSONAL',
+    }),
+  });
+  showToast(`${slot} registrado: ${name}.`, { type: 'ok' });
+  await rerender();
+  return true;
+}

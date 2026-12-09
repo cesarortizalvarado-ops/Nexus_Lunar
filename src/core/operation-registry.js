@@ -48,6 +48,7 @@ export function createOperationRegistry(core) {
   // === SYSTEM & MODULES ===
   q('system.status', 'system', () => core.systemService.getSystemStatus(), { sensitivity: 'INTERNAL', description: 'Estado general del núcleo y módulos.' });
   q('system.doctor', 'system', async req => core.doctorService.runDiagnostics({ referenceDate: req.payload?.referenceDate ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true, description: 'Diagnóstico operativo integral de almacenamiento, baselines SHA-256, espacios, bibliotecas y sonda de IA.' });
+  q('system.readiness', 'system', req => core.proactiveReadinessService.evaluateReadiness({ referenceDate: req.payload?.referenceDate ?? null }), { sensitivity: 'SENSITIVE', bypassModuleCheck: true, description: 'Evalúa datos obligatorios/recomendados faltantes y detectores proactivos de estrés y gastos hormiga.' });
   q('system.version', 'system', () => core.systemService.getVersion(), { sensitivity: 'PUBLIC' });
   q('system.config.get', 'system', () => core.systemService.getConfiguration(), { sensitivity: 'INTERNAL' });
   m('system.config.update', 'system', 'UPDATE', req => core.systemService.updateConfiguration(req.payload), { sensitivity: 'INTERNAL' });
@@ -74,6 +75,8 @@ export function createOperationRegistry(core) {
   q('backup.get', 'persistence', req => core.backupService.getBackup(req.payload.id), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('backup.verify', 'persistence', req => core.backupService.verifyBackup(req.payload.id), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   m('backup.create', 'persistence', 'CREATE', req => core.backupService.createBackup(req.payload), { atomic: false, bypassModuleCheck: true });
+  m('backup.exportArchive', 'persistence', 'EXPORT', req => core.backupService.exportPortableArchive(req.payload?.id ?? req.payload?.backupId, { passphrase: req.payload?.passphrase ?? null }), { atomic: false, bypassModuleCheck: true });
+  m('backup.importArchive', 'persistence', 'CREATE', req => core.backupService.importPortableArchive(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   m('backup.delete', 'persistence', 'DELETE', req => core.backupService.deleteBackup(req.payload.id), { sensitiveOperation: true, atomic: false, bypassModuleCheck: true });
   q('restore.inspect', 'persistence', req => core.restoreService.inspectBackup(req.payload.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('restore.validate', 'persistence', req => core.restoreService.validateRestore(req.payload.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
@@ -271,6 +274,7 @@ export function createOperationRegistry(core) {
     const job = core.importService.createImportJob(req.payload);
     return core.importService.executeImport(job.id, req.payload);
   }, { async: true, atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.importContent', 'knowledge', 'CREATE', async req => core.importService.importContent(req.payload), { async: true, atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.export', 'knowledge', 'EXPORT', async req => {
     const job = core.exportService.createExportJob(req.payload);
     return core.exportService.executeExport(job.id);
@@ -517,7 +521,89 @@ export function createOperationRegistry(core) {
 
   q('copilot.chat.list', 'ai_prepared', req => core.copilotChatService.listConversations(req.payload ?? {}), { sensitivity: 'INTERNAL' });
   q('copilot.chat.messages', 'ai_prepared', req => core.copilotChatService.getConversationMessages(req.payload.id ?? req.payload.conversationId), { sensitivity: 'SENSITIVE' });
+  m('copilot.chat.daily', 'ai_prepared', 'CREATE', req => core.copilotChatService.getOrCreateDailyConversation(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL' });
+  m('copilot.chat.dailyClose', 'ai_prepared', 'EXECUTE', req => core.copilotChatService.summarizeDailyConversation(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE' });
   m('copilot.chat.send', 'ai_prepared', 'EXECUTE', req => core.copilotChatService.sendMessage(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE' });
+
+  // === IA LOCAL DINÁMICA (OLLAMA), PROPUESTAS PERSISTENTES Y CAPA MCP ===
+  q('ai.config.get', 'ai_prepared', () => core.ollamaRuntimeService.getConfig(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.config.update', 'ai_prepared', 'UPDATE', req => core.ollamaRuntimeService.updateConfig(req.payload ?? {}), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('ai.ollama.models', 'ai_prepared', async req => core.ollamaRuntimeService.listModels({ endpoint: req.payload?.endpoint ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('ai.ollama.loaded', 'ai_prepared', async req => core.ollamaRuntimeService.listLoadedModels({ endpoint: req.payload?.endpoint ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.ollama.unload', 'ai_prepared', 'EXECUTE', async req => core.ollamaRuntimeService.unloadLoadedModels({ keepModel: req.payload?.keepModel ?? null, endpoint: req.payload?.endpoint ?? null }), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('ai.ollama.processStatus', 'ai_prepared', async req => core.ollamaProcessManager.getStatus({ endpoint: req.payload?.endpoint ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.ollama.start', 'ai_prepared', 'EXECUTE', async req => core.ollamaProcessManager.start({ endpoint: req.payload?.endpoint ?? null }), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.ollama.stop', 'ai_prepared', 'EXECUTE', async () => core.ollamaProcessManager.stop(), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+
+  q('copilot.proposals.list', 'ai_prepared', req => core.copilotChatService.listPendingProposals(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
+  m('copilot.proposals.create', 'ai_prepared', 'CREATE', req => core.copilotChatService.createProposal(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
+  m('copilot.proposals.apply', 'ai_prepared', 'EXECUTE', async req =>
+    core.copilotChatService.applyProposal(req.payload?.id, {
+      authorizedBy: req.source?.actor_id ?? 'user',
+      baselineId: req.payload?.baselineId ?? null,
+    }),
+    { async: true, atomic: false, sensitivity: 'SENSITIVE' }
+  );
+  m('copilot.proposals.reject', 'ai_prepared', 'EXECUTE', req => core.copilotChatService.rejectProposal(req.payload?.id), { sensitivity: 'SENSITIVE' });
+
+  q('mcp.tools.list', 'ai_prepared', req => core.mcpServer.listTools(req.payload ?? {}), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('mcp.rpc', 'ai_prepared', 'EXECUTE', async req => core.mcpServer.handleJsonRpc(req.payload), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+
+  // === PRODUCTIVIDAD, SINCRONIZACIÓN ANDROID Y VOZ LOCAL ===
+  q('planning.productivity.analyze', 'planning', req => core.productivityLearner.analyzeProductivity(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
+  q('sync.bundle.get', 'system', req => core.syncBundleService.buildMobileBundle(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('sync.mobile.push', 'system', 'CREATE', req => core.syncBundleService.ingestMobileUpdates(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('voice.capabilities', 'system', () => core.localVoiceService.getVoiceCapabilities(), { sensitivity: 'PUBLIC', bypassModuleCheck: true });
+  m('voice.speak', 'system', 'EXECUTE', async req => core.localVoiceService.synthesizeSpeech(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+
+  // === ECOSISTEMA BIDIRECCIONAL, INBOX, DOMINIOS EXTENDIDOS, PERMISOS Y COLA IA ===
+  q('inbox.list', 'memory', req => core.ecosystemHubService.listInbox(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
+  m('inbox.capture', 'memory', 'CREATE', req => core.ecosystemHubService.captureInbox(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE' });
+  m('inbox.resolve', 'memory', 'EXECUTE', req => core.ecosystemHubService.resolveInboxItem(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE' });
+
+  q('ai.permissions.get', 'ai_prepared', () => core.ecosystemHubService.getAiPermissions(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.permissions.update', 'ai_prepared', 'UPDATE', req => core.ecosystemHubService.updateAiPermissions(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+
+  q('ai.queue.list', 'ai_prepared', req => core.ecosystemHubService.listAiQueue(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.queue.enqueue', 'ai_prepared', 'CREATE', req => core.ecosystemHubService.enqueueAiJob(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.queue.run', 'ai_prepared', 'EXECUTE', async req => core.ecosystemHubService.runAiJob(req.payload?.id), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+
+  q('domains.records.list', 'memory', req => core.ecosystemHubService.listDomainRecords(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
+  m('domains.records.create', 'memory', 'CREATE', req => core.ecosystemHubService.createDomainRecord(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE' });
+  m('domains.records.update', 'memory', 'UPDATE', req => core.ecosystemHubService.updateDomainRecord(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE' });
+  m('domains.records.toggle', 'memory', 'UPDATE', req => core.ecosystemHubService.toggleDomainRecordStatus(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE' });
+
+  q('ai.actions.list', 'ai_prepared', req => core.ecosystemHubService.listAiActions(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.actions.undo', 'ai_prepared', 'EXECUTE', async req =>
+    core.ecosystemHubService.undoAiAction(req.payload?.id, {
+      executeOperationAsync: (opReq) => core.executeOperationAsync(opReq),
+    }),
+    { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true }
+  );
+
+  q('ecosystem.feed', 'system', req => core.ecosystemHubService.getEcosystemFeed(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ecosystem.push', 'system', 'CREATE', req => core.ecosystemHubService.pushEcosystemUpdate(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+
+  q('system.search', 'system', req => core.ecosystemHubService.globalSearch(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('ai.router.get', 'ai_prepared', () => core.ecosystemHubService.getModelRouter(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('ai.router.update', 'ai_prepared', 'UPDATE', req => core.ecosystemHubService.updateModelRouter(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('ai.morningReview.list', 'ai_prepared', () => core.ecosystemHubService.listMorningReview(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.morningReview.resolve', 'ai_prepared', 'EXECUTE', req => core.ecosystemHubService.resolveMorningReview(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('vault.receipts.list', 'finance', req => core.ecosystemHubService.listReceipts(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('vault.receipts.save', 'finance', 'CREATE', async req => core.ecosystemHubService.saveReceipt(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('vault.receipts.recordExpense', 'finance', 'EXECUTE', req => core.ecosystemHubService.recordExpenseFromReceipt(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('system.purgePreview', 'system', () => core.ecosystemHubService.getPurgePreview(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('system.purgeTestData', 'system', 'EXECUTE', req => core.ecosystemHubService.purgeTestData(req.payload ?? {}), { atomic: false, sensitiveOperation: true, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('spacesV2.catalog', 'memory', req => core.structuredSpacesService.getCatalog(req.payload ?? {}), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('spacesV2.items.query', 'memory', req => core.structuredSpacesService.queryItems(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('spacesV2.items.get', 'memory', req => core.structuredSpacesService.getItem(req.payload?.id, req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.items.save', 'memory', 'CREATE', req => core.structuredSpacesService.saveItem(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.items.update', 'memory', 'UPDATE', req => core.structuredSpacesService.saveItem(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.events.log', 'memory', 'CREATE', req => core.structuredSpacesService.logEvent(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.links.create', 'memory', 'CREATE', req => core.structuredSpacesService.linkEntity(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('spacesV2.summary', 'memory', req => core.structuredSpacesService.getAreaSummary(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  q('system.productionMode.get', 'system', () => core.ecosystemHubService.getProductionMode(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  m('system.productionMode.set', 'system', 'EXECUTE', req => core.ecosystemHubService.setProductionMode(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
 
   return {
     registerOperation: register,

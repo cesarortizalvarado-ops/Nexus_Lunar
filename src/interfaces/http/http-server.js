@@ -167,6 +167,13 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'system.doctor',
     buildPayload: ({ url, core }) => ({ referenceDate: url.searchParams.get('referenceDate') ?? core.clock.todayDate() }),
   },
+  {
+    method: 'GET',
+    path: '/api/system/readiness',
+    status: 200,
+    operation_type: 'system.readiness',
+    buildPayload: ({ url, core }) => ({ referenceDate: url.searchParams.get('referenceDate') ?? core.clock.todayDate() }),
+  },
   { method: 'GET', path: '/api/health/storage', status: 200, operation_type: 'persistence.health' },
   { method: 'GET', path: '/api/modules', status: 200, operation_type: 'modules.list' },
 
@@ -359,6 +366,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     }),
   },
   { method: 'POST', path: '/api/knowledge/documents', status: 201, operation_type: 'knowledge.documents.create', readBody: true },
+  { method: 'GET', path: '/api/knowledge/formats', status: 200, operation_type: 'knowledge.formats' },
+  { method: 'POST', path: '/api/knowledge/import-content', status: 201, operation_type: 'knowledge.importContent', readBody: true },
   { method: 'POST', path: '/api/knowledge/seed-starter', status: 201, operation_type: 'knowledge.seedStarter' },
 
   // Planificación y Adaptación
@@ -393,6 +402,21 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'backup.create',
     readBody: true,
     buildPayload: ({ body }) => ({ reason: body?.reason ?? 'web-manual' }),
+  },
+  {
+    method: 'POST',
+    path: '/api/backups/export-archive',
+    status: 200,
+    operation_type: 'backup.exportArchive',
+    readBody: true,
+  },
+  {
+    method: 'POST',
+    path: '/api/backups/import-archive',
+    status: 201,
+    operation_type: 'backup.importArchive',
+    readBody: true,
+    maxBodyBytes: 25 * 1024 * 1024,
   },
 
   // Espacios Especializados, Revisión del Sábado y Copiloto
@@ -518,8 +542,36 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     }),
   },
 
-  // Chat persistente unificado del Copiloto
+  // Chat persistente unificado del Copiloto, Configuración IA Ollama y MCP
+  { method: 'GET', path: '/api/ai/config', status: 200, operation_type: 'ai.config.get' },
+  { method: 'PUT', path: '/api/ai/config', status: 200, operation_type: 'ai.config.update', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/ai/ollama/models',
+    status: 200,
+    operation_type: 'ai.ollama.models',
+    buildPayload: ({ url }) => ({ endpoint: url.searchParams.get('endpoint') || null }),
+  },
+  {
+    method: 'GET',
+    path: '/api/ai/ollama/loaded',
+    status: 200,
+    operation_type: 'ai.ollama.loaded',
+    buildPayload: ({ url }) => ({ endpoint: url.searchParams.get('endpoint') || null }),
+  },
+  { method: 'POST', path: '/api/ai/ollama/unload', status: 200, operation_type: 'ai.ollama.unload', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/ai/ollama/process',
+    status: 200,
+    operation_type: 'ai.ollama.processStatus',
+    buildPayload: ({ url }) => ({ endpoint: url.searchParams.get('endpoint') || null }),
+  },
+  { method: 'POST', path: '/api/ai/ollama/start', status: 200, operation_type: 'ai.ollama.start', readBody: true },
+  { method: 'POST', path: '/api/ai/ollama/stop', status: 200, operation_type: 'ai.ollama.stop' },
   { method: 'GET', path: '/api/copilot/conversations', status: 200, operation_type: 'copilot.chat.list' },
+  { method: 'POST', path: '/api/copilot/daily', status: 200, operation_type: 'copilot.chat.daily', readBody: true },
+  { method: 'POST', path: '/api/copilot/daily/close', status: 200, operation_type: 'copilot.chat.dailyClose', readBody: true },
   {
     method: 'GET',
     path: '/api/copilot/conversations/:id/messages',
@@ -529,6 +581,285 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
   },
   { method: 'POST', path: '/api/copilot/chat', status: 200, operation_type: 'copilot.chat.send', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/copilot/proposals',
+    status: 200,
+    operation_type: 'copilot.proposals.list',
+    buildPayload: ({ url }) => ({
+      conversationId: url.searchParams.get('conversationId') || null,
+      status: url.searchParams.get('status') || 'PROPOSED',
+    }),
+  },
+  {
+    method: 'POST',
+    path: '/api/copilot/proposals/:id/apply',
+    regex: /^\/api\/copilot\/proposals\/([^/]+)\/apply$/,
+    status: 200,
+    operation_type: 'copilot.proposals.apply',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/copilot/proposals/:id/reject',
+    regex: /^\/api\/copilot\/proposals\/([^/]+)\/reject$/,
+    status: 200,
+    operation_type: 'copilot.proposals.reject',
+    buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
+  },
+  { method: 'GET', path: '/api/mcp/tools', status: 200, operation_type: 'mcp.tools.list' },
+  { method: 'POST', path: '/api/mcp', status: 200, operation_type: 'mcp.rpc', readBody: true },
+
+  // Productividad, Android Sync y Voz Local
+  {
+    method: 'GET',
+    path: '/api/planning/productivity',
+    status: 200,
+    operation_type: 'planning.productivity.analyze',
+    buildPayload: ({ url }) => ({ days: url.searchParams.get('days') ? Number(url.searchParams.get('days')) : 30 }),
+  },
+  {
+    method: 'GET',
+    path: '/api/sync/bundle',
+    status: 200,
+    operation_type: 'sync.bundle.get',
+    buildPayload: ({ url, core }) => ({ referenceDate: url.searchParams.get('referenceDate') ?? core.clock.todayDate() }),
+  },
+  { method: 'POST', path: '/api/sync/push', status: 201, operation_type: 'sync.mobile.push', readBody: true },
+  { method: 'GET', path: '/api/voice/capabilities', status: 200, operation_type: 'voice.capabilities' },
+  { method: 'POST', path: '/api/voice/speak', status: 200, operation_type: 'voice.speak', readBody: true },
+
+  // Ecosistema bidireccional, Inbox, Dominios extendidos, Permisos y Cola IA
+  {
+    method: 'GET',
+    path: '/api/inbox',
+    status: 200,
+    operation_type: 'inbox.list',
+    buildPayload: ({ url }) => ({ status: url.searchParams.get('status') ?? 'PENDING' }),
+  },
+  { method: 'POST', path: '/api/inbox', status: 201, operation_type: 'inbox.capture', readBody: true },
+  {
+    method: 'POST',
+    path: '/api/inbox/:id/resolve',
+    regex: /^\/api\/inbox\/([^/]+)\/resolve$/,
+    status: 200,
+    operation_type: 'inbox.resolve',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  { method: 'GET', path: '/api/ai/permissions', status: 200, operation_type: 'ai.permissions.get' },
+  { method: 'PUT', path: '/api/ai/permissions', status: 200, operation_type: 'ai.permissions.update', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/ai/queue',
+    status: 200,
+    operation_type: 'ai.queue.list',
+    buildPayload: ({ url }) => ({ status: url.searchParams.get('status') || null }),
+  },
+  { method: 'POST', path: '/api/ai/queue', status: 201, operation_type: 'ai.queue.enqueue', readBody: true },
+  {
+    method: 'POST',
+    path: '/api/ai/queue/:id/run',
+    regex: /^\/api\/ai\/queue\/([^/]+)\/run$/,
+    status: 200,
+    operation_type: 'ai.queue.run',
+    buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/domains/records',
+    status: 200,
+    operation_type: 'domains.records.list',
+    buildPayload: ({ url }) => ({
+      domain: url.searchParams.get('domain') || null,
+      status: url.searchParams.get('status') || null,
+    }),
+  },
+  { method: 'POST', path: '/api/domains/records', status: 201, operation_type: 'domains.records.create', readBody: true },
+  {
+    method: 'PATCH',
+    path: '/api/domains/records/:id',
+    regex: /^\/api\/domains\/records\/([^/]+)$/,
+    status: 200,
+    operation_type: 'domains.records.update',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/ai/actions',
+    status: 200,
+    operation_type: 'ai.actions.list',
+    buildPayload: ({ url }) => ({
+      limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 30,
+    }),
+  },
+  {
+    method: 'POST',
+    path: '/api/ai/actions/:id/undo',
+    regex: /^\/api\/ai\/actions\/([^/]+)\/undo$/,
+    status: 200,
+    operation_type: 'ai.actions.undo',
+    buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/ecosystem/feed',
+    status: 200,
+    operation_type: 'ecosystem.feed',
+    buildPayload: ({ url, core }) => ({
+      appId: url.searchParams.get('appId') || 'all',
+      referenceDate: url.searchParams.get('referenceDate') ?? core.clock.todayDate(),
+    }),
+  },
+  { method: 'POST', path: '/api/ecosystem/push', status: 201, operation_type: 'ecosystem.push', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/search',
+    status: 200,
+    operation_type: 'system.search',
+    buildPayload: ({ url }) => ({
+      q: url.searchParams.get('q') || '',
+      limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 30,
+    }),
+  },
+  { method: 'GET', path: '/api/ai/router', status: 200, operation_type: 'ai.router.get' },
+  { method: 'PUT', path: '/api/ai/router', status: 200, operation_type: 'ai.router.update', readBody: true },
+  { method: 'GET', path: '/api/ai/morning-review', status: 200, operation_type: 'ai.morningReview.list' },
+  {
+    method: 'POST',
+    path: '/api/ai/morning-review/:id/resolve',
+    regex: /^\/api\/ai\/morning-review\/([^/]+)\/resolve$/,
+    status: 200,
+    operation_type: 'ai.morningReview.resolve',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/vault/receipts',
+    status: 200,
+    operation_type: 'vault.receipts.list',
+    buildPayload: ({ url }) => ({ limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 50 }),
+  },
+  {
+    method: 'POST',
+    path: '/api/vault/receipts',
+    status: 201,
+    operation_type: 'vault.receipts.save',
+    readBody: true,
+    maxBodyBytes: 15 * 1024 * 1024,
+  },
+  {
+    method: 'POST',
+    path: '/api/vault/receipts/:id/record-expense',
+    regex: /^\/api\/vault\/receipts\/([^/]+)\/record-expense$/,
+    status: 200,
+    operation_type: 'vault.receipts.recordExpense',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  { method: 'GET', path: '/api/system/purge-preview', status: 200, operation_type: 'system.purgePreview' },
+  {
+    method: 'POST',
+    path: '/api/system/purge-test-data',
+    status: 200,
+    operation_type: 'system.purgeTestData',
+    readBody: true,
+    buildPayload: ({ body }) => ({
+      ...body,
+      authorization:
+        body?.authorization ??
+        (body?.confirm === true
+          ? { approved: true, authorized_by: 'local-user', scope: 'system.purgeTestData' }
+          : null),
+    }),
+  },
+  {
+    method: 'GET',
+    path: '/api/system/production-mode',
+    status: 200,
+    operation_type: 'system.productionMode.get',
+  },
+  {
+    method: 'POST',
+    path: '/api/system/production-mode',
+    status: 200,
+    operation_type: 'system.productionMode.set',
+    readBody: true,
+  },
+  {
+    method: 'GET',
+    path: '/api/spaces/v2/catalog',
+    status: 200,
+    operation_type: 'spacesV2.catalog',
+    buildPayload: ({ url }) => ({
+      area: url.searchParams.get('area') || null,
+    }),
+  },
+  {
+    method: 'GET',
+    path: '/api/spaces/v2/items',
+    status: 200,
+    operation_type: 'spacesV2.items.query',
+    buildPayload: ({ url }) => ({
+      area: url.searchParams.get('area') || null,
+      kind: url.searchParams.get('kind') || null,
+      status: url.searchParams.get('status') || null,
+      search: url.searchParams.get('search') || null,
+      includeDeleted: url.searchParams.get('includeDeleted') === 'true',
+      limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 100,
+    }),
+  },
+  {
+    method: 'GET',
+    path: '/api/spaces/v2/items/:id',
+    regex: /^\/api\/spaces\/v2\/items\/([^/]+)$/,
+    status: 200,
+    operation_type: 'spacesV2.items.get',
+    buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/spaces/v2/items',
+    status: 201,
+    operation_type: 'spacesV2.items.save',
+    readBody: true,
+  },
+  {
+    method: 'PATCH',
+    path: '/api/spaces/v2/items/:id',
+    regex: /^\/api\/spaces\/v2\/items\/([^/]+)$/,
+    status: 200,
+    operation_type: 'spacesV2.items.update',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
+  {
+    method: 'POST',
+    path: '/api/spaces/v2/events',
+    status: 201,
+    operation_type: 'spacesV2.events.log',
+    readBody: true,
+  },
+  {
+    method: 'POST',
+    path: '/api/spaces/v2/links',
+    status: 201,
+    operation_type: 'spacesV2.links.create',
+    readBody: true,
+  },
+  {
+    method: 'GET',
+    path: '/api/spaces/v2/summary',
+    status: 200,
+    operation_type: 'spacesV2.summary',
+    buildPayload: ({ url }) => ({
+      area: url.searchParams.get('area') || null,
+      horizonDays: url.searchParams.get('horizonDays') ? Number(url.searchParams.get('horizonDays')) : 30,
+    }),
+  },
 ]);
 
 export function getHttpRouteDefinitions() {
@@ -634,12 +965,12 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-async function readJsonBody(req) {
+async function readJsonBody(req, { maxBytes = 1048576 } = {}) {
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 1048576) {
-      const e = new Error('Cuerpo mayor a 1 MB.');
+    if (raw.length > maxBytes) {
+      const e = new Error(`Cuerpo mayor a ${Math.round(maxBytes / 1048576)} MB.`);
       e.statusCode = 413;
       throw e;
     }
@@ -763,6 +1094,7 @@ export function createCoreHttpServer(core) {
       if (m === 'GET' && p === '/health') {
         const stResp = await executeHttpOperation('GET', { operation_type: 'system.status' });
         const st = stResp.result;
+        const aiCfg = core.ollamaRuntimeService.getConfig();
         return sendJson(res, 200, {
           status: 'ok',
           application: st.application,
@@ -771,9 +1103,10 @@ export function createCoreHttpServer(core) {
           schema_version: st.storage.schema_version,
           timezone: core.config.timezone,
           local_only: true,
-          ai_integrated: false,
-          ollama_configured: Boolean(core.config?.ollamaEndpoint),
-          ollama_model: core.config?.ollamaEndpoint ? core.config.ollamaModel : null,
+          ai_integrated: Boolean(aiCfg.endpoint),
+          ollama_configured: Boolean(aiCfg.endpoint),
+          ollama_endpoint: aiCfg.endpoint ?? null,
+          ollama_model: aiCfg.endpoint ? aiCfg.model : null,
           timestamp: core.clock.nowIso(),
         });
       }
@@ -804,7 +1137,9 @@ export function createCoreHttpServer(core) {
           continue;
         }
 
-        const body = route.readBody ? await readJsonBody(req) : undefined;
+        const body = route.readBody
+          ? await readJsonBody(req, { maxBytes: route.maxBodyBytes ?? 1048576 })
+          : undefined;
         const payload = route.buildPayload ? route.buildPayload({ req, url, match, body, core }) : (body ?? {});
         return dispatchRest(req, res, route.status, route.operation_type, payload);
       }

@@ -1,24 +1,25 @@
 :root {
   color-scheme: dark;
-  --bg: #0b0d14;
-  --surface: #131622;
-  --surface-elevated: #1a1e2e;
-  --surface-subtle: #10131e;
-  --border: #282e45;
-  --border-strong: #384162;
-  --text: #eceef6;
-  --text-secondary: #9ca3be;
-  --text-muted: #767f9e;
-  --accent: #7c5cff;
-  --accent-soft: #9b82ff;
-  --accent-hover: #6847eb;
-  --accent-tint: rgba(124, 92, 255, 0.14);
-  --emerald: #22c55e;
-  --emerald-tint: rgba(34, 197, 94, 0.14);
-  --amber: #f59e0b;
-  --amber-tint: rgba(245, 158, 11, 0.14);
-  --coral: #ef4444;
-  --coral-tint: rgba(239, 68, 68, 0.14);
+  --bg: #080611;
+  --surface: #110c21;
+  --surface-elevated: #18112e;
+  --surface-subtle: #0d091a;
+  --border: #2c214a;
+  --border-strong: #43326e;
+  --text: #f3efff;
+  --text-secondary: #b7aad9;
+  --text-muted: #8b7cb3;
+  --accent: #9560ff;
+  --accent-soft: #c5a3ff;
+  --accent-hover: #7e46f0;
+  --accent-tint: rgba(149, 96, 255, 0.16);
+  --emerald: #34d399;
+  --emerald-tint: rgba(52, 211, 153, 0.14);
+  --amber: #fbbf24;
+  --amber-tint: rgba(251, 191, 36, 0.14);
+  --coral: #fb7185;
+  --coral-tint: rgba(251, 113, 133, 0.15);
+  --moon-glow: radial-gradient(circle at 82% 8%, rgba(183, 138, 255, 0.14), transparent 42%);
   --font-sans: system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -30,7 +31,8 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--moon-glow);
   color: var(--text);
   font-family: var(--font-sans);
   min-height: 100vh;
@@ -268,6 +270,63 @@ button {
   border: 1px solid var(--border);
   padding: 7px 11px;
   border-radius: 999px;
+}
+
+.ollama-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.ollama-control.running {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--text);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+  flex-shrink: 0;
+}
+
+.toggle-switch[aria-checked="true"] {
+  background: rgba(16, 185, 129, 0.35);
+  border-color: var(--emerald);
+}
+
+.toggle-switch:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coral);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.toggle-switch[aria-checked="true"] .toggle-knob {
+  transform: translateX(16px);
+  background: var(--emerald);
 }
 
 .icon-btn {
@@ -554,6 +613,7 @@ label.field {
 }
 
 input[type="text"],
+input[type="url"],
 input[type="number"],
 input[type="date"],
 select,
@@ -573,6 +633,39 @@ input:focus, select:focus, textarea:focus {
 
 .reason-required {
   border-color: var(--amber) !important;
+}
+
+.required-asterisk {
+  color: var(--coral);
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+.missing-field-card {
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.08);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.missing-field-highlight {
+  border-color: var(--coral) !important;
+  box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.14);
+}
+
+.proactive-ai-banner {
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .checkbox-inline {

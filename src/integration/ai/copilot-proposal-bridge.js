@@ -4,6 +4,7 @@ export const ALLOWED_PROPOSAL_TYPES = Object.freeze([
   'update_weight',
   'add_commitment',
   'propose_goal_adjustment',
+  'add_knowledge_entry',
 ]);
 
 export const FORBIDDEN_SENSITIVE_ACTIONS = Object.freeze([
@@ -61,8 +62,61 @@ export function validateAiProposal(rawProposal) {
       return { valid: false, reason: 'INVALID_PAYMENT_PAYLOAD', proposal: null };
     }
   } else if (type === 'log_execution') {
-    if (typeof payload.blockId !== 'string' || !payload.blockId.trim() || typeof payload.status !== 'string') {
+    if (typeof payload.blockId !== 'string' || !payload.blockId.trim() || typeof payload.status !== 'string' || !payload.status.trim()) {
       return { valid: false, reason: 'INVALID_EXECUTION_PAYLOAD', proposal: null };
+    }
+  } else if (type === 'add_commitment') {
+    const allowedFreq = new Set(['weekly', 'biweekly', 'monthly', 'annual']);
+    const freq = payload.frequency ?? 'monthly';
+    if (
+      typeof payload.name !== 'string' ||
+      !payload.name.trim() ||
+      typeof payload.amount !== 'number' ||
+      !Number.isFinite(payload.amount) ||
+      payload.amount <= 0 ||
+      !allowedFreq.has(freq)
+    ) {
+      return { valid: false, reason: 'INVALID_COMMITMENT_PAYLOAD', proposal: null };
+    }
+    const dueDay = payload.dueDayOfMonth ?? payload.dueDay;
+    if (dueDay !== undefined && dueDay !== null && (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31)) {
+      return { valid: false, reason: 'INVALID_COMMITMENT_DUE_DAY', proposal: null };
+    }
+  } else if (type === 'propose_goal_adjustment') {
+    const hasGoalRef =
+      (typeof payload.goalId === 'string' && payload.goalId.trim()) ||
+      (typeof payload.goalTitle === 'string' && payload.goalTitle.trim());
+    const adjustmentKeys = [
+      'periodicContribution',
+      'monthlySavingsTarget',
+      'weeklyHoursRequired',
+      'weeklyHours',
+      'targetDate',
+      'priority_id',
+      'priority',
+      'description',
+      'notes',
+    ];
+    const hasAdjustment = adjustmentKeys.some((k) => payload[k] !== undefined && payload[k] !== null && payload[k] !== '');
+    if (!hasGoalRef || !hasAdjustment) {
+      return { valid: false, reason: 'INVALID_GOAL_ADJUSTMENT_PAYLOAD', proposal: null };
+    }
+  } else if (type === 'add_knowledge_entry') {
+    const validKinds = new Set(['catalog_large', 'guide_short']);
+    const kind = payload.libraryKind ?? 'guide_short';
+    if (
+      typeof payload.libraryName !== 'string' ||
+      !payload.libraryName.trim() ||
+      typeof payload.title !== 'string' ||
+      !payload.title.trim() ||
+      !validKinds.has(kind)
+    ) {
+      return { valid: false, reason: 'INVALID_KNOWLEDGE_ENTRY_PAYLOAD', proposal: null };
+    }
+    const hasContent = typeof payload.content === 'string' && payload.content.trim().length > 0;
+    const hasStructured = payload.structuredData && typeof payload.structuredData === 'object' && !Array.isArray(payload.structuredData);
+    if (!hasContent && !hasStructured) {
+      return { valid: false, reason: 'MISSING_KNOWLEDGE_ENTRY_CONTENT', proposal: null };
     }
   }
 
@@ -81,7 +135,7 @@ export function validateAiProposal(rawProposal) {
   };
 }
 
-function deterministicFallbackExtract(text) {
+export function deterministicFallbackExtract(text) {
   const proposals = [];
   const normalized = String(text || '').trim();
 
@@ -106,6 +160,22 @@ function deterministicFallbackExtract(text) {
     const validated = validateAiProposal({
       type: 'record_payment',
       payload: { commitmentName, amount },
+      confidence: 1,
+      rationale: 'Extracción determinista local sin LLM.',
+    });
+    if (validated.valid) proposals.push(validated.proposal);
+  }
+
+  // Extracción determinista básica de nuevo compromiso/suscripción (ej. "agregar suscripción Spotify 199")
+  const commitmentMatch = normalized.match(
+    /(?:agregar|nueva|nuevo)\s+(?:suscripci[oó]n|pago\s+recurrente|compromiso)\s+([a-zA-ZÀ-ÿ0-9_\- ]{2,35}?)\s+\$?(\d+(?:[.,]\d{1,2})?)/i
+  );
+  if (commitmentMatch) {
+    const name = commitmentMatch[1].trim();
+    const amount = Number(commitmentMatch[2].replace(',', '.'));
+    const validated = validateAiProposal({
+      type: 'add_commitment',
+      payload: { name, amount, frequency: 'monthly' },
       confidence: 1,
       rationale: 'Extracción determinista local sin LLM.',
     });
@@ -228,7 +298,7 @@ export function formatDeterministicSaturdayBriefing(briefing) {
   return lines.join('\n');
 }
 
-export function createCopilotProposalBridge({ transport = null } = {}) {
+export function createCopilotProposalBridge({ transport = null, getTransport = null } = {}) {
   async function draftProposalsFromText({ text, context = {} }) {
     if (!text || typeof text !== 'string' || !text.trim()) {
       return {
@@ -239,7 +309,9 @@ export function createCopilotProposalBridge({ transport = null } = {}) {
       };
     }
 
-    if (typeof transport !== 'function') {
+    const activeTransport = typeof getTransport === 'function' ? getTransport() : transport;
+
+    if (typeof activeTransport !== 'function') {
       return {
         mode: 'deterministic_fallback',
         acceptedProposals: deterministicFallbackExtract(text),
@@ -250,13 +322,13 @@ export function createCopilotProposalBridge({ transport = null } = {}) {
 
     try {
       const prompt = JSON.stringify({
-        instruction: 'Extrae propuestas estructuradas JSON { proposals: [...] } sin ejecutar cambios.',
+        instruction: 'Eres el traductor de Nexus Lunar. Extrae propuestas estructuradas JSON { proposals: [...] } sin ejecutar cambios.',
         allowedTypes: ALLOWED_PROPOSAL_TYPES,
         context,
         userText: text,
       });
 
-      const rawOutput = await transport({ prompt, text, context });
+      const rawOutput = await activeTransport({ prompt, text, context });
       const rawList = Array.isArray(rawOutput?.proposals)
         ? rawOutput.proposals
         : (Array.isArray(rawOutput) ? rawOutput : []);

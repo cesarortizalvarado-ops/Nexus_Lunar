@@ -60,10 +60,17 @@ export function renderHabitsMoodHeatmap(dailyMatrix = [], { selectedDate = null 
 
   const legendY = height - 8;
   return `
+    <div class="heatmap-legend" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;color:var(--text-secondary);margin-bottom:8px;">
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#252b42;border:1px solid #2e3654;display:inline-block;"></span> Sin confirmar</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#4b3d8f;display:inline-block;"></span> Parcial</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#5b3fd6;display:inline-block;"></span> Cumplidos</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;"></span> Fallo</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;"></span> Punto inferior = Ánimo</span>
+    </div>
     <svg class="svg-heatmap" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mapa de calor de hábitos y estado de ánimo">
       <title>Heatmap diario de hábitos y estado de ánimo</title>
       ${cellsSvg}
-      <text x="${pad}" y="${legendY}" font-size="10" fill="#9ca3be">Fondo: cumplimiento hábitos · Gris: UNKNOWN · Punto sup.: fallo · Punto inf.: ánimo (1–5)</text>
+      <text x="${pad}" y="${legendY}" font-size="10" fill="#9ca3be">Color: cumplimiento · Gris: Sin confirmar · Punto sup.: fallo · Punto inf.: ánimo (1–5)</text>
     </svg>
   `;
 }

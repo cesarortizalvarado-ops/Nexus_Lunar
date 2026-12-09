@@ -307,14 +307,25 @@ export function createAIOperationService({ aiRepository, transactionService = nu
   };
 }
 
-export function createAIInteractionService({ providerRegistry, conversationService, contextService }) {
+export function createAIInteractionService({
+  providerRegistry,
+  conversationService,
+  contextService,
+  ollamaRuntimeService = null,
+}) {
   return {
     getAvailabilityStatus() {
       const active = providerRegistry.listProviders().filter(p => p.status === 'ACTIVE');
+      const ollamaCfg = ollamaRuntimeService?.getConfig?.() ?? { configured: false, endpoint: null, model: null };
+      const isConnected = Boolean(ollamaCfg.endpoint);
       return {
-        status: 'PREPARED_FOR_FUTURE_INTEGRATION',
-        real_model_integrated: false,
-        active_providers: active.length,
+        status: isConnected ? 'LOCAL_OLLAMA_READY' : 'PREPARED_FOR_FUTURE_INTEGRATION',
+        real_model_integrated: isConnected,
+        ollama_configured: isConnected,
+        ollama_endpoint: ollamaCfg.endpoint ?? null,
+        ollama_model: isConnected ? (ollamaCfg.model ?? null) : null,
+        mode: isConnected ? 'ollama_local_translator' : 'deterministic_only',
+        active_providers: active.length + (isConnected ? 1 : 0),
         core_affected: false, // INV-018
       };
     },
@@ -326,16 +337,26 @@ export function createAIInteractionService({ providerRegistry, conversationServi
       conversationService.appendMessage(conv.id, { role: 'USER', content: user_message });
       const ctx = contextService.prepareContext({ conversation_id: conv.id, query: user_message });
 
-      // En esta etapa no existe proveedor real de LLM conectado (NL-MASTER-01 §13.4, NL-MASTER-06 §9.5)
-      throw new NexusError(
-        ERROR_CODES.SERVICE_UNAVAILABLE,
-        'AIInteractionService está preparado contractualmente, pero no hay ningún proveedor/modelo de IA conectado en esta construcción local.',
-        {
-          entity: 'AIInteractionService',
-          details: { conversation_id: conv.id, context_id: ctx.id, real_model_integrated: false },
-          remediation: 'Opera directamente mediante los servicios del núcleo o conecta un proveedor local autorizado en una fase futura.',
-        }
-      );
+      const ollamaCfg = ollamaRuntimeService?.getConfig?.() ?? { configured: false, endpoint: null };
+      if (!ollamaCfg.endpoint) {
+        throw new NexusError(
+          ERROR_CODES.SERVICE_UNAVAILABLE,
+          'AIInteractionService está preparado contractualmente, pero no hay ningún proveedor/modelo de IA conectado en esta construcción local.',
+          {
+            entity: 'AIInteractionService',
+            details: { conversation_id: conv.id, context_id: ctx.id, real_model_integrated: false },
+            remediation: 'Activa Ollama local desde Configuración del Sistema o continúa usando el núcleo determinista.',
+          }
+        );
+      }
+
+      return {
+        conversation_id: conv.id,
+        context_id: ctx.id,
+        real_model_integrated: true,
+        model: ollamaCfg.model,
+        remediation: 'Usa copilot.chat.send para conversar con contexto completo y propuestas seguras.',
+      };
     },
   };
 }

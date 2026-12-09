@@ -21,41 +21,79 @@
             <small>LOCAL-FIRST CORE</small>
           </span>
         </a>
-        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-expanded="true" aria-controls="main-nav" title="Colapsar barra lateral">☰</button>
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-expanded="true" aria-controls="primary-nav spaces-nav system-nav" title="Colapsar barra lateral">☰</button>
       </div>
 
-      <div class="nav-section-label">ESPACIOS</div>
-      <nav class="nav-tabs" id="main-nav" role="tablist" aria-label="Espacios de Nexus Lunar">
+      <div class="nav-section-label">PRINCIPAL</div>
+      <nav class="nav-tabs" id="primary-nav" role="tablist" aria-label="Navegación principal">
         <button type="button" class="nav-tab active" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-content" data-view="dashboard" tabindex="0">
-          <span class="nav-icon" aria-hidden="true">◫</span>
-          <span class="nav-label">Panel Visual</span>
+          <span class="nav-icon" aria-hidden="true">◐</span>
+          <span class="nav-label">Inicio</span>
           <kbd class="nav-kbd">Alt+1</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-areas" aria-selected="false" aria-controls="view-content" data-view="areas" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">⊞</span>
-          <span class="nav-label">Áreas Manuales</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-growth" aria-selected="false" aria-controls="view-content" data-view="growth" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🎯</span>
+          <span class="nav-label">Metas y Hábitos</span>
           <kbd class="nav-kbd">Alt+2</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-spaces" aria-selected="false" aria-controls="view-content" data-view="spaces" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">❖</span>
-          <span class="nav-label">Perfil y Mini-Apps</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-plan" aria-selected="false" aria-controls="view-content" data-view="plan" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Agenda Semanal</span>
+          <span class="nav-badge hidden" id="plan-sat-badge">SÁB</span>
           <kbd class="nav-kbd">Alt+3</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-libraries" aria-selected="false" aria-controls="view-content" data-view="libraries" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">☷</span>
-          <span class="nav-label">Bibliotecas</span>
+      </nav>
+
+      <div class="nav-section-label">ESPACIOS DE VIDA</div>
+      <nav class="nav-tabs" id="spaces-nav" role="tablist" aria-label="Espacios de vida de Nexus Lunar">
+        <button type="button" class="nav-tab" role="tab" id="tab-finance" aria-selected="false" aria-controls="view-content" data-view="finance" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">💳</span>
+          <span class="nav-label">Finanzas</span>
           <kbd class="nav-kbd">Alt+4</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-plan" aria-selected="false" aria-controls="view-content" data-view="plan" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">◈</span>
-          <span class="nav-label">Plan Semanal</span>
-          <span class="nav-badge hidden" id="plan-sat-badge">SÁB</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-health" aria-selected="false" aria-controls="view-content" data-view="health" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🫀</span>
+          <span class="nav-label">Salud Física</span>
           <kbd class="nav-kbd">Alt+5</kbd>
         </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-nutrition" aria-selected="false" aria-controls="view-content" data-view="nutrition" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Nutrición</span>
+          <kbd class="nav-kbd">Alt+6</kbd>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-mental" aria-selected="false" aria-controls="view-content" data-view="mental" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🌙</span>
+          <span class="nav-label">Salud Mental</span>
+          <kbd class="nav-kbd">Alt+7</kbd>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-learning" aria-selected="false" aria-controls="view-content" data-view="learning" data-optional-space="true" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span class="nav-label">Aprendizaje</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-creative" aria-selected="false" aria-controls="view-content" data-view="creative" data-optional-space="true" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🎵</span>
+          <span class="nav-label">Creativo</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-home_logistics" aria-selected="false" aria-controls="view-content" data-view="home_logistics" data-optional-space="true" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Hogar y Docs</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-career" aria-selected="false" aria-controls="view-content" data-view="career" data-optional-space="true" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">💼</span>
+          <span class="nav-label">Trabajo</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-social" aria-selected="false" aria-controls="view-content" data-view="social" data-optional-space="true" tabindex="-1">
+          <span class="nav-icon" aria-hidden="true">🤝</span>
+          <span class="nav-label">Vida y Ocio</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label">SISTEMA</div>
+      <nav class="nav-tabs" id="system-nav" role="tablist" aria-label="Sistema y ajustes">
         <button type="button" class="nav-tab" role="tab" id="tab-system" aria-selected="false" aria-controls="view-content" data-view="system" tabindex="-1">
           <span class="nav-icon" aria-hidden="true">⚙</span>
-          <span class="nav-label">Sistema</span>
-          <kbd class="nav-kbd">Alt+6</kbd>
+          <span class="nav-label">Ajustes</span>
+          <kbd class="nav-kbd">Alt+8</kbd>
         </button>
       </nav>
 
@@ -75,15 +113,28 @@
           <h1 id="page-title">Panel Visual</h1>
         </div>
         <div class="topbar-actions">
+          <form id="global-search-form" class="global-search-form">
+            <input type="search" id="global-search-input" placeholder="Buscar en todo Nexus (/)" aria-label="Búsqueda global" autocomplete="off">
+          </form>
           <div class="health-chip" id="health-chip">
             <span class="status-dot"></span>
-            <span id="health-chip-text">v20 · LOCAL</span>
+            <span id="health-chip-text">Local</span>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="quick-backup-btn" title="Crear respaldo local inmediato">Respaldar ahora</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="toggle-copilot-btn" aria-expanded="true" aria-controls="copilot-panel" title="Mostrar u ocultar Chat Copiloto (Alt+C)">Chat (Alt+C)</button>
+          <div class="ollama-control" id="ollama-control" title="Estado del servidor local Ollama">
+            <span class="status-dot err" id="ollama-status-dot" aria-hidden="true"></span>
+            <span id="ollama-status-label">Ollama apagado</span>
+            <button type="button" class="toggle-switch" id="ollama-power-toggle" role="switch" aria-checked="false" aria-label="Encender o apagar Ollama local" title="Encender o apagar Ollama local">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="quick-backup-btn" title="Crear respaldo local inmediato">Respaldar</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-copilot-btn" aria-expanded="true" aria-controls="copilot-panel" title="Mostrar u ocultar Asistente (Alt+C)">Asistente</button>
+          <button type="button" class="icon-btn" id="open-shortcuts-btn" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
           <button type="button" class="icon-btn" id="refresh-btn" title="Actualizar vista actual" aria-label="Actualizar vista">↻</button>
         </div>
       </header>
+
+      <div id="global-search-drawer" class="hidden search-results-drawer" aria-live="polite"></div>
 
       <section id="view-content" class="view-container" role="tabpanel" aria-labelledby="tab-dashboard"></section>
 
@@ -101,21 +152,24 @@
         <div class="copilot-title-row">
           <h2>
             <span aria-hidden="true">✦</span>
-            <span>Copiloto Persistente</span>
+            <span>Asistente Local</span>
           </h2>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="badge badge-ok" id="chat-mode-badge">Determinista Local</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="chat-tts-toggle" aria-pressed="false" title="Activar lectura en voz alta local">🔊 TTS</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="chat-tts-toggle" aria-pressed="false" title="Activar lectura en voz alta local">🔊 Voz</button>
             <button type="button" class="icon-btn copilot-mobile-close" id="close-copilot-btn" title="Cerrar panel de chat" aria-label="Cerrar panel de chat">✕</button>
           </div>
         </div>
         <div class="copilot-conv-row">
           <select id="chat-conversation-select" aria-label="Conversaciones guardadas">
-            <option value="">Nueva conversación</option>
+            <option value="">Hilo diario</option>
           </select>
-          <button type="button" class="btn btn-secondary btn-sm" id="chat-new-conv-btn">+ Nueva</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chat-close-day-btn" title="Guardar resumen del día en Memoria">🌙 Cerrar día</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chat-new-conv-btn" title="Iniciar nueva conversación aparte">+ Nueva conv.</button>
         </div>
       </div>
+
+      <div class="chat-slot" id="chat-proactive-slot"></div>
 
       <div class="chat-messages" id="chat-messages" aria-live="polite">
         <div class="chat-empty">Cargando historial del copiloto...</div>
@@ -127,12 +181,37 @@
 
       <form class="chat-form" id="chat-form">
         <textarea id="chat-input" name="message" required placeholder="Ej: Peso 78.5 kg, pagué Netflix 220 o ayúdame con la revisión del sábado..."></textarea>
+        <div class="chat-hint-row">
+          <span id="chat-enter-hint">Enter envía · Shift+Enter nueva línea</span>
+        </div>
         <div class="chat-form-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="chat-voice-btn" title="Dictado o grabación local de voz">🎙 Voz</button>
           <button type="submit" class="btn btn-primary btn-sm" id="chat-send-btn">Enviar</button>
         </div>
       </form>
     </aside>
+  </div>
+
+  <div id="shortcuts-modal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-label="Atajos de teclado">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Atajos de teclado</h3>
+        <button type="button" class="icon-btn" id="close-shortcuts-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="list-stack">
+        <div class="list-row"><span>Inicio</span><kbd class="nav-kbd">Alt+1</kbd></div>
+        <div class="list-row"><span>Metas y Hábitos</span><kbd class="nav-kbd">Alt+2</kbd></div>
+        <div class="list-row"><span>Agenda Semanal</span><kbd class="nav-kbd">Alt+3</kbd></div>
+        <div class="list-row"><span>Finanzas</span><kbd class="nav-kbd">Alt+4</kbd></div>
+        <div class="list-row"><span>Salud Física</span><kbd class="nav-kbd">Alt+5</kbd></div>
+        <div class="list-row"><span>Nutrición</span><kbd class="nav-kbd">Alt+6</kbd></div>
+        <div class="list-row"><span>Salud Mental</span><kbd class="nav-kbd">Alt+7</kbd></div>
+        <div class="list-row"><span>Ajustes</span><kbd class="nav-kbd">Alt+8</kbd></div>
+        <div class="list-row"><span>Mostrar u ocultar Asistente</span><kbd class="nav-kbd">Alt+C</kbd></div>
+        <div class="list-row"><span>Buscar en todo Nexus</span><kbd class="nav-kbd">/</kbd></div>
+        <div class="list-row"><span>Abrir esta ayuda</span><kbd class="nav-kbd">? / F1</kbd></div>
+      </div>
+    </div>
   </div>
 
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>

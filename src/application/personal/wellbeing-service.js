@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { detectCrisisSignal } from '../../shared/crisis-guard.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import {
   validateImportantDateInput,
@@ -37,7 +38,8 @@ export function createWellbeingService({ wellbeingRepository, auditService = nul
         new_state: saved,
       });
 
-      return saved;
+      const crisisAlert = detectCrisisSignal(`${normalized.notes || ''} ${(normalized.triggers || []).join(' ')}`);
+      return crisisAlert ? { ...saved, crisisAlert } : saved;
     },
 
     listMoodEntries({ from = null, to = null } = {}) {

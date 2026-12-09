@@ -10,9 +10,13 @@ const SUBTABS = [
 
 const PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'PAUSED', 'BLOCKED', 'COMPLETED', 'CANCELLED'];
 const TASK_STATUSES = ['PENDING', 'PREPARATION', 'IN_PROGRESS', 'WAITING', 'BLOCKED', 'COMPLETED', 'CANCELLED'];
-const GOAL_HORIZONS = ['SHORT', 'MEDIUM', 'LONG'];
+const GOAL_HORIZONS = [
+  ['SHORT', 'Corto plazo'],
+  ['MEDIUM', 'Mediano plazo'],
+  ['LONG', 'Largo plazo'],
+];
 
-async function loadAreasData() {
+export async function loadAreasData() {
   const txFilter = state.financeTypeFilter ? `?type=${encodeURIComponent(state.financeTypeFilter)}` : '';
   const [summary, accounts, transactions, goals, projects, tasks, habits, routines, products, stock] = await Promise.all([
     apiFetch('/api/finance/summary'),
@@ -84,9 +88,9 @@ function renderGoalResourceFields(ri = null) {
         <label class="field"><span>Aporte periódico ($)</span><input type="number" name="fin_periodicContribution" min="0" step="10" value="${escapeHtml(fin.periodicContribution ?? '')}"></label>
         <label class="field"><span>Frecuencia</span>
           <select name="fin_frequency">
-            <option value="weekly" ${fin.frequency === 'weekly' ? 'selected' : ''}>weekly</option>
-            <option value="biweekly" ${!fin.frequency || fin.frequency === 'biweekly' ? 'selected' : ''}>biweekly</option>
-            <option value="monthly" ${fin.frequency === 'monthly' ? 'selected' : ''}>monthly</option>
+            <option value="weekly" ${fin.frequency === 'weekly' ? 'selected' : ''}>Semanal</option>
+            <option value="biweekly" ${!fin.frequency || fin.frequency === 'biweekly' ? 'selected' : ''}>Quincenal</option>
+            <option value="monthly" ${fin.frequency === 'monthly' ? 'selected' : ''}>Mensual</option>
           </select>
         </label>
         <label class="field"><span>Fecha objetivo fin.</span><input type="date" name="fin_targetDate" value="${escapeHtml(fin.targetDate ?? '')}"></label>
@@ -101,7 +105,7 @@ function renderGoalResourceFields(ri = null) {
   `;
 }
 
-function renderFinanceTab() {
+export function renderFinanceTab() {
   const currencies = Object.values(state.financeSummary?.currencies || {});
   const accountOpts = state.financeAccounts
     .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} (${escapeHtml(a.currency)})</option>`)
@@ -131,9 +135,9 @@ function renderFinanceTab() {
           <label class="field"><span>Nombre</span><input type="text" name="name" required placeholder="Ej. Débito BBVA"></label>
           <label class="field"><span>Tipo</span>
             <select name="account_type">
-              <option value="BANK">BANK</option>
-              <option value="CASH">CASH</option>
-              <option value="WALLET">WALLET</option>
+              <option value="BANK">Cuenta bancaria / Débito</option>
+              <option value="CASH">Efectivo</option>
+              <option value="WALLET">Billetera digital</option>
             </select>
           </label>
           <label class="field"><span>Moneda</span><input type="text" name="currency" value="MXN" required></label>
@@ -146,7 +150,7 @@ function renderFinanceTab() {
         <form id="area-income-form" class="list-stack">
           <label class="field"><span>Cuenta</span><select name="account_id" required>${accountOpts || '<option value="">Crea una cuenta primero</option>'}</select></label>
           <label class="field"><span>Monto</span><input type="number" name="amount" min="0.01" step="0.01" required></label>
-          <label class="field"><span>Categoría</span><input type="text" name="category" value="salary" required></label>
+          <label class="field"><span>Categoría</span><input type="text" name="category" value="salario" required></label>
           <label class="field"><span>Descripción</span><input type="text" name="description" required placeholder="Nómina / Cobro"></label>
           <button type="submit" class="btn btn-primary btn-sm" ${!accountOpts ? 'disabled' : ''}>Registrar Ingreso</button>
         </form>
@@ -183,7 +187,7 @@ function renderFinanceTab() {
                 (tx) => `
               <tr>
                 <td class="mono">${escapeHtml(String(tx.occurred_at || '').slice(0, 10))}</td>
-                <td><span class="badge ${tx.transaction_type === 'INCOME' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(tx.transaction_type)}</span></td>
+                <td><span class="badge ${tx.transaction_type === 'INCOME' ? 'badge-ok' : 'badge-warn'}">${tx.transaction_type === 'INCOME' ? 'Ingreso' : 'Gasto'}</span></td>
                 <td>${escapeHtml(tx.category)}</td>
                 <td>${escapeHtml(tx.description)}</td>
                 <td class="mono">$${escapeHtml(tx.amount)} ${escapeHtml(tx.currency)}</td>
@@ -198,7 +202,7 @@ function renderFinanceTab() {
   `;
 }
 
-function renderProjectsTab() {
+export function renderProjectsTab() {
   const activeProjects = state.projects.filter((p) => p.status !== 'ARCHIVED');
 
   return `
@@ -208,8 +212,8 @@ function renderProjectsTab() {
         <form id="area-goal-form" class="list-stack" style="margin-bottom:12px;">
           <div style="display:flex;gap:8px;">
             <input type="text" name="name" required placeholder="Nueva meta...">
-            <select name="horizon" style="max-width:110px;">
-              ${GOAL_HORIZONS.map((h) => `<option value="${h}">${h}</option>`).join('')}
+            <select name="horizon" style="max-width:130px;">
+              ${GOAL_HORIZONS.map(([h, lbl]) => `<option value="${h}">${escapeHtml(lbl)}</option>`).join('')}
             </select>
           </div>
           ${renderGoalResourceFields(null)}
@@ -234,7 +238,7 @@ function renderProjectsTab() {
                   <div class="field-row">
                     <label class="field"><span>Nombre</span><input type="text" name="name" required value="${escapeHtml(g.name)}"></label>
                     <label class="field"><span>Horizonte</span>
-                      <select name="horizon">${GOAL_HORIZONS.map((h) => `<option value="${h}" ${g.horizon === h ? 'selected' : ''}>${h}</option>`).join('')}</select>
+                      <select name="horizon">${GOAL_HORIZONS.map(([h, lbl]) => `<option value="${h}" ${g.horizon === h ? 'selected' : ''}>${escapeHtml(lbl)}</option>`).join('')}</select>
                     </label>
                     <label class="field"><span>Fecha objetivo</span><input type="date" name="target_date" value="${escapeHtml(g.target_date || '')}"></label>
                   </div>
@@ -360,7 +364,7 @@ function renderProjectsTab() {
   `;
 }
 
-function renderHabitsTab() {
+export function renderHabitsTab() {
   return `
     <div class="grid-2">
       <article class="card">
@@ -436,7 +440,7 @@ function renderHabitsTab() {
   `;
 }
 
-function renderInventoryTab() {
+export function renderInventoryTab() {
   const stockByProduct = new Map();
   for (const s of state.inventoryStock) {
     stockByProduct.set(s.product_id, (stockByProduct.get(s.product_id) ?? 0) + Number(s.quantity || 0));

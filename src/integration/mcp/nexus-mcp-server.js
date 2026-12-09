@@ -1,0 +1,1333 @@
+import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import { ALLOWED_PROPOSAL_TYPES, validateAiProposal } from '../ai/copilot-proposal-bridge.js';
+
+const MCP_PROTOCOL_VERSION = '2024-11-05';
+
+function buildToolDefinitions() {
+  return [
+    {
+      name: 'nexus_get_system_status',
+      description: 'Consulta el estado general del núcleo Nexus Lunar, versión de esquema SQLite y módulos.',
+      mode: 'READ_ONLY',
+      operationType: 'system.status',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_get_readiness_and_alerts',
+      description:
+        'Evalúa datos faltantes obligatorios/recomendados para la agenda semanal y alertas deterministas de estrés y gastos hormiga.',
+      mode: 'READ_ONLY',
+      operationType: 'system.readiness',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_productivity_profile',
+      description:
+        'Analiza horarios más productivos (mañana/tarde/noche) y duración promedio real a partir de ejecuciones y señales de apps.',
+      mode: 'READ_ONLY',
+      operationType: 'planning.productivity.analyze',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          days: { type: 'integer', description: 'Ventana en días (default 30).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_sync_bundle',
+      description:
+        'Genera paquete compacto del día y plan semanal para sincronización con la app compañera de Android.',
+      mode: 'READ_ONLY',
+      operationType: 'sync.bundle.get',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_ecosystem_feed',
+      description:
+        'Consulta el estado actualizado del ecosistema Nexus Lunar filtrado para una app satélite (academy_owl, efecto_luna_music, finance_app, etc.).',
+      mode: 'READ_ONLY',
+      operationType: 'ecosystem.feed',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          appId: { type: 'string', description: 'Identificador de app satélite (opcional, default all).' },
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_operations',
+      description: 'Lista el catálogo de operaciones disponibles en el núcleo Nexus Lunar.',
+      mode: 'READ_ONLY',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          module_id: { type: 'string', description: 'Filtrar por módulo (opcional).' },
+          kind: { type: 'string', enum: ['QUERY', 'MUTATION'], description: 'Filtrar por tipo (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_dashboard_projects_goals',
+      description: 'Obtiene resumen de metas, proyectos, tareas pendientes, finanzas y factibilidad.',
+      mode: 'READ_ONLY',
+      operationType: 'dashboard.projectsGoals',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_dashboard_habits_mood',
+      description: 'Obtiene cumplimiento de hábitos, rachas y registros emocionales (ánimo, energía, estrés).',
+      mode: 'READ_ONLY',
+      operationType: 'dashboard.habitsMood',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          from: { type: 'string', description: 'Fecha inicio YYYY-MM-DD (opcional).' },
+          to: { type: 'string', description: 'Fecha fin YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_master_calendar',
+      description: 'Consulta el calendario maestro del mes: fechas importantes, cumpleaños, pagos y bloques.',
+      mode: 'READ_ONLY',
+      operationType: 'dashboard.masterCalendar',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          year: { type: 'integer', description: 'Año (opcional).' },
+          month: { type: 'integer', description: 'Mes 1-12 (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_finance_summary',
+      description: 'Consulta saldos, ingresos, gastos y dinero disponible por moneda.',
+      mode: 'READ_ONLY',
+      operationType: 'finance.summary',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_list_goals',
+      description: 'Lista objetivos personales y su impacto financiero/tiempo/salud (resourceImpact).',
+      mode: 'READ_ONLY',
+      operationType: 'goals.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', description: 'Estado del objetivo (ej. ACTIVE).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_projects',
+      description: 'Lista proyectos personales activos o archivados.',
+      mode: 'READ_ONLY',
+      operationType: 'projects.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_tasks',
+      description: 'Lista tareas pendientes o completadas.',
+      mode: 'READ_ONLY',
+      operationType: 'tasks.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string' },
+          project_id: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_habits',
+      description: 'Lista hábitos registrados y su frecuencia.',
+      mode: 'READ_ONLY',
+      operationType: 'habits.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_routines',
+      description: 'Lista rutinas diarias/semanales con sus pasos.',
+      mode: 'READ_ONLY',
+      operationType: 'routines.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_spaces_snapshot',
+      description: 'Consulta perfil personal, biometría, panel clínico, empleos, compromisos y baselines semanales.',
+      mode: 'READ_ONLY',
+      operationType: 'spaces.snapshot',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_get_unpaid_commitments',
+      description: 'Detecta pagos recurrentes o suscripciones vencidas sin registrar en el periodo actual.',
+      mode: 'READ_ONLY',
+      operationType: 'spaces.commitments.unpaid',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string', description: 'Fecha ISO YYYY-MM-DD (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_search_knowledge',
+      description: 'Busca documentos en bibliotecas de conocimiento (recetas, nutrición, guías).',
+      mode: 'READ_ONLY',
+      operationType: 'knowledge.documents.search',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          q: { type: 'string', description: 'Texto a buscar.' },
+          library_id: { type: 'string', description: 'ID de biblioteca (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_search_memory',
+      description: 'Busca registros en la memoria personal.',
+      mode: 'READ_ONLY',
+      operationType: 'memory.search',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          q: { type: 'string', description: 'Texto a buscar.' },
+          information_type: { type: 'string', description: 'Tipo epistémico (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_inventory_stock',
+      description: 'Consulta existencias actuales en despensa/inventario.',
+      mode: 'READ_ONLY',
+      operationType: 'inventory.stock.list',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          product_id: { type: 'string' },
+          location: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_list_pending_proposals',
+      description: 'Lista las propuestas estructuradas pendientes de confirmación humana.',
+      mode: 'READ_ONLY',
+      operationType: 'copilot.proposals.list',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_propose_operation',
+      description:
+        'Registra una propuesta estructurada segura pendiente de confirmación humana (nunca modifica datos directamente).',
+      mode: 'PROPOSAL_ONLY',
+      inputSchema: {
+        type: 'object',
+        required: ['type', 'payload'],
+        properties: {
+          type: { type: 'string', enum: [...ALLOWED_PROPOSAL_TYPES] },
+          payload: { type: 'object' },
+          rationale: { type: 'string' },
+          confidence: { type: 'number' },
+          conversationId: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_receive_ecosystem_signal',
+      description:
+        'Recibe un avance o señal informativa desde una aplicación del ecosistema (ej. Efecto Luna Music, Owl Study, nutrición, ejercicio, finanzas) y la guarda como hipótesis auditable.',
+      mode: 'SIGNAL_INGESTION',
+      operationType: 'cio.receiveSignal',
+      inputSchema: {
+        type: 'object',
+        required: ['source_app', 'summary', 'content'],
+        properties: {
+          source_app: { type: 'string', description: 'Identificador de la app origen (ej. efecto_luna_music, owl_study).' },
+          external_reference: { type: 'string', description: 'Referencia externa o URI del proyecto/tema.' },
+          summary: { type: 'string', description: 'Resumen corto del avance o evento.' },
+          content: { type: 'string', description: 'Detalle del avance, duración o estado.' },
+          metadata: { type: 'object', description: 'Métricas estructuradas (ej. progressPct, minutesSpent, topic).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_prepare_saturday_review',
+      description:
+        'Genera un borrador determinista de agenda semanal y preguntas pendientes (nunca sella la baseline sin aprobación humana).',
+      mode: 'DRAFT_ONLY',
+      operationType: 'saturday.review.prepare',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          referenceDate: { type: 'string' },
+          nextWeekStartDate: { type: 'string' },
+          weeklyGroceryBudget: { type: 'number' },
+        },
+      },
+    },
+    // === HERRAMIENTAS AGÉNTICAS DE ESCRITURA CON DESHACER (AGENTIC_WRITE) ===
+    {
+      name: 'nexus_create_task',
+      description: 'Crea una nueva tarea en Metas y Hábitos (con registro automático para Deshacer).',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: {
+        type: 'object',
+        required: ['title'],
+        properties: {
+          title: { type: 'string', description: 'Título de la tarea.' },
+          description: { type: 'string', description: 'Detalle o notas opcionales.' },
+          due_date: { type: 'string', description: 'Fecha límite YYYY-MM-DD (opcional).' },
+          priority_id: { type: 'string', description: 'Prioridad (prio_low, prio_medium, prio_high).' },
+          urgency: { type: 'integer', description: 'Urgencia 1 a 4.' },
+          project_id: { type: 'string', description: 'ID de proyecto asociado (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_toggle_task_status',
+      description: 'Marca una tarea como completada o cambia su estado (PENDING, IN_PROGRESS, COMPLETED, CANCELLED).',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string', description: 'ID de la tarea.' },
+          status: { type: 'string', description: 'Nuevo estado (default COMPLETED).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_create_goal',
+      description: 'Crea una nueva meta personal (con impacto financiero o de tiempo opcional).',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: { type: 'string', description: 'Nombre de la meta.' },
+          description: { type: 'string' },
+          desired_outcome: { type: 'string' },
+          target_date: { type: 'string', description: 'Fecha objetivo YYYY-MM-DD.' },
+          horizon: { type: 'string', enum: ['SHORT_TERM', 'MEDIUM_TERM', 'LONG_TERM'] },
+          priority_id: { type: 'string' },
+          resourceImpact: { type: 'object' },
+        },
+      },
+    },
+    {
+      name: 'nexus_log_habit',
+      description: 'Registra el cumplimiento diario de un hábito por su ID o nombre.',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          habit_id: { type: 'string', description: 'ID del hábito.' },
+          habit_name: { type: 'string', description: 'Nombre del hábito si no se conoce el ID.' },
+          scheduled_date: { type: 'string', description: 'Fecha YYYY-MM-DD (default hoy).' },
+          status: { type: 'string', enum: ['COMPLETED', 'PARTIAL', 'MISSED', 'SKIPPED'], description: 'Estado (default COMPLETED).' },
+          notes: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_record_finance_transaction',
+      description: 'Registra un gasto o ingreso real en Finanzas usando una cuenta activa.',
+      mode: 'AGENTIC_WRITE',
+      area: 'finance',
+      inputSchema: {
+        type: 'object',
+        required: ['amount'],
+        properties: {
+          kind: { type: 'string', enum: ['expense', 'income'], description: 'Tipo de movimiento (default expense).' },
+          amount: { type: 'number', description: 'Monto positivo.' },
+          category: { type: 'string', description: 'Categoría (ej. comida, transporte, salario).' },
+          description: { type: 'string', description: 'Descripción del movimiento.' },
+          account_id: { type: 'string', description: 'ID de cuenta (opcional; usa la primera activa si se omite).' },
+          occurred_at: { type: 'string', description: 'Fecha/hora ISO (opcional).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_log_mood',
+      description: 'Registra check-in emocional en Salud Mental (ánimo, energía y estrés de 1 a 5).',
+      mode: 'AGENTIC_WRITE',
+      area: 'mental',
+      inputSchema: {
+        type: 'object',
+        required: ['mood_score'],
+        properties: {
+          entry_date: { type: 'string', description: 'Fecha YYYY-MM-DD (default hoy).' },
+          mood_score: { type: 'integer', description: 'Ánimo del 1 al 5.' },
+          energy_level: { type: 'integer', description: 'Energía del 1 al 5 (default 3).' },
+          stress_level: { type: 'integer', description: 'Estrés del 1 al 5 (default 2).' },
+          mood_label: { type: 'string' },
+          notes: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_update_weight',
+      description: 'Actualiza el peso actual en Salud Física (en kg).',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['currentWeightKg'],
+        properties: {
+          currentWeightKg: { type: 'number', description: 'Peso corporal actual en kg.' },
+        },
+      },
+    },
+    {
+      name: 'nexus_add_knowledge_entry',
+      description: 'Agrega una ficha, alimento, receta o guía a las Bibliotecas de Conocimiento (crea la biblioteca si no existe).',
+      mode: 'AGENTIC_WRITE',
+      area: 'learning',
+      inputSchema: {
+        type: 'object',
+        required: ['libraryName', 'title'],
+        properties: {
+          libraryName: { type: 'string', description: 'Nombre de la biblioteca.' },
+          libraryKind: { type: 'string', enum: ['catalog_large', 'guide_short'], description: 'catalog_large o guide_short.' },
+          category: { type: 'string', description: 'Área o tema (nutrition, health, finance, learning, etc.).' },
+          title: { type: 'string', description: 'Título del documento o ficha.' },
+          content: { type: 'string', description: 'Contenido en Markdown o texto.' },
+          structuredData: { type: 'object', description: 'Datos estructurados opcionales (nutrientes, macros, ingredientes).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_capture_inbox',
+      description: 'Captura rápidamente una idea, pendiente o nota en la Bandeja de Entrada (Inbox).',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: {
+        type: 'object',
+        required: ['content'],
+        properties: {
+          content: { type: 'string', description: 'Texto capturado.' },
+          suggestedArea: { type: 'string', description: 'Área sugerida (general, finance, health, nutrition, learning, creative, etc.).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_add_space_record',
+      description: 'Agrega un registro editable en un Espacio de Vida (learning, home_logistics, creative, career, social).',
+      mode: 'AGENTIC_WRITE',
+      area: 'learning',
+      inputSchema: {
+        type: 'object',
+        required: ['domain', 'title'],
+        properties: {
+          domain: { type: 'string', enum: ['learning', 'home_logistics', 'creative', 'career', 'social'] },
+          title: { type: 'string' },
+          category: { type: 'string' },
+          content: { type: 'string' },
+          dueDate: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_toggle_space_record',
+      description: 'Marca/desmarca o edita un registro existente de un Espacio de Vida.',
+      mode: 'AGENTIC_WRITE',
+      area: 'learning',
+      inputSchema: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string', description: 'ID del registro.' },
+          status: { type: 'string', enum: ['ACTIVE', 'COMPLETED', 'ARCHIVED'] },
+          title: { type: 'string' },
+          notes: { type: 'string' },
+          category: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_add_important_date',
+      description: 'Guarda una fecha importante (cumpleaños, aniversario, renovación o plazo) en el Calendario Maestro.',
+      mode: 'AGENTIC_WRITE',
+      area: 'social',
+      inputSchema: {
+        type: 'object',
+        required: ['title', 'category', 'month', 'day'],
+        properties: {
+          title: { type: 'string' },
+          category: { type: 'string', enum: ['birthday', 'anniversary', 'renewal', 'deadline', 'custom'] },
+          month: { type: 'integer', description: 'Mes 1-12.' },
+          day: { type: 'integer', description: 'Día 1-31.' },
+          year: { type: 'integer' },
+          recurrence: { type: 'string', enum: ['ANNUAL', 'ONCE'] },
+          related_person: { type: 'string' },
+          notes: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_space_query',
+      description:
+        'Consulta elementos estructurados de los espacios Creativo, Trabajo/Carrera, Aprendizaje, Hogar/Trámites, Social/Ocio o Citas Médicas (excluye automáticamente registros marcados como sensibles).',
+      mode: 'READ_ONLY',
+      operationType: 'spacesV2.items.query',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          area: {
+            type: 'string',
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+          },
+          kind: { type: 'string' },
+          status: { type: 'string' },
+          search: { type: 'string' },
+          limit: { type: 'integer' },
+        },
+      },
+    },
+    {
+      name: 'nexus_space_summary',
+      description:
+        'Obtiene los indicadores (KPIs), elementos que requieren atención y eventos recientes de un espacio temático (creative, career, learning, home_logistics, social, health_medical).',
+      mode: 'READ_ONLY',
+      operationType: 'spacesV2.summary',
+      inputSchema: {
+        type: 'object',
+        required: ['area'],
+        properties: {
+          area: {
+            type: 'string',
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+          },
+          referenceDate: { type: 'string', description: 'YYYY-MM-DD opcional.' },
+        },
+      },
+    },
+    {
+      name: 'nexus_space_save',
+      description:
+        'Crea o actualiza un elemento estructurado en un espacio temático (ideas, piezas creativas, cursos, notas atómicas, entregables, bienes, documentos, personas, planes, ocio, viajes, citas médicas o medicación). Si pasa id, actualiza.',
+      mode: 'AGENTIC_WRITE',
+      area: 'creative',
+      operationType: 'spacesV2.items.save',
+      inputSchema: {
+        type: 'object',
+        required: ['area', 'kind', 'title'],
+        properties: {
+          id: { type: 'string', description: 'Opcional: ID para actualizar un registro existente.' },
+          area: {
+            type: 'string',
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+          },
+          kind: { type: 'string', description: 'Subtipo según catálogo del área (ej. idea, piece, course, atomic_note, work_item, asset, obligation, maintenance, provider, person, plan, leisure, medical_appointment, medication).' },
+          title: { type: 'string' },
+          status: { type: 'string' },
+          priority: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+          due_date: { type: 'string', description: 'YYYY-MM-DD.' },
+          end_date: { type: 'string', description: 'YYYY-MM-DD.' },
+          amount: { type: 'number' },
+          currency: { type: 'string' },
+          parent_id: { type: 'string' },
+          is_sensitive: { type: 'boolean' },
+          attrs: { type: 'object', description: 'Campos específicos del subtipo (ej. platform, stage, progress_pct, recurrence_months, contact_frequency_days).' },
+        },
+      },
+    },
+    {
+      name: 'nexus_space_log_event',
+      description:
+        'Registra un evento sobre un elemento de espacio (sesión de estudio, servicio/mantenimiento que recalcula próxima fecha, contacto con persona, pago o hito) y opcionalmente enlaza gasto/ingreso en Finanzas.',
+      mode: 'AGENTIC_WRITE',
+      area: 'creative',
+      operationType: 'spacesV2.events.log',
+      inputSchema: {
+        type: 'object',
+        required: ['item_id', 'event_type'],
+        properties: {
+          item_id: { type: 'string' },
+          event_type: {
+            type: 'string',
+            enum: ['session', 'service', 'contact', 'metric', 'payment', 'achievement'],
+          },
+          event_date: { type: 'string', description: 'YYYY-MM-DD.' },
+          value_num: { type: 'number' },
+          unit: { type: 'string' },
+          duration_minutes: { type: 'integer' },
+          notes: { type: 'string' },
+          recordExpense: { type: 'boolean' },
+          recordIncome: { type: 'boolean' },
+        },
+      },
+    },
+    {
+      name: 'nexus_space_link',
+      description:
+        'Conecta dos entidades dentro de Nexus Lunar (ej. nota con curso, pieza creativa con meta o proyecto, documento con activo del hogar).',
+      mode: 'AGENTIC_WRITE',
+      area: 'creative',
+      operationType: 'spacesV2.links.create',
+      inputSchema: {
+        type: 'object',
+        required: ['source_type', 'source_id', 'target_type', 'target_id', 'relation'],
+        properties: {
+          area: { type: 'string' },
+          source_type: { type: 'string' },
+          source_id: { type: 'string' },
+          target_type: { type: 'string' },
+          target_id: { type: 'string' },
+          relation: {
+            type: 'string',
+            enum: ['finances', 'supports_goal', 'schedules', 'evidences', 'parent_project'],
+          },
+        },
+      },
+    },
+  ];
+}
+
+const TOOL_DEFINITIONS = Object.freeze(buildToolDefinitions());
+const TOOL_MAP = new Map(TOOL_DEFINITIONS.map((t) => [t.name, t]));
+
+const RESOURCES = Object.freeze([
+  {
+    uri: 'nexus://status',
+    name: 'Estado del Núcleo Nexus Lunar',
+    mimeType: 'application/json',
+    operationType: 'system.status',
+  },
+  {
+    uri: 'nexus://operations/catalog',
+    name: 'Catálogo de Operaciones del Núcleo',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'nexus://spaces/snapshot',
+    name: 'Snapshot de Espacios Especializados',
+    mimeType: 'application/json',
+    operationType: 'spaces.snapshot',
+  },
+]);
+
+export function createNexusMcpServer({ core }) {
+  if (!core || typeof core.executeOperationAsync !== 'function') {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'createNexusMcpServer requiere una instancia válida de NexusCore.');
+  }
+
+  function listTools({ mode = null } = {}) {
+    return TOOL_DEFINITIONS
+      .filter((t) => !mode || t.mode === mode)
+      .map(({ name, description, mode: toolMode, inputSchema }) => ({
+        name,
+        description,
+        inputSchema,
+        annotations: {
+          readOnlyHint: toolMode === 'READ_ONLY',
+          nexusMode: toolMode,
+        },
+      }));
+  }
+
+  function listReadOnlyToolsForOllama({ names = null } = {}) {
+    const allowSet = Array.isArray(names) ? new Set(names) : null;
+    return TOOL_DEFINITIONS
+      .filter((t) => t.mode === 'READ_ONLY' && (!allowSet || allowSet.has(t.name)))
+      .map((t) => ({
+        type: 'function',
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.inputSchema,
+        },
+      }));
+  }
+
+  function listAgenticToolsForOllama({ names = null } = {}) {
+    const allowSet = Array.isArray(names) ? new Set(names) : null;
+    const allowedModes = new Set(['READ_ONLY', 'AGENTIC_WRITE']);
+    return TOOL_DEFINITIONS
+      .filter((t) => allowedModes.has(t.mode) && (!allowSet || allowSet.has(t.name)))
+      .map((t) => ({
+        type: 'function',
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.inputSchema,
+        },
+      }));
+  }
+
+  async function dispatchCoreOp(
+    operationType,
+    payload = {},
+    actor = { actor_type: 'AI_ASSISTANT', actor_id: 'mcp-agent' },
+    authorization = null
+  ) {
+    const resp = await core.executeOperationAsync({
+      operation_type: operationType,
+      payload,
+      source: actor,
+      authorization,
+    });
+    if (!resp.success) {
+      const err = resp.errors?.[0];
+      throw new NexusError(
+        err?.code ?? ERROR_CODES.OPERATION_FAILED,
+        err?.description ?? `Fallo en operación ${operationType}.`,
+        { details: err }
+      );
+    }
+    return resp.result;
+  }
+
+  async function runAgenticWriteTool(def, safeArgs, context = {}) {
+    const name = def.name;
+    const actor = { actor_type: 'AI_ASSISTANT', actor_id: 'mcp-agent' };
+    let resolvedArea = null;
+    if (name === 'nexus_add_space_record' && typeof safeArgs.domain === 'string' && safeArgs.domain.trim()) {
+      resolvedArea = safeArgs.domain.trim();
+    } else if (
+      (name === 'nexus_space_save' || name === 'nexus_space_log_event' || name === 'nexus_space_link') &&
+      typeof safeArgs.area === 'string' &&
+      safeArgs.area.trim()
+    ) {
+      resolvedArea = safeArgs.area.trim();
+    } else if (name === 'nexus_space_log_event' && safeArgs.item_id && core.structuredSpacesService?.getItem) {
+      try {
+        resolvedArea = core.structuredSpacesService.getItem(safeArgs.item_id)?.area || null;
+      } catch {
+        resolvedArea = null;
+      }
+    }
+    if (resolvedArea === 'health_medical') resolvedArea = 'health';
+    const areaKey = resolvedArea || def.area || 'general';
+
+    const perms = core.ecosystemHubService?.getAiPermissions?.()?.permissions || {};
+    const areaPerm = perms[areaKey] || 'auto_capture_with_undo';
+    if (areaPerm === 'read_only') {
+      throw new NexusError(
+        ERROR_CODES.PERMISSION_DENIED,
+        `El área "${areaKey}" está configurada en Solo Lectura en Ajustes.`,
+        { statusCode: 403 }
+      );
+    }
+    const agentAuth = (op) =>
+      areaPerm === 'auto_capture_with_undo'
+        ? { approved: true, authorized_by: 'user-agentic-policy', scope: op }
+        : null;
+    const execOp = (op, payload = {}) => dispatchCoreOp(op, payload, actor, agentAuth(op));
+
+    let result = null;
+    let summary = '';
+    let entityType = 'record';
+    let entityId = null;
+    let undoOp = null;
+    let undoPayload = null;
+
+    if (name === 'nexus_create_task') {
+      result = await execOp('tasks.create', {
+        title: safeArgs.title,
+        description: safeArgs.description ?? '',
+        due_date: safeArgs.due_date ?? null,
+        priority_id: safeArgs.priority_id ?? 'prio_medium',
+        urgency: safeArgs.urgency ?? 2,
+        project_id: safeArgs.project_id ?? null,
+      });
+      entityType = 'task';
+      entityId = result.id;
+      summary = `Tarea creada: "${result.title}"`;
+      undoOp = 'tasks.update';
+      undoPayload = { id: result.id, status: 'CANCELLED' };
+    } else if (name === 'nexus_toggle_task_status') {
+      const taskId = safeArgs.id ?? safeArgs.task_id;
+      const current = await execOp('tasks.get', { id: taskId });
+      const nextStatus = safeArgs.status || (current.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED');
+      result = await execOp('tasks.update', { id: current.id, status: nextStatus });
+      entityType = 'task';
+      entityId = result.id;
+      summary = `Tarea "${result.title}" -> ${nextStatus}`;
+      if (current.status !== nextStatus) {
+        undoOp = nextStatus === 'COMPLETED' ? 'tasks.archive' : 'tasks.update';
+        undoPayload = nextStatus === 'COMPLETED' ? { id: current.id } : { id: current.id, status: current.status };
+      }
+    } else if (name === 'nexus_create_goal') {
+      const goalName = safeArgs.name || safeArgs.title;
+      result = await execOp('goals.create', {
+        name: goalName,
+        description: safeArgs.description ?? '',
+        desired_outcome: safeArgs.desired_outcome ?? '',
+        target_date: safeArgs.target_date ?? null,
+        horizon: safeArgs.horizon ?? 'MEDIUM_TERM',
+        priority_id: safeArgs.priority_id ?? 'prio_medium',
+        resourceImpact: safeArgs.resourceImpact ?? null,
+      });
+      entityType = 'goal';
+      entityId = result.id;
+      summary = `Meta creada: "${result.name}"`;
+      undoOp = 'goals.archive';
+      undoPayload = { id: result.id };
+    } else if (name === 'nexus_log_habit') {
+      const habits = await execOp('habits.list', {});
+      const targetHabit = (habits || []).find((h) => {
+        if (safeArgs.habit_id || safeArgs.id) return h.id === (safeArgs.habit_id || safeArgs.id);
+        if (safeArgs.habit_name) return h.name.trim().toLowerCase() === String(safeArgs.habit_name).trim().toLowerCase();
+        return false;
+      });
+      if (!targetHabit) {
+        throw new NexusError(
+          ERROR_CODES.NOT_FOUND,
+          `No se encontró el hábito (${safeArgs.habit_id || safeArgs.habit_name || 'sin referencia'}).`,
+          { entity: 'Habit' }
+        );
+      }
+      const scheduledDate = safeArgs.scheduled_date || core.clock.todayDate();
+      const status = safeArgs.status || 'COMPLETED';
+      result = await execOp('habits.recordOccurrence', {
+        id: targetHabit.id,
+        scheduled_date: scheduledDate,
+        status,
+        notes: safeArgs.notes ?? '',
+      });
+      entityType = 'habit_occurrence';
+      entityId = targetHabit.id;
+      summary = `Hábito "${targetHabit.name}" (${scheduledDate}): ${status}`;
+      undoOp = 'habits.recordOccurrence';
+      undoPayload = {
+        id: targetHabit.id,
+        scheduled_date: scheduledDate,
+        status: 'SKIPPED',
+        notes: 'Revertido desde Deshacer IA',
+      };
+    } else if (name === 'nexus_record_finance_transaction') {
+      let accountId = safeArgs.account_id;
+      if (!accountId) {
+        const accounts = await execOp('finance.accounts.list', { status: 'ACTIVE' });
+        accountId = accounts?.[0]?.id;
+        if (!accountId) {
+          throw new NexusError(
+            ERROR_CODES.CONFLICT,
+            'No hay cuentas financieras activas. Crea primero una cuenta en Finanzas.'
+          );
+        }
+      }
+      const isIncome = String(safeArgs.kind || 'expense').toLowerCase() === 'income';
+      const op = isIncome ? 'finance.recordIncome' : 'finance.recordExpense';
+      const amountNum = Number(safeArgs.amount);
+      result = await execOp(op, {
+        account_id: accountId,
+        amount: amountNum,
+        category: safeArgs.category || (isIncome ? 'ingreso' : 'gasto'),
+        description: safeArgs.description || 'Registrado por asistente IA',
+        occurred_at: safeArgs.occurred_at ?? undefined,
+      });
+      entityType = 'financial_transaction';
+      entityId = result.id;
+      summary = `${isIncome ? 'Ingreso' : 'Gasto'} registrado: $${amountNum} (${result.category})`;
+      undoOp = 'finance.recordAdjustment';
+      undoPayload = {
+        account_id: accountId,
+        amount: isIncome ? -amountNum : amountNum,
+        category: 'reversion_ia',
+        description: `Reversión de ${isIncome ? 'ingreso' : 'gasto'}: ${result.description || result.category}`,
+        reason: 'Usuario deshizo movimiento registrado por IA',
+      };
+    } else if (name === 'nexus_log_mood') {
+      const entryDate = safeArgs.entry_date || safeArgs.date || core.clock.todayDate();
+      const existingList = await execOp('wellbeing.mood.list', { from: entryDate, to: entryDate });
+      const prev = Array.isArray(existingList) ? existingList[0] : null;
+      result = await execOp('wellbeing.mood.record', {
+        entry_date: entryDate,
+        mood_score: Number(safeArgs.mood_score),
+        energy_level: safeArgs.energy_level ?? safeArgs.energy_score ?? 3,
+        stress_level: safeArgs.stress_level ?? safeArgs.stress_score ?? 2,
+        mood_label: safeArgs.mood_label ?? undefined,
+        notes: safeArgs.notes ?? '',
+      });
+      entityType = 'mood_entry';
+      entityId = result.id;
+      summary = `Estado emocional (${entryDate}): ánimo ${result.mood_score}/5, estrés ${result.stress_level}/5`;
+      if (prev) {
+        undoOp = 'wellbeing.mood.record';
+        undoPayload = {
+          entry_date: entryDate,
+          mood_score: prev.mood_score,
+          energy_level: prev.energy_level,
+          stress_level: prev.stress_level,
+          mood_label: prev.mood_label,
+          notes: prev.notes || '',
+        };
+      } else {
+        undoOp = 'wellbeing.mood.record';
+        undoPayload = {
+          entry_date: entryDate,
+          mood_score: 3,
+          energy_level: 3,
+          stress_level: 3,
+          mood_label: 'neutral',
+          notes: 'Registro revertido por usuario',
+        };
+      }
+    } else if (name === 'nexus_update_weight') {
+      const snap = await execOp('spaces.snapshot', {});
+      const prevWeight = snap?.profile?.biometrics?.currentWeightKg ?? null;
+      const nextWeight = Number(safeArgs.currentWeightKg ?? safeArgs.weightKg);
+      result = await execOp('spaces.biometrics.update', { currentWeightKg: nextWeight });
+      entityType = 'biometrics';
+      entityId = 'profile_weight';
+      summary = `Peso actualizado a ${nextWeight} kg`;
+      if (typeof prevWeight === 'number' && prevWeight >= 30) {
+        undoOp = 'spaces.biometrics.update';
+        undoPayload = { currentWeightKg: prevWeight };
+      }
+    } else if (name === 'nexus_add_knowledge_entry') {
+      const libs = await execOp('knowledge.libraries.list', {});
+      const targetName = String(safeArgs.libraryName || 'General').trim();
+      const libKind = safeArgs.libraryKind === 'catalog_large' ? 'catalog_large' : 'guide_short';
+      const libCategory = typeof safeArgs.category === 'string' && safeArgs.category.trim() ? safeArgs.category.trim() : 'general';
+      let lib = (libs || []).find((l) => l.name.trim().toLowerCase() === targetName.toLowerCase());
+      if (!lib) {
+        lib = await execOp('knowledge.libraries.create', {
+          name: targetName,
+          category: `${libKind}:${libCategory}`,
+          description:
+            libKind === 'catalog_large'
+              ? `Catálogo estructurado (${libCategory}) creado por Nexus IA`
+              : `Guía de conocimiento (${libCategory}) creada por Nexus IA`,
+        });
+      }
+      const docContent =
+        typeof safeArgs.content === 'string' && safeArgs.content.trim()
+          ? safeArgs.content.trim()
+          : JSON.stringify(safeArgs.structuredData || {}, null, 2);
+      result = await execOp('knowledge.documents.create', {
+        library_id: lib.id,
+        title: String(safeArgs.title || '').trim(),
+        description: `${libKind} (${libCategory})`,
+        document_type: safeArgs.structuredData ? 'JSON' : 'MARKDOWN',
+        content: docContent,
+        metadata: {
+          libraryKind: libKind,
+          category: libCategory,
+          structuredData: safeArgs.structuredData ?? null,
+        },
+      });
+      entityType = 'knowledge_document';
+      entityId = result.id;
+      summary = `Agregado a biblioteca "${lib.name}": ${result.title}`;
+      undoOp = 'knowledge.documents.update';
+      undoPayload = { id: result.id, status: 'ARCHIVED' };
+    } else if (name === 'nexus_capture_inbox') {
+      result = await execOp('inbox.capture', {
+        content: safeArgs.content,
+        suggestedArea: safeArgs.suggestedArea ?? 'general',
+        sourceApp: 'nexus_ai_agent',
+      });
+      entityType = 'inbox';
+      entityId = result.id;
+      summary = `Capturado en Inbox: "${String(result.content).slice(0, 60)}"`;
+      undoOp = 'inbox.resolve';
+      undoPayload = { id: result.id, action: 'ARCHIVE' };
+    } else if (name === 'nexus_add_space_record') {
+      result = await execOp('domains.records.create', {
+        domain: safeArgs.domain,
+        category: safeArgs.category ?? 'general',
+        title: safeArgs.title,
+        content: safeArgs.content ?? '',
+        dueDate: safeArgs.dueDate ?? null,
+        sourceApp: 'nexus_ai_agent',
+      });
+      entityType = `space:${safeArgs.domain}`;
+      entityId = result.id;
+      summary = `Guardado en ${safeArgs.domain}: "${result.title}"`;
+      undoOp = 'domains.records.update';
+      undoPayload = { id: result.id, status: 'ARCHIVED' };
+    } else if (name === 'nexus_toggle_space_record') {
+      const all = await execOp('domains.records.list', { status: 'ALL' });
+      const current = (all || []).find((r) => r.id === safeArgs.id);
+      result = await execOp('domains.records.update', safeArgs);
+      entityType = `space:${result.domain}`;
+      entityId = result.id;
+      summary = `Actualizado "${result.title}" (${result.status})`;
+      if (current) {
+        undoOp = 'domains.records.update';
+        undoPayload = {
+          id: current.id,
+          title: current.title,
+          content: current.content,
+          category: current.category,
+          status: current.status,
+        };
+      }
+    } else if (name === 'nexus_add_important_date') {
+      result = await execOp('wellbeing.dates.create', safeArgs);
+      entityType = 'important_date';
+      entityId = result.id;
+      summary = `Fecha guardada: "${result.title}" (${result.day}/${result.month})`;
+      undoOp = 'wellbeing.dates.archive';
+      undoPayload = { id: result.id };
+    } else if (name === 'nexus_space_save') {
+      let existing = null;
+      if (safeArgs.id) {
+        try {
+          existing = await execOp('spacesV2.items.get', { id: safeArgs.id });
+        } catch {
+          existing = null;
+        }
+      }
+      result = await execOp(existing ? 'spacesV2.items.update' : 'spacesV2.items.save', {
+        ...safeArgs,
+        origin: 'ai',
+      });
+      entityType = `space_v2:${result.area}`;
+      entityId = result.id;
+      summary = existing
+        ? `Actualizado en ${result.area}: "${result.title}" (${result.status})`
+        : `Guardado en ${result.area}: "${result.title}" (${result.kind})`;
+      if (existing) {
+        undoOp = 'spacesV2.items.update';
+        undoPayload = {
+          id: existing.id,
+          title: existing.title,
+          status: existing.status,
+          priority: existing.priority,
+          due_date: existing.due_date,
+          end_date: existing.end_date,
+          amount: existing.amount,
+          currency: existing.currency,
+          attrs: existing.attrs,
+          is_sensitive: existing.is_sensitive,
+          is_deleted: existing.is_deleted,
+        };
+      } else {
+        undoOp = 'spacesV2.items.update';
+        undoPayload = { id: result.id, is_deleted: true };
+      }
+    } else if (name === 'nexus_space_log_event') {
+      let prevItem = null;
+      try {
+        prevItem = await execOp('spacesV2.items.get', { id: safeArgs.item_id });
+      } catch {
+        prevItem = null;
+      }
+      result = await execOp('spacesV2.events.log', {
+        ...safeArgs,
+        origin: 'ai',
+      });
+      entityType = 'space_event';
+      entityId = result.event.id;
+      summary = `Evento "${result.event.event_type}" registrado en ${prevItem ? `"${prevItem.title}"` : safeArgs.item_id}`;
+      if (prevItem) {
+        undoOp = 'spacesV2.items.update';
+        undoPayload = {
+          id: prevItem.id,
+          due_date: prevItem.due_date,
+          status: prevItem.status,
+          attrs: prevItem.attrs,
+        };
+      }
+    } else if (name === 'nexus_space_link') {
+      result = await execOp('spacesV2.links.create', safeArgs);
+      entityType = 'space_entity_link';
+      entityId = result.id;
+      summary = `Enlace creado (${result.relation}): ${result.source_type} -> ${result.target_type}`;
+    }
+
+    const recorded = core.ecosystemHubService?.recordAiAction
+      ? core.ecosystemHubService.recordAiAction({
+          toolName: name,
+          summary,
+          entityType,
+          entityId,
+          undoOp,
+          undoPayload,
+          conversationId: context.conversationId || safeArgs.conversationId || null,
+          sourceApp: 'nexus_ai_agent',
+          origin: context.origin || 'mcp',
+          model: context.model || null,
+        })
+      : { id: null, undoSupported: false };
+
+    return {
+      executed: true,
+      actionId: recorded.id,
+      toolName: name,
+      summary,
+      undoSupported: Boolean(recorded.undoSupported),
+      result,
+    };
+  }
+
+  async function callTool(name, args = {}, context = {}) {
+    const def = TOOL_MAP.get(name);
+    if (!def) {
+      throw new NexusError(ERROR_CODES.NOT_FOUND, `Herramienta MCP no registrada: ${name}`, { field: 'name' });
+    }
+
+    const safeArgs = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+
+    if (def.mode === 'AGENTIC_WRITE') {
+      return runAgenticWriteTool(def, safeArgs, context);
+    }
+
+    if (name === 'nexus_list_operations') {
+      return core.operations.listOperations({
+        module_id: safeArgs.module_id ?? null,
+        kind: safeArgs.kind ?? null,
+      });
+    }
+
+    if (name === 'nexus_propose_operation') {
+      const validated = validateAiProposal({
+        type: safeArgs.type,
+        payload: safeArgs.payload,
+        rationale: safeArgs.rationale ?? 'Propuesta creada vía MCP.',
+        confidence: safeArgs.confidence ?? null,
+      });
+      if (!validated.valid) {
+        throw new NexusError(ERROR_CODES.PERMISSION_DENIED, validated.reason, { statusCode: 403 });
+      }
+      const created = await dispatchCoreOp(
+        'copilot.proposals.create',
+        {
+          proposal: validated.proposal,
+          conversationId: safeArgs.conversationId ?? null,
+        },
+        { actor_type: 'MCP_AGENT', actor_id: 'mcp-proposer' }
+      );
+      return {
+        status: 'pending_human_approval',
+        requiresHumanConfirmation: true,
+        canAutoExecute: false,
+        proposal: created,
+      };
+    }
+
+    if (name === 'nexus_receive_ecosystem_signal') {
+      const sourceApp = String(safeArgs.source_app || '').trim();
+      if (!sourceApp) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'source_app es obligatorio en nexus_receive_ecosystem_signal.', {
+          field: 'source_app',
+        });
+      }
+      return dispatchCoreOp(
+        'cio.receiveSignal',
+        {
+          external_reference: safeArgs.external_reference || `ecosystem://${sourceApp}`,
+          summary: safeArgs.summary || `Señal desde ${sourceApp}`,
+          content: safeArgs.content,
+          metadata: {
+            source_app: sourceApp,
+            ...(safeArgs.metadata && typeof safeArgs.metadata === 'object' ? safeArgs.metadata : {}),
+          },
+        },
+        { actor_type: 'EXTERNAL_APP', actor_id: sourceApp }
+      );
+    }
+
+    if (name === 'nexus_prepare_saturday_review') {
+      return dispatchCoreOp('saturday.review.prepare', safeArgs, {
+        actor_type: 'MCP_AGENT',
+        actor_id: 'mcp-planner',
+      });
+    }
+
+    if (name === 'nexus_space_query') {
+      return dispatchCoreOp(
+        'spacesV2.items.query',
+        {
+          ...safeArgs,
+          forAiContext: true,
+        },
+        {
+          actor_type: 'AI_ASSISTANT',
+          actor_id: 'mcp-reader',
+        }
+      );
+    }
+
+    return dispatchCoreOp(def.operationType, safeArgs, {
+      actor_type: 'AI_ASSISTANT',
+      actor_id: 'mcp-reader',
+    });
+  }
+
+  async function readResource(uri) {
+    const resDef = RESOURCES.find((r) => r.uri === uri);
+    if (!resDef) {
+      throw new NexusError(ERROR_CODES.NOT_FOUND, `Recurso MCP no encontrado: ${uri}`, { field: 'uri' });
+    }
+    const data = resDef.uri === 'nexus://operations/catalog'
+      ? core.operations.listOperations()
+      : await dispatchCoreOp(resDef.operationType, {}, { actor_type: 'AI_ASSISTANT', actor_id: 'mcp-resource' });
+
+    return {
+      contents: [
+        {
+          uri: resDef.uri,
+          mimeType: resDef.mimeType,
+          text: JSON.stringify(data, null, 2),
+        },
+      ],
+    };
+  }
+
+  async function handleJsonRpc(message) {
+    if (!message || typeof message !== 'object' || Array.isArray(message)) {
+      return {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32600, message: 'Invalid Request' },
+      };
+    }
+
+    const id = Object.hasOwn(message, 'id') ? message.id : null;
+    const method = message.method;
+    const params = message.params && typeof message.params === 'object' ? message.params : {};
+
+    if (typeof method !== 'string' || !method.trim()) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32600, message: 'Invalid Request: method requerido.' },
+      };
+    }
+
+    // Notificaciones JSON-RPC (sin id o notifications/*)
+    if (method === 'notifications/initialized' || (id === null && method.startsWith('notifications/'))) {
+      return null;
+    }
+
+    try {
+      if (method === 'initialize') {
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            protocolVersion: MCP_PROTOCOL_VERSION,
+            capabilities: {
+              tools: { listChanged: false },
+              resources: { subscribe: false, listChanged: false },
+            },
+            serverInfo: {
+              name: 'nexus-lunar-mcp',
+              version: '1.0.0',
+            },
+          },
+        };
+      }
+
+      if (method === 'ping') {
+        return { jsonrpc: '2.0', id, result: {} };
+      }
+
+      if (method === 'tools/list') {
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            tools: listTools(),
+          },
+        };
+      }
+
+      if (method === 'tools/call') {
+        const toolName = params.name;
+        const toolArgs = params.arguments ?? {};
+        const output = await callTool(toolName, toolArgs);
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [{ type: 'text', text: JSON.stringify(output, null, 2) }],
+            structuredContent: output,
+            isError: false,
+          },
+        };
+      }
+
+      if (method === 'resources/list') {
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            resources: RESOURCES.map(({ uri, name, mimeType }) => ({ uri, name, mimeType })),
+          },
+        };
+      }
+
+      if (method === 'resources/read') {
+        const resPayload = await readResource(params.uri);
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: resPayload,
+        };
+      }
+
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32601, message: `Method not found: ${method}` },
+      };
+    } catch (err) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: {
+          code: err?.code === ERROR_CODES.NOT_FOUND ? -32602 : -32000,
+          message: err?.message || 'MCP execution error',
+          data: err?.toJSON ? err.toJSON() : undefined,
+        },
+      };
+    }
+  }
+
+  return {
+    listTools,
+    listReadOnlyToolsForOllama,
+    listAgenticToolsForOllama,
+    callTool,
+    readResource,
+    handleJsonRpc,
+  };
+}

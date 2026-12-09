@@ -8,8 +8,11 @@ import {
   getNextSundayIso,
   isTodaySaturday,
   showToast,
+  todayLocalIso,
 } from '../api.js';
 import { state } from '../state.js';
+import { formatLocalDateTime, humanizeCategory, humanizeStatus } from '../human-labels.js';
+import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
 
 const EXERCISE_DEFAULTS = {
   'ex-walk-brisk': { days: [1, 2, 3, 4, 5], hour: 6.5 },
@@ -53,33 +56,40 @@ async function renderActiveWeekSubMode() {
     }
   }
 
-  const pct = Math.round((analysis.confirmedCompletionRate || 0) * 100);
-  const shortHash = String(baseline.integrityHash || '').slice(0, 16);
+  const hasConfirmed = (analysis.effectiveConfirmedBlocks ?? analysis.confirmedBlocks) > 0;
+  const effectiveRate = analysis.adjustedCompletionRate ?? analysis.confirmedCompletionRate;
+  const pctText = hasConfirmed && effectiveRate !== null ? `${Math.round(effectiveRate * 100)}%` : 'Sin datos';
+  const shortHash = String(baseline.integrityHash || '').slice(0, 12);
+
+  const orderOffset = state.weekStartDay === 0 ? 0 : 1;
+  const orderedDaily = [...baseline.plan.dailySchedules].sort(
+    (a, b) => ((a.dayOfWeek - orderOffset + 7) % 7) - ((b.dayOfWeek - orderOffset + 7) % 7)
+  );
 
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h2>Baseline Sellada</h2>
-          <small style="color:var(--text-secondary);">Plan inmutable protegido con firma criptográfica SHA-256</small>
+          <h2>Semana Sellada (Inmutable)</h2>
+          <small style="color:var(--text-secondary);">Plan semanal aprobado y protegido contra cambios accidentales (inicio: ${state.weekStartDay === 0 ? 'Domingo' : 'Lunes'})</small>
         </div>
         <label class="field" style="min-width:250px;">
-          <span>Seleccionar semana sellada</span>
+          <span>Seleccionar semana</span>
           <select id="baseline-selector">
-            ${state.baselines.map((b) => `<option value="${escapeHtml(b.baselineId)}" ${b.baselineId === baseline.baselineId ? 'selected' : ''}>${escapeHtml(b.baselineId)} (${escapeHtml(b.weekStartDate || '-')})</option>`).join('')}
+            ${state.baselines.map((b) => `<option value="${escapeHtml(b.baselineId)}" ${b.baselineId === baseline.baselineId ? 'selected' : ''}>Semana ${escapeHtml(b.weekStartDate || b.baselineId)}</option>`).join('')}
           </select>
         </label>
       </div>
       <div class="stats-grid">
-        <div class="stat-box"><span>ID / SEMANA</span><strong class="mono">${escapeHtml(baseline.baselineId)}</strong><small>Inicio: ${escapeHtml(baseline.plan.weekStartDate)}</small></div>
-        <div class="stat-box"><span>SELLO SHA-256</span><strong class="mono" title="${escapeHtml(baseline.integrityHash)}">${escapeHtml(shortHash)}…</strong><small><span class="badge badge-ok">INMUTABLE</span> · ${escapeHtml(baseline.approvedAt.slice(0, 10))}</small></div>
-        <div class="stat-box"><span>CUMPLIMIENTO CONFIRMADO</span><strong>${pct}%</strong><small>${analysis.statusCounts.completed} completados de ${analysis.confirmedBlocks} confirmados</small></div>
-        <div class="stat-box"><span>BLOQUES SIN CONFIRMAR</span><strong>${analysis.unconfirmedBlocks}</strong><small>Revisiones registradas: ${revisionsLog.length}</small></div>
+        <div class="stat-box"><span>INICIO DE SEMANA</span><strong class="mono">${escapeHtml(baseline.plan.weekStartDate)}</strong><small>Plan ${escapeHtml(baseline.baselineId)}</small></div>
+        <div class="stat-box" title="Firma de integridad SHA-256: ${escapeHtml(shortHash)}..."><span>ESTADO DEL PLAN</span><strong>🔒 Plan sellado</strong><small>Aprobado el ${escapeHtml(formatLocalDateTime(baseline.approvedAt, state.health?.timezone))}</small></div>
+        <div class="stat-box"><span>CUMPLIMIENTO REAL</span><strong>${pctText}</strong><small>${hasConfirmed ? `${analysis.statusCounts.completed} cumplidos de ${analysis.effectiveConfirmedBlocks ?? analysis.confirmedBlocks}${analysis.justifiedBlocks ? ` (${analysis.justifiedBlocks} justificados)` : ''}` : 'Aún sin bloques confirmados'}</small></div>
+        <div class="stat-box"><span>POR CONFIRMAR</span><strong>${analysis.unconfirmedBlocks}</strong><small>Ajustes registrados: ${revisionsLog.length}</small></div>
       </div>
     </article>
 
     <section class="week-grid" aria-label="Calendario semanal de 7 días">
-      ${baseline.plan.dailySchedules
+      ${orderedDaily
         .map((day) => {
           const nut = day.nutrition;
           const mealText = nut?.mealPlan?.meals
@@ -87,44 +97,48 @@ async function renderActiveWeekSubMode() {
             : nut?.hasValidMealPlan
             ? 'Menú asignado'
             : 'Sin menú asignado';
+          // Unificar bloques de descanso nocturno por día visualmente (P0-10)
+          const sleepBlocks = day.blocks.filter((b) => b.category === 'sleep');
+          const nonSleepBlocks = day.blocks.filter((b) => b.category !== 'sleep');
+          const sleepSummary = sleepBlocks.length > 0
+            ? `<div class="block-item cat-sleep"><div class="block-meta"><span class="mono">Descanso nocturno</span><span>Automático (Salud Mental)</span></div><div class="block-title">Ventana base de sueño</div></div>`
+            : '';
+
           return `
           <article class="day-column">
             <div class="day-header">
               <h3>${escapeHtml(DAY_NAMES[day.dayOfWeek] ?? `Día ${day.dayOfWeek}`)}</h3>
               <div class="day-nutrition">
-                <div>Meta: <strong>${nut?.targetCalories ?? '-'} kcal</strong> · Ej: <strong>${day.exerciseCaloriesBurned ?? 0} kcal</strong></div>
+                <div>Meta: <strong>${nut?.targetCalories ?? '-'} kcal</strong> · Ejercicio: <strong>${day.exerciseCaloriesBurned ?? 0} kcal</strong></div>
                 <div>${escapeHtml(mealText)}</div>
+                ${nut?.hasValidMealPlan ? '<button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;padding:2px 6px;font-size:11px;" data-jump-view="nutrition" data-jump-space-tab="libraries">📖 Ver recetas en Biblioteca</button>' : ''}
               </div>
             </div>
             <div class="block-list">
-              ${day.blocks
+              ${sleepSummary}
+              ${nonSleepBlocks
                 .map((block) => {
                   const exec = latestStatusByBlock.get(block.id);
                   const status = exec ? exec.status : 'unconfirmed';
-                  const isSleep = block.category === 'sleep';
+                  const isExercise = block.category === 'exercise';
                   return `
                   <div class="block-item cat-${escapeHtml(block.category)}" data-block-id="${escapeHtml(block.id)}">
                     <div class="block-meta">
                       <span class="mono">${formatHour(block.startHour)}–${formatHour(block.endHour)}</span>
-                      <span class="badge badge-${escapeHtml(status)}">${escapeHtml(block.category)} · ${escapeHtml(status)}</span>
+                      <span class="badge badge-${escapeHtml(status)}">${escapeHtml(humanizeCategory(block.category))} · ${escapeHtml(humanizeStatus(status))}</span>
                     </div>
                     <div class="block-title">${escapeHtml(block.title)}</div>
+                    ${isExercise ? '<button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;padding:2px 6px;font-size:11px;" data-jump-view="health" data-jump-space-tab="libraries">🏋 Ver técnica en Biblioteca</button>' : ''}
                     ${exec?.reason ? `<small class="mono">Motivo: ${escapeHtml(exec.reason)}</small>` : ''}
-                    ${
-                      isSleep
-                        ? ''
-                        : `
-                      <div class="block-controls">
-                        <div class="block-controls-row">
-                          <select class="exec-status-select" data-block-id="${escapeHtml(block.id)}" aria-label="Estado de ${escapeHtml(block.title)}">
-                            ${EXECUTION_STATUSES.map((st) => `<option value="${st}" ${st === status ? 'selected' : ''}>${st}</option>`).join('')}
-                          </select>
-                          <button type="button" class="btn btn-secondary btn-sm exec-save-btn" data-block-id="${escapeHtml(block.id)}">Registrar</button>
-                        </div>
-                        <input type="text" class="exec-reason-input ${status === 'missed_with_reason' ? 'reason-required' : ''}" data-block-id="${escapeHtml(block.id)}" placeholder="${status === 'missed_with_reason' ? 'Motivo obligatorio...' : 'Motivo opcional...'}" value="${escapeHtml(exec?.reason ?? '')}">
+                    <div class="block-controls">
+                      <div class="block-controls-row">
+                        <select class="exec-status-select" data-block-id="${escapeHtml(block.id)}" aria-label="Estado de ${escapeHtml(block.title)}">
+                          ${EXECUTION_STATUSES.map((st) => `<option value="${st}" ${st === status ? 'selected' : ''}>${escapeHtml(humanizeStatus(st))}</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-secondary btn-sm exec-save-btn" data-block-id="${escapeHtml(block.id)}">Guardar</button>
                       </div>
-                    `
-                    }
+                      <input type="text" class="exec-reason-input ${status === 'missed_with_reason' ? 'reason-required' : ''}" data-block-id="${escapeHtml(block.id)}" placeholder="${status === 'missed_with_reason' ? 'Motivo obligatorio...' : 'Motivo opcional...'}" value="${escapeHtml(exec?.reason ?? '')}">
+                    </div>
                   </div>
                 `;
                 })
@@ -339,6 +353,43 @@ function renderSaturdayReviewResult(review) {
   `;
 }
 
+function renderMissingPrerequisitesBox(readiness) {
+  const req = readiness?.requiredMissing || [];
+  if (req.length === 0) return '';
+  return `
+    <div class="missing-field-card" id="plan-missing-box" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="color:var(--coral);">
+          <span class="required-asterisk">*</span> Advertencia: faltan datos recomendados/necesarios para una agenda completa (no bloqueante)
+        </strong>
+        <span class="badge badge-warn">${req.length} aviso(s)</span>
+      </div>
+      <div class="list-stack">
+        ${req
+          .map(
+            (item) => `
+          <div class="list-row">
+            <div>
+              <strong><span class="required-asterisk">*</span> ${escapeHtml(item.area)}</strong>
+              <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(item.message)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${
+                item.quickAction === 'seed_starter'
+                  ? '<button type="button" class="btn btn-primary btn-sm" id="plan-seed-starter-btn">Cargar Semilla MX</button>'
+                  : ''
+              }
+              <button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(item.targetView)}">Completar</button>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderSaturdaySubMode() {
   const defaultNextSunday = getNextSundayIso();
   const review = state.saturdayReview;
@@ -352,14 +403,15 @@ function renderSaturdaySubMode() {
           <small>Cierre analítico, auditoría de espacios y cálculo de menú/despensa determinista</small>
         </div>
       </div>
+      ${renderMissingPrerequisitesBox(state.readiness)}
       <form id="saturday-prepare-form">
         <div class="field-row">
           <label class="field">
-            <span>Inicio de semana (YYYY-MM-DD)</span>
+            <span>Inicio de semana (YYYY-MM-DD) <span class="required-asterisk">*</span></span>
             <input type="date" name="nextWeekStartDate" required value="${escapeHtml(review?.nextWeekDraft?.weekStartDate ?? defaultNextSunday)}">
           </label>
           <label class="field">
-            <span>Presupuesto semanal de despensa ($)</span>
+            <span>Presupuesto semanal de despensa ($) <span class="required-asterisk">*</span></span>
             <input type="number" name="weeklyGroceryBudget" min="0" step="10" required value="${escapeHtml(review?.nextWeekDraft?.sundayPrep?.pantryReport?.weeklyGroceryBudget ?? 1200)}">
           </label>
           <label class="field">
@@ -386,7 +438,7 @@ function renderSaturdaySubMode() {
                 </label>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <label class="field" style="width:140px;"><span>Días (0=Dom..6=Sáb)</span><input type="text" class="sat-ex-days" data-ex-id="${escapeHtml(ex.id)}" value="${defs.days.join(',')}"></label>
-                  <label class="field" style="width:110px;"><span>Hora (decimal)</span><input type="number" class="sat-ex-hour" data-ex-id="${escapeHtml(ex.id)}" step="0.25" min="5" max="22" value="${defs.hour}"></label>
+                  <label class="field" style="width:120px;"><span>Hora (ej. 18.5 = 18:30)</span><input type="number" class="sat-ex-hour" data-ex-id="${escapeHtml(ex.id)}" step="0.25" min="5" max="22" value="${defs.hour}"></label>
                   <label class="field" style="width:95px;"><span>Minutos</span><input type="number" class="sat-ex-dur" data-ex-id="${escapeHtml(ex.id)}" min="10" max="180" value="${dur}"></label>
                 </div>
               </div>
@@ -407,17 +459,71 @@ function renderSaturdaySubMode() {
 }
 
 export async function renderPlanView(contentEl) {
-  state.baselines = await apiFetch('/api/planning/baselines');
+  const refDate = todayLocalIso(state.health?.timezone);
+  const [baselines, readiness, _snap, finSummary, goalsList] = await Promise.all([
+    apiFetch('/api/planning/baselines'),
+    apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => null),
+    loadSpacesData().catch(() => null),
+    apiFetch('/api/finance/summary').catch(() => null),
+    apiFetch('/api/goals').catch(() => []),
+  ]);
+  state.baselines = baselines;
+  state.readiness = readiness;
+  state.planValidationBlocked = false;
   const isSat = isTodaySaturday(state.health);
+  const currencies = Object.values(finSummary?.currencies || {});
+  const primaryFin = currencies[0] || { available_money: 0, total_income: 0, total_expense: 0, currency: 'MXN' };
+  const activeGoalsCount = Array.isArray(goalsList) ? goalsList.filter((g) => g.status === 'ACTIVE').length : 0;
 
-  const subContent = state.planSubMode === 'saturday' ? renderSaturdaySubMode() : await renderActiveWeekSubMode();
+  let subContent = '';
+  if (state.planSubMode === 'saturday') subContent = renderSaturdaySubMode();
+  else if (state.planSubMode === 'dates') subContent = renderImportantDatesCard();
+  else if (state.planSubMode === 'schedules') {
+    const snap = state.snapshot;
+    const bio = snap?.profile?.biometrics;
+    const netFlow = Number(primaryFin.total_income || 0) - Number(primaryFin.total_expense || 0);
+    subContent = `
+      ${renderEmploymentsCard(snap)}
+      <article class="card" style="margin-top:14px;">
+        <div class="card-head">
+          <div>
+            <h3>🗓 Ritual Mensual y Revisión de Rumbo</h3>
+            <small>Cifras deterministas reales acumuladas para tu evaluación mensual</small>
+          </div>
+          <span class="badge">${state.baselines.length} semana(s) sellada(s)</span>
+        </div>
+        <div class="stats-grid" style="margin-bottom:12px;">
+          <div class="stat-box"><span>INGRESOS / GASTOS</span><strong>$${escapeHtml(primaryFin.total_income)} / $${escapeHtml(primaryFin.total_expense)}</strong><small>Flujo neto: ${netFlow >= 0 ? '+' : ''}$${escapeHtml(netFlow)}</small></div>
+          <div class="stat-box"><span>PESO ACTUAL</span><strong>${bio ? `${escapeHtml(bio.currentWeightKg)} kg` : 'Sin datos'}</strong><small>${snap?.biometricFreshness?.daysSinceUpdate !== undefined && snap?.biometricFreshness?.daysSinceUpdate !== null ? `Actualizado hace ${snap.biometricFreshness.daysSinceUpdate} d` : 'Sin actualización reciente'}</small></div>
+          <div class="stat-box"><span>METAS ACTIVAS</span><strong>${activeGoalsCount}</strong><small>En seguimiento</small></div>
+          <div class="stat-box"><span>SEMANAS SELLADAS</span><strong>${state.baselines.length}</strong><small>Histórico inmutable</small></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="finance">💳 Revisar Finanzas del mes</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="health">🫀 Revisar evolución física</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="growth">🎯 Evaluar Metas y Colisiones</button>
+        </div>
+      </article>
+    `;
+  } else subContent = await renderActiveWeekSubMode();
 
   contentEl.innerHTML = `
+    <section class="notion-page-hero">
+      <div class="notion-hero-title">
+        <div class="notion-hero-icon" aria-hidden="true">📅</div>
+        <div>
+          <h2>Agenda Semanal y Fechas Importantes</h2>
+          <p>Organiza tu semana, comidas, ejercicios, horarios fijos y fechas clave del mes.</p>
+        </div>
+      </div>
+    </section>
     <div class="subtabs" role="tablist" aria-label="Modos de Plan Semanal">
-      <button type="button" class="subtab ${state.planSubMode === 'active' ? 'active' : ''}" data-plan-submode="active">Semana Activa (Baseline Inmutable)</button>
+      <button type="button" class="subtab ${state.planSubMode === 'active' ? 'active' : ''}" data-plan-submode="active">Semana Activa</button>
       <button type="button" class="subtab ${state.planSubMode === 'saturday' ? 'active' : ''}" data-plan-submode="saturday">
         Ritual del Sábado ${isSat || state.saturdayReview ? '<span class="badge badge-warn">Activo</span>' : ''}
       </button>
+      <button type="button" class="subtab ${state.planSubMode === 'schedules' ? 'active' : ''}" data-plan-submode="schedules">Horarios Fijos y Ritual Mensual</button>
+      <button type="button" class="subtab ${state.planSubMode === 'dates' ? 'active' : ''}" data-plan-submode="dates">Fechas Importantes (${state.importantDates.length})</button>
     </div>
     ${subContent}
   `;
@@ -461,6 +567,15 @@ export async function handlePlanClick(e, rerender, onAfterApprove) {
     return true;
   }
 
+  if (e.target.id === 'plan-seed-starter-btn') {
+    const seeded = await apiFetch('/api/knowledge/seed-starter', { method: 'POST' });
+    state.seedResult = seeded;
+    state.planValidationBlocked = false;
+    showToast('Biblioteca MX cargada para tu agenda semanal.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
   return false;
 }
 
@@ -485,6 +600,15 @@ export async function handlePlanChange(e, rerender) {
     }
     return true;
   }
+  if (e.target.id === 'plan-seed-starter-btn') {
+    const seeded = await apiFetch('/api/knowledge/seed-starter', { method: 'POST' });
+    state.seedResult = seeded;
+    state.planValidationBlocked = false;
+    showToast('Biblioteca MX cargada para tu agenda semanal.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
   return false;
 }
 
@@ -511,6 +635,14 @@ export async function handlePlanSubmit(form, rerender, onDraftChange) {
   }
 
   if (form.id === 'saturday-prepare-form') {
+    const refDate = todayLocalIso(state.health?.timezone);
+    const readiness = await apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => state.readiness);
+    state.readiness = readiness;
+    if (readiness && !readiness.canGenerateBasicWeeklyAgenda) {
+      const missingLabels = readiness.requiredMissing.map((m) => m.area).join(', ');
+      showToast(`Advertencia: faltan datos (${missingLabels}). Se intentará generar el borrador de todos modos.`, { type: 'info' });
+    }
+
     const exerciseScheduleRequests = [];
     document.querySelectorAll('.sat-ex-check:checked').forEach((chk) => {
       const exId = chk.dataset.exId;

@@ -32,6 +32,7 @@ import { createAdaptationRepository } from '../infrastructure/repositories/adapt
 import { createAIRepository } from '../infrastructure/repositories/ai-repository.js';
 import { createSpecializedSpacesRepository } from '../infrastructure/repositories/specialized-spaces-repository.js';
 import { createWellbeingRepository } from '../infrastructure/repositories/wellbeing-repository.js';
+import { createStructuredSpacesRepository } from '../infrastructure/repositories/structured-spaces-repository.js';
 
 import { createEntityReferenceResolver } from '../application/shared/entity-reference-resolver.js';
 import { createRelationService } from '../application/shared/relation-service.js';
@@ -49,19 +50,28 @@ import { createProductService, createInventoryService, createPurchaseService, cr
 import { createLibraryService, createKnowledgeDocumentService, createImportService, createExportService } from '../application/knowledge/knowledge-services.js';
 import { createStarterLibrarySeeder } from '../application/knowledge/starter-library-seeder.js';
 import { createDoctorService } from '../application/system/doctor-service.js';
+import { createProactiveReadinessService } from '../application/system/proactive-readiness-service.js';
+import { createSyncBundleService } from '../application/system/sync-bundle-service.js';
+import { createEcosystemHubService } from '../application/system/ecosystem-hub-service.js';
+import { createStructuredSpacesService } from '../application/spaces/structured-spaces-service.js';
 import { createHabitService } from '../application/habits/habit-service.js';
 import { createRoutineService } from '../application/routines/routine-service.js';
 import { createPlanningEngine } from '../application/planning/planning-engine.js';
 import { createPlanningInputService, createPlanningService, createPlanningProposalService, createAgendaService, createDailyReviewService } from '../application/planning/planning-services.js';
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
 import { createWeeklyContextAssembler } from '../application/planning/weekly-context-assembler.js';
+import { createProductivityLearner } from '../application/planning/productivity-learner.js';
 import { prepareSaturdayReview } from '../application/planning/saturday-review-orchestrator.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
 import { createDashboardAggregatorService } from '../application/dashboard/dashboard-aggregator-service.js';
 import { createAdaptiveAnalysisService, createProactivityService } from '../application/adaptation/adaptation-services.js';
 import { createAIProviderRegistry, createAIConversationService, createAIContextService, createAIToolService, createAIOperationService, createAIInteractionService } from '../integration/ai/ai-services.js';
-import { createCopilotProposalBridge, createOllamaTransport, formatDeterministicSaturdayBriefing, probeOllamaHealth } from '../integration/ai/copilot-proposal-bridge.js';
+import { createOllamaRuntimeService } from '../integration/ai/ollama-runtime-service.js';
+import { createOllamaProcessManager } from '../integration/ai/ollama-process-manager.js';
+import { createCopilotProposalBridge, formatDeterministicSaturdayBriefing } from '../integration/ai/copilot-proposal-bridge.js';
 import { createCopilotChatService } from '../integration/ai/copilot-chat-service.js';
+import { createLocalVoiceService } from '../integration/voice/local-voice-service.js';
+import { createNexusMcpServer } from '../integration/mcp/nexus-mcp-server.js';
 import { createCIOContractBridge } from '../integration/cio/cio-contract.js';
 import { markdownAdapter, csvAdapter, jsonAdapter } from '../integration/importers/text-adapters.js';
 import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
@@ -126,6 +136,7 @@ export function createNexusCore(configOverrides = {}) {
   const aiRepo = createAIRepository(persistenceService);
   const specializedSpacesRepo = createSpecializedSpacesRepository({ persistenceService });
   const wellbeingRepo = createWellbeingRepository(persistenceService);
+  const structuredSpacesRepository = createStructuredSpacesRepository(persistenceService);
 
   const referenceResolver = createEntityReferenceResolver({
     memoryRepository: memoryRepo,
@@ -261,6 +272,21 @@ export function createNexusCore(configOverrides = {}) {
   });
   const proactivityService = createProactivityService({ adaptationRepository: adaptationRepo, calendarService, taskService, clock });
 
+  const ollamaRuntimeService = createOllamaRuntimeService({
+    config: cfg,
+    systemRepository,
+    moduleRegistry,
+    clock,
+    fetchFn: configOverrides.fetchFn,
+  });
+  const ollamaProcessManager = createOllamaProcessManager({
+    ollamaRuntimeService,
+    config: cfg,
+    spawnFn: configOverrides.spawnFn,
+    pollIntervalMs: configOverrides.ollamaPollIntervalMs,
+    startTimeoutMs: configOverrides.ollamaStartTimeoutMs,
+  });
+
   const aiProviderRegistry = createAIProviderRegistry({ aiRepository: aiRepo, secretStore, clock });
   const aiConversationService = createAIConversationService({ aiRepository: aiRepo, clock });
   const aiContextService = createAIContextService({
@@ -276,12 +302,16 @@ export function createNexusCore(configOverrides = {}) {
     providerRegistry: aiProviderRegistry,
     conversationService: aiConversationService,
     contextService: aiContextService,
+    ollamaRuntimeService,
   });
   const cioBridge = createCIOContractBridge({ memoryService, sourceService, transactionService });
-  const copilotTransport = cfg.ollamaEndpoint
-    ? createOllamaTransport({ endpoint: cfg.ollamaEndpoint, model: cfg.ollamaModel || 'qwen2.5:7b' })
-    : null;
-  const copilotBridge = createCopilotProposalBridge({ transport: copilotTransport });
+  const copilotBridge = createCopilotProposalBridge({
+    getTransport: () => {
+      const runtimeCfg = ollamaRuntimeService.getConfig();
+      if (!runtimeCfg.endpoint) return null;
+      return ({ prompt }) => ollamaRuntimeService.generateJson({ prompt });
+    },
+  });
   const wellbeingService = createWellbeingService({
     wellbeingRepository: wellbeingRepo,
     auditService,
@@ -300,6 +330,7 @@ export function createNexusCore(configOverrides = {}) {
     specializedSpacesService,
     clock,
   });
+  let mcpServer = null;
   const copilotChatService = createCopilotChatService({
     aiConversationService,
     copilotBridge,
@@ -332,9 +363,10 @@ export function createNexusCore(configOverrides = {}) {
       };
     },
     clock,
-    ollamaConfig: cfg.ollamaEndpoint
-      ? { endpoint: cfg.ollamaEndpoint, model: cfg.ollamaModel || 'qwen2.5:7b' }
-      : null,
+    ollamaRuntimeService,
+    aiRepository: aiRepo,
+    executeOperationAsync: (req) => core.executeOperationAsync(req),
+    getMcpServer: () => mcpServer,
   });
   const doctorService = createDoctorService({
     storageHealthService,
@@ -342,7 +374,66 @@ export function createNexusCore(configOverrides = {}) {
     specializedSpacesService,
     weeklyContextAssembler,
     clock,
-    ollamaProbe: () => probeOllamaHealth({ endpoint: cfg.ollamaEndpoint || null }),
+    ollamaProbe: () => ollamaRuntimeService.probeConfigured(),
+  });
+  const proactiveReadinessService = createProactiveReadinessService({
+    specializedSpacesService,
+    weeklyContextAssembler,
+    goalService,
+    financialAccountService,
+    financialTransactionService,
+    wellbeingService,
+    knowledgeDocumentService,
+    habitService,
+    memoryService,
+    persistenceService,
+    clock,
+  });
+  const productivityLearner = createProductivityLearner({
+    executionService,
+    memoryService,
+    specializedSpacesService,
+    clock,
+  });
+  const syncBundleService = createSyncBundleService({
+    specializedSpacesService,
+    dashboardAggregatorService,
+    proactiveReadinessService,
+    wellbeingService,
+    cioBridge,
+    clock,
+  });
+  const ecosystemHubService = createEcosystemHubService({
+    memoryService,
+    systemRepository,
+    moduleRegistry,
+    goalService,
+    projectService,
+    taskService,
+    habitService,
+    specializedSpacesService,
+    dashboardAggregatorService,
+    financialAccountService,
+    financialTransactionService,
+    knowledgeDocumentService,
+    wellbeingService,
+    backupService,
+    persistenceService,
+    dataDir: cfg.dataDir,
+    ollamaRuntimeService,
+    clock,
+  });
+  const structuredSpacesService = createStructuredSpacesService({
+    structuredSpacesRepository,
+    financialAccountService,
+    financialTransactionService,
+    specializedSpacesService,
+    auditService,
+    clock,
+  });
+  const localVoiceService = createLocalVoiceService({
+    config: cfg,
+    fetchFn: configOverrides.fetchFn,
   });
 
   let initialized = false;
@@ -401,6 +492,12 @@ export function createNexusCore(configOverrides = {}) {
     exportService,
     starterLibrarySeeder,
     doctorService,
+    proactiveReadinessService,
+    productivityLearner,
+    syncBundleService,
+    ecosystemHubService,
+    structuredSpacesService,
+    localVoiceService,
     habitService,
     routineService,
     planningInputService,
@@ -416,6 +513,8 @@ export function createNexusCore(configOverrides = {}) {
     adaptiveAnalysisService,
     proactivityService,
     // Integraciones preparadas
+    ollamaRuntimeService,
+    ollamaProcessManager,
     aiProviderRegistry,
     aiConversationService,
     aiContextService,
@@ -441,6 +540,7 @@ export function createNexusCore(configOverrides = {}) {
     },
 
     shutdown() {
+      ollamaProcessManager.cleanup();
       initialized = false;
       return systemService.shutdown();
     },
@@ -450,6 +550,9 @@ export function createNexusCore(configOverrides = {}) {
   core.operations = operations;
   core.executeOperation = rawRequest => operations.dispatch(rawRequest);
   core.executeOperationAsync = rawRequest => operations.dispatchAsync(rawRequest);
+
+  mcpServer = createNexusMcpServer({ core });
+  core.mcpServer = mcpServer;
 
   // Conectar herramientas de solo lectura y ejecutores de propuestas autorizadas de IA al catálogo común
   aiToolService.registerTool({ name: 'tasks.list', description: 'Consulta tareas', mode: 'READ_ONLY', handler: i => taskService.listTasks(i) });

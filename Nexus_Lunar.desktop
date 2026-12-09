@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus Lunar
+Comment=Segundo cerebro local determinista y asistente personal
+Exec=/home/dante/PROYECTOS/Apps/Nexus_Lunar/iniciar_nexus_lunar.sh
+Path=/home/dante/PROYECTOS/Apps/Nexus_Lunar
+Terminal=false
+Categories=Utility;Office;
+StartupNotify=true

@@ -2,22 +2,41 @@ import { apiFetch, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
 import { handleDashboardChange, handleDashboardClick, handleDashboardSubmit, renderDashboardView } from './js/views/dashboard-view.js';
-import { handleAreasChange, handleAreasClick, handleAreasSubmit, renderAreasView } from './js/views/areas-view.js';
-import { handleSpacesChange, handleSpacesClick, handleSpacesSubmit, renderSpacesView } from './js/views/spaces-view.js';
-import { handleLibrariesClick, handleLibrariesSubmit, renderLibrariesView } from './js/views/libraries-view.js';
+import { handleFinanceClick, handleFinanceSubmit, renderFinanceView } from './js/views/finance-view.js';
+import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/views/health-view.js';
+import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
+import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
+import { renderGrowthView } from './js/views/growth-view.js';
+import {
+  EXTENDED_SPACE_META,
+  handleExtendedSpaceClick,
+  handleExtendedSpaceSubmit,
+  renderExtendedSpaceView,
+} from './js/views/extended-space-view.js';
+import { handleAreasChange, handleAreasClick, handleAreasSubmit } from './js/views/areas-view.js';
+import { handleSpacesChange, handleSpacesClick, handleSpacesSubmit } from './js/views/spaces-view.js';
+import { handleSpaceLibrariesClick, handleSpaceLibrariesSubmit } from './js/views/space-libraries-widget.js';
 import { handlePlanChange, handlePlanClick, handlePlanSubmit, renderPlanView } from './js/views/plan-view.js';
-import { handleSystemClick, renderSystemView } from './js/views/system-view.js';
+import { handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
 
 const VIEW_META = {
-  dashboard: { label: 'PANEL VISUAL Y CALENDARIO MAESTRO', title: 'Panel Visual' },
-  areas: { label: 'ÁREAS MANUALES', title: 'Finanzas, Metas, Hábitos e Inventario' },
-  spaces: { label: 'PERFIL Y MINI-APPS', title: 'Perfil Personal, Biometría, Clínico y Fechas' },
-  libraries: { label: 'BIBLIOTECAS Y REFERENCIAS', title: 'Bibliotecas, Recetas y Catálogo' },
-  plan: { label: 'PLAN SEMANAL Y SÁBADO', title: 'Semana Activa y Ritual del Sábado' },
-  system: { label: 'SISTEMA Y RESPALDOS', title: 'Sistema, Doctor y Respaldos Locales' },
+  dashboard: { label: 'INICIO', title: 'Inicio y Hoy' },
+  finance: { label: 'FINANZAS', title: 'Finanzas Personales' },
+  health: { label: 'SALUD FÍSICA', title: 'Salud Física y Rendimiento' },
+  nutrition: { label: 'NUTRICIÓN', title: 'Nutrición, Recetas y Despensa' },
+  mental: { label: 'SALUD MENTAL', title: 'Salud Mental, Sueño y Estrés' },
+  growth: { label: 'METAS Y HÁBITOS', title: 'Metas, Objetivos y Hábitos' },
+  plan: { label: 'AGENDA SEMANAL', title: 'Agenda Semanal y Calendario' },
+  system: { label: 'AJUSTES', title: 'Sistema, Modelos IA y Respaldos' },
+  learning: { label: 'APRENDIZAJE', title: EXTENDED_SPACE_META.learning.title },
+  creative: { label: 'CREATIVO Y CONTENIDO', title: EXTENDED_SPACE_META.creative.title },
+  home_logistics: { label: 'HOGAR Y DOCUMENTOS', title: EXTENDED_SPACE_META.home_logistics.title },
+  career: { label: 'TRABAJO', title: EXTENDED_SPACE_META.career.title },
+  social: { label: 'VIDA Y OCIO', title: EXTENDED_SPACE_META.social.title },
 };
 
-const VIEW_ORDER = ['dashboard', 'areas', 'spaces', 'libraries', 'plan', 'system'];
+const VIEW_ORDER = ['dashboard', 'growth', 'plan', 'finance', 'health', 'nutrition', 'mental', 'system'];
+const VIEW_ALIASES = { areas: 'growth', spaces: 'health', libraries: 'nutrition' };
 
 const shellEl = document.getElementById('app-shell');
 const contentEl = document.getElementById('view-content');
@@ -28,8 +47,32 @@ const sidebarStatusDotEl = document.getElementById('sidebar-status-dot');
 const sidebarStatusTextEl = document.getElementById('sidebar-status-text');
 const footerVersionEl = document.getElementById('footer-version');
 const planSatBadgeEl = document.getElementById('plan-sat-badge');
-const mainNavEl = document.getElementById('main-nav');
+const ollamaControlEl = document.getElementById('ollama-control');
+const ollamaDotEl = document.getElementById('ollama-status-dot');
+const ollamaLabelEl = document.getElementById('ollama-status-label');
+const ollamaToggleEl = document.getElementById('ollama-power-toggle');
+const sidebarEl = document.getElementById('sidebar');
 const toggleCopilotBtnEl = document.getElementById('toggle-copilot-btn');
+
+function renderOllamaControl() {
+  if (!ollamaControlEl || !ollamaDotEl || !ollamaLabelEl || !ollamaToggleEl) return;
+  const proc = state.ollamaProcess || { running: false, busy: false, modelsCount: 0 };
+  const running = Boolean(proc.running);
+  const busy = Boolean(proc.busy);
+
+  ollamaControlEl.classList.toggle('running', running);
+  ollamaDotEl.className = `status-dot ${running ? '' : 'err'}`.trim();
+  if (busy) {
+    ollamaLabelEl.textContent = running ? 'Cerrando...' : 'Iniciando...';
+  } else {
+    ollamaLabelEl.textContent = running ? 'Ollama ON' : 'Ollama OFF';
+  }
+  ollamaToggleEl.setAttribute('aria-checked', running ? 'true' : 'false');
+  ollamaToggleEl.disabled = busy;
+  ollamaControlEl.title = running
+    ? `Ollama activo (${proc.modelsCount || 0} modelo(s)) · clic para apagar`
+    : 'Ollama detenido · clic en la palanca para iniciar';
+}
 
 function updatePlanSaturdayBadge() {
   if (!planSatBadgeEl) return;
@@ -50,20 +93,26 @@ function toggleCopilotPanel(forceOpen = null) {
 
 async function refreshGlobalStatus() {
   try {
-    const [health, catalog] = await Promise.all([
+    const [health, catalog, ollamaProc] = await Promise.all([
       apiFetch('/health'),
       state.catalog ? Promise.resolve(state.catalog) : apiFetch('/api/spaces/catalog').catch(() => null),
+      apiFetch('/api/ai/ollama/process').catch(() => null),
     ]);
     state.health = health;
     if (catalog) state.catalog = catalog;
-    healthChipTextEl.textContent = `v${health.schema_version} · ${health.system_status}`;
+    if (ollamaProc) {
+      state.ollamaProcess = { ...ollamaProc, busy: false };
+    }
+    healthChipTextEl.textContent = health.system_status === 'AVAILABLE' ? 'Núcleo local listo' : `Núcleo (${health.system_status})`;
     sidebarStatusDotEl.className = 'status-dot';
-    sidebarStatusTextEl.textContent = `Núcleo ${health.system_status}`;
-    footerVersionEl.textContent = `${health.version} · esquema v${health.schema_version} · ${health.timezone}`;
+    sidebarStatusTextEl.textContent = health.system_status === 'AVAILABLE' ? 'Listo en este equipo' : `Núcleo ${health.system_status}`;
+    footerVersionEl.textContent = `${health.version} · ${health.timezone}`;
     updatePlanSaturdayBadge();
+    renderOllamaControl();
   } catch (err) {
     sidebarStatusDotEl.className = 'status-dot err';
     sidebarStatusTextEl.textContent = 'Núcleo sin conexión';
+    renderOllamaControl();
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
 }
@@ -71,24 +120,53 @@ async function refreshGlobalStatus() {
 async function renderCurrentView() {
   try {
     if (state.currentView === 'dashboard') await renderDashboardView(contentEl);
-    else if (state.currentView === 'areas') await renderAreasView(contentEl);
-    else if (state.currentView === 'spaces') await renderSpacesView(contentEl);
-    else if (state.currentView === 'libraries') await renderLibrariesView(contentEl);
+    else if (state.currentView === 'finance') await renderFinanceView(contentEl);
+    else if (state.currentView === 'health') await renderHealthView(contentEl);
+    else if (state.currentView === 'nutrition') await renderNutritionView(contentEl);
+    else if (state.currentView === 'mental') await renderMentalView(contentEl);
+    else if (state.currentView === 'growth') await renderGrowthView(contentEl);
     else if (state.currentView === 'plan') await renderPlanView(contentEl);
     else if (state.currentView === 'system') await renderSystemView(contentEl);
+    else if (EXTENDED_SPACE_META[state.currentView]) await renderExtendedSpaceView(state.currentView, contentEl);
+    syncSpacesNav();
     updatePlanSaturdayBadge();
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
 }
 
-function switchView(viewName) {
+function syncSpacesNav() {
+  const spacesNav = document.getElementById('spaces-nav');
+  if (!spacesNav) return;
+  const enabled = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
+  spacesNav.querySelectorAll('[data-optional-space="true"]').forEach((btn) => {
+    const show = enabled.has(btn.dataset.view);
+    btn.classList.toggle('hidden', !show);
+  });
+}
+
+function switchView(rawViewName) {
+  const viewName = VIEW_ALIASES[rawViewName] || rawViewName;
   if (!VIEW_META[viewName]) return;
   state.currentView = viewName;
   const meta = VIEW_META[viewName];
   sectionNameEl.textContent = meta.label;
   pageTitleEl.textContent = meta.title;
   contentEl.setAttribute('aria-labelledby', `tab-${viewName}`);
+
+  // Evitar corte horizontal en Agenda Semanal auto-colapsando la barra lateral
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+  if (viewName === 'plan') {
+    if (!shellEl.classList.contains('sidebar-collapsed')) {
+      shellEl.classList.add('sidebar-collapsed');
+      state.autoCollapsedSidebarForPlan = true;
+      sidebarToggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+  } else if (state.autoCollapsedSidebarForPlan) {
+    shellEl.classList.remove('sidebar-collapsed');
+    state.autoCollapsedSidebarForPlan = false;
+    sidebarToggleBtn?.setAttribute('aria-expanded', 'true');
+  }
 
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     const active = tab.dataset.view === viewName;
@@ -97,6 +175,7 @@ function switchView(viewName) {
     tab.setAttribute('tabindex', active ? '0' : '-1');
   });
 
+  chatController.render();
   renderCurrentView();
 }
 
@@ -112,26 +191,72 @@ const chatController = createChatPanelController({
 
 contentEl.addEventListener('click', async (e) => {
   try {
-    const jumpBtn = e.target.closest('[data-jump-view]');
-    if (jumpBtn) {
-      switchView(jumpBtn.dataset.jumpView);
+    const spaceTabBtn = e.target.closest('[data-space-tab]');
+    if (spaceTabBtn) {
+      const targetSpace = spaceTabBtn.dataset.spaceTabSpace || state.currentView;
+      state.spaceTabs = { ...(state.spaceTabs || {}), [targetSpace]: spaceTabBtn.dataset.spaceTab };
+      state.openedSpaceLibraryId = null;
+      await renderCurrentView();
       return;
     }
 
-    if (state.currentView === 'dashboard' && (await handleDashboardClick(e, renderCurrentView))) return;
-    if (state.currentView === 'areas' && (await handleAreasClick(e, renderCurrentView))) return;
-    if (state.currentView === 'spaces' && (await handleSpacesClick(e, renderCurrentView))) return;
-    if (state.currentView === 'libraries' && (await handleLibrariesClick(e, renderCurrentView))) return;
-    if (
-      state.currentView === 'plan' &&
-      (await handlePlanClick(e, renderCurrentView, async () => {
-        updatePlanSaturdayBadge();
-        await renderCurrentView();
-      }))
-    ) {
+    const jumpBtn = e.target.closest('[data-jump-view]');
+    if (jumpBtn) {
+      const targetView = jumpBtn.dataset.jumpView;
+      const targetSubTab = jumpBtn.dataset.jumpSpaceTab;
+      if (targetSubTab) {
+        state.spaceTabs = { ...(state.spaceTabs || {}), [targetView]: targetSubTab };
+      }
+      if (jumpBtn.dataset.jumpPrompt) {
+        const chatInput = document.getElementById('chat-input');
+        if (chatInput) {
+          chatInput.value = jumpBtn.dataset.jumpPrompt;
+          chatInput.focus();
+        }
+      }
+      switchView(targetView);
       return;
     }
-    if (state.currentView === 'system') await handleSystemClick(e, renderCurrentView);
+
+    if (await handleSpaceLibrariesClick(e, renderCurrentView)) return;
+
+    if (state.currentView === 'dashboard' && (await handleDashboardClick(e, renderCurrentView))) return;
+    if (state.currentView === 'finance') {
+      if (await handleFinanceClick(e, renderCurrentView)) return;
+      if (await handleAreasClick(e, renderCurrentView)) return;
+      if (await handleSpacesClick(e, renderCurrentView)) return;
+    }
+    if (state.currentView === 'health') {
+      if (await handleHealthClick(e, renderCurrentView)) return;
+      if (await handleSpacesClick(e, renderCurrentView)) return;
+      if (await handleAreasClick(e, renderCurrentView)) return;
+    }
+    if (state.currentView === 'nutrition') {
+      if (await handleNutritionClick(e, renderCurrentView)) return;
+      if (await handleAreasClick(e, renderCurrentView)) return;
+    }
+    if (state.currentView === 'mental' && (await handleMentalClick(e, renderCurrentView))) return;
+    if (state.currentView === 'growth' && (await handleAreasClick(e, renderCurrentView))) return;
+    if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceClick(e, renderCurrentView))) return;
+    if (state.currentView === 'plan') {
+      if (await handleSpacesClick(e, renderCurrentView)) return;
+      if (
+        await handlePlanClick(e, renderCurrentView, async () => {
+          updatePlanSaturdayBadge();
+          await renderCurrentView();
+        })
+      ) {
+        return;
+      }
+    }
+    if (state.currentView === 'system') {
+      const handled = await handleSystemClick(e, renderCurrentView);
+      if (handled) {
+        syncSpacesNav();
+        await refreshGlobalStatus();
+        chatController.render();
+      }
+    }
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
@@ -140,8 +265,13 @@ contentEl.addEventListener('click', async (e) => {
 contentEl.addEventListener('change', async (e) => {
   try {
     if (state.currentView === 'dashboard' && (await handleDashboardChange(e, renderCurrentView))) return;
-    if (state.currentView === 'areas' && (await handleAreasChange(e, renderCurrentView))) return;
-    if (state.currentView === 'spaces' && handleSpacesChange(e)) return;
+    if (state.currentView === 'finance') {
+      if (await handleAreasChange(e, renderCurrentView)) return;
+      if (handleSpacesChange(e)) return;
+    }
+    if (state.currentView === 'health' && handleSpacesChange(e)) return;
+    if (state.currentView === 'mental' && (await handleMentalChange(e, renderCurrentView))) return;
+    if (state.currentView === 'growth' && (await handleAreasChange(e, renderCurrentView))) return;
     if (state.currentView === 'plan') await handlePlanChange(e, renderCurrentView);
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
@@ -152,32 +282,162 @@ contentEl.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
   try {
+    if (await handleSpaceLibrariesSubmit(form, renderCurrentView)) return;
     if (state.currentView === 'dashboard' && (await handleDashboardSubmit(form, renderCurrentView))) return;
-    if (state.currentView === 'areas' && (await handleAreasSubmit(form, renderCurrentView))) return;
-    if (state.currentView === 'spaces' && (await handleSpacesSubmit(form, renderCurrentView))) return;
-    if (state.currentView === 'libraries' && (await handleLibrariesSubmit(form, renderCurrentView))) return;
-    if (state.currentView === 'plan') await handlePlanSubmit(form, renderCurrentView, updatePlanSaturdayBadge);
+    if (state.currentView === 'finance') {
+      if (await handleFinanceSubmit(form, renderCurrentView)) return;
+      if (await handleAreasSubmit(form, renderCurrentView)) return;
+      if (await handleSpacesSubmit(form, renderCurrentView)) return;
+    }
+    if (state.currentView === 'health') {
+      if (await handleHealthSubmit(form, renderCurrentView)) return;
+      if (await handleSpacesSubmit(form, renderCurrentView)) return;
+      if (await handleAreasSubmit(form, renderCurrentView)) return;
+    }
+    if (state.currentView === 'nutrition') {
+      if (await handleNutritionSubmit(form, renderCurrentView)) return;
+      if (await handleAreasSubmit(form, renderCurrentView)) return;
+    }
+    if (state.currentView === 'mental' && (await handleMentalSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'growth' && (await handleAreasSubmit(form, renderCurrentView))) return;
+    if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'system' && (await handleSystemSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'plan') {
+      if (await handleSpacesSubmit(form, renderCurrentView)) return;
+      await handlePlanSubmit(form, renderCurrentView, updatePlanSaturdayBadge);
+    }
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
 });
 
-mainNavEl.addEventListener('click', (e) => {
+sidebarEl?.addEventListener('click', (e) => {
   const btn = e.target.closest('.nav-tab');
   if (btn?.dataset.view) switchView(btn.dataset.view);
 });
 
-mainNavEl.addEventListener('keydown', (e) => {
+sidebarEl?.addEventListener('keydown', (e) => {
+  if (!e.target.closest('.nav-tabs')) return;
   if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
   e.preventDefault();
-  const idx = VIEW_ORDER.indexOf(state.currentView);
+  const visibleTabs = [...sidebarEl.querySelectorAll('.nav-tab:not(.hidden)')];
+  if (!visibleTabs.length) return;
+  const idx = visibleTabs.findIndex((el) => el.dataset.view === state.currentView);
   const delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
-  const nextView = VIEW_ORDER[(idx + delta + VIEW_ORDER.length) % VIEW_ORDER.length];
-  switchView(nextView);
-  document.getElementById(`tab-${nextView}`)?.focus();
+  const nextEl = visibleTabs[(Math.max(0, idx) + delta + visibleTabs.length) % visibleTabs.length];
+  if (nextEl?.dataset.view) {
+    switchView(nextEl.dataset.view);
+    nextEl.focus();
+  }
+});
+
+const searchFormEl = document.getElementById('global-search-form');
+const searchInputEl = document.getElementById('global-search-input');
+const searchDrawerEl = document.getElementById('global-search-drawer');
+const shortcutsModalEl = document.getElementById('shortcuts-modal');
+
+function renderSearchDrawer() {
+  if (!searchDrawerEl) return;
+  const data = state.globalSearchResults;
+  if (!data || !state.globalSearchQuery) {
+    searchDrawerEl.classList.add('hidden');
+    searchDrawerEl.innerHTML = '';
+    return;
+  }
+  searchDrawerEl.classList.remove('hidden');
+  searchDrawerEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <strong>Resultados para "${state.globalSearchQuery}" (${data.total || 0})</strong>
+      <button type="button" class="btn btn-secondary btn-sm" id="close-search-drawer-btn">Cerrar</button>
+    </div>
+    <div class="list-stack" style="max-height:240px;overflow:auto;">
+      ${
+        (data.results || []).length > 0
+          ? data.results
+              .map(
+                (r) => `
+            <button type="button" class="list-row search-result-row" data-search-jump="${r.view || 'dashboard'}">
+              <span><strong>${r.title}</strong> <small style="color:var(--text-secondary);">· ${r.detail || r.kind}</small></span>
+              <span class="badge">${r.area || r.kind}</span>
+            </button>
+          `
+              )
+              .join('')
+          : '<small style="color:var(--text-secondary);">No se encontraron coincidencias en tus espacios.</small>'
+      }
+    </div>
+  `;
+}
+
+searchFormEl?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = searchInputEl?.value?.trim() || '';
+  if (!q) {
+    state.globalSearchQuery = '';
+    state.globalSearchResults = null;
+    renderSearchDrawer();
+    return;
+  }
+  state.globalSearchQuery = q;
+  try {
+    state.globalSearchResults = await apiFetch(`/api/search?q=${encodeURIComponent(q)}&limit=25`);
+    renderSearchDrawer();
+  } catch (err) {
+    showToast(err.message, { type: 'err', remediation: err.remediation });
+  }
+});
+
+searchDrawerEl?.addEventListener('click', (e) => {
+  if (e.target.id === 'close-search-drawer-btn') {
+    state.globalSearchQuery = '';
+    state.globalSearchResults = null;
+    if (searchInputEl) searchInputEl.value = '';
+    renderSearchDrawer();
+    return;
+  }
+  const item = e.target.closest('[data-search-jump]');
+  if (item) {
+    const view = item.dataset.searchJump;
+    state.globalSearchQuery = '';
+    state.globalSearchResults = null;
+    renderSearchDrawer();
+    switchView(view);
+  }
+});
+
+function toggleShortcutsModal(forceOpen = null) {
+  if (!shortcutsModalEl) return;
+  const open = forceOpen === null ? shortcutsModalEl.classList.contains('hidden') : Boolean(forceOpen);
+  shortcutsModalEl.classList.toggle('hidden', !open);
+}
+
+document.getElementById('open-shortcuts-btn')?.addEventListener('click', () => toggleShortcutsModal(true));
+document.getElementById('close-shortcuts-btn')?.addEventListener('click', () => toggleShortcutsModal(false));
+shortcutsModalEl?.addEventListener('click', (e) => {
+  if (e.target === shortcutsModalEl) toggleShortcutsModal(false);
 });
 
 document.addEventListener('keydown', (e) => {
+  const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (e.key === 'F1' || (e.key === '?' && !inInput)) {
+    e.preventDefault();
+    toggleShortcutsModal();
+    return;
+  }
+  if (e.key === '/' && !inInput) {
+    e.preventDefault();
+    searchInputEl?.focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    toggleShortcutsModal(false);
+    if (state.globalSearchResults) {
+      state.globalSearchQuery = '';
+      state.globalSearchResults = null;
+      renderSearchDrawer();
+    }
+    return;
+  }
   if (!e.altKey) return;
   if (e.key === 'c' || e.key === 'C') {
     e.preventDefault();
@@ -198,6 +458,45 @@ document.getElementById('sidebar-toggle').addEventListener('click', (e) => {
 
 toggleCopilotBtnEl?.addEventListener('click', () => toggleCopilotPanel());
 document.getElementById('close-copilot-btn')?.addEventListener('click', () => toggleCopilotPanel(false));
+
+ollamaToggleEl?.addEventListener('click', async () => {
+  if (state.ollamaProcess?.busy) return;
+  const wasRunning = Boolean(state.ollamaProcess?.running);
+  state.ollamaProcess = { ...(state.ollamaProcess || {}), busy: true };
+  renderOllamaControl();
+
+  try {
+    if (!wasRunning) {
+      const endpoint = document.getElementById('ai-endpoint-input')?.value?.trim() || state.aiConfig?.endpoint || null;
+      const res = await apiFetch('/api/ai/ollama/start', {
+        method: 'POST',
+        body: JSON.stringify(endpoint ? { endpoint } : {}),
+      });
+      state.ollamaProcess = { ...res, busy: false };
+      showToast(
+        res.alreadyRunning
+          ? `Ollama ya estaba corriendo (${res.modelsCount} modelo(s)).`
+          : `Ollama local iniciado (${res.modelsCount} modelo(s) listos).`,
+        { type: 'ok' }
+      );
+    } else {
+      const res = await apiFetch('/api/ai/ollama/stop', { method: 'POST' });
+      state.ollamaProcess = { ...res, busy: false };
+      if (res.externalProcess) {
+        showToast(res.message, { type: 'info' });
+      } else {
+        showToast('Ollama local cerrado.', { type: 'info' });
+      }
+    }
+    await refreshGlobalStatus();
+    await renderCurrentView();
+    chatController.render();
+  } catch (err) {
+    state.ollamaProcess = { ...(state.ollamaProcess || {}), busy: false };
+    renderOllamaControl();
+    showToast(err.message, { type: 'err', remediation: err.remediation });
+  }
+});
 
 document.getElementById('refresh-btn').addEventListener('click', async () => {
   await refreshGlobalStatus();
@@ -222,5 +521,6 @@ if (window.innerWidth < 1180) {
   toggleCopilotPanel(false);
 }
 
+syncSpacesNav();
 await refreshGlobalStatus();
 await Promise.all([renderCurrentView(), chatController.init()]);

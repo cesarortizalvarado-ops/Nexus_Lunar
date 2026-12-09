@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 
@@ -282,6 +284,37 @@ export function createImportService({
       if (!job) throw new NexusError(ERROR_CODES.NOT_FOUND, `ImportJob no encontrado: ${jobId}`);
       if (job.status === 'COMPLETED') throw new NexusError(ERROR_CODES.CONFLICT, 'No se puede cancelar una importación ya completada.');
       return knowledgeRepository.updateImportJob({ ...job, status: 'CANCELLED', completed_at: nowIso() });
+    },
+
+    async importContent({ library_id, source_format, content, isBase64 = false, filename = 'import' }) {
+      if (typeof content !== 'string' || !content.trim()) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'content es obligatorio en importContent.', {
+          field: 'content',
+        });
+      }
+      const fmt = String(source_format ?? '').toUpperCase();
+      if (!adapterMap.has(fmt)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Formato de importación no soportado: ${source_format}`);
+      }
+      const extMap = { MARKDOWN: '.md', JSON: '.json', CSV: '.csv', XLSX: '.xlsx' };
+      const safeBase = String(filename || 'import').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60) || 'import';
+      const tempPath = path.join(os.tmpdir(), `nl-import-${randomUUID()}-${safeBase}${extMap[fmt] || '.txt'}`);
+      try {
+        const buf = isBase64 ? Buffer.from(content, 'base64') : Buffer.from(content, 'utf8');
+        fs.writeFileSync(tempPath, buf);
+        const job = this.createImportJob({
+          library_id,
+          source_format: fmt,
+          source_reference: tempPath,
+        });
+        return await this.executeImport(job.id);
+      } finally {
+        try {
+          if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+        } catch {
+          // Ignorar error de limpieza temporal
+        }
+      }
     },
   };
 }

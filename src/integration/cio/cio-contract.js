@@ -28,13 +28,19 @@ export function createCIOContractBridge({ memoryService, sourceService, transact
           metadata,
         });
         // NL-MASTER-02 §18.8: se registra como HYPOTHESIS (nunca FACT confirmado automáticamente)
+        const extraContext =
+          metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {};
         return memoryService.createMemory({
           information_type: 'HYPOTHESIS',
           summary: summary ?? 'Información externa CIO',
           content,
           source_id: source.id,
           sensitivity: 'INTERNAL',
-          context: { origin: 'CIO', requires_user_confirmation: true },
+          context: {
+            ...extraContext,
+            origin: 'CIO',
+            requires_user_confirmation: true,
+          },
         });
       };
       return transactionService ? transactionService.executeAtomicOperation(run) : run();

@@ -81,8 +81,31 @@ export function createAIRepository(persistenceService) {
       return p;
     },
     findProposalById(id) {
-      const r = persistenceService.getReadDatabase().prepare('SELECT * FROM ai_operation_proposals WHERE id = ?').get(id);
+      const r = persistenceService
+        .getReadDatabase()
+        .prepare(`
+          SELECT p.*, tr.conversation_id AS conversation_id
+          FROM ai_operation_proposals p
+          LEFT JOIN ai_tool_requests tr ON p.request_id = tr.id
+          WHERE p.id = ?
+        `)
+        .get(id);
       return r ? { ...r, proposed_changes: JSON.parse(r.proposed_changes_json) } : null;
+    },
+    listProposals({ status = null, conversationId = null, limit = 50 } = {}) {
+      return persistenceService
+        .getReadDatabase()
+        .prepare(`
+          SELECT p.*, tr.conversation_id AS conversation_id
+          FROM ai_operation_proposals p
+          LEFT JOIN ai_tool_requests tr ON p.request_id = tr.id
+          WHERE (? IS NULL OR p.authorization_status = ?)
+            AND (? IS NULL OR tr.conversation_id = ?)
+          ORDER BY p.created_at DESC
+          LIMIT ?
+        `)
+        .all(status, status, conversationId, conversationId, limit)
+        .map((r) => ({ ...r, proposed_changes: JSON.parse(r.proposed_changes_json) }));
     },
     updateProposalStatus(id, status, updatedAt) {
       persistenceService.getDatabase().prepare('UPDATE ai_operation_proposals SET authorization_status = ?, updated_at = ? WHERE id = ?').run(status, updatedAt, id);

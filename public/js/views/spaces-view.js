@@ -16,6 +16,14 @@ function renderLatestClinicalSummary(panel, ranges) {
   return `<div style="display:flex;gap:6px;flex-wrap:wrap;">${badges.join('')}</div>`;
 }
 
+const IMPORTANT_CAT_LABELS = {
+  birthday: 'Cumpleaños',
+  anniversary: 'Aniversario',
+  renewal: 'Renovación / Pago',
+  deadline: 'Fecha límite',
+  custom: 'Personalizada',
+};
+
 function renderEmploymentsEditor(employments) {
   return employments
     .map((emp, idx) => {
@@ -28,14 +36,14 @@ function renderEmploymentsEditor(employments) {
           <div class="field-row">
             <label class="field">
               <span>Título</span>
-              <input type="text" class="emp-title" value="${escapeHtml(emp.title ?? '')}" placeholder="Ej. CAEV Oficial">
+              <input type="text" class="emp-title" value="${escapeHtml(emp.title ?? '')}" placeholder="Ej. Trabajo Principal">
             </label>
             <label class="field">
               <span>Tipo</span>
               <select class="emp-type">
-                <option value="fixed" ${emp.type === 'fixed' ? 'selected' : ''}>fixed</option>
-                <option value="freelance" ${emp.type === 'freelance' ? 'selected' : ''}>freelance</option>
-                <option value="contract" ${emp.type === 'contract' ? 'selected' : ''}>contract</option>
+                <option value="fixed" ${emp.type === 'fixed' ? 'selected' : ''}>Empleo fijo</option>
+                <option value="freelance" ${emp.type === 'freelance' ? 'selected' : ''}>Freelance</option>
+                <option value="contract" ${emp.type === 'contract' ? 'selected' : ''}>Por proyecto</option>
               </select>
             </label>
             ${
@@ -44,12 +52,12 @@ function renderEmploymentsEditor(employments) {
               <label class="field"><span>Ingreso ($)</span><input type="number" class="emp-amount" min="0" value="${escapeHtml(incomeAmount)}"></label>
               <label class="field"><span>Frecuencia</span>
                 <select class="emp-freq">
-                  <option value="weekly" ${incomeFreq === 'weekly' ? 'selected' : ''}>weekly</option>
-                  <option value="biweekly" ${incomeFreq === 'biweekly' ? 'selected' : ''}>biweekly</option>
-                  <option value="monthly" ${incomeFreq === 'monthly' ? 'selected' : ''}>monthly</option>
+                  <option value="weekly" ${incomeFreq === 'weekly' ? 'selected' : ''}>Semanal</option>
+                  <option value="biweekly" ${incomeFreq === 'biweekly' ? 'selected' : ''}>Quincenal</option>
+                  <option value="monthly" ${incomeFreq === 'monthly' ? 'selected' : ''}>Mensual</option>
                 </select>
               </label>
-              <label class="field"><span>Ventanas (día:ini-fin)</span><input type="text" class="emp-windows" value="${escapeHtml(winText)}" placeholder="1:8-15, 1:16-18"></label>
+              <label class="field"><span>Horarios (día:inicio-fin · ej. 1:9-17 o Lun 9-17)</span><input type="text" class="emp-windows" value="${escapeHtml(winText)}" placeholder="1:8-15, 2:8-15 (0=Dom..6=Sáb)"></label>
             `
                 : `
               <label class="field"><span>Meta horas/sem</span><input type="number" class="emp-target-hours" min="0" max="168" value="${escapeHtml(emp.targetWeeklyHours ?? 0)}"></label>
@@ -76,10 +84,10 @@ function renderCommitmentsEditor(commitments) {
           <label class="field">
             <span>Frecuencia</span>
             <select class="comm-freq">
-              <option value="weekly" ${c.frequency === 'weekly' ? 'selected' : ''}>weekly</option>
-              <option value="biweekly" ${c.frequency === 'biweekly' ? 'selected' : ''}>biweekly</option>
-              <option value="monthly" ${c.frequency === 'monthly' ? 'selected' : ''}>monthly</option>
-              <option value="annual" ${c.frequency === 'annual' ? 'selected' : ''}>annual</option>
+              <option value="weekly" ${c.frequency === 'weekly' ? 'selected' : ''}>Semanal</option>
+              <option value="biweekly" ${c.frequency === 'biweekly' ? 'selected' : ''}>Quincenal</option>
+              <option value="monthly" ${c.frequency === 'monthly' ? 'selected' : ''}>Mensual</option>
+              <option value="annual" ${c.frequency === 'annual' ? 'selected' : ''}>Anual</option>
             </select>
           </label>
           <label class="field"><span>Día corte (1-31 opc.)</span><input type="number" class="comm-due-day" min="1" max="31" value="${c.dueDayOfMonth !== undefined && c.dueDayOfMonth !== null ? escapeHtml(c.dueDayOfMonth) : ''}"></label>
@@ -92,11 +100,10 @@ function renderCommitmentsEditor(commitments) {
   );
 }
 
-function renderWellbeingAndDatesCard() {
+export function renderMoodQuickCard() {
   const refDate = todayLocalIso(state.health?.timezone);
   const todayMood = state.moods.find((m) => m.entry_date === refDate) || state.moods[state.moods.length - 1] || null;
   return `
-    <div class="grid-2">
       <article class="card">
         <div class="card-head">
           <div>
@@ -121,7 +128,11 @@ function renderWellbeingAndDatesCard() {
           </div>
         </form>
       </article>
+  `;
+}
 
+export function renderImportantDatesCard() {
+  return `
       <article class="card">
         <div class="card-head">
           <div>
@@ -134,35 +145,40 @@ function renderWellbeingAndDatesCard() {
             <label class="field"><span>Título</span><input type="text" name="title" required placeholder="Cumpleaños de Ana"></label>
             <label class="field"><span>Categoría</span>
               <select name="category">
-                <option value="birthday">birthday</option>
-                <option value="anniversary">anniversary</option>
-                <option value="renewal">renewal</option>
-                <option value="deadline">deadline</option>
-                <option value="custom">custom</option>
+                <option value="birthday">Cumpleaños</option>
+                <option value="anniversary">Aniversario</option>
+                <option value="renewal">Renovación / Pago</option>
+                <option value="deadline">Fecha límite</option>
+                <option value="custom">Personalizada</option>
               </select>
             </label>
             <label class="field"><span>Mes (1-12)</span><input type="number" name="month" min="1" max="12" required value="11"></label>
             <label class="field"><span>Día (1-31)</span><input type="number" name="day" min="1" max="31" required value="15"></label>
             <label class="field"><span>Año opc.</span><input type="number" name="year" min="1900" max="2200" placeholder="1995"></label>
+            <label class="field"><span>Monto opc. ($)</span><input type="number" name="amount" min="0" step="0.01" placeholder="Ej. 850"></label>
           </div>
-          <div style="margin-top:10px;">
+          <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <label class="checkbox-inline"><input type="checkbox" name="linkCommitment"><span>Si hay monto, agregarlo también como compromiso anual en Finanzas</span></label>
             <button type="submit" class="btn btn-primary btn-sm">Agregar Fecha Importante</button>
           </div>
         </form>
         <div class="list-stack">
           ${state.importantDates.map((d) => `
             <div class="list-row">
-              <span><strong class="mono">${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}${d.year ? `/${d.year}` : ''}</strong> · ${escapeHtml(d.title)} <span class="badge">${escapeHtml(d.category)}</span></span>
+              <span><strong class="mono">${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}${d.year ? `/${d.year}` : ''}</strong> · ${escapeHtml(d.title)} <span class="badge">${escapeHtml(IMPORTANT_CAT_LABELS[d.category] || d.category)}</span>${d.notes ? ` <small style="color:var(--text-secondary);">(${escapeHtml(d.notes)})</small>` : ''}</span>
               <button type="button" class="btn btn-danger btn-sm archive-important-date-btn" data-id="${escapeHtml(d.id)}">Archivar</button>
             </div>
           `).join('') || '<small>Sin fechas importantes registradas.</small>'}
         </div>
       </article>
-    </div>
   `;
 }
 
-export async function renderSpacesView(contentEl) {
+function renderWellbeingAndDatesCard() {
+  return `<div class="grid-2">${renderMoodQuickCard()}${renderImportantDatesCard()}</div>`;
+}
+
+export async function loadSpacesData() {
   const [snap, accounts, dates, moods] = await Promise.all([
     apiFetch('/api/spaces/snapshot'),
     apiFetch('/api/finance/accounts'),
@@ -173,26 +189,32 @@ export async function renderSpacesView(contentEl) {
   state.financeAccounts = accounts || [];
   state.importantDates = dates || [];
   state.moods = moods || [];
+  if (snap?.profile) {
+    state.draftEmployments = structuredClone(snap.profile.employments || (snap.profile.employment ? [snap.profile.employment] : []));
+    state.draftCommitments = structuredClone(snap.profile.recurringCommitments || []);
+  }
+  return snap;
+}
 
-  if (!snap.profile) {
-    contentEl.innerHTML = `
+export function renderInitProfileCard() {
+  return `
       <article class="card">
         <div class="card-head">
           <div>
-            <h2>Inicialización de Perfil Personal</h2>
+            <h2>Inicialización de Perfil Personal <span class="required-asterisk">*</span></h2>
             <small>Registra tus datos biométricos, fuente de ingresos inicial y compromiso base para habilitar el planificador.</small>
           </div>
         </div>
         <form id="init-profile-form">
           <div class="field-row">
-            <label class="field"><span>Fecha de nacimiento</span><input type="date" name="birthDate" required value="1990-01-01"></label>
-            <label class="field"><span>Altura (cm)</span><input type="number" name="heightCm" required min="100" max="250" value="170"></label>
-            <label class="field"><span>Peso actual (kg)</span><input type="number" name="currentWeightKg" required min="30" max="300" step="0.1" value="75"></label>
-            <label class="field"><span>Sexo biológico</span><select name="sex"><option value="male">male</option><option value="female">female</option></select></label>
+            <label class="field"><span>Fecha de nacimiento <span class="required-asterisk">*</span></span><input type="date" name="birthDate" required value="1990-01-01"></label>
+            <label class="field"><span>Altura (cm) <span class="required-asterisk">*</span></span><input type="number" name="heightCm" required min="100" max="250" value="170"></label>
+            <label class="field"><span>Peso actual (kg) <span class="required-asterisk">*</span></span><input type="number" name="currentWeightKg" required min="30" max="300" step="0.1" value="75"></label>
+            <label class="field"><span>Sexo biológico <span class="required-asterisk">*</span></span><select name="sex"><option value="male">Masculino</option><option value="female">Femenino</option></select></label>
           </div>
           <div class="field-row" style="margin-top:12px;">
-            <label class="field"><span>Empleo inicial</span><input type="text" name="empTitle" required value="Trabajo Principal"></label>
-            <label class="field"><span>Ingreso quincenal ($)</span><input type="number" name="empAmount" required min="0" value="6000"></label>
+            <label class="field"><span>Empleo inicial <span class="required-asterisk">*</span></span><input type="text" name="empTitle" required value="Trabajo Principal"></label>
+            <label class="field"><span>Ingreso quincenal ($) <span class="required-asterisk">*</span></span><input type="number" name="empAmount" required min="0" value="6000"></label>
             <label class="field"><span>Compromiso inicial</span><input type="text" name="commName" required value="Internet"></label>
             <label class="field"><span>Monto mensual ($)</span><input type="number" name="commAmount" required min="1" value="500"></label>
           </div>
@@ -201,20 +223,16 @@ export async function renderSpacesView(contentEl) {
           </div>
         </form>
       </article>
-      ${renderWellbeingAndDatesCard()}
-    `;
-    return;
-  }
+  `;
+}
 
-  const profile = snap.profile;
-  state.draftEmployments = structuredClone(profile.employments || (profile.employment ? [profile.employment] : []));
-  state.draftCommitments = structuredClone(profile.recurringCommitments || []);
-
+export function renderBiometricsAndClinicalCards(snap) {
+  const profile = snap?.profile;
+  if (!profile) return renderInitProfileCard();
   const ranges = getClinicalRanges();
   const latestLab = snap.latestClinicalPanel;
   const fresh = snap.biometricFreshness;
-
-  contentEl.innerHTML = `
+  return `
     <div class="grid-2">
       <article class="card">
         <div class="card-head">
@@ -258,25 +276,33 @@ export async function renderSpacesView(contentEl) {
         </div>
       </article>
     </div>
+  `;
+}
 
-    ${renderWellbeingAndDatesCard()}
-
+export function renderEmploymentsCard(snap) {
+  if (!snap?.profile) return '';
+  return `
     <article class="card">
       <div class="card-head">
-        <h3>Régimen Multi-empleo (${state.draftEmployments.length})</h3>
+        <h3>Empleos y Horarios Fijos (${(state.draftEmployments || []).length})</h3>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-secondary btn-sm" id="add-employment-btn">+ Añadir Fuente</button>
           <button type="button" class="btn btn-primary btn-sm" id="save-employments-btn">Guardar Empleos</button>
         </div>
       </div>
       <div class="list-stack" id="employments-editor">
-        ${renderEmploymentsEditor(state.draftEmployments)}
+        ${renderEmploymentsEditor(state.draftEmployments || [])}
       </div>
     </article>
+  `;
+}
 
+export function renderCommitmentsCard(snap) {
+  if (!snap?.profile) return '';
+  return `
     <article class="card">
       <div class="card-head">
-        <h3>Compromisos Recurrentes y Suscripciones</h3>
+        <h3>Suscripciones y Pagos Recurrentes</h3>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <select id="payment-account-select" style="width:auto;min-width:210px;" aria-label="Cuenta financiera para vincular pagos">
             <option value="">Registrar sin vincular cuenta</option>
@@ -307,21 +333,42 @@ export async function renderSpacesView(contentEl) {
       }
 
       <div class="list-stack" id="commitments-editor">
-        ${renderCommitmentsEditor(state.draftCommitments)}
+        ${renderCommitmentsEditor(state.draftCommitments || [])}
       </div>
     </article>
   `;
 }
 
+export async function renderSpacesView(contentEl) {
+  const snap = await loadSpacesData();
+  if (!snap.profile) {
+    contentEl.innerHTML = `${renderInitProfileCard()}${renderWellbeingAndDatesCard()}`;
+    return;
+  }
+  contentEl.innerHTML = `
+    ${renderBiometricsAndClinicalCards(snap)}
+    ${renderWellbeingAndDatesCard()}
+    ${renderEmploymentsCard(snap)}
+    ${renderCommitmentsCard(snap)}
+  `;
+}
+
 function parseWindowsText(text) {
+  const DAY_ALIAS = { dom: 0, domingo: 0, lun: 1, lunes: 1, mar: 2, martes: 2, mie: 3, miercoles: 3, miércoles: 3, jue: 4, jueves: 4, vie: 5, viernes: 5, sab: 6, sabado: 6, sábado: 6 };
   return String(text || '')
     .split(',')
     .map((chunk) => chunk.trim())
     .filter(Boolean)
     .map((chunk) => {
       const m = /^([0-6]):(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(chunk);
-      if (!m) throw new Error(`Ventana horaria inválida: "${chunk}". Usa formato día:ini-fin (ej. 1:8-15).`);
-      return { dayOfWeek: Number(m[1]), startHour: Number(m[2]), endHour: Number(m[3]) };
+      if (m) return { dayOfWeek: Number(m[1]), startHour: Number(m[2]), endHour: Number(m[3]) };
+      const named = /^([a-záéíóú]+)\s+(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?$/i.exec(chunk);
+      if (named && Object.hasOwn(DAY_ALIAS, named[1].toLowerCase())) {
+        const startHour = Number(named[2]) + (named[3] ? Number(named[3]) / 60 : 0);
+        const endHour = Number(named[4]) + (named[5] ? Number(named[5]) / 60 : 0);
+        return { dayOfWeek: DAY_ALIAS[named[1].toLowerCase()], startHour, endHour };
+      }
+      throw new Error(`Ventana horaria inválida: "${chunk}". Usa día:ini-fin (ej. 1:8-15) o "Lun 8-15".`);
     });
 }
 
@@ -545,18 +592,45 @@ export async function handleSpacesSubmit(form, rerender) {
 
   if (form.id === 'important-date-form') {
     const rawYear = fd.get('year');
+    const rawAmount = fd.get('amount');
+    const amountVal = rawAmount !== null && String(rawAmount).trim() !== '' ? Number(rawAmount) : null;
+    const linkComm = fd.get('linkCommitment') === 'on';
+    const title = String(fd.get('title') || '').trim();
     await apiFetch('/api/wellbeing/important-dates', {
       method: 'POST',
       body: JSON.stringify({
-        title: fd.get('title'),
+        title,
         category: fd.get('category'),
         month: Number(fd.get('month')),
         day: Number(fd.get('day')),
         ...(rawYear !== null && String(rawYear).trim() !== '' ? { year: Number(rawYear) } : {}),
+        ...(amountVal > 0 ? { notes: `Monto estimado: $${amountVal}` } : {}),
         recurrence: 'ANNUAL',
       }),
     });
-    showToast('Fecha importante agregada.', { type: 'ok' });
+    if (linkComm && amountVal > 0 && state.snapshot?.profile) {
+      const existing = Array.isArray(state.snapshot.profile.recurringCommitments)
+        ? state.snapshot.profile.recurringCommitments
+        : [];
+      await apiFetch('/api/spaces/commitments', {
+        method: 'PUT',
+        body: JSON.stringify({
+          recurringCommitments: [
+            ...existing,
+            {
+              name: title,
+              amount: amountVal,
+              frequency: 'annual',
+              dueMonth: Number(fd.get('month')),
+              dueDayOfMonth: Number(fd.get('day')),
+            },
+          ],
+        }),
+      });
+      showToast('Fecha importante guardada y vinculada en Finanzas.', { type: 'ok' });
+    } else {
+      showToast('Fecha importante agregada.', { type: 'ok' });
+    }
     await rerender();
     return true;
   }

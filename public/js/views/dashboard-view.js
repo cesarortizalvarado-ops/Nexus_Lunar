@@ -5,6 +5,7 @@ import {
   renderProgressBarSvg,
 } from '../charts-svg.js';
 import { state } from '../state.js';
+import { humanizeDomain, humanizeStatus, isEnoughData } from '../human-labels.js';
 
 const MONTH_NAMES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -52,7 +53,7 @@ function renderDayInspectorHtml(dailyMatrix, selectedDate) {
     <div class="day-inspector" id="dash-day-inspector">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <strong>Inspector del día · <span class="mono">${escapeHtml(day.date)}</span> (${escapeHtml(DAY_NAMES[day.dayOfWeek] || '')})</strong>
-        <span class="badge">Completados: ${day.habits.completed} · Fallados: ${day.habits.missed + day.habits.skipped} · Sin confirmar (UNKNOWN): ${day.habits.unknown}</span>
+        <span class="badge">Completados: ${day.habits.completed} · Fallados: ${day.habits.missed + day.habits.skipped} · Sin confirmar: ${day.habits.unknown}</span>
       </div>
       ${
         day.mood
@@ -75,7 +76,7 @@ function renderDayInspectorHtml(dailyMatrix, selectedDate) {
             .map(
               (f) => `
             <div class="alert-banner warn">
-              <span><strong>${escapeHtml(f.habitName)}</strong> (${escapeHtml(f.status)})</span>
+              <span><strong>${escapeHtml(f.habitName)}</strong> (${escapeHtml(humanizeStatus(f.status))})</span>
               <small>${escapeHtml(f.notes || 'Sin nota registrada')}</small>
             </div>
           `
@@ -83,7 +84,7 @@ function renderDayInspectorHtml(dailyMatrix, selectedDate) {
             .join('')}
         </div>
       `
-          : '<small style="color:var(--text-secondary);">Sin fallos registrados (MISSED/SKIPPED) en este día.</small>'
+          : '<small style="color:var(--text-secondary);">Sin fallos registrados en este día.</small>'
       }
     </div>
   `;
@@ -92,8 +93,11 @@ function renderDayInspectorHtml(dailyMatrix, selectedDate) {
 function renderCalendarGrid(calendar) {
   const days = calendar.days || [];
   if (!days.length) return '';
+  const weekStart = state.weekStartDay === 0 ? 0 : 1;
   const firstDow = days[0].dayOfWeek ?? 0;
-  const pads = Array.from({ length: firstDow }, () => '<div class="cal-day-cell pad" aria-hidden="true"></div>').join('');
+  const padCount = weekStart === 1 ? (firstDow - 1 + 7) % 7 : firstDow;
+  const orderedHeaders = weekStart === 1 ? [1, 2, 3, 4, 5, 6, 0].map((i) => DAY_NAMES[i]) : DAY_NAMES;
+  const pads = Array.from({ length: padCount }, () => '<div class="cal-day-cell pad" aria-hidden="true"></div>').join('');
 
   const cells = days
     .map((d) => {
@@ -129,7 +133,7 @@ function renderCalendarGrid(calendar) {
 
   return `
     <div class="cal-weekdays" aria-hidden="true">
-      ${DAY_NAMES.map((name) => `<div class="cal-weekday-head">${escapeHtml(name.slice(0, 3))}</div>`).join('')}
+      ${orderedHeaders.map((name) => `<div class="cal-weekday-head">${escapeHtml(name.slice(0, 3))}</div>`).join('')}
     </div>
     <div class="cal-month-grid">${pads}${cells}</div>
   `;
@@ -182,35 +186,199 @@ function renderCalendarInspectorHtml(calendar, selectedDate) {
   `;
 }
 
+const FREQ_SHORT = { weekly: 'sem', biweekly: 'quinc', monthly: 'mes', annual: 'año' };
+
 function formatGoalResourceSummary(goal) {
   const ri = goal.resourceImpact;
   if (!ri) return 'Sin impacto de recursos configurado';
   const parts = [];
   if (ri.financial?.periodicContribution) {
-    parts.push(`$${ri.financial.periodicContribution}/${ri.financial.frequency || 'biweekly'}${ri.financial.targetAmount ? ` (meta $${ri.financial.targetAmount})` : ''}`);
+    const freqLabel = FREQ_SHORT[ri.financial.frequency || 'biweekly'] || ri.financial.frequency;
+    parts.push(`$${ri.financial.periodicContribution}/${freqLabel}${ri.financial.targetAmount ? ` (meta $${ri.financial.targetAmount})` : ''}`);
   }
   if (ri.time?.weeklyHoursRequired) {
     parts.push(`${ri.time.weeklyHoursRequired} h/sem`);
   }
   if (ri.health?.metricType) {
-    parts.push(`${ri.health.metricType}: ${ri.health.targetMetric ?? '-'} (Δ ${ri.health.weeklyTargetDelta ?? 0}/sem)`);
+    const label = ri.health.metricType === 'weight_kg' ? 'Peso objetivo' : ri.health.metricType;
+    parts.push(`${label}: ${ri.health.targetMetric ?? '-'} kg (${ri.health.weeklyTargetDelta ?? 0} kg/sem)`);
   }
   return parts.join(' · ') || 'Impacto configurado';
+}
+
+function renderCrisisBannerIfAny() {
+  if (!state.lastCrisisAlert) return '';
+  return `
+    <div class="alert-banner err" style="margin-bottom:14px;flex-direction:column;align-items:flex-start;">
+      <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;">
+        <strong>Apoyo Inmediato y Líneas de Ayuda</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="dismiss-crisis-alert-btn">Cerrar aviso</button>
+      </div>
+      <div style="white-space:pre-line;font-size:13px;">${escapeHtml(state.lastCrisisAlert.message)}</div>
+    </div>
+  `;
+}
+
+function renderProactiveReadinessCard(readiness) {
+  if (!readiness) return '';
+  const req = readiness.requiredMissing || [];
+  const rec = readiness.recommendedMissing || [];
+  const stress = readiness.stressAlert;
+  const ant = readiness.antExpenseAlert;
+  const extraProactive = (readiness.proactiveAlerts || []).filter(
+    (a) => a.kind !== 'stress' && a.kind !== 'ant_expense'
+  );
+
+  const hasAnything =
+    req.length > 0 || rec.length > 0 || Boolean(stress?.detected) || Boolean(ant?.detected) || extraProactive.length > 0;
+  if (!hasAnything) {
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Asistente Determinista Proactivo</h2>
+            <small>Opera autónomamente sin IA ni apps externas</small>
+          </div>
+          <span class="badge badge-ok">Listo para Agenda Semanal</span>
+        </div>
+        <div class="alert-banner ok"><span>${escapeHtml(readiness.proactivePrompt)}</span></div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2>Asistente Determinista — Señalización y Alertas</h2>
+          <small>Funciona sin IA: los puntos con <span class="required-asterisk">*</span> señalan información faltante recomendada (no bloqueante)</small>
+        </div>
+        <span class="badge ${req.length > 0 ? 'badge-err' : 'badge-warn'}">
+          ${req.length > 0 ? `${req.length} obligatorio(s) faltante(s)` : `${rec.length} recomendado(s)`}
+        </span>
+      </div>
+
+      ${
+        req.length > 0
+          ? `
+        <div class="missing-field-card" style="margin-bottom:10px;">
+          <strong>Información obligatoria faltante (<span class="required-asterisk">*</span>) para la agenda semanal:</strong>
+          <div class="list-stack">
+            ${req
+              .map(
+                (item) => `
+              <div class="list-row">
+                <div>
+                  <strong style="color:var(--coral);"><span class="required-asterisk">*</span> ${escapeHtml(item.area)}</strong>
+                  <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(item.message)}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  ${
+                    item.quickAction === 'seed_starter'
+                      ? '<button type="button" class="btn btn-primary btn-sm" id="dash-seed-starter-btn">Cargar Semilla MX</button>'
+                      : ''
+                  }
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(item.targetView)}">Completar</button>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        rec.length > 0
+          ? `
+        <div class="list-stack" style="margin-bottom:10px;">
+          ${rec
+            .map(
+              (item) => `
+            <div class="alert-banner warn">
+              <span><strong>${escapeHtml(item.area)}:</strong> ${escapeHtml(item.message)}</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(item.targetView)}">Ir</button>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        stress?.detected
+          ? `
+        <div class="alert-banner err" style="margin-bottom:10px;flex-direction:column;align-items:flex-start;">
+          <strong>Detector de Estrés (${escapeHtml(stress.maxStressLevel)}/5 el ${escapeHtml(stress.latestEntryDate)}):</strong>
+          <span>${escapeHtml(stress.message)}</span>
+          ${
+            stress.recommendedExercises?.length
+              ? `<small>Ejercicios sugeridos: ${stress.recommendedExercises.map((e) => `${escapeHtml(e.name)} (${e.defaultDurationMinutes} min)`).join(' · ')}</small>`
+              : ''
+          }
+          ${
+            stress.recommendedDocs?.length
+              ? `<small>Guías en Bibliotecas: ${stress.recommendedDocs.map((d) => escapeHtml(d.title)).join(', ')}</small>`
+              : ''
+          }
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        ant?.detected
+          ? `
+        <div class="alert-banner warn" style="flex-direction:column;align-items:flex-start;margin-bottom:8px;">
+          <strong>Detector de Gastos Hormiga / Fugas de Dinero:</strong>
+          <span>${escapeHtml(ant.message)}</span>
+          <small>Categorías detectadas: ${ant.categories.map((c) => `${escapeHtml(c.category)}: ${c.count} veces ($${c.total})`).join(' · ')}</small>
+        </div>
+      `
+          : ''
+      }
+
+      ${extraProactive
+        .map(
+          (al) => `
+        <div class="alert-banner ${al.severity === 'err' ? 'err' : 'warn'}" style="margin-top:6px;">
+          <span>${escapeHtml(al.message)}</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(al.targetView || 'dashboard')}">Revisar</button>
+        </div>
+      `
+        )
+        .join('')}
+    </article>
+  `;
 }
 
 export async function renderDashboardView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
   const fromDate = subtractDaysIso(refDate, Math.max(1, state.habitsMoodDays - 1));
 
-  const [habitsMood, projectsGoals, calendar] = await Promise.all([
+  const [habitsMood, projectsGoals, calendar, readiness, inboxItems, morningReview, pendingTasks, allHabits] = await Promise.all([
     apiFetch(`/api/dashboard/habits-mood?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/dashboard/calendar?year=${state.calendarYear}&month=${state.calendarMonth}`),
+    apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => null),
+    apiFetch('/api/inbox?status=PENDING').catch(() => []),
+    apiFetch('/api/ai/morning-review').catch(() => []),
+    apiFetch('/api/tasks?status=PENDING').catch(() => []),
+    apiFetch('/api/habits').catch(() => []),
   ]);
 
   state.dashHabitsMood = habitsMood;
   state.dashProjectsGoals = projectsGoals;
   state.dashCalendar = calendar;
+  state.readiness = readiness;
+  state.inboxItems = Array.isArray(inboxItems) ? inboxItems : [];
+  state.morningReview = Array.isArray(morningReview) ? morningReview : [];
+  const todayTasks = Array.isArray(pendingTasks) ? pendingTasks : [];
+  const activeHabits = Array.isArray(allHabits) ? allHabits.filter((h) => h.status === 'ACTIVE') : [];
 
   if (!state.selectedHeatmapDate || !(habitsMood.dailyMatrix || []).some((d) => d.date === state.selectedHeatmapDate)) {
     state.selectedHeatmapDate = refDate;
@@ -225,24 +393,147 @@ export async function renderDashboardView(contentEl) {
   const matrix = habitsMood.dailyMatrix || [];
   const todayMood = matrix.find((d) => d.date === refDate)?.mood || null;
   const feasibility = projectsGoals.feasibility;
+  const todayCalItems = (calendar.days || []).find((d) => d.date === refDate)?.items || [];
 
   const showWellbeing = state.dashboardSection === 'all' || state.dashboardSection === 'wellbeing';
   const showProjects = state.dashboardSection === 'all' || state.dashboardSection === 'projects';
   const showCalendar = state.dashboardSection === 'all' || state.dashboardSection === 'calendar';
 
   contentEl.innerHTML = `
-    <div class="subtabs" role="tablist" aria-label="Secciones de Panel Visual">
-      <button type="button" class="subtab ${state.dashboardSection === 'all' ? 'active' : ''}" data-dash-section="all">Vista Completa</button>
+    <section class="notion-page-hero">
+      <div class="notion-hero-title">
+        <div class="notion-hero-icon" aria-hidden="true">◐</div>
+        <div>
+          <h2>Hoy · <span class="mono">${escapeHtml(refDate)}</span></h2>
+          <p>Tu resumen accionable del día: qué toca hoy, ritual matutino y nocturno, inbox y alertas reales.</p>
+        </div>
+      </div>
+      <span class="badge ${todayTasks.length > 0 ? 'badge-accent' : 'badge-ok'}">${todayTasks.length} tarea(s) abierta(s)</span>
+    </section>
+
+    <div class="subtabs" role="tablist" aria-label="Secciones de Inicio">
+      <button type="button" class="subtab ${state.dashboardSection === 'all' ? 'active' : ''}" data-dash-section="all">Hoy y Panorama</button>
       <button type="button" class="subtab ${state.dashboardSection === 'wellbeing' ? 'active' : ''}" data-dash-section="wellbeing">Hábitos y Emociones</button>
       <button type="button" class="subtab ${state.dashboardSection === 'projects' ? 'active' : ''}" data-dash-section="projects">Proyectos, Metas y Factibilidad</button>
-      <button type="button" class="subtab ${state.dashboardSection === 'calendar' ? 'active' : ''}" data-dash-section="calendar">Calendario Maestro</button>
+      <button type="button" class="subtab ${state.dashboardSection === 'calendar' ? 'active' : ''}" data-dash-section="calendar">Calendario Mensual</button>
     </div>
+
+    ${renderCrisisBannerIfAny()}
+
+    <article class="card notion-page">
+      <div class="card-head">
+        <div>
+          <h3>🌅 Revisión de la Mañana (${state.morningReview.length})</h3>
+          <small>Análisis ejecutados en horarios muertos mientras no usabas tu equipo; acepta o descarta en un clic</small>
+        </div>
+        ${
+          state.morningReview.length > 0
+            ? '<span class="badge badge-accent">Pendiente de revisar</span>'
+            : '<button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Ir a Cola Nocturna</button>'
+        }
+      </div>
+      <div class="list-stack">
+        ${
+          state.morningReview.length > 0
+            ? state.morningReview
+                .map(
+                  (rev) => `
+            <div class="panel-elevated">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${escapeHtml(rev.title)}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-morning-resolve="${escapeHtml(rev.id)}" data-morning-action="ACCEPTED">✓ Aceptar</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-morning-resolve="${escapeHtml(rev.id)}" data-morning-action="DISMISSED">Descartar</button>
+                </div>
+              </div>
+              <p style="margin:6px 0 0;font-size:13px;color:var(--text-secondary);">${escapeHtml(String(rev.resultText || '').slice(0, 260))}</p>
+            </div>
+          `
+                )
+                .join('')
+            : '<small style="color:var(--text-secondary);">Sin resultados nocturnos pendientes. Programa o ejecuta una tarea de prueba desde Ajustes → Cola de IA.</small>'
+        }
+      </div>
+    </article>
+
+    <div class="grid-2">
+      <article class="card notion-page">
+        <div class="card-head">
+          <div>
+            <h3>🌙 Ritual Nocturno y Checklist de Hoy</h3>
+            <small>Valida en un clic tus hábitos y tareas pendientes o dicta el resumen por voz</small>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">Ver Agenda</button>
+        </div>
+        <div class="list-stack">
+          ${todayHabitsOrTasksList(activeHabits, todayTasks)}
+          ${
+            todayCalItems.length > 0
+              ? `
+            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);">
+              <small style="color:var(--text-secondary);">Eventos / pagos de hoy:</small>
+              ${todayCalItems.map((it) => `<div class="list-row" style="margin-top:4px;"><span>${escapeHtml(it.title)}</span><span class="badge">${escapeHtml(CALENDAR_TYPE_LABELS[it.type] || 'Hoy')}</span></div>`).join('')}
+            </div>
+          `
+              : ''
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>📥 Bandeja de Entrada rápida (Inbox)</h3>
+            <small>Captura cualquier idea, gasto o pendiente al vuelo antes de enviarlo a su área</small>
+          </div>
+          <span class="badge ${state.inboxItems.length > 0 ? 'badge-accent' : 'badge-ok'}">${state.inboxItems.length} pendiente(s)</span>
+        </div>
+        <form id="dash-inbox-form" class="field-row" style="align-items:end;margin-bottom:10px;">
+          <label class="field" style="flex:1;"><span>Captura rápida</span><input type="text" name="content" required placeholder="Ej. Comprar bomba de agua o repasar unidad 3..."></label>
+          <label class="field" style="min-width:140px;"><span>Área</span>
+            <select name="suggestedArea">
+              <option value="general">General</option>
+              <option value="finance">Finanzas</option>
+              <option value="nutrition">Nutrición</option>
+              <option value="health">Salud Física</option>
+              <option value="learning">Aprendizaje</option>
+              <option value="home_logistics">Hogar</option>
+              <option value="creative">Creativo</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">Capturar</button>
+        </form>
+        <div class="list-stack">
+          ${
+            state.inboxItems.length > 0
+              ? state.inboxItems
+                  .slice(0, 5)
+                  .map(
+                    (item) => `
+                <div class="notion-check-row">
+                  <button type="button" class="notion-checkbox" data-inbox-archive="${escapeHtml(item.id)}" title="Marcar procesado"> </button>
+                  <div class="notion-check-body">
+                    <strong>${escapeHtml(item.content)}</strong>
+                    <small>${escapeHtml(humanizeDomain(item.suggestedArea))}</small>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-inbox-to-task="${escapeHtml(item.id)}">→ A Tarea</button>
+                </div>
+              `
+                  )
+                  .join('')
+              : '<small style="color:var(--text-secondary);">Bandeja limpia. Lo que captures por texto, voz o móvil aparecerá aquí.</small>'
+          }
+        </div>
+      </article>
+    </div>
+
+    ${renderProactiveReadinessCard(readiness)}
 
     <div class="stats-grid">
       <div class="stat-box">
         <span>ÁNIMO PROMEDIO (${state.habitsMoodDays}D)</span>
-        <strong>${moodSum.averageMood !== null && moodSum.averageMood !== undefined ? `${escapeHtml(moodSum.averageMood)}/5` : 'Sin datos'}</strong>
-        <small>${moodSum.entriesCount ?? 0} registros · Energía ${moodSum.averageEnergy ?? '-'} · Estrés ${moodSum.averageStress ?? '-'}</small>
+        <strong>${isEnoughData(moodSum.entriesCount, 1) && moodSum.averageMood !== null ? `${escapeHtml(moodSum.averageMood)}/5` : 'Sin datos'}</strong>
+        <small>${moodSum.entriesCount ?? 0} registros${isEnoughData(moodSum.entriesCount, 3) ? ` · Energía ${moodSum.averageEnergy ?? '-'} · Estrés ${moodSum.averageStress ?? '-'}` : ' · Pocos datos para tendencia'}</small>
       </div>
       <div class="stat-box">
         <span>METAS / PROYECTOS</span>
@@ -251,12 +542,12 @@ export async function renderDashboardView(contentEl) {
       </div>
       <div class="stat-box">
         <span>DISPONIBLE EN FINANZAS</span>
-        <strong>${currencies.length > 0 ? `$${escapeHtml(currencies[0].available_money)} ${escapeHtml(currencies[0].currency)}` : '$0 MXN'}</strong>
-        <small>${currencies.length > 0 ? `Saldo calc: $${escapeHtml(currencies[0].calculated_balance)}` : 'Sin cuentas registradas'}</small>
+        <strong>${currencies.length > 0 ? `$${escapeHtml(currencies[0].available_money)} ${escapeHtml(currencies[0].currency)}` : 'Sin cuentas'}</strong>
+        <small>${currencies.length > 0 ? `Saldo calculado: $${escapeHtml(currencies[0].calculated_balance)}` : 'Agrega una cuenta en Finanzas'}</small>
       </div>
       <div class="stat-box">
         <span>CALENDARIO DEL MES</span>
-        <strong>${calendar.totalItems ?? 0} ítems</strong>
+        <strong>${calendar.totalItems ?? 0} elementos</strong>
         <small>${escapeHtml(MONTH_NAMES[(calendar.month || 1) - 1])} ${escapeHtml(calendar.year)}</small>
       </div>
     </div>
@@ -267,7 +558,7 @@ export async function renderDashboardView(contentEl) {
       <article class="card">
         <div class="card-head">
           <div>
-            <h2>Check-in Emocional Rápido + Hábitos</h2>
+            <h2>Check-in Matutino + Hábitos</h2>
             <small>Rango ${escapeHtml(habitsMood.period?.from || '')} a ${escapeHtml(habitsMood.period?.to || '')}</small>
           </div>
           <label class="field" style="min-width:175px;">
@@ -280,24 +571,38 @@ export async function renderDashboardView(contentEl) {
           </label>
         </div>
 
-        <form id="dash-mood-checkin-form" class="panel-elevated" style="margin-bottom:14px;">
-          <div class="field-row">
-            <label class="field"><span>Fecha</span><input type="date" name="entry_date" value="${escapeHtml(refDate)}" required></label>
-            <label class="field"><span>Ánimo (1–5)</span><input type="number" name="mood_score" min="1" max="5" value="${escapeHtml(todayMood?.mood_score ?? 4)}" required></label>
-            <label class="field"><span>Energía (1–5)</span><input type="number" name="energy_level" min="1" max="5" value="${escapeHtml(todayMood?.energy_level ?? 4)}" required></label>
-            <label class="field"><span>Estrés (1–5)</span><input type="number" name="stress_level" min="1" max="5" value="${escapeHtml(todayMood?.stress_level ?? 2)}" required></label>
-            <label class="field"><span>Etiqueta</span>
-              <select name="mood_label">
-                ${MOOD_LABELS.map(([val, lbl]) => `<option value="${val}" ${todayMood?.mood_label === val ? 'selected' : ''}>${escapeHtml(lbl)}</option>`).join('')}
-              </select>
-            </label>
+        ${
+          todayMood && !state.showMoodForm
+            ? `
+          <div class="alert-banner ok" style="margin-bottom:14px;">
+            <span>✓ <strong>Check-in de hoy listo:</strong> Ánimo ${escapeHtml(todayMood.mood_score)}/5 · Energía ${escapeHtml(todayMood.energy_level)}/5 · Estrés ${escapeHtml(todayMood.stress_level)}/5</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-toggle-mood-form">Editar check-in</button>
           </div>
-          <div class="field-row" style="margin-top:10px;align-items:end;">
-            <label class="field"><span>Disparadores (coma)</span><input type="text" name="triggers" value="${escapeHtml((todayMood?.triggers || []).join(', '))}" placeholder="sueño, ejercicio, trabajo"></label>
-            <label class="field"><span>Nota breve</span><input type="text" name="notes" value="${escapeHtml(todayMood?.notes ?? '')}" placeholder="Observación emocional del día..."></label>
-            <button type="submit" class="btn btn-primary btn-sm">Guardar Check-in</button>
-          </div>
-        </form>
+        `
+            : `
+          <form id="dash-mood-checkin-form" class="panel-elevated" style="margin-bottom:14px;">
+            <div class="field-row">
+              <label class="field"><span>Fecha</span><input type="date" name="entry_date" value="${escapeHtml(refDate)}" required></label>
+              <label class="field"><span>Ánimo (1–5)</span><input type="number" name="mood_score" min="1" max="5" value="${todayMood?.mood_score ?? ''}" placeholder="1–5" required></label>
+              <label class="field"><span>Energía (1–5)</span><input type="number" name="energy_level" min="1" max="5" value="${todayMood?.energy_level ?? ''}" placeholder="1–5" required></label>
+              <label class="field"><span>Estrés (1–5)</span><input type="number" name="stress_level" min="1" max="5" value="${todayMood?.stress_level ?? ''}" placeholder="1–5" required></label>
+              <label class="field"><span>Horas de sueño</span><input type="number" name="sleep_hours" min="0" max="24" step="0.5" placeholder="Ej. 7.5"></label>
+            </div>
+            <div class="field-row" style="margin-top:10px;align-items:end;">
+              <label class="field"><span>Estado</span>
+                <select name="mood_label">
+                  <option value="" ${!todayMood?.mood_label ? 'selected' : ''}>Selecciona cómo te sientes...</option>
+                  ${MOOD_LABELS.map(([val, lbl]) => `<option value="${val}" ${todayMood?.mood_label === val ? 'selected' : ''}>${escapeHtml(lbl)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="field"><span>Disparadores (coma)</span><input type="text" name="triggers" value="${escapeHtml((todayMood?.triggers || []).join(', '))}" placeholder="sueño, ejercicio, trabajo"></label>
+              <label class="field"><span>Nota breve</span><input type="text" name="notes" value="${escapeHtml(todayMood?.notes ?? '')}" placeholder="Cómo despertaste o dormiste hoy..."></label>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar Check-in</button>
+              ${todayMood ? '<button type="button" class="btn btn-secondary btn-sm" id="dash-cancel-mood-form">Colapsar</button>' : ''}
+            </div>
+          </form>
+        `
+        }
 
         <div class="grid-2">
           <div>
@@ -315,7 +620,7 @@ export async function renderDashboardView(contentEl) {
         <div class="table-wrap" style="margin-top:14px;">
           <table>
             <thead>
-              <tr><th>Hábito</th><th>Racha actual</th><th>Mejor racha</th><th>Tasa (conocidos)</th><th>UNKNOWN</th><th>Fallos</th></tr>
+              <tr><th>Hábito</th><th>Racha actual</th><th>Mejor racha</th><th>Cumplimiento</th><th>Sin confirmar</th><th>Fallos</th></tr>
             </thead>
             <tbody>
               ${(habitsMood.habitsSummary || [])
@@ -325,13 +630,13 @@ export async function renderDashboardView(contentEl) {
                   <td><strong>${escapeHtml(h.name)}</strong></td>
                   <td class="mono">${escapeHtml(h.currentStreak)}</td>
                   <td class="mono">${escapeHtml(h.bestStreak)}</td>
-                  <td class="mono">${h.completionRateOfKnown !== null ? `${Math.round(h.completionRateOfKnown * 100)}%` : 'N/D'}</td>
+                  <td class="mono">${h.completionRateOfKnown !== null ? `${Math.round(h.completionRateOfKnown * 100)}%` : 'Sin datos'}</td>
                   <td class="mono">${escapeHtml(h.counts?.UNKNOWN ?? 0)}</td>
                   <td class="mono">${escapeHtml((h.counts?.MISSED ?? 0) + (h.counts?.SKIPPED ?? 0))}</td>
                 </tr>
               `
                 )
-                .join('') || '<tr><td colspan="6">Sin hábitos activos en el sistema.</td></tr>'}
+                .join('') || '<tr><td colspan="6">Sin hábitos activos registrados.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -347,24 +652,26 @@ export async function renderDashboardView(contentEl) {
         <div class="card-head">
           <div>
             <h2>Avance de Proyectos, Metas y Factibilidad</h2>
-            <small>Cálculo determinista SIN porcentaje artificial (INV-007)</small>
+            <small>Cálculo determinista exacto basado en tareas y recursos reales</small>
           </div>
           ${
             feasibility
-              ? `<span class="badge ${feasibility.isFeasible ? 'badge-ok' : 'badge-err'}">${feasibility.isFeasible ? 'Plan Factible' : 'Colisión Detectada'}</span>`
-              : '<span class="badge">Configura tu perfil en Espacios para evaluar factibilidad</span>'
+              ? `<span class="badge ${feasibility.feasible !== false ? 'badge-ok' : 'badge-err'}">${feasibility.feasible !== false ? 'Plan viable' : 'Colisión detectada'}</span>`
+              : '<span class="badge">Configura tu perfil en Salud Física para evaluar</span>'
           }
         </div>
 
         ${
           feasibility
             ? `
-          <div class="alert-banner ${feasibility.isFeasible ? 'ok' : 'err'}" style="margin-bottom:14px;">
+          <div class="alert-banner ${feasibility.feasible !== false ? 'ok' : 'err'}" style="margin-bottom:14px;">
             <span>
               ${
-                feasibility.isFeasible
-                  ? `Metas viables: carga ${feasibility.totals?.weeklyHoursRequired ?? 0} h/sem y $${feasibility.totals?.biweeklyContributionRequired ?? 0} quincenales.`
-                  : `Colisión de recursos: ${(feasibility.conflicts || []).map((c) => c.message || c.type).join(' · ') || 'Metas exceden capacidad disponible.'}`
+                feasibility.feasible !== false
+                  ? (feasibility.totals?.weeklyHoursRequired ?? 0) === 0 && (feasibility.totals?.biweeklyContributionRequired ?? 0) === 0
+                    ? 'Metas viables: sin carga adicional de horas o dinero configurada todavía.'
+                    : `Metas viables: carga ${feasibility.totals?.weeklyHoursRequired ?? 0} h/sem y $${feasibility.totals?.biweeklyContributionRequired ?? 0} quincenales.`
+                  : `Colisión de recursos: ${(feasibility.conflicts || []).map((c) => c.message || c.type).join(' · ') || 'Tus metas actuales superan tu capacidad disponible.'}`
               }
             </span>
           </div>
@@ -390,7 +697,7 @@ export async function renderDashboardView(contentEl) {
                       </div>
                     </div>
                     ${renderProgressBarSvg(hasTasks ? p.task_completion_ratio : null, ratioLabel)}
-                    ${!hasTasks ? '<small style="color:var(--text-secondary);">INV-007: proyecto sin tareas activas no muestra avance artificial.</small>' : ''}
+                    ${!hasTasks ? '<small style="color:var(--text-secondary);">Este proyecto aún no tiene tareas activas asignadas.</small>' : ''}
                   </div>
                 `;
                 })
@@ -407,7 +714,7 @@ export async function renderDashboardView(contentEl) {
                 <div class="panel-elevated">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <strong>${escapeHtml(g.name)}</strong>
-                    <span class="badge">${escapeHtml(g.status)}</span>
+                    <span class="badge">${escapeHtml(humanizeStatus(g.status))}</span>
                   </div>
                   <small style="color:var(--text-secondary);">${escapeHtml(formatGoalResourceSummary(g))}</small>
                 </div>
@@ -428,8 +735,8 @@ export async function renderDashboardView(contentEl) {
       <article class="card">
         <div class="card-head">
           <div>
-            <h2>Calendario Maestro Interactivo — ${escapeHtml(MONTH_NAMES[(calendar.month || 1) - 1])} ${escapeHtml(calendar.year)}</h2>
-            <small>Cumpleaños (turnsAge), pagos recurrentes, compromisos, eventos y sábados de revisión</small>
+            <h2>Calendario Mensual — ${escapeHtml(MONTH_NAMES[(calendar.month || 1) - 1])} ${escapeHtml(calendar.year)}</h2>
+            <small>Cumpleaños, pagos recurrentes, compromisos, eventos y sábados de revisión</small>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" id="dash-cal-prev-btn">← Mes anterior</button>
@@ -445,6 +752,35 @@ export async function renderDashboardView(contentEl) {
         : ''
     }
   `;
+}
+
+function todayHabitsOrTasksList(habits, tasks) {
+  const habitRows = habits.slice(0, 4).map(
+    (h) => `
+    <div class="notion-check-row">
+      <button type="button" class="notion-checkbox" data-dash-habit-done="${escapeHtml(h.id)}" title="Marcar hábito cumplido hoy"></button>
+      <div class="notion-check-body">
+        <strong>${escapeHtml(h.name)}</strong>
+        <small>Hábito · ${escapeHtml(humanizeDomain(h.category || 'general'))}</small>
+      </div>
+    </div>
+  `
+  );
+  const taskRows = tasks.slice(0, 4).map(
+    (t) => `
+    <div class="notion-check-row">
+      <button type="button" class="notion-checkbox" data-dash-task-done="${escapeHtml(t.id)}" title="Completar tarea"></button>
+      <div class="notion-check-body">
+        <strong>${escapeHtml(t.title)}</strong>
+        <small>Tarea pendiente${t.due_date ? ` · ${escapeHtml(t.due_date)}` : ''}</small>
+      </div>
+    </div>
+  `
+  );
+  const combined = [...habitRows, ...taskRows];
+  return combined.length > 0
+    ? combined.join('')
+    : '<small style="color:var(--text-secondary);">Sin hábitos ni tareas pendientes hoy. Puedes capturar pendientes en el Inbox o en Metas y Hábitos.</small>';
 }
 
 export async function handleDashboardClick(e, rerender) {
@@ -503,6 +839,90 @@ export async function handleDashboardClick(e, rerender) {
     return true;
   }
 
+  if (e.target.id === 'dash-seed-starter-btn') {
+    const seeded = await apiFetch('/api/knowledge/seed-starter', { method: 'POST' });
+    state.seedResult = seeded;
+    showToast('Recetario e insumos base MX cargados.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const inboxArch = e.target.closest('[data-inbox-archive]');
+  if (inboxArch) {
+    await apiFetch(`/api/inbox/${encodeURIComponent(inboxArch.dataset.inboxArchive)}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'ARCHIVE' }),
+    });
+    showToast('Elemento marcado como atendido en Inbox.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const inboxToTask = e.target.closest('[data-inbox-to-task]');
+  if (inboxToTask) {
+    await apiFetch(`/api/inbox/${encodeURIComponent(inboxToTask.dataset.inboxToTask)}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'CONVERT_TASK' }),
+    });
+    showToast('Convertido a tarea pendiente en Metas y Hábitos.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const morningBtn = e.target.closest('[data-morning-resolve]');
+  if (morningBtn) {
+    await apiFetch(`/api/ai/morning-review/${encodeURIComponent(morningBtn.dataset.morningResolve)}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ action: morningBtn.dataset.morningAction }),
+    });
+    showToast(morningBtn.dataset.morningAction === 'ACCEPTED' ? 'Revisión aceptada.' : 'Revisión descartada.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const dashHabitBtn = e.target.closest('[data-dash-habit-done]');
+  if (dashHabitBtn) {
+    await apiFetch(`/api/habits/${encodeURIComponent(dashHabitBtn.dataset.dashHabitDone)}/occurrences`, {
+      method: 'POST',
+      body: JSON.stringify({
+        scheduled_date: todayLocalIso(state.health?.timezone),
+        status: 'COMPLETED',
+      }),
+    });
+    showToast('Hábito marcado hoy.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const dashTaskBtn = e.target.closest('[data-dash-task-done]');
+  if (dashTaskBtn) {
+    await apiFetch(`/api/tasks/${encodeURIComponent(dashTaskBtn.dataset.dashTaskDone)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'COMPLETED' }),
+    });
+    showToast('Tarea completada.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'dash-toggle-mood-form') {
+    state.showMoodForm = true;
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'dash-cancel-mood-form') {
+    state.showMoodForm = false;
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'dismiss-crisis-alert-btn') {
+    state.lastCrisisAlert = null;
+    await rerender();
+    return true;
+  }
+
   return false;
 }
 
@@ -512,32 +932,81 @@ export async function handleDashboardChange(e, rerender) {
     await rerender();
     return true;
   }
+  if (e.target.id === 'dismiss-crisis-alert-btn') {
+    state.lastCrisisAlert = null;
+    await rerender();
+    return true;
+  }
+
   return false;
 }
 
 export async function handleDashboardSubmit(form, rerender) {
+  if (form.id === 'dash-inbox-form') {
+    const fd = new FormData(form);
+    const res = await apiFetch('/api/inbox', {
+      method: 'POST',
+      body: JSON.stringify({
+        content: fd.get('content'),
+        suggestedArea: fd.get('suggestedArea') || 'general',
+      }),
+    });
+    if (res?.crisisAlert) {
+      state.lastCrisisAlert = res.crisisAlert;
+      showToast('Aviso de apoyo inmediato activado en pantalla.', { type: 'err' });
+    } else {
+      showToast('Capturado en Bandeja de Entrada.', { type: 'ok' });
+    }
+    await rerender();
+    return true;
+  }
+
   if (form.id === 'dash-mood-checkin-form') {
     const fd = new FormData(form);
     const triggers = String(fd.get('triggers') || '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    await apiFetch('/api/wellbeing/moods', {
+    const selectedLabel = String(fd.get('mood_label') || '').trim();
+    const moodRes = await apiFetch('/api/wellbeing/moods', {
       method: 'POST',
       body: JSON.stringify({
         entry_date: fd.get('entry_date'),
         mood_score: Number(fd.get('mood_score')),
         energy_level: Number(fd.get('energy_level')),
         stress_level: Number(fd.get('stress_level')),
-        mood_label: fd.get('mood_label'),
+        ...(selectedLabel ? { mood_label: selectedLabel } : {}),
         triggers,
         notes: fd.get('notes') || '',
       }),
     });
+    if (moodRes?.crisisAlert) {
+      state.lastCrisisAlert = moodRes.crisisAlert;
+      showToast('Aviso de apoyo inmediato activado en pantalla.', { type: 'err' });
+    }
+    const sleepHours = fd.get('sleep_hours');
+    if (sleepHours !== null && String(sleepHours).trim() !== '') {
+      await apiFetch('/api/memory', {
+        method: 'POST',
+        body: JSON.stringify({
+          information_type: 'FACT',
+          summary: `Sueño ${fd.get('entry_date')}: ${sleepHours}h`,
+          content: `Registrado en check-in matutino (${fd.get('entry_date')}): ${sleepHours} horas de sueño.`,
+          context: { origin: 'MORNING_SLEEP', date: fd.get('entry_date'), sleepHours: Number(sleepHours) },
+        }),
+      }).catch(() => {});
+    }
+    state.showMoodForm = false;
     state.selectedHeatmapDate = fd.get('entry_date');
     showToast('Check-in emocional guardado.', { type: 'ok' });
     await rerender();
     return true;
   }
+  if (e.target.id === 'dismiss-crisis-alert-btn') {
+    state.lastCrisisAlert = null;
+    await rerender();
+    return true;
+  }
+
   return false;
 }

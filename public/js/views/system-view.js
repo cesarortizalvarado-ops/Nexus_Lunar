@@ -1,5 +1,34 @@
 import { apiFetch, escapeHtml, showToast } from '../api.js';
+import { formatLocalDateTime, humanizeDomain, humanizeScheduleWindow } from '../human-labels.js';
 import { state } from '../state.js';
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToBlob(base64, mimeType = 'application/gzip') {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
+function formatModelSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return ` (${gb.toFixed(1)} GB)`;
+  const mb = bytes / (1024 * 1024);
+  return ` (${Math.round(mb)} MB)`;
+}
 
 function renderDoctorCard(report) {
   const badgeClass = report.status === 'OK' ? 'badge-ok' : report.status === 'WARN' ? 'badge-warn' : 'badge-err';
@@ -29,15 +58,517 @@ function renderDoctorCard(report) {
   `;
 }
 
+function renderAiAndMcpCard() {
+  const cfg = state.aiConfig || { configured: false, endpoint: null, model: null, defaultEndpoint: 'http://127.0.0.1:11434' };
+  const probe = state.ollamaModels || { available: false, endpoint: cfg.defaultEndpoint || 'http://127.0.0.1:11434', models: [] };
+  const endpointValue = cfg.endpoint || probe.endpoint || 'http://127.0.0.1:11434';
+  const currentModel = cfg.model || '';
+  const downloadedModels = Array.isArray(probe.models) ? probe.models : [];
+  const routerInfo = state.modelRouter || { router: {}, vramCheck: { fitsCleanly: true, warning: null } };
+  const router = routerInfo.router || {};
+
+  const optionItems = [];
+  const seenNames = new Set();
+  for (const m of downloadedModels) {
+    seenNames.add(m.name);
+    const selected = m.name === currentModel ? 'selected' : '';
+    const extra = m.parameter_size ? ` · ${m.parameter_size}` : '';
+    optionItems.push(
+      `<option value="${escapeHtml(m.name)}" ${selected}>${escapeHtml(m.name + extra + formatModelSize(m.size))}</option>`
+    );
+  }
+  if (currentModel && !seenNames.has(currentModel)) {
+    optionItems.unshift(
+      `<option value="${escapeHtml(currentModel)}" selected>${escapeHtml(currentModel)} (guardado, no detectado)</option>`
+    );
+  }
+  if (optionItems.length === 0) {
+    optionItems.push('<option value="">Sin modelos descargados detectados</option>');
+  }
+
+  const loadedState = state.ollamaLoaded || { available: false, loadedModels: [] };
+  const loadedModels = Array.isArray(loadedState.loadedModels) ? loadedState.loadedModels : [];
+  const otherLoaded = loadedModels.filter((m) => !currentModel || m.name !== currentModel);
+
+  let aiBadge = cfg.configured
+    ? '<span class="badge badge-ok">IA Activa</span>'
+    : '<span class="badge badge-warn">Determinista Puro</span>';
+  if (state.vramUnloading) {
+    aiBadge = '<span class="badge badge-warn">Liberando memoria...</span>';
+  } else if (cfg.configured && otherLoaded.length > 0) {
+    aiBadge = `<span class="badge badge-warn">Memoria ocupada (${escapeHtml(otherLoaded.map((m) => m.name).join(', '))})</span>`;
+  } else if (cfg.configured && routerInfo.vramCheck?.fitsCleanly === false) {
+    aiBadge = '<span class="badge badge-warn">IA Lista · Offloading a RAM</span>';
+  } else if (cfg.configured && loadedState.available && loadedModels.length <= 1) {
+    aiBadge = '<span class="badge badge-ok">IA Lista · VRAM verificada</span>';
+  }
+
+  const loadedSummaryText = loadedState.available
+    ? loadedModels.length > 0
+      ? `En memoria ahora: ${loadedModels.map((m) => `${m.name}${formatModelSize(m.size_vram || m.size)}`).join(', ')}`
+      : 'En memoria ahora: 0 modelos cargados (VRAM libre).'
+    : 'En memoria: Ollama apagado o sin respuesta.';
+  const probeNotice = probe.available
+    ? `<div class="alert-banner ok"><span>Ollama local conectado (${downloadedModels.length} modelo(s) descargados).</span></div>`
+    : `<div class="alert-banner warn"><span>No se detectó Ollama activo${probe.error ? ` (${escapeHtml(probe.error)})` : ''}. Puedes seguir operando en modo determinista o encender Ollama arriba.</span></div>`;
+
+  const vramWarningBanner = routerInfo.vramCheck?.warning
+    ? `<div class="alert-banner warn" style="margin-top:8px;"><span>⚠ ${escapeHtml(routerInfo.vramCheck.warning)}</span></div>`
+    : '';
+
+  const buildRouterOptions = (selectedValue) => [
+    `<option value="">Usar modelo activo (${escapeHtml(currentModel || 'ninguno')})</option>`,
+    ...downloadedModels.map(
+      (m) => `<option value="${escapeHtml(m.name)}" ${m.name === selectedValue ? 'selected' : ''}>${escapeHtml(m.name + formatModelSize(m.size))}</option>`
+    ),
+  ].join('');
+
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>IA Local (Ollama) y Router Multi-Modelo</h3>
+          <small>Asistente agéntico con escritura reversible (Deshacer); tus cálculos y reglas siguen siendo 100% deterministas</small>
+        </div>
+        ${aiBadge}
+      </div>
+
+      ${probeNotice}
+      ${vramWarningBanner}
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field">
+            <span>Dirección local de Ollama</span>
+            <input type="url" id="ai-endpoint-input" class="mono" value="${escapeHtml(endpointValue)}" placeholder="http://127.0.0.1:11434" />
+          </label>
+          <label class="field">
+            <span>Modelo activo para chat diario</span>
+            <select id="ai-model-select" class="mono">
+              ${optionItems.join('')}
+            </select>
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="ai-refresh-models-btn">↻ Actualizar modelos</button>
+            <button type="button" class="btn btn-primary btn-sm" id="ai-save-config-btn" ${state.vramUnloading ? 'disabled' : ''}>${state.vramUnloading ? 'Liberando VRAM...' : 'Guardar y Activar Modelo'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ai-unload-vram-btn" ${state.vramUnloading ? 'disabled' : ''}>🧹 Liberar VRAM</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ai-disable-btn">Usar Solo Determinista</button>
+          </div>
+          <small style="color:var(--text-secondary);">${escapeHtml(loadedSummaryText)}</small>
+        </div>
+
+        <form id="ai-router-form" style="display:flex;flex-direction:column;gap:8px;">
+          <strong>Asignación de Modelos por Rol (Router)</strong>
+          <label class="field"><span>Copiloto Diario (7B–9B recomendado)</span>
+            <select name="daily" class="mono">${buildRouterOptions(router.daily)}</select>
+          </label>
+          <label class="field"><span>Visión / Lectura de Tickets</span>
+            <select name="vision" class="mono">${buildRouterOptions(router.vision)}</select>
+          </label>
+          <label class="field"><span>Cola Nocturna / Sábado (Modelo grande)</span>
+            <select name="night_heavy" class="mono">${buildRouterOptions(router.night_heavy)}</select>
+          </label>
+          <div class="field-row">
+            <label class="field"><span>Embeddings (RAG)</span>
+              <input type="text" name="embeddings" class="mono" value="${escapeHtml(router.embeddings || 'nomic-embed-text:latest')}">
+            </label>
+            <label class="field"><span>VRAM física (GB)</span>
+              <input type="number" name="vramLimitGb" min="4" max="128" value="${escapeHtml(router.vramLimitGb ?? 12)}">
+            </label>
+          </div>
+          <div><button type="submit" class="btn btn-secondary btn-sm">Guardar Roles de Modelos</button></div>
+        </form>
+      </div>
+    </article>
+  `;
+}
+
+function renderPreferencesAndSyncCards() {
+  const voice = state.voiceCapabilities;
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>Personalización del Chat y Voz Local</h3>
+          <small>Ajusta cómo envías mensajes y conecta tu futuro modelo de voz clonada</small>
+        </div>
+      </div>
+      <div class="list-stack">
+        <div class="list-row">
+          <div>
+            <strong>Enviar mensaje al presionar Enter</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">
+              ${state.chatEnterToSend ? 'Activado: Enter envía · Shift+Enter salta de línea' : 'Desactivado: Enter salta de línea · Botón o Ctrl+Enter envía'}
+            </div>
+          </div>
+          <button type="button" class="toggle-switch" id="pref-enter-send-toggle" role="switch" aria-checked="${state.chatEnterToSend ? 'true' : 'false'}" aria-label="Enviar mensaje con Enter">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+        <div class="list-row">
+          <div>
+            <strong>Primer día de la semana (Agenda y Calendario)</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">
+              Unifica cómo inician tus calendarios y vistas semanales (${state.weekStartDay === 0 ? 'Domingo' : 'Lunes'})
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm ${state.weekStartDay === 1 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="1">Lunes</button>
+            <button type="button" class="btn btn-sm ${state.weekStartDay === 0 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="0">Domingo</button>
+          </div>
+        </div>
+        <div class="list-row">
+          <span>Reconocimiento de voz (Whisper local)</span>
+          <span class="badge ${voice?.stt?.localWhisperAvailable ? 'badge-ok' : 'badge-warn'}">${voice?.stt?.localWhisperAvailable ? 'Disponible' : 'Usa dictado navegador / pendiente'}</span>
+        </div>
+        <div class="list-row">
+          <span>Voz hablada / clonada local</span>
+          <span class="badge ${voice?.tts?.externalLocalTtsConfigured ? 'badge-ok' : 'badge-accent'}">${voice?.tts?.externalLocalTtsConfigured ? `Conectada (${escapeHtml(voice.tts.voiceModel)})` : 'Lista para conectar endpoint local'}</span>
+        </div>
+        <small style="color:var(--text-secondary);">
+          Cuando tengas tu herramienta de creación de voz clonada, conéctala en Avanzado para que Nexus Lunar hable con esa voz.
+        </small>
+      </div>
+    </article>
+  `;
+}
+
+function renderAiQueueCard() {
+  const models = Array.isArray(state.ollamaModels?.models) ? state.ollamaModels.models : [];
+  const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>🌙 Cola de IA en Tiempos Muertos</h3>
+          <small>Programa análisis largos mientras duermes o trabajas; los resultados llegan a Revisión de la Mañana</small>
+        </div>
+        <span class="badge">${queue.length} tarea(s)</span>
+      </div>
+      <form id="ai-queue-form" class="list-stack" style="margin-bottom:12px;">
+        <div class="field-row">
+          <label class="field"><span>Título</span><input type="text" name="title" required placeholder="Ej. Análisis financiero para tinaco"></label>
+          <label class="field"><span>Franja horaria</span>
+            <select name="scheduleWindow">
+              <option value="night_22_06">Noche (22:00 – 06:00)</option>
+              <option value="work_08_16">Jornada laboral (08:00 – 16:00)</option>
+              <option value="saturday_early">Sábado temprano (pre-agenda)</option>
+            </select>
+          </label>
+          <label class="field"><span>Modelo especialista</span>
+            <select name="preferredModel" class="mono">
+              <option value="">Usar modelo nocturno / activo</option>
+              ${models.map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>Instrucción compleja *</span><textarea name="prompt" rows="2" required placeholder="Ej. Revisa mis metas y gastos para saber si puedo ahorrar $2,000 en 1 mes."></textarea></label>
+        <div><button type="submit" class="btn btn-primary btn-sm">Encolar Tarea Pesada</button></div>
+      </form>
+      <div class="list-stack">
+        ${
+          queue.length > 0
+            ? queue
+                .slice(0, 6)
+                .map(
+                  (job) => `
+              <div class="list-row" style="align-items:flex-start;">
+                <div>
+                  <strong>${escapeHtml(job.title)}</strong>
+                  <div style="font-size:12px;color:var(--text-secondary);">
+                    ${escapeHtml(humanizeScheduleWindow(job.scheduleWindow))}${job.preferredModel ? ` · ${escapeHtml(job.preferredModel)}` : ''}${job.vramReleased ? ' · VRAM liberada' : ''}
+                  </div>
+                  ${job.resultText ? `<small>${escapeHtml(String(job.resultText).slice(0, 180))}</small>` : ''}
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="badge ${job.jobStatus === 'COMPLETED' ? 'badge-ok' : 'badge-accent'}">${job.jobStatus === 'COMPLETED' ? 'Completada' : 'En cola'}</span>
+                  ${
+                    job.jobStatus !== 'COMPLETED'
+                      ? `<button type="button" class="btn btn-secondary btn-sm" data-run-ai-job="${escapeHtml(job.id)}">▶ Ejecutar ahora (prueba)</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `
+                )
+                .join('')
+            : '<small style="color:var(--text-secondary);">Sin tareas pesadas en cola todavía.</small>'
+        }
+      </div>
+    </article>
+  `;
+}
+
+function renderPermissionsAndAuditCards() {
+  const perms = state.aiPermissions?.permissions || {};
+  const permEntries = [
+    ['inbox', 'Bandeja de Entrada'],
+    ['finance', 'Finanzas'],
+    ['health', 'Salud Física'],
+    ['nutrition', 'Nutrición'],
+    ['mental', 'Salud Mental'],
+    ['growth', 'Metas y Hábitos'],
+    ['learning', 'Aprendizaje'],
+    ['creative', 'Creativo y Contenido'],
+    ['home_logistics', 'Hogar y Documentos'],
+    ['career', 'Trabajo y Empleo'],
+    ['social', 'Vida, Relaciones y Ocio'],
+  ];
+  const actions = Array.isArray(state.aiActionsLog) ? state.aiActionsLog : [];
+
+  return `
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🛡️ Permisos de IA por Área</h3>
+            <small>Define en qué áreas puede actuar directo (con Deshacer) o solo consultar</small>
+          </div>
+        </div>
+        <form id="ai-permissions-form" class="list-stack">
+          ${permEntries
+            .map(([key, label]) => {
+              const cur = perms[key] || 'auto_capture_with_undo';
+              return `
+              <div class="list-row">
+                <span>${escapeHtml(label)}</span>
+                <select name="perm_${escapeHtml(key)}" style="width:auto;min-width:210px;">
+                  <option value="auto_capture_with_undo" ${cur === 'auto_capture_with_undo' ? 'selected' : ''}>Agente completo (con Deshacer)</option>
+                  <option value="confirm_writes" ${cur === 'confirm_writes' ? 'selected' : ''}>Pedir confirmación antes</option>
+                  <option value="read_only" ${cur === 'read_only' ? 'selected' : ''}>Solo lectura</option>
+                </select>
+              </div>
+            `;
+            })
+            .join('')}
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar Permisos IA</button></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🗂 Bitácora de Acciones de la IA (${actions.length})</h3>
+            <small>Papelera y registro auditable: deshaz cualquier cambio hecho por el asistente</small>
+          </div>
+        </div>
+        <div class="list-stack" style="max-height:420px;overflow:auto;">
+          ${
+            actions.length > 0
+              ? actions
+                  .map(
+                    (a) => `
+                <div class="list-row">
+                  <div>
+                    <strong>${escapeHtml(a.summary)}</strong>
+                    <div style="font-size:11px;color:var(--text-secondary);">
+                      ${escapeHtml(formatLocalDateTime(a.executedAt, state.health?.timezone))} · ${escapeHtml(humanizeDomain(a.entityType))} · ${escapeHtml(a.model ? `${a.origin || 'mcp'} (${a.model})` : a.origin || 'mcp')}
+                    </div>
+                  </div>
+                  ${
+                    a.undone
+                      ? '<span class="badge">Deshecha</span>'
+                      : a.undoSupported
+                        ? `<button type="button" class="btn btn-secondary btn-sm" data-sys-undo-action="${escapeHtml(a.actionId)}">↩ Deshacer</button>`
+                        : '<span class="badge">Sin reversión</span>'
+                  }
+                </div>
+              `
+                  )
+                  .join('')
+              : '<small style="color:var(--text-secondary);">Aún no hay acciones de escritura ejecutadas por la IA.</small>'
+          }
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+function renderEcosystemSpacesCard() {
+  const catalog = [
+    ['learning', '📚 Aprendizaje y Conocimiento', 'Cursos, idiomas, temarios, libros y notas'],
+    ['creative', '🎵 Producción Creativa', 'Música, animación, motion, guiones e ideas'],
+    ['home_logistics', '🏠 Hogar, Vehículos y Documentos', 'Mantenimientos, garantías, pólizas y vencimientos'],
+    ['career', '💼 Trabajo y Negocios', 'Proyectos laborales, minutas, clientes e ideas de negocio'],
+    ['social', '🤝 Relaciones, Ocio y Viajes', 'Contactos clave, películas, series, videojuegos y viajes'],
+  ];
+  const enabled = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>🧩 Espacios de Vida adicionales</h3>
+          <small>Activa o esconde áreas en la sección "Espacios de Vida" de tu barra lateral sin saturar tu vista</small>
+        </div>
+        <span class="badge">${enabled.size}/${catalog.length} activos</span>
+      </div>
+      <div class="grid-2">
+        ${catalog
+          .map(([id, title, desc]) => {
+            const on = enabled.has(id);
+            return `
+            <div class="list-row">
+              <div>
+                <strong>${escapeHtml(title)}</strong>
+                <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(desc)}</div>
+              </div>
+              <button type="button" class="toggle-switch" data-toggle-ecosystem-space="${escapeHtml(id)}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Activar ${escapeHtml(title)}">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+          `;
+          })
+          .join('')}
+      </div>
+    </article>
+  `;
+}
+
+function renderPermissionsAndAiQueueCards() {
+  const perms = state.aiPermissions?.permissions || {};
+  const permEntries = [
+    ['inbox', 'Bandeja de Entrada'],
+    ['finance', 'Finanzas'],
+    ['health', 'Salud Física'],
+    ['nutrition', 'Nutrición'],
+    ['mental', 'Salud Mental'],
+    ['growth', 'Metas y Hábitos'],
+    ['learning', 'Aprendizaje (Owl)'],
+    ['creative', 'Creativo (Efecto Luna)'],
+    ['home_logistics', 'Hogar y Documentos'],
+  ];
+  const models = Array.isArray(state.ollamaModels?.models) ? state.ollamaModels.models : [];
+  const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
+
+  return `
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🛡️ Permisos de IA por Área</h3>
+            <small>Define dónde la IA siempre pide confirmación y dónde puede capturar rápido (con historial)</small>
+          </div>
+        </div>
+        <form id="ai-permissions-form" class="list-stack">
+          ${permEntries
+            .map(([key, label]) => {
+              const cur = perms[key] || 'confirm_writes';
+              return `
+              <div class="list-row">
+                <span>${escapeHtml(label)}</span>
+                <select name="perm_${escapeHtml(key)}" style="width:auto;min-width:190px;">
+                  <option value="confirm_writes" ${cur === 'confirm_writes' ? 'selected' : ''}>Confirmar escritura</option>
+                  <option value="auto_capture_with_undo" ${cur === 'auto_capture_with_undo' ? 'selected' : ''}>Auto-captura (trazable)</option>
+                  <option value="read_only" ${cur === 'read_only' ? 'selected' : ''}>Solo lectura</option>
+                </select>
+              </div>
+            `;
+            })
+            .join('')}
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar Permisos IA</button></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🌙 Cola de IA en Tiempos Muertos</h3>
+            <small>Programa tareas complejas para modelos pesados (noche, trabajo o sábado) y descarga VRAM al terminar</small>
+          </div>
+          <span class="badge">${queue.length} tarea(s)</span>
+        </div>
+        <form id="ai-queue-form" class="list-stack" style="margin-bottom:12px;">
+          <div class="field-row">
+            <label class="field"><span>Título</span><input type="text" name="title" required placeholder="Ej. Análisis financiero para tinaco"></label>
+            <label class="field"><span>Franja horaria</span>
+              <select name="scheduleWindow">
+                <option value="night_22_06">Noche (22:00 – 06:00)</option>
+                <option value="work_08_16">Jornada laboral (08:00 – 16:00)</option>
+                <option value="saturday_early">Sábado temprano (pre-agenda)</option>
+              </select>
+            </label>
+            <label class="field"><span>Modelo especialista</span>
+              <select name="preferredModel" class="mono">
+                <option value="">Usar modelo activo</option>
+                ${models.map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>Instrucción compleja *</span><textarea name="prompt" rows="2" required placeholder="Ej. Revisa mis metas y gastos para saber si puedo ahorrar $2,000 en 1 mes."></textarea></label>
+          <div><button type="submit" class="btn btn-primary btn-sm">Encolar Tarea Pesada</button></div>
+        </form>
+        <div class="list-stack">
+          ${
+            queue.length > 0
+              ? queue
+                  .slice(0, 6)
+                  .map(
+                    (job) => `
+                <div class="list-row" style="align-items:flex-start;">
+                  <div>
+                    <strong>${escapeHtml(job.title)}</strong>
+                    <div style="font-size:12px;color:var(--text-secondary);">
+                      ${escapeHtml(job.scheduleWindow)}${job.preferredModel ? ` · ${escapeHtml(job.preferredModel)}` : ''}${job.vramReleased ? ' · VRAM liberada' : ''}
+                    </div>
+                    ${job.resultText ? `<small>${escapeHtml(String(job.resultText).slice(0, 180))}</small>` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="badge ${job.jobStatus === 'COMPLETED' ? 'badge-ok' : 'badge-accent'}">${escapeHtml(job.jobStatus)}</span>
+                    ${
+                      job.jobStatus !== 'COMPLETED'
+                        ? `<button type="button" class="btn btn-secondary btn-sm" data-run-ai-job="${escapeHtml(job.id)}">▶ Ejecutar ahora</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `
+                  )
+                  .join('')
+              : '<small style="color:var(--text-secondary);">Sin tareas pesadas en cola todavía.</small>'
+          }
+        </div>
+      </article>
+    </div>
+  `;
+}
+
 export async function renderSystemView(contentEl) {
-  const [storageHealth, modules, backups] = await Promise.all([
+  const activeSysTab = state.systemTab || 'ai';
+  const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, modelRouter, aiActionsLog, purgePreview, productionMode] = await Promise.all([
     apiFetch('/api/health/storage'),
     apiFetch('/api/modules'),
     apiFetch('/api/backups'),
+    apiFetch('/api/ai/config').catch(() => null),
+    apiFetch('/api/ai/ollama/models').catch(() => null),
+    apiFetch('/api/ai/ollama/loaded').catch(() => ({ available: false, loadedModels: [] })),
+    apiFetch('/api/mcp/tools').catch(() => []),
+    apiFetch('/api/voice/capabilities').catch(() => null),
+    apiFetch('/api/sync/bundle').catch(() => null),
+    apiFetch('/api/ai/permissions').catch(() => null),
+    apiFetch('/api/ai/queue').catch(() => []),
+    apiFetch('/api/ai/router').catch(() => null),
+    apiFetch('/api/ai/actions?limit=40').catch(() => []),
+    activeSysTab === 'backups' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
+    activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
+  state.purgePreview = purgePreview;
+  state.productionMode = productionMode || { enabled: false };
   state.storageHealth = storageHealth;
   state.modules = modules || [];
   state.backups = backups || [];
+  state.aiConfig = aiConfig;
+  state.ollamaModels = ollamaModels;
+  state.ollamaLoaded = ollamaLoaded || { available: false, loadedModels: [] };
+  state.mcpTools = Array.isArray(mcpTools) ? mcpTools : [];
+  state.voiceCapabilities = voiceCapabilities;
+  state.syncBundlePreview = syncBundlePreview;
+  state.aiPermissions = aiPermissions;
+  state.aiQueue = Array.isArray(aiQueue) ? aiQueue : [];
+  state.modelRouter = modelRouter;
+  state.aiActionsLog = Array.isArray(aiActionsLog) ? aiActionsLog : [];
+  if (aiConfig) {
+    state.copilotMode = aiConfig.configured ? 'ai_assisted' : 'deterministic_local';
+  }
 
   const storageOk = Boolean(
     storageHealth.ok ??
@@ -49,94 +580,390 @@ export async function renderSystemView(contentEl) {
     storageHealth.migrations?.current_version ??
     state.health?.schema_version ??
     '-';
+  const tz = state.health?.timezone || 'America/Mexico_City';
 
-  const ollamaStatus = state.health?.ollama_configured
-    ? `Configurado (${state.health.ollama_model || 'modelo'})`
-    : 'No configurado (Determinista Local)';
+  let sysBody = '';
+  if (activeSysTab === 'ai') {
+    sysBody = `
+      ${renderAiAndMcpCard()}
+      ${renderAiQueueCard()}
+      ${renderEcosystemSpacesCard()}
+    `;
+  } else if (activeSysTab === 'voice') {
+    sysBody = `
+      ${renderPreferencesAndSyncCards()}
+      ${renderEcosystemSpacesCard()}
+    `;
+  } else if (activeSysTab === 'permissions') {
+    sysBody = renderPermissionsAndAuditCards();
+  } else if (activeSysTab === 'backups') {
+    sysBody = `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Respaldos Locales y Portátiles Cifrables (${state.backups.length})</h3>
+            <small>Exporta en <span class="mono">.tar.gz</span> (o cifrado <span class="mono">.tar.gz.enc</span> si escribes contraseña) con horario local</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="system-create-backup-btn">Crear Respaldo Local</button>
+        </div>
+        <div class="field-row" style="margin-bottom:12px;">
+          <label class="field">
+            <span>Contraseña opcional para cifrar exportación / descifrar importación</span>
+            <input type="password" id="backup-passphrase-input" placeholder="Dejar vacío para respaldo estándar .tar.gz" autocomplete="off">
+          </label>
+        </div>
+        <form id="backup-import-form" class="form-row" style="margin-bottom:12px;align-items:flex-end;">
+          <label class="field" style="flex:1;">
+            <span>Importar respaldo (.tar.gz o .tar.gz.enc)</span>
+            <input type="file" id="backup-import-file" accept=".tar.gz,.tgz,.enc,application/gzip,application/octet-stream" required />
+          </label>
+          <button type="submit" class="btn btn-secondary btn-sm">⬆ Importar Respaldo</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Motivo</th><th>Fecha local</th><th>Exportar</th></tr></thead>
+            <tbody>
+              ${
+                state.backups
+                  .slice(0, 12)
+                  .map(
+                    (b) => `
+                <tr>
+                  <td class="mono">${escapeHtml(b.id)}</td>
+                  <td>${escapeHtml(b.reason)}</td>
+                  <td>${escapeHtml(formatLocalDateTime(b.created_at, tz))}</td>
+                  <td><button type="button" class="btn btn-secondary btn-sm" data-export-backup-id="${escapeHtml(b.id)}">⬇ Descargar</button></td>
+                </tr>
+              `
+                  )
+                  .join('') || '<tr><td colspan="4">Sin respaldos registrados.</td></tr>'
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card" style="border-color: rgba(239, 68, 68, 0.35);">
+        <div class="card-head">
+          <div>
+            <h3>🧹 Borrar Datos de Prueba antes de Carga Real</h3>
+            <small>Crea un respaldo previo automático y vacía tus registros de prueba conservando tus modelos y bibliotecas base</small>
+          </div>
+          <span class="badge badge-warn">${state.purgePreview ? `${state.purgePreview.totalRows} registro(s) actuales` : 'Acción protegida'}</span>
+        </div>
+        ${
+          state.purgePreview
+            ? `
+          <div class="stats-grid" style="margin-bottom:10px;">
+            <div class="stat-box"><span>FINANZAS</span><strong>${escapeHtml(state.purgePreview.byCategory?.finanzas ?? 0)}</strong></div>
+            <div class="stat-box"><span>METAS / TAREAS</span><strong>${escapeHtml(state.purgePreview.byCategory?.metas_y_tareas ?? 0)}</strong></div>
+            <div class="stat-box"><span>HÁBITOS</span><strong>${escapeHtml(state.purgePreview.byCategory?.habitos_y_rutinas ?? 0)}</strong></div>
+            <div class="stat-box"><span>BIENESTAR / ESPACIOS</span><strong>${escapeHtml((state.purgePreview.byCategory?.bienestar_y_memoria ?? 0) + (state.purgePreview.byCategory?.agenda_y_perfil ?? 0) + (state.purgePreview.byCategory?.espacios_adicionales ?? 0))}</strong></div>
+          </div>
+          <small style="display:block;margin-bottom:10px;color:var(--text-secondary);">Se conservarán intactos: modelos Ollama, permisos IA, bibliotecas de conocimiento, productos y respaldos.</small>
+        `
+            : ''
+        }
+        <div class="list-row" style="margin-bottom:12px;">
+          <div>
+            <strong>🛡️ Marcar inicio de datos reales</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">Activa este seguro cuando empieces a cargar tu vida real. Exigirá escribir BORRAR DATOS REALES para poder vaciar la base.</div>
+          </div>
+          <button type="button" id="toggle-production-mode-btn" class="toggle-switch" role="switch" aria-checked="${state.productionMode?.enabled ? 'true' : 'false'}" aria-label="Marcar inicio de datos reales">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+        <form id="purge-testdata-form" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="confirmPurge" required>
+            <span>Confirmo que deseo vaciar los datos de prueba (se creará un respaldo automático previo)</span>
+          </label>
+          ${
+            state.productionMode?.enabled
+              ? `
+            <label class="field" style="min-width:240px;">
+              <span>Modo datos reales activo · Escribe <strong>BORRAR DATOS REALES</strong></span>
+              <input type="text" name="confirmPhrase" required placeholder="BORRAR DATOS REALES" autocomplete="off">
+            </label>
+          `
+              : ''
+          }
+          <button type="submit" class="btn btn-danger btn-sm">Vaciar Datos de Prueba</button>
+        </form>
+      </article>
+    `;
+  } else {
+    sysBody = `
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Diagnóstico Operativo (Doctor)</h3>
+              <small>SQLite v${escapeHtml(schemaVersion)}, firmas SHA-256, bibliotecas y sonda Ollama</small>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="run-doctor-btn">Ejecutar Diagnóstico</button>
+          </div>
+          ${state.doctorReport ? renderDoctorCard(state.doctorReport) : '<small style="color:var(--text-secondary);">Ejecuta el diagnóstico para revisar la integridad del sistema.</small>'}
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Sincronización Android y Apps Satélite</h3>
+              <small>Endpoints internos para app móvil, voz externa clonada y servidor MCP (${state.mcpTools.length} herramientas)</small>
+            </div>
+          </div>
+          <div class="list-stack">
+            <div class="list-row"><span>Paquete móvil Android</span><span class="mono">GET /api/sync/bundle</span></div>
+            <div class="list-row"><span>Enviar check-ins desde móvil</span><span class="mono">POST /api/sync/push</span></div>
+            <div class="list-row"><span>Bus apps satélite</span><span class="mono">GET /api/ecosystem/feed · POST /api/ecosystem/push</span></div>
+            <div class="list-row"><span>Voz clonada externa</span><span class="mono">NEXUS_LUNAR_TTS_ENDPOINT</span></div>
+          </div>
+        </article>
+      </div>
+      <details class="collapsible">
+        <summary>Módulos internos (${state.modules.length}) y herramientas MCP (${state.mcpTools.length})</summary>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="list-stack">
+            ${state.modules.map((m) => `<div class="list-row"><span>${escapeHtml(m.name || m.module_id)}</span><span class="badge ${m.status === 'AVAILABLE' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(m.status)}</span></div>`).join('')}
+          </div>
+          <div class="list-stack" style="max-height:240px;overflow:auto;">
+            ${state.mcpTools.map((t) => `<div class="list-row"><span class="mono" style="font-size:11px;">${escapeHtml(t.name)}</span><span class="badge">${escapeHtml(t.annotations?.nexusMode || 'TOOL')}</span></div>`).join('')}
+          </div>
+        </div>
+      </details>
+    `;
+  }
 
   contentEl.innerHTML = `
-    <article class="card">
-      <div class="card-head">
-        <h2>Estado del Núcleo Local</h2>
-        <span class="badge ${storageOk ? 'badge-ok' : 'badge-err'}">${storageOk ? 'Almacenamiento Íntegro' : 'Revisar Almacenamiento'}</span>
+    <section class="notion-page-hero">
+      <div class="notion-hero-title">
+        <div class="notion-hero-icon" aria-hidden="true">⚙</div>
+        <div>
+          <h2>Ajustes y Sistema</h2>
+          <p>Administra tus modelos de IA, permisos, voz, respaldos cifrados y espacios visibles.</p>
+        </div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-box"><span>ESQUEMA SQLITE</span><strong>v${escapeHtml(schemaVersion)}</strong><small>Integridad: ${escapeHtml(storageHealth.integrity?.ok ? 'OK' : 'WARN')}</small></div>
-        <div class="stat-box"><span>ZONA HORARIA</span><strong class="mono">${escapeHtml(state.health?.timezone || 'Local')}</strong><small>Modo loopback estricto</small></div>
-        <div class="stat-box"><span>MÓDULOS ACTIVOS</span><strong>${state.modules.filter((m) => m.status === 'AVAILABLE').length}/${state.modules.length}</strong><small>Local-first</small></div>
-        <div class="stat-box"><span>OLLAMA / COPILOTO</span><strong>${escapeHtml(state.health?.ollama_configured ? 'Configurado' : 'Offline')}</strong><small>${escapeHtml(ollamaStatus)}</small></div>
-      </div>
-    </article>
+      <span class="badge ${storageOk ? 'badge-ok' : 'badge-err'}">${storageOk ? 'Almacenamiento Íntegro' : 'Revisar'}</span>
+    </section>
 
-    <div class="grid-2">
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Diagnóstico Operativo (Doctor)</h3>
-            <small>Verifica SQLite v${escapeHtml(schemaVersion)}, firmas SHA-256, bibliotecas, respaldos y sonda Ollama</small>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="run-doctor-btn">Ejecutar Diagnóstico (Doctor)</button>
-        </div>
-        ${state.doctorReport ? renderDoctorCard(state.doctorReport) : '<small style="color:var(--text-secondary);">Ejecuta el diagnóstico para verificar el estado integral del núcleo.</small>'}
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Módulos del Núcleo (${state.modules.length})</h3>
-            <small>Estado de disponibilidad y registro de capacidades</small>
-          </div>
-        </div>
-        <div class="list-stack">
-          ${state.modules
-            .map(
-              (m) => `
-            <div class="list-row">
-              <span><strong>${escapeHtml(m.name || m.module_id)}</strong> <small class="mono" style="color:var(--text-muted);">${escapeHtml(m.module_id)}</small></span>
-              <span class="badge ${m.status === 'AVAILABLE' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(m.status)}</span>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      </article>
+    <div class="subtabs" role="tablist" aria-label="Secciones de Ajustes">
+      <button type="button" class="subtab ${activeSysTab === 'ai' ? 'active' : ''}" data-system-tab="ai">🤖 IA y Modelos</button>
+      <button type="button" class="subtab ${activeSysTab === 'voice' ? 'active' : ''}" data-system-tab="voice">🎙 Voz y Chat</button>
+      <button type="button" class="subtab ${activeSysTab === 'permissions' ? 'active' : ''}" data-system-tab="permissions">🛡️ Permisos y Bitácora</button>
+      <button type="button" class="subtab ${activeSysTab === 'backups' ? 'active' : ''}" data-system-tab="backups">💾 Respaldos</button>
+      <button type="button" class="subtab ${activeSysTab === 'advanced' ? 'active' : ''}" data-system-tab="advanced">🔧 Avanzado</button>
     </div>
 
-    <article class="card">
-      <div class="card-head">
-        <h3>Respaldos Locales (${state.backups.length})</h3>
-        <button type="button" class="btn btn-primary btn-sm" id="system-create-backup-btn">Crear Respaldo Local</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ID</th><th>Motivo</th><th>Esquema</th><th>Fecha</th></tr></thead>
-          <tbody>
-            ${
-              state.backups
-                .slice(0, 12)
-                .map(
-                  (b) => `
-              <tr>
-                <td class="mono">${escapeHtml(b.id)}</td>
-                <td>${escapeHtml(b.reason)}</td>
-                <td>v${escapeHtml(b.schema_version)}</td>
-                <td class="mono">${escapeHtml(b.created_at)}</td>
-              </tr>
-            `
-                )
-                .join('') || '<tr><td colspan="4">Sin respaldos registrados.</td></tr>'
-            }
-          </tbody>
-        </table>
-      </div>
-    </article>
+    ${sysBody}
   `;
 }
 
 export async function handleSystemClick(e, rerender) {
+  const sysTabBtn = e.target.closest('[data-system-tab]');
+  if (sysTabBtn) {
+    state.systemTab = sysTabBtn.dataset.systemTab;
+    await rerender();
+    return true;
+  }
+
+  const undoSysBtn = e.target.closest('[data-sys-undo-action]');
+  if (undoSysBtn) {
+    const id = undoSysBtn.dataset.sysUndoAction;
+    await apiFetch(`/api/ai/actions/${encodeURIComponent(id)}/undo`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    showToast('Acción de IA revertida desde la bitácora.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (e.target.closest('#pref-enter-send-toggle')) {
+    state.chatEnterToSend = !state.chatEnterToSend;
+    try {
+      localStorage.setItem('nexus_chat_enter_to_send', String(state.chatEnterToSend));
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+    showToast(
+      state.chatEnterToSend
+        ? 'Chat: ahora Enter envía el mensaje (Shift+Enter para salto de línea).'
+        : 'Chat: ahora Enter hace salto de línea (envía con el botón o Ctrl+Enter).',
+      { type: 'info' }
+    );
+    await rerender();
+    return true;
+  }
+
+  const weekStartBtn = e.target.closest('[data-set-week-start]');
+  if (weekStartBtn) {
+    state.weekStartDay = Number(weekStartBtn.dataset.setWeekStart) === 0 ? 0 : 1;
+    try {
+      localStorage.setItem('nexus_week_start_day', String(state.weekStartDay));
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+    showToast(`Inicio de semana cambiado a ${state.weekStartDay === 0 ? 'Domingo' : 'Lunes'}.`, { type: 'info' });
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'ai-refresh-models-btn') {
+    const endpoint = document.getElementById('ai-endpoint-input')?.value?.trim() || '';
+    const query = endpoint ? `?endpoint=${encodeURIComponent(endpoint)}` : '';
+    const probe = await apiFetch(`/api/ai/ollama/models${query}`);
+    state.ollamaModels = probe;
+    if (probe.available) {
+      showToast(`Lista actualizada: ${probe.models.length} modelo(s) encontrados en Ollama.`, { type: 'ok' });
+    } else {
+      showToast(`Ollama no respondió en ${probe.endpoint}.`, { type: 'info' });
+    }
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'ai-unload-vram-btn') {
+    const endpoint = document.getElementById('ai-endpoint-input')?.value?.trim() || 'http://127.0.0.1:11434';
+    state.vramUnloading = true;
+    await rerender();
+    try {
+      const unloadRes = await apiFetch('/api/ai/ollama/unload', {
+        method: 'POST',
+        body: JSON.stringify({ endpoint }),
+      });
+      if (unloadRes.clean) {
+        showToast(
+          unloadRes.unloaded.length > 0
+            ? `VRAM liberada: se descargaron ${unloadRes.unloaded.join(', ')}.`
+            : 'La VRAM de Ollama ya estaba completamente libre.',
+          { type: 'ok' }
+        );
+      } else {
+        showToast('Aún hay modelos liberándose en Ollama; vuelve a comprobar en unos segundos.', { type: 'info' });
+      }
+    } finally {
+      state.vramUnloading = false;
+    }
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'ai-save-config-btn') {
+    const endpoint = document.getElementById('ai-endpoint-input')?.value?.trim() || 'http://127.0.0.1:11434';
+    const model = document.getElementById('ai-model-select')?.value?.trim() || undefined;
+    state.vramUnloading = true;
+    await rerender();
+    try {
+      const unloadRes = await apiFetch('/api/ai/ollama/unload', {
+        method: 'POST',
+        body: JSON.stringify({ endpoint, keepModel: model || null }),
+      }).catch(() => ({ clean: true, unloaded: [], remainingLoaded: [] }));
+
+      const saved = await apiFetch('/api/ai/config', {
+        method: 'PUT',
+        body: JSON.stringify({ enabled: true, endpoint, model }),
+      });
+      state.aiConfig = saved;
+      state.copilotMode = saved.configured ? 'ai_assisted' : 'deterministic_local';
+      if (unloadRes.clean) {
+        showToast(`VRAM limpia · Modelo activo "${saved.model}" listo.`, { type: 'ok' });
+      } else {
+        showToast(`Modelo "${saved.model}" guardado, pero Ollama aún reporta otro modelo cargado en VRAM.`, { type: 'info' });
+      }
+    } finally {
+      state.vramUnloading = false;
+    }
+    await rerender();
+    return true;
+  }
+
+  const exportBtn = e.target.closest('[data-export-backup-id]');
+  if (exportBtn) {
+    const backupId = exportBtn.dataset.exportBackupId;
+    const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
+    const archive = await apiFetch('/api/backups/export-archive', {
+      method: 'POST',
+      body: JSON.stringify({ id: backupId, ...(passphrase ? { passphrase } : {}) }),
+    });
+    const blob = base64ToBlob(archive.base64, archive.mimeType || 'application/gzip');
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = archive.filename || `${backupId}.tar.gz`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Respaldo portátil ${archive.filename} exportado${archive.encrypted ? ' (cifrado AES-256)' : ''}.`, { type: 'ok' });
+    return true;
+  }
+
+  if (e.target.id === 'ai-disable-btn') {
+    const saved = await apiFetch('/api/ai/config', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled: false }),
+    });
+    state.aiConfig = saved;
+    state.copilotMode = 'deterministic_local';
+    showToast('Modo determinista puro activado (sin IA).', { type: 'info' });
+    await rerender();
+    return true;
+  }
+
   if (e.target.id === 'system-create-backup-btn') {
     const bkp = await apiFetch('/api/backups', { method: 'POST', body: JSON.stringify({ reason: 'web-system' }) });
     showToast(`Respaldo ${bkp.id} creado.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  const spaceToggle = e.target.closest('[data-toggle-ecosystem-space]');
+  if (spaceToggle) {
+    const id = spaceToggle.dataset.toggleEcosystemSpace;
+    const current = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
+    if (current.has(id)) current.delete(id);
+    else current.add(id);
+    state.enabledSpaces = [...current];
+    try {
+      localStorage.setItem('nexus_enabled_spaces', JSON.stringify(state.enabledSpaces));
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+    showToast(`Espacio "${id}" ${current.has(id) ? 'activado' : 'ocultado'} en el menú.`, { type: 'info' });
+    await rerender();
+    return true;
+  }
+
+  const runJobBtn = e.target.closest('[data-run-ai-job]');
+  if (runJobBtn) {
+    const jobId = runJobBtn.dataset.runAiJob;
+    runJobBtn.disabled = true;
+    runJobBtn.textContent = 'Ejecutando...';
+    const res = await apiFetch(`/api/ai/queue/${encodeURIComponent(jobId)}/run`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    showToast(
+      `Tarea "${res.title}" completada (${res.executedWithModel})${res.vramReleased ? ' · VRAM liberada' : ''}.`,
+      { type: 'ok' }
+    );
+    await rerender();
+    return true;
+  }
+
+  if (e.target.closest('#toggle-production-mode-btn')) {
+    const nextEnabled = !state.productionMode?.enabled;
+    const saved = await apiFetch('/api/system/production-mode', {
+      method: 'POST',
+      body: JSON.stringify({ enabled: nextEnabled }),
+    });
+    state.productionMode = saved;
+    showToast(
+      saved.enabled
+        ? 'Inicio de datos reales marcado: purga protegida con frase de seguridad.'
+        : 'Seguro de datos reales desactivado.',
+      { type: saved.enabled ? 'ok' : 'info' }
+    );
     await rerender();
     return true;
   }
@@ -150,4 +977,97 @@ export async function handleSystemClick(e, rerender) {
   }
 
   return false;
+}
+
+export async function handleSystemSubmit(form, rerender) {
+  if (form.id === 'ai-router-form') {
+    const fd = new FormData(form);
+    const res = await apiFetch('/api/ai/router', {
+      method: 'PUT',
+      body: JSON.stringify({
+        daily: fd.get('daily') || null,
+        vision: fd.get('vision') || null,
+        night_heavy: fd.get('night_heavy') || null,
+        embeddings: fd.get('embeddings') || null,
+        vramLimitGb: Number(fd.get('vramLimitGb') || 12),
+      }),
+    });
+    showToast(
+      res.vramCheck?.warning
+        ? `Roles guardados · Aviso VRAM: ${res.vramCheck.warning}`
+        : 'Asignación de modelos por rol guardada.',
+      { type: res.vramCheck?.warning ? 'info' : 'ok' }
+    );
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'purge-testdata-form') {
+    const fd = new FormData(form);
+    if (fd.get('confirmPurge') !== 'on') {
+      showToast('Marca la casilla de confirmación antes de vaciar.', { type: 'err' });
+      return true;
+    }
+    const res = await apiFetch('/api/system/purge-test-data', {
+      method: 'POST',
+      body: JSON.stringify({
+        confirm: true,
+        confirmPhrase: fd.get('confirmPhrase') ? String(fd.get('confirmPhrase')).trim() : null,
+      }),
+    });
+    showToast(`Datos de prueba vaciados (${res.clearedRows} filas). Respaldo previo: ${res.backupCreated?.id || 'creado'}.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'ai-permissions-form') {
+    const fd = new FormData(form);
+    const patch = {};
+    for (const [k, v] of fd.entries()) {
+      if (k.startsWith('perm_')) {
+        patch[k.slice(5)] = v;
+      }
+    }
+    await apiFetch('/api/ai/permissions', {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    });
+    showToast('Permisos de IA por área actualizados.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'ai-queue-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/ai/queue', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: fd.get('title'),
+        scheduleWindow: fd.get('scheduleWindow'),
+        preferredModel: fd.get('preferredModel') || null,
+        prompt: fd.get('prompt'),
+      }),
+    });
+    showToast('Tarea pesada agregada a la Cola de Tiempos Muertos.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id !== 'backup-import-form') return false;
+  const fileInput = document.getElementById('backup-import-file');
+  const file = fileInput?.files?.[0];
+  if (!file) {
+    showToast('Selecciona un archivo .tar.gz para importar.', { type: 'err' });
+    return true;
+  }
+  const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
+  const buffer = await file.arrayBuffer();
+  const base64Content = arrayBufferToBase64(buffer);
+  const res = await apiFetch('/api/backups/import-archive', {
+    method: 'POST',
+    body: JSON.stringify({ filename: file.name, base64Content, ...(passphrase ? { passphrase } : {}) }),
+  });
+  showToast(`Respaldo ${res.backup?.id || ''} importado y verificado (SHA-256 OK).`, { type: 'ok' });
+  await rerender();
+  return true;
 }

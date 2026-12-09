@@ -1,0 +1,457 @@
+import { randomUUID } from 'node:crypto';
+import { addDays } from '../../shared/clock.js';
+import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import {
+  getAreaCatalog,
+  SPACE_AREA_CATALOG,
+  SPACE_CATALOG_VERSION,
+  validateSpaceEventInput,
+  validateSpaceItemInput,
+  validateSpaceLinkInput,
+} from '../../domain/spaces/space-catalog.js';
+
+function addMonthsIso(isoDate, months) {
+  const [y, m, d] = String(isoDate).split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const dt = new Date(Date.UTC(y, m - 1 + months, d));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysIso(fromIso, toIso) {
+  const a = Date.parse(`${String(fromIso).slice(0, 10)}T00:00:00Z`);
+  const b = Date.parse(`${String(toIso).slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return Math.round((b - a) / 86400000);
+}
+
+const FIN_AREA_CAT = Object.freeze({
+  creative: 'creativo',
+  career: 'laboral',
+  learning: 'educacion',
+  home_logistics: 'hogar',
+  social: 'ocio',
+  health_medical: 'salud',
+});
+
+export function createStructuredSpacesService({
+  structuredSpacesRepository,
+  financialAccountService = null,
+  financialTransactionService = null,
+  specializedSpacesService = null,
+  auditService = null,
+  clock = null,
+}) {
+  const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
+  const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
+
+  function getCatalog({ area = null } = {}) {
+    if (area) {
+      return { version: SPACE_CATALOG_VERSION, areaCatalog: getAreaCatalog(area) };
+    }
+    return { version: SPACE_CATALOG_VERSION, areas: SPACE_AREA_CATALOG };
+  }
+
+  function queryItems({
+    area = null,
+    kind = null,
+    status = null,
+    search = null,
+    forAiContext = false,
+    includeDeleted = false,
+    limit = 100,
+  } = {}) {
+    if (area) getAreaCatalog(area);
+    return structuredSpacesRepository.queryItems({
+      area,
+      kind,
+      status,
+      excludeSensitive: Boolean(forAiContext),
+      includeDeleted: Boolean(includeDeleted),
+      search,
+      limit,
+    });
+  }
+
+  function getItem(id) {
+    const item = structuredSpacesRepository.findItemById(id);
+    if (!item) {
+      throw new NexusError(ERROR_CODES.NOT_FOUND, `Elemento no encontrado: ${id}`, { entity: 'SpaceItem' });
+    }
+    return item;
+  }
+
+  function saveItem(input = {}) {
+    const now = nowIso();
+    if (input.id) {
+      const existing = getItem(input.id);
+      const patch = validateSpaceItemInput(
+        { ...input, area: existing.area, kind: input.kind ?? existing.kind },
+        { isUpdate: true }
+      );
+      const next = {
+        ...existing,
+        title: patch.title ?? existing.title,
+        status: patch.status ?? existing.status,
+        priority: input.priority !== undefined ? patch.priority : existing.priority,
+        due_date: input.due_date !== undefined ? patch.due_date : existing.due_date,
+        end_date: input.end_date !== undefined ? patch.end_date : existing.end_date,
+        amount: input.amount !== undefined ? patch.amount : existing.amount,
+        currency: input.currency !== undefined ? patch.currency : existing.currency,
+        parent_id: input.parent_id !== undefined ? patch.parent_id : existing.parent_id,
+        attrs: patch.attrs ? { ...existing.attrs, ...patch.attrs } : existing.attrs,
+        is_sensitive: patch.is_sensitive !== undefined ? Boolean(patch.is_sensitive) : existing.is_sensitive,
+        is_deleted: patch.is_deleted !== undefined ? Boolean(patch.is_deleted) : existing.is_deleted,
+        updated_at: now,
+      };
+      const updated = structuredSpacesRepository.updateItem(next);
+      auditService?.recordChange({
+        entity_type: 'space_item',
+        entity_id: updated.id,
+        operation_type: 'spacesV2.items.update',
+        previous_state: existing,
+        new_state: updated,
+      });
+      return updated;
+    }
+
+    const norm = validateSpaceItemInput(input, { isUpdate: false });
+    const cat = getAreaCatalog(norm.area);
+    const defaultSens = cat.defaultSensitiveKinds?.includes(norm.kind) ? 1 : 0;
+    const item = structuredSpacesRepository.insertItem({
+      id: randomUUID(),
+      area: norm.area,
+      kind: norm.kind,
+      title: norm.title,
+      status: norm.status,
+      priority: norm.priority,
+      due_date: norm.due_date,
+      end_date: norm.end_date,
+      amount: norm.amount,
+      currency: norm.currency,
+      parent_id: norm.parent_id,
+      attrs: norm.attrs ?? {},
+      is_sensitive: norm.is_sensitive !== undefined ? norm.is_sensitive : defaultSens,
+      origin: norm.origin,
+      is_deleted: 0,
+      created_at: now,
+      updated_at: now,
+    });
+    auditService?.recordChange({
+      entity_type: 'space_item',
+      entity_id: item.id,
+      operation_type: 'spacesV2.items.save',
+      new_state: item,
+    });
+    return item;
+  }
+
+  function logEvent(input = {}) {
+    const val = validateSpaceEventInput(input);
+    const item = getItem(val.item_id);
+    const eventDate = val.event_date || todayDate();
+    const createdAt = nowIso();
+
+    const evt = structuredSpacesRepository.insertEvent({
+      id: randomUUID(),
+      item_id: item.id,
+      area: item.area,
+      event_type: val.event_type,
+      event_date: eventDate,
+      value_num: val.value_num,
+      unit: val.unit,
+      duration_minutes: val.duration_minutes,
+      notes: val.notes,
+      attrs: val.attrs,
+      origin: val.origin,
+      created_at: createdAt,
+    });
+
+    // Actualizaciones derivadas deterministas del elemento padre
+    const patchAttrs = {};
+    let nextDueDate = item.due_date;
+    let nextStatus = item.status;
+
+    if (val.event_type === 'service') {
+      patchAttrs.last_service_date = eventDate;
+      const recMonths = Number(item.attrs?.recurrence_months || 0);
+      if (recMonths > 0) {
+        nextDueDate = addMonthsIso(eventDate, recMonths);
+      }
+      if (item.status === 'overdue' || item.status === 'pending_renewal') {
+        nextStatus = 'active';
+      }
+    } else if (val.event_type === 'contact') {
+      patchAttrs.last_contact_date = eventDate;
+    }
+
+    if (Object.keys(patchAttrs).length > 0 || nextDueDate !== item.due_date || nextStatus !== item.status) {
+      structuredSpacesRepository.updateItem({
+        ...item,
+        due_date: nextDueDate,
+        status: nextStatus,
+        attrs: { ...item.attrs, ...patchAttrs },
+        updated_at: createdAt,
+      });
+    }
+
+    // Enlace opcional automático con Finanzas
+    let financeTx = null;
+    if (
+      (input.recordExpense === true || input.recordIncome === true) &&
+      val.value_num > 0 &&
+      financialTransactionService &&
+      financialAccountService
+    ) {
+      const targetAccount =
+        input.account_id ||
+        (financialAccountService.listAccounts({ status: 'ACTIVE' }) || [])[0]?.id ||
+        null;
+      if (targetAccount) {
+        const category = FIN_AREA_CAT[item.area] || 'general';
+        if (input.recordIncome === true) {
+          financeTx = financialTransactionService.recordIncome({
+            account_id: targetAccount,
+            amount: val.value_num,
+            category,
+            description: `${item.title}${val.notes ? ` · ${val.notes}` : ''}`,
+            occurred_at: `${eventDate}T12:00:00.000Z`,
+          });
+        } else {
+          financeTx = financialTransactionService.recordExpense({
+            account_id: targetAccount,
+            amount: val.value_num,
+            category,
+            description: `${item.title}${val.notes ? ` · ${val.notes}` : ''}`,
+            occurred_at: `${eventDate}T12:00:00.000Z`,
+          });
+        }
+        structuredSpacesRepository.insertLink({
+          id: randomUUID(),
+          source_type: 'space_item',
+          source_id: item.id,
+          target_type: 'financial_transaction',
+          target_id: financeTx.id,
+          relation: 'finances',
+          is_primary: 1,
+          created_at: createdAt,
+        });
+      }
+    }
+
+    return {
+      event: evt,
+      updatedItem: structuredSpacesRepository.findItemById(item.id),
+      financeTx,
+    };
+  }
+
+  function linkEntity(input = {}) {
+    const val = validateSpaceLinkInput(input);
+    const link = structuredSpacesRepository.insertLink({
+      id: randomUUID(),
+      ...val,
+      created_at: nowIso(),
+    });
+    auditService?.recordChange({
+      entity_type: 'space_entity_link',
+      entity_id: link.id,
+      operation_type: 'spacesV2.links.create',
+      new_state: link,
+    });
+    return link;
+  }
+
+  function listLinks(filters = {}) {
+    return structuredSpacesRepository.listLinks(filters);
+  }
+
+  function getLinkedFinanceNet(itemIds) {
+    if (!financialTransactionService?.listTransactions || itemIds.length === 0) {
+      return { hasLinkedMovements: false, income: 0, expense: 0, net: 0, count: 0 };
+    }
+    const idSet = new Set(itemIds);
+    const allLinks = structuredSpacesRepository
+      .listLinks({ relation: 'finances' })
+      .filter((l) => idSet.has(l.source_id) && l.target_type === 'financial_transaction');
+    if (allLinks.length === 0) {
+      return { hasLinkedMovements: false, income: 0, expense: 0, net: 0, count: 0 };
+    }
+    const txIds = new Set(allLinks.map((l) => l.target_id));
+    const txs = (financialTransactionService.listTransactions({}) || []).filter(
+      (tx) => txIds.has(tx.id) && tx.status === 'POSTED'
+    );
+    let income = 0;
+    let expense = 0;
+    for (const tx of txs) {
+      if (tx.transaction_type === 'INCOME') income += Number(tx.amount || 0);
+      else if (tx.transaction_type === 'EXPENSE') expense += Number(tx.amount || 0);
+    }
+    return {
+      hasLinkedMovements: txs.length > 0,
+      income: Number(income.toFixed(2)),
+      expense: Number(expense.toFixed(2)),
+      net: Number((income - expense).toFixed(2)),
+      count: txs.length,
+    };
+  }
+
+  function getAreaSummary({ area = null, referenceDate = null } = {}) {
+    if (!area) {
+      return {
+        areas: Object.keys(SPACE_AREA_CATALOG).map((key) => getAreaSummary({ area: key, referenceDate })),
+        referenceDate: referenceDate || todayDate(),
+      };
+    }
+    const cat = getAreaCatalog(area);
+    const refDate = referenceDate || todayDate();
+    const { items } = structuredSpacesRepository.queryItems({ area, limit: 300 });
+    const recentFrom = addDays(refDate, -30);
+    const weekFrom = addDays(refDate, -6);
+    const in30Days = addDays(refDate, 30);
+    const in7Days = addDays(refDate, 7);
+    const events = structuredSpacesRepository.listEvents({ area, from: recentFrom, to: refDate, limit: 300 });
+
+    const finNet = getLinkedFinanceNet(items.map((i) => i.id));
+    const needsAttention = [];
+    let kpis = [];
+
+    if (area === 'creative') {
+      const pieces = items.filter((i) => i.kind === 'piece');
+      const ideas = items.filter((i) => i.kind === 'idea');
+      const published30 = pieces.filter((p) => p.status === 'published');
+      const activePipeline = pieces.filter((p) => p.status === 'in_production' || p.status === 'review' || p.status === 'scheduled');
+      const atRisk = pieces.filter(
+        (p) => p.due_date && p.due_date <= in7Days && (p.status === 'in_production' || p.status === 'review')
+      );
+      if (atRisk.length > 0) {
+        needsAttention.push({
+          severity: 'warn',
+          title: `${atRisk.length} pieza(s) vencen en ≤7 días`,
+          detail: atRisk.map((p) => p.title).slice(0, 3).join(', '),
+        });
+      }
+      kpis = [
+        { label: 'PUBLICADAS (30D)', value: pieces.length > 0 ? String(published30.length) : 'Sin datos', sub: `${ideas.filter((i) => i.status !== 'discarded').length} idea(s) en banco` },
+        { label: 'PIPELINE ACTIVO', value: String(activePipeline.length), sub: `${pieces.filter((p) => p.status === 'review').length} en revisión` },
+        {
+          label: 'BALANCE CREATIVO',
+          value: finNet.hasLinkedMovements ? `$${finNet.net}` : 'Sin datos',
+          sub: finNet.hasLinkedMovements ? `Ing: $${finNet.income} · Gas: $${finNet.expense}` : 'Enlaza movimientos desde Finanzas',
+        },
+      ];
+    } else if (area === 'career') {
+      const snap = specializedSpacesService?.getSnapshot?.() ?? null;
+      const emps = snap?.profile?.employments || [];
+      const weeklyHours = emps.reduce((acc, e) => {
+        if (e.type === 'fixed') {
+          return acc + (e.workingHoursWindows || []).reduce((s, w) => s + Math.max(0, Number(w.endHour) - Number(w.startHour)), 0);
+        }
+        return acc + Number(e.targetWeeklyHours || 0);
+      }, 0);
+      const workItems = items.filter((i) => i.kind === 'work_item');
+      const openWork = workItems.filter((i) => i.status !== 'completed' && i.status !== 'archived');
+      const opps = items.filter((i) => i.kind === 'opportunity' && i.status !== 'closed' && i.status !== 'archived');
+      const achievements = items.filter((i) => i.kind === 'achievement');
+      const overdueWork = openWork.filter((i) => i.due_date && i.due_date < refDate);
+      if (overdueWork.length > 0) {
+        needsAttention.push({
+          severity: 'err',
+          title: `${overdueWork.length} entregable(s) vencido(s)`,
+          detail: overdueWork.map((w) => w.title).slice(0, 3).join(', '),
+        });
+      }
+      kpis = [
+        { label: 'HORAS FIJAS/SEM', value: emps.length > 0 ? `${weeklyHours} h` : 'Sin datos', sub: `${emps.length} fuente(s) laboral(es)` },
+        { label: 'PENDIENTES LABORALES', value: String(openWork.length), sub: `${opps.length} oportunidad(es) · ${achievements.length} logro(s)` },
+        { label: 'INGRESOS ENLAZADOS', value: finNet.hasLinkedMovements ? `$${finNet.income}` : 'Sin datos', sub: 'Desde Finanzas' },
+      ];
+    } else if (area === 'learning') {
+      const courses = items.filter((i) => i.kind === 'course');
+      const activeCourses = courses.filter((c) => c.status === 'active');
+      const notes = items.filter((i) => i.kind === 'atomic_note');
+      const weekSessions = events.filter((e) => e.event_type === 'session' && e.event_date >= weekFrom);
+      const weekMins = weekSessions.reduce((acc, e) => acc + Number(e.duration_minutes || 0), 0);
+      kpis = [
+        { label: 'CURSOS ACTIVOS', value: String(activeCourses.length), sub: `${courses.length} curso(s) registrados` },
+        { label: 'ESTUDIO (7 DÍAS)', value: weekSessions.length > 0 ? `${weekMins} min` : 'Sin datos', sub: `${weekSessions.length} sesión(es) recientes` },
+        { label: 'NOTAS ATÓMICAS', value: String(notes.length), sub: 'Conocimiento conectado' },
+      ];
+    } else if (area === 'home_logistics') {
+      const tracked = items.filter((i) => i.due_date && i.status !== 'completed' && i.status !== 'archived' && i.status !== 'retired');
+      const overdue = tracked.filter((i) => i.due_date < refDate);
+      const upcoming = tracked.filter((i) => i.due_date >= refDate && i.due_date <= in30Days);
+      if (overdue.length > 0) {
+        needsAttention.push({
+          severity: 'err',
+          title: `${overdue.length} vencimiento(s) atrasado(s)`,
+          detail: overdue.map((i) => `${i.title} (${i.due_date})`).slice(0, 3).join(', '),
+        });
+      }
+      if (upcoming.length > 0) {
+        needsAttention.push({
+          severity: 'warn',
+          title: `${upcoming.length} próximo(s) en ≤30 días`,
+          detail: upcoming.map((i) => `${i.title} (${i.due_date})`).slice(0, 3).join(', '),
+        });
+      }
+      kpis = [
+        { label: 'VENCIMIENTOS (30D)', value: String(upcoming.length), sub: `Atrasados: ${overdue.length}` },
+        { label: 'BIENES Y DOCUMENTOS', value: String(items.length), sub: `${items.filter((i) => i.kind === 'provider').length} proveedor(es)` },
+        { label: 'GASTO ENLAZADO', value: finNet.hasLinkedMovements ? `$${finNet.expense}` : 'Sin datos', sub: 'Desde Finanzas' },
+      ];
+    } else if (area === 'social') {
+      const people = items.filter((i) => i.kind === 'person' && i.status === 'active');
+      const toContact = people.filter((p) => {
+        const freq = Number(p.attrs?.contact_frequency_days || 0);
+        const last = p.attrs?.last_contact_date || null;
+        if (!(freq > 0)) return false;
+        if (!last) return true;
+        const diff = diffDaysIso(last, refDate);
+        return diff !== null && diff > freq;
+      });
+      const plansUpcoming = items.filter((i) => i.kind === 'plan' && i.due_date && i.due_date >= refDate && i.due_date <= in30Days);
+      const leisureActive = items.filter((i) => i.kind === 'leisure' && i.status === 'active');
+      if (toContact.length > 0) {
+        needsAttention.push({
+          severity: 'info',
+          title: `${toContact.length} persona(s) por contactar`,
+          detail: toContact.map((p) => p.title).slice(0, 3).join(', '),
+        });
+      }
+      kpis = [
+        { label: 'POR CONTACTAR', value: String(toContact.length), sub: `${people.length} vínculo(s) activos` },
+        { label: 'PLANES PRÓXIMOS', value: String(plansUpcoming.length), sub: 'Siguientes 30 días' },
+        { label: 'OCIO EN CURSO', value: String(leisureActive.length), sub: `${items.filter((i) => i.kind === 'leisure').length} total en lista` },
+      ];
+    } else if (area === 'health_medical') {
+      const upcomingAppts = items.filter((i) => i.kind === 'medical_appointment' && i.status === 'scheduled' && i.due_date && i.due_date <= in30Days);
+      const activeMeds = items.filter((i) => i.kind === 'medication' && i.status === 'active');
+      kpis = [
+        { label: 'CITAS PRÓXIMAS (30D)', value: String(upcomingAppts.length), sub: 'Agenda preventiva' },
+        { label: 'MEDICACIÓN / SUPLEMENTOS', value: String(activeMeds.length), sub: 'Tratamientos activos' },
+      ];
+    }
+
+    return {
+      area,
+      label: cat.label,
+      referenceDate: refDate,
+      totalItems: items.length,
+      kpis,
+      needsAttention: needsAttention.slice(0, 3),
+      recentEvents: events.slice(0, 12),
+      financeSummary: finNet,
+    };
+  }
+
+  return {
+    getCatalog,
+    queryItems,
+    getItem,
+    saveItem,
+    logEvent,
+    linkEntity,
+    listLinks,
+    getAreaSummary,
+  };
+}
