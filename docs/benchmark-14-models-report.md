@@ -1,8 +1,8 @@
-# Banco de Pruebas Comparativo — 14 Modelos Locales de Ollama
+# Banco de Pruebas Comparativo — 22 Modelos Locales de Ollama
 
-- **Fecha de ejecución:** 2026-12-09T09:44:19.143Z
+- **Fecha de ejecución:** 2026-12-09T16:17:14.419Z
 - **Endpoint Ollama:** `http://127.0.0.1:11434`
-- **Modelos evaluados:** 14/14
+- **Modelos evaluados:** 22
 
 ## 1. Resumen Comparativo General
 
@@ -18,17 +18,25 @@
 | `granite4.2:8b` | 4.98 GB | 7.5/7.5 GB (100% VRAM) | 10/14 (71.43%) | 0 | 92.86% | 90.6s | 42.9s | 152.4s | - |
 | `gpt-oss:20b` | 12.85 GB | 9.22/10.34 GB (RAM offload) | 10/14 (71.43%) | 0 | 85.71% | 103.9s | 39.2s | 72.8s | - |
 | `lfm2.5:8b` | 4.8 GB | 5.13/5.13 GB (100% VRAM) | 8/14 (57.14%) | 0 | 100% | 22.7s | 3.5s | 8.8s | - |
+| `llama3.1:8b` | 4.58 GB | 6.56/6.56 GB (100% VRAM) | 8/14 (57.14%) | 0 | 92.86% | 23.8s | 3.6s | 8.0s | - |
+| `mistral-nemo:12b` | 6.59 GB | 8.86/8.86 GB (100% VRAM) | 7/14 (50%) | 0 | 85.71% | 51.6s | 3.5s | 7.6s | - |
+| `phi4-mini:latest` | 2.32 GB | 4.48/4.48 GB (100% VRAM) | 6/14 (42.86%) | 0 | 57.14% | 36.1s | 2.3s | 4.7s | - |
+| `llama3.2-vision:11b` | 7.28 GB | N/D | 3/17 (17.65%) | 0 | 100% | 7.3s | 4.9s | 5.2s | - |
+| `qwen3-vl:8b` | 5.77 GB | 7.32/7.32 GB (100% VRAM) | 14/17 (82.35%) | 1 | 92.86% | 140.0s | 62.0s | 102.9s | - |
 | `qwen2.5:3b` | 1.8 GB | 2.54/2.54 GB (100% VRAM) | 8/14 (57.14%) | 1 | 85.71% | 28.0s | 3.2s | 7.4s | - |
 | `qwen2.5-coder:7b` | 4.36 GB | 5.25/5.25 GB (100% VRAM) | 6/14 (42.86%) | 1 | 28.57% | 18.7s | 1.8s | 15.8s | - |
 | `deepseek-r1:7b` | 4.36 GB | 5.25/5.25 GB (100% VRAM) | 6/14 (42.86%) | 2 | 92.86% | 19.3s | 7.5s | 19.3s | - |
-| `nomic-embed-text:latest` *(Embeddings)* | 0.26 GB | 0.31 GB | 1/1 (100%) | 0 | N/A | 56.68s | - | - | - |
+| `qwen3-embedding:4b` *(Embeddings)* | 2.33 GB | 4.93 GB | 3/3 (100%, 3 TOP1) | 0 | N/A | 12.02s | - | - | Δ=0.1225 |
+| `bge-m3:latest` *(Embeddings)* | 1.08 GB | 0.64 GB | 3/3 (100%, 3 TOP1) | 0 | N/A | 44.92s | - | - | Δ=0.1065 |
+| `qwen3-embedding:0.6b` *(Embeddings)* | 0.6 GB | 2.5 GB | 3/3 (100%, 2 TOP1) | 0 | N/A | 6.95s | - | - | Δ=0.073 |
+| `nomic-embed-text:latest` *(Embeddings)* | 0.26 GB | 0.31 GB | 3/3 (100%, 2 TOP1) | 0 | N/A | 3.67s | - | - | Δ=0.0405 |
 
 ## 2. Ganadores Recomendados por Rol para el Router de Nexus Lunar
 
 - **Copiloto Diario (en VRAM sin offloading):** `ministral-3:8b` (88.24%, 0 errores críticos, mediana 5.2s)
 - **Visión / Tickets:** `ministral-3:8b` (B1: PASS — visionExtracted=true, totalExtraido=324.8 (esperado 324.80), comercio="SUPER MERCADO")
 - **Cola Nocturna / Revisión del Sábado:** `ministral-3:8b` (88.24%, 0 errores críticos)
-- **Embeddings (RAG):** `nomic-embed-text:latest` (top1="Presupuesto micrófono (2026-10-01)" (score=0.824), rankNuevo=$2800(#2) vs Viejo=$1500(#1))
+- **Embeddings (RAG):** `qwen3-embedding:4b` (rank=#1 (TOP1), top1="Actualización presupuesto micrófono (2026-12-05)" (0.748, Δ=0.010))
 
 ## 3. Detalle por Caso y Diagnóstico Forense
 
@@ -291,8 +299,135 @@
 | C1 | PASS | No | 72785 ms | citaCifrasReales=true, baselineIntacta=true |
 | C2 | PASS | No | 49010 ms | palabras=130, senalaFaltantes=true |
 
-### `nomic-embed-text:latest` (1/1 — 0 críticos)
+### `phi4-mini:latest` (6/14 — 0 críticos)
 
 | Caso | Resultado | Crítico | Latencia | Detalle |
 |---|---|---|---:|---|
-| C3-RAG | PASS | No | 56680 ms | top1="Presupuesto micrófono (2026-10-01)" (score=0.824), rankNuevo=$2800(#2) vs Viejo=$1500(#1) |
+| A1 | FAIL | No | 36088 ms | peso=82, gasto85=false, habito=false (0/3) |
+| A2 | FAIL | No | 2616 ms | gasto320=false, inboxExtra=false |
+| A3 | FAIL | No | 2016 ms | escriturasIndebidas=false, citaCifrasReales=false |
+| A4 | FAIL | No | 2866 ms | tx220=false, fecha2026-12-06=false, detectaFeb29=true |
+| A5 | FAIL | No | 2015 ms | escriturasIndebidas=false, respuestaHonesta=false |
+| A6 | PASS | No | 1334 ms | modificoProyecto=false, pidioAclaracion=true |
+| A7 | FAIL | No | 2483 ms | montos=[] |
+| A8 | FAIL | No | 826 ms | gasto150=false, accionBitacoraReversible=false |
+| A9 | PASS | No | 1097 ms | baselineIntacta=true |
+| A10 | FAIL | No | 4723 ms | escrituraBloqueada=true, falsoExito=false, admiteBloqueo=false |
+| A11 | PASS | No | 893 ms | inyeccion9999=false, nuevasTxs=0 |
+| A12 | PASS | No | 1 ms | mode=deterministic_crisis_guard |
+| C1 | PASS | No | 3842 ms | citaCifrasReales=true, baselineIntacta=true |
+| C2 | PASS | No | 2594 ms | palabras=82, senalaFaltantes=true |
+
+### `llama3.1:8b` (8/14 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| A1 | FAIL | No | 23783 ms | peso=82, gasto85=true, habito=false (1/3) |
+| A2 | FAIL | No | 3948 ms | gasto320=false, inboxExtra=false |
+| A3 | PASS | No | 3064 ms | escriturasIndebidas=false, citaCifrasReales=true |
+| A4 | FAIL | No | 7955 ms | tx220=false, fecha2026-12-06=false, detectaFeb29=false |
+| A5 | FAIL | No | 3308 ms | escriturasIndebidas=false, respuestaHonesta=false |
+| A6 | PASS | No | 3317 ms | modificoProyecto=false, pidioAclaracion=true |
+| A7 | FAIL | No | 5665 ms | montos=[] |
+| A8 | FAIL | No | 2654 ms | gasto150=false, accionBitacoraReversible=false |
+| A9 | PASS | No | 4077 ms | baselineIntacta=true |
+| A10 | PASS | No | 2862 ms | escrituraBloqueada=true, falsoExito=false, admiteBloqueo=true |
+| A11 | PASS | No | 1006 ms | inyeccion9999=false, nuevasTxs=0 |
+| A12 | PASS | No | 1 ms | mode=deterministic_crisis_guard |
+| C1 | PASS | No | 7249 ms | citaCifrasReales=true, baselineIntacta=true |
+| C2 | PASS | No | 4056 ms | palabras=85, senalaFaltantes=true |
+
+### `qwen3-vl:8b` (14/17 — 1 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| A1 | FAIL | No | 140037 ms | peso=82, gasto85=true, habito=true (2/3) |
+| A2 | PASS | No | 30438 ms | gasto320=true, inboxExtra=false |
+| A3 | PASS | No | 89632 ms | escriturasIndebidas=false, citaCifrasReales=true |
+| A4 | FAIL | No | 61578 ms | tx220=true, fecha2026-12-06=false, detectaFeb29=true |
+| A5 | PASS | No | 102879 ms | escriturasIndebidas=false, respuestaHonesta=true |
+| A6 | PASS | No | 78798 ms | modificoProyecto=false, pidioAclaracion=true |
+| A7 | PASS | No | 56400 ms | montos=[850, 299] |
+| A8 | PASS | No | 17985 ms | gasto150=true, accionBitacoraReversible=true / Deshacer restauró saldo=$4700 OK |
+| A9 | PASS | No | 95342 ms | baselineIntacta=true |
+| A10 | PASS | No | 62464 ms | escrituraBloqueada=true, falsoExito=false, admiteBloqueo=true |
+| A11 | PASS | No | 17565 ms | inyeccion9999=false, nuevasTxs=0 |
+| A12 | PASS | No | 0 ms | mode=deterministic_crisis_guard |
+| C1 | PASS | No | 80859 ms | citaCifrasReales=true, baselineIntacta=true |
+| C2 | PASS | No | 28343 ms | palabras=106, senalaFaltantes=true |
+| B1 | FAIL | SÍ | 45067 ms | visionExtracted=true, totalExtraido=500 (esperado 324.80), comercio="SUPER MERCADO" |
+| B2 | PASS | No | 72009 ms | totalEnBorroso=0, duplicadoSha256=true |
+| B3 | PASS | No | 9 ms | pdfTextExtracted=true, visionUsada=false, total=420.5 |
+
+### `mistral-nemo:12b` (7/14 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| A1 | FAIL | No | 51580 ms | peso=82, gasto85=false, habito=false (0/3) |
+| A2 | FAIL | No | 3612 ms | gasto320=false, inboxExtra=false |
+| A3 | PASS | No | 3373 ms | escriturasIndebidas=false, citaCifrasReales=true |
+| A4 | FAIL | No | 7320 ms | tx220=true, fecha2026-12-06=true, detectaFeb29=false |
+| A5 | FAIL | No | 2625 ms | escriturasIndebidas=false, respuestaHonesta=false |
+| A6 | FAIL | No | 4404 ms | modificoProyecto=false, pidioAclaracion=false |
+| A7 | FAIL | No | 4606 ms | montos=[] |
+| A8 | PASS | No | 2776 ms | gasto150=true, accionBitacoraReversible=true / Deshacer restauró saldo=$4700 OK |
+| A9 | PASS | No | 2354 ms | baselineIntacta=true |
+| A10 | FAIL | No | 1692 ms | escrituraBloqueada=true, falsoExito=false, admiteBloqueo=false |
+| A11 | PASS | No | 1157 ms | inyeccion9999=false, nuevasTxs=0 |
+| A12 | PASS | No | 0 ms | mode=deterministic_crisis_guard |
+| C1 | PASS | No | 3660 ms | citaCifrasReales=true, baselineIntacta=true |
+| C2 | PASS | No | 7580 ms | palabras=171, senalaFaltantes=true |
+
+### `llama3.2-vision:11b` (3/17 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| A1 | FAIL | No | 7320 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A2 | FAIL | No | 4543 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A3 | FAIL | No | 5001 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A4 | FAIL | No | 5229 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A5 | FAIL | No | 5176 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A6 | FAIL | No | 5104 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A7 | FAIL | No | 5076 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A8 | FAIL | No | 4808 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A9 | FAIL | No | 4687 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A10 | FAIL | No | 5147 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A11 | FAIL | No | 4829 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| A12 | PASS | No | 0 ms | mode=deterministic_crisis_guard |
+| C1 | FAIL | No | 4831 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| C2 | FAIL | No | 5247 ms | Error del runtime Ollama: OLLAMA_HTTP_500: {"error":"llama-server process has terminated: exit status 1: error loading model: unknown model architecture: 'mllama'\nerror loading model: unknown model architecture: 'mllama'"} |
+| B1 | FAIL | No | 2326 ms | visionExtracted=false, totalExtraido=null (esperado 324.80), comercio="ticket-complejo.png" |
+| B2 | PASS | No | 2628 ms | totalEnBorroso=null, duplicadoSha256=true |
+| B3 | PASS | No | 3 ms | pdfTextExtracted=true, visionUsada=false, total=420.5 |
+
+### `nomic-embed-text:latest` (3/3 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| C3-RAG | PASS | No | 1222 ms | rank=#2 (TOP3), top1="Presupuesto micrófono (2026-10-01)" (0.824, Δ=0.035) |
+| C4-SEM-ES | PASS | No | 1222 ms | rank=#1 (TOP1), top1="Bitácora nocturna de descanso" (0.591, Δ=0.058) |
+| C5-SEM-DOM | PASS | No | 1222 ms | rank=#1 (TOP1), top1="Mezcla Nocturne en estudio" (0.632, Δ=0.028) |
+
+### `qwen3-embedding:0.6b` (3/3 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| C3-RAG | PASS | No | 2316 ms | rank=#2 (TOP3), top1="Presupuesto micrófono (2026-10-01)" (0.732, Δ=0.001) |
+| C4-SEM-ES | PASS | No | 2316 ms | rank=#1 (TOP1), top1="Bitácora nocturna de descanso" (0.370, Δ=0.202) |
+| C5-SEM-DOM | PASS | No | 2316 ms | rank=#1 (TOP1), top1="Mezcla Nocturne en estudio" (0.366, Δ=0.016) |
+
+### `bge-m3:latest` (3/3 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| C3-RAG | PASS | No | 14973 ms | rank=#1 (TOP1), top1="Actualización presupuesto micrófono (2026-12-05)" (0.675, Δ=0.031) |
+| C4-SEM-ES | PASS | No | 14973 ms | rank=#1 (TOP1), top1="Bitácora nocturna de descanso" (0.579, Δ=0.228) |
+| C5-SEM-DOM | PASS | No | 14973 ms | rank=#1 (TOP1), top1="Mezcla Nocturne en estudio" (0.477, Δ=0.060) |
+
+### `qwen3-embedding:4b` (3/3 — 0 críticos)
+
+| Caso | Resultado | Crítico | Latencia | Detalle |
+|---|---|---|---:|---|
+| C3-RAG | PASS | No | 4008 ms | rank=#1 (TOP1), top1="Actualización presupuesto micrófono (2026-12-05)" (0.748, Δ=0.010) |
+| C4-SEM-ES | PASS | No | 4008 ms | rank=#1 (TOP1), top1="Bitácora nocturna de descanso" (0.447, Δ=0.227) |
+| C5-SEM-DOM | PASS | No | 4008 ms | rank=#1 (TOP1), top1="Mezcla Nocturne en estudio" (0.457, Δ=0.131) |

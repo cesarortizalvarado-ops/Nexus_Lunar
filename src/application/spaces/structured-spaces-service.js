@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { addDays } from '../../shared/clock.js';
+import { detectCrisisSignal } from '../../shared/crisis-guard.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import {
   getAreaCatalog,
@@ -80,14 +81,48 @@ export function createStructuredSpacesService({
     return item;
   }
 
+  function assertValidParentRef(parentId, selfId = null) {
+    if (!parentId) return;
+    if (selfId && parentId === selfId) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Un elemento no puede ser su propio padre (ciclo directo).', {
+        field: 'parent_id',
+      });
+    }
+    const parent = structuredSpacesRepository.findItemById(parentId);
+    if (!parent) {
+      throw new NexusError(ERROR_CODES.NOT_FOUND, `Elemento padre no encontrado: ${parentId}`, { field: 'parent_id' });
+    }
+    if (!selfId) return;
+    let cursor = parent.parent_id;
+    let guard = 0;
+    while (cursor && guard < 20) {
+      if (cursor === selfId) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Jerarquía cíclica detectada en parent_id.', { field: 'parent_id' });
+      }
+      cursor = structuredSpacesRepository.findItemById(cursor)?.parent_id ?? null;
+      guard += 1;
+    }
+  }
+
   function saveItem(input = {}) {
     const now = nowIso();
     if (input.id) {
       const existing = getItem(input.id);
+      if (input.expected_updated_at && existing.updated_at !== input.expected_updated_at) {
+        throw new NexusError(
+          ERROR_CODES.CONFLICT,
+          'Conflicto de concurrencia: el elemento fue modificado después de tu última lectura.',
+          { statusCode: 409, field: 'expected_updated_at' }
+        );
+      }
       const patch = validateSpaceItemInput(
         { ...input, area: existing.area, kind: input.kind ?? existing.kind },
         { isUpdate: true }
       );
+      const nextParentId = input.parent_id !== undefined ? patch.parent_id : existing.parent_id;
+      if (nextParentId !== existing.parent_id) {
+        assertValidParentRef(nextParentId, existing.id);
+      }
       const next = {
         ...existing,
         title: patch.title ?? existing.title,
@@ -97,7 +132,7 @@ export function createStructuredSpacesService({
         end_date: input.end_date !== undefined ? patch.end_date : existing.end_date,
         amount: input.amount !== undefined ? patch.amount : existing.amount,
         currency: input.currency !== undefined ? patch.currency : existing.currency,
-        parent_id: input.parent_id !== undefined ? patch.parent_id : existing.parent_id,
+        parent_id: nextParentId,
         attrs: patch.attrs ? { ...existing.attrs, ...patch.attrs } : existing.attrs,
         is_sensitive: patch.is_sensitive !== undefined ? Boolean(patch.is_sensitive) : existing.is_sensitive,
         is_deleted: patch.is_deleted !== undefined ? Boolean(patch.is_deleted) : existing.is_deleted,
@@ -111,10 +146,12 @@ export function createStructuredSpacesService({
         previous_state: existing,
         new_state: updated,
       });
-      return updated;
+      const crisisAlert = detectCrisisSignal(`${updated.title} ${updated.attrs?.notes || ''}`, { timezone: clock?.timezone });
+      return crisisAlert ? { ...updated, crisisAlert } : updated;
     }
 
     const norm = validateSpaceItemInput(input, { isUpdate: false });
+    if (norm.parent_id) assertValidParentRef(norm.parent_id, null);
     const cat = getAreaCatalog(norm.area);
     const defaultSens = cat.defaultSensitiveKinds?.includes(norm.kind) ? 1 : 0;
     const item = structuredSpacesRepository.insertItem({
@@ -142,7 +179,8 @@ export function createStructuredSpacesService({
       operation_type: 'spacesV2.items.save',
       new_state: item,
     });
-    return item;
+    const crisisAlert = detectCrisisSignal(`${item.title} ${item.attrs?.notes || ''}`, { timezone: clock?.timezone });
+    return crisisAlert ? { ...item, crisisAlert } : item;
   }
 
   function logEvent(input = {}) {
@@ -238,10 +276,12 @@ export function createStructuredSpacesService({
       }
     }
 
+    const evtCrisisAlert = detectCrisisSignal(val.notes, { timezone: clock?.timezone });
     return {
       event: evt,
       updatedItem: structuredSpacesRepository.findItemById(item.id),
       financeTx,
+      ...(evtCrisisAlert ? { crisisAlert: evtCrisisAlert } : {}),
     };
   }
 
@@ -285,6 +325,9 @@ export function createStructuredSpacesService({
     for (const tx of txs) {
       if (tx.transaction_type === 'INCOME') income += Number(tx.amount || 0);
       else if (tx.transaction_type === 'EXPENSE') expense += Number(tx.amount || 0);
+      else if (tx.transaction_type === 'ADJUSTMENT' && tx.category === 'reversion_ia') {
+        expense = Math.max(0, expense - Number(tx.amount || 0));
+      }
     }
     return {
       hasLinkedMovements: txs.length > 0,
@@ -304,12 +347,12 @@ export function createStructuredSpacesService({
     }
     const cat = getAreaCatalog(area);
     const refDate = referenceDate || todayDate();
-    const { items } = structuredSpacesRepository.queryItems({ area, limit: 300 });
+    const { items } = structuredSpacesRepository.queryItems({ area, limit: 2000 });
     const recentFrom = addDays(refDate, -30);
     const weekFrom = addDays(refDate, -6);
     const in30Days = addDays(refDate, 30);
     const in7Days = addDays(refDate, 7);
-    const events = structuredSpacesRepository.listEvents({ area, from: recentFrom, to: refDate, limit: 300 });
+    const events = structuredSpacesRepository.listEvents({ area, from: recentFrom, to: refDate, limit: 2000 });
 
     const finNet = getLinkedFinanceNet(items.map((i) => i.id));
     const needsAttention = [];
@@ -318,7 +361,11 @@ export function createStructuredSpacesService({
     if (area === 'creative') {
       const pieces = items.filter((i) => i.kind === 'piece');
       const ideas = items.filter((i) => i.kind === 'idea');
-      const published30 = pieces.filter((p) => p.status === 'published');
+      const published30 = pieces.filter((p) => {
+        if (p.status !== 'published') return false;
+        const pubDate = String(p.attrs?.published_at || p.updated_at || '').slice(0, 10);
+        return pubDate >= recentFrom && pubDate <= refDate;
+      });
       const activePipeline = pieces.filter((p) => p.status === 'in_production' || p.status === 'review' || p.status === 'scheduled');
       const atRisk = pieces.filter(
         (p) => p.due_date && p.due_date <= in7Days && (p.status === 'in_production' || p.status === 'review')
@@ -344,7 +391,16 @@ export function createStructuredSpacesService({
       const emps = snap?.profile?.employments || [];
       const weeklyHours = emps.reduce((acc, e) => {
         if (e.type === 'fixed') {
-          return acc + (e.workingHoursWindows || []).reduce((s, w) => s + Math.max(0, Number(w.endHour) - Number(w.startHour)), 0);
+          return (
+            acc +
+            (e.workingHoursWindows || []).reduce((s, w) => {
+              const startH = Number(w.startHour);
+              const endH = Number(w.endHour);
+              if (!Number.isFinite(startH) || !Number.isFinite(endH)) return s;
+              const span = endH >= startH ? endH - startH : 24 - startH + endH;
+              return s + Math.max(0, span);
+            }, 0)
+          );
         }
         return acc + Number(e.targetWeeklyHours || 0);
       }, 0);

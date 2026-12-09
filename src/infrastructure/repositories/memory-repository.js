@@ -109,7 +109,7 @@ export function createMemoryRepository(persistenceService) {
       return record;
     },
 
-    searchMemory({ information_type = null, status = null, q = null, sensitivity = null, limit = 100 } = {}) {
+    searchMemory({ information_type = null, status = null, q = null, sensitivity = null, origin = null, sha256 = null, limit = 100 } = {}) {
       const db = persistenceService.getReadDatabase();
       const search = q?.trim() ? `%${q.trim()}%` : null;
       return db.prepare(`
@@ -118,6 +118,8 @@ export function createMemoryRepository(persistenceService) {
           AND (? IS NULL OR status = ?)
           AND (? IS NULL OR sensitivity = ?)
           AND (? IS NULL OR content LIKE ? OR summary LIKE ?)
+          AND (? IS NULL OR json_extract(context_json, '$.origin') = ?)
+          AND (? IS NULL OR json_extract(context_json, '$.sha256') = ?)
         ORDER BY updated_at DESC
         LIMIT ?
       `).all(
@@ -125,6 +127,8 @@ export function createMemoryRepository(persistenceService) {
         status, status,
         sensitivity, sensitivity,
         search, search, search,
+        origin, origin,
+        sha256, sha256,
         limit
       ).map(hydrateMemory);
     },

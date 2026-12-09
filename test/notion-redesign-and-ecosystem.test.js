@@ -61,7 +61,7 @@ test('Productivity learner: analiza señales de apps externas y ejecuciones sin 
 
   const mcpServer = createNexusMcpServer({ core });
 
-  // Dos señales del ecosistema en horario nocturno (Efecto Luna Music y Owl Study)
+  // Tres señales del ecosistema en horario nocturno (alineado con MIN_SAMPLES = 3 en UI y learner)
   await mcpServer.callTool('nexus_receive_ecosystem_signal', {
     source_app: 'efecto_luna_music',
     external_reference: 'luna://track/nocturno-1',
@@ -78,6 +78,14 @@ test('Productivity learner: analiza señales de apps externas y ejecuciones sin 
     metadata: { productiveWindow: '20:00-21:00', minutesSpent: 60, progressPct: 80 },
   });
 
+  await mcpServer.callTool('nexus_receive_ecosystem_signal', {
+    source_app: 'owl_investigacion',
+    external_reference: 'owl://notes/arquitectura',
+    summary: 'Notas atómicas de arquitectura',
+    content: 'Resumen técnico completado.',
+    metadata: { productiveWindow: '22:00-23:15', minutesSpent: 75, progressPct: 90 },
+  });
+
   const db = core.persistenceService.getReadDatabase();
   const snapBeforeGet = captureDatabaseSnapshot(db);
   const res = await apiJson(baseUrl, '/api/planning/productivity?days=30');
@@ -87,8 +95,8 @@ test('Productivity learner: analiza señales de apps externas y ejecuciones sin 
   assert.equal(res.status, 200);
   const profile = res.json.data;
   assert.equal(profile.hasEnoughData, true);
-  assert.ok(profile.totalSamples >= 2);
-  assert.equal(profile.ecosystemSignalsCount, 2);
+  assert.ok(profile.totalSamples >= 3);
+  assert.equal(profile.ecosystemSignalsCount, 3);
   assert.equal(profile.recommendedSlot.id, 'night');
   assert.equal(profile.recommendedSlot.avgDurationMinutes, 75);
   assert.ok(profile.domainAverages.some((d) => d.domain === 'efecto_luna_music' && d.avgDurationMinutes === 90));

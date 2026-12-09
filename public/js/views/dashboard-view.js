@@ -932,12 +932,6 @@ export async function handleDashboardChange(e, rerender) {
     await rerender();
     return true;
   }
-  if (e.target.id === 'dismiss-crisis-alert-btn') {
-    state.lastCrisisAlert = null;
-    await rerender();
-    return true;
-  }
-
   return false;
 }
 
@@ -999,11 +993,6 @@ export async function handleDashboardSubmit(form, rerender) {
     state.showMoodForm = false;
     state.selectedHeatmapDate = fd.get('entry_date');
     showToast('Check-in emocional guardado.', { type: 'ok' });
-    await rerender();
-    return true;
-  }
-  if (e.target.id === 'dismiss-crisis-alert-btn') {
-    state.lastCrisisAlert = null;
     await rerender();
     return true;
   }

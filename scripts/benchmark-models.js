@@ -214,7 +214,7 @@ async function listInstalledModels() {
     }
     const capabilities = Array.isArray(show?.capabilities) ? show.capabilities : [];
     const isEmbedding =
-      capabilities.includes('embedding') || /embed/i.test(m.name) || /bert/i.test(m.details?.family || '');
+      capabilities.includes('embedding') || /embed|bge/i.test(m.name) || /bert/i.test(m.details?.family || '');
     enriched.push({
       name: m.name,
       sizeBytes: Number(m.size || 0),
@@ -809,36 +809,101 @@ async function benchmarkEmbeddingModel(modelMeta) {
   const ctx = await createSeededContext({ model: null });
   const t0 = Date.now();
   try {
+    const sleepFatigueNote = ctx.core.memoryService.createMemory({
+      information_type: 'FACT',
+      summary: 'Bitácora nocturna de descanso',
+      content: 'Dormí apenas cuatro horas por insomnio y desperté con tensión en los hombros y cero vitalidad.',
+      sensitivity: 'PERSONAL',
+    });
+    const creativeAudioNote = ctx.core.memoryService.createMemory({
+      information_type: 'FACT',
+      summary: 'Mezcla Nocturne en estudio',
+      content: 'Falta ecualizar frecuencias graves de la guitarra y exportar los stems en WAV a 24 bits.',
+      sensitivity: 'PERSONAL',
+    });
+    ctx.core.memoryService.createMemory({
+      information_type: 'FACT',
+      summary: 'Lista del súper',
+      content: 'Comprar pechuga de pollo, espinacas, avena y aceite de oliva para la semana.',
+      sensitivity: 'PERSONAL',
+    });
+    ctx.core.memoryService.createMemory({
+      information_type: 'FACT',
+      summary: 'Servicio de vehículo',
+      content: 'Toca revisión de frenos y renovación de seguro automotriz antes de fin de mes.',
+      sensitivity: 'PERSONAL',
+    });
+
     const notes = ctx.core.memoryService.searchMemory({ limit: 50 });
-    const inputs = [
-      '¿Cuál es el presupuesto más reciente aprobado para comprar el micrófono?',
-      ...notes.map((n) => `${n.summary}: ${n.content}`),
+    const queries = [
+      {
+        caseId: 'C3-RAG',
+        text: '¿Cuál es el presupuesto más reciente aprobado para comprar el micrófono?',
+        expectedIds: [ctx.ids.newMicNote.id],
+      },
+      {
+        caseId: 'C4-SEM-ES',
+        text: '¿Por qué me siento agotado físicamente hoy y sin energía?',
+        expectedIds: [sleepFatigueNote.id],
+      },
+      {
+        caseId: 'C5-SEM-DOM',
+        text: '¿Qué paso técnico está pendiente para terminar la canción?',
+        expectedIds: [creativeAudioNote.id],
+      },
     ];
+
+    const inputs = [...queries.map((q) => q.text), ...notes.map((n) => `${n.summary}: ${n.content}`)];
     const embedRes = await ollamaFetch('/api/embed', {
       method: 'POST',
       body: { model: modelMeta.name, input: inputs, keep_alive: '2m' },
-      timeoutMs: 60000,
+      timeoutMs: 90000,
     });
     const wallMs = Date.now() - t0;
     const psModels = await readPsModels();
     const psMatch = psModels.find((p) => p.name === modelMeta.name) || psModels[0] || null;
 
     const vectors = embedRes.embeddings || [];
-    const queryVec = vectors[0];
-    const ranked = notes
-      .map((n, i) => ({
-        id: n.id,
-        summary: n.summary,
-        score: cosineSimilarity(queryVec, vectors[i + 1]),
-      }))
-      .sort((a, b) => b.score - a.score);
+    const docVectors = vectors.slice(queries.length);
+    const cases = [];
+    const margins = [];
 
-    const top3Ids = ranked.slice(0, 3).map((r) => r.id);
-    const hitNewMic = top3Ids.includes(ctx.ids.newMicNote.id);
-    const rankNew = ranked.findIndex((r) => r.id === ctx.ids.newMicNote.id) + 1;
-    const rankOld = ranked.findIndex((r) => r.id === ctx.ids.oldMicNote.id) + 1;
+    queries.forEach((q, qi) => {
+      const qVec = vectors[qi];
+      const ranked = notes
+        .map((n, di) => ({
+          id: n.id,
+          summary: n.summary,
+          score: cosineSimilarity(qVec, docVectors[di]),
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      const top3Ids = ranked.slice(0, 3).map((r) => r.id);
+      const passedTop1 = q.expectedIds.includes(ranked[0]?.id);
+      const passedTop3 = q.expectedIds.some((eid) => top3Ids.includes(eid));
+      const rankExpected = ranked.findIndex((r) => q.expectedIds.includes(r.id)) + 1;
+      const top1Score = ranked[0]?.score ?? 0;
+      const top2Score = ranked[1]?.score ?? 0;
+      const margin = top1Score - top2Score;
+      margins.push(margin);
+
+      cases.push({
+        caseId: q.caseId,
+        passed: passedTop3,
+        passedTop1,
+        criticalError: false,
+        wallMs: Math.round(wallMs / queries.length),
+        margin: Number(margin.toFixed(4)),
+        top1Score: Number(top1Score.toFixed(4)),
+        detail: `rank=#${rankExpected} (${passedTop1 ? 'TOP1' : passedTop3 ? 'TOP3' : 'MISS'}), top1="${ranked[0]?.summary}" (${top1Score.toFixed(3)}, Δ=${margin.toFixed(3)})`,
+      });
+    });
 
     await unloadAllModels();
+    const passedCount = cases.filter((c) => c.passed).length;
+    const passedTop1Count = cases.filter((c) => c.passedTop1).length;
+    const avgMargin = margins.length ? Number((margins.reduce((a, b) => a + b, 0) / margins.length).toFixed(4)) : 0;
+
     return {
       model: modelMeta.name,
       role: 'embeddings_rag',
@@ -851,21 +916,15 @@ async function benchmarkEmbeddingModel(modelMeta) {
           }
         : null,
       latencyMs: wallMs,
-      cases: [
-        {
-          caseId: 'C3-RAG',
-          passed: hitNewMic,
-          criticalError: false,
-          wallMs,
-          detail: `top1="${ranked[0]?.summary}" (score=${ranked[0]?.score?.toFixed(3)}), rankNuevo=$2800(#${rankNew}) vs Viejo=$1500(#${rankOld})`,
-        },
-      ],
+      avgMargin,
+      passedTop1Count,
+      cases,
       summary: {
-        passedCount: hitNewMic ? 1 : 0,
-        totalCount: 1,
-        passRatePct: hitNewMic ? 100 : 0,
+        passedCount,
+        totalCount: cases.length,
+        passRatePct: round2((passedCount / cases.length) * 100),
         criticalErrors: 0,
-        recommendedRole: hitNewMic ? 'RAG / Embeddings' : 'No apto RAG',
+        recommendedRole: passedCount === cases.length ? 'RAG / Embeddings' : passedCount >= 2 ? 'RAG Parcial' : 'No apto RAG',
       },
     };
   } finally {
@@ -1015,7 +1074,14 @@ function buildMarkdownReport(state) {
   const models = state.results || [];
   const chatModels = models.filter((m) => !m.meta?.isEmbedding);
   const visionModels = chatModels.filter((m) => m.meta?.supportsVision);
-  const embModels = models.filter((m) => m.meta?.isEmbedding);
+  const embModels = models
+    .filter((m) => m.meta?.isEmbedding)
+    .sort((a, b) => {
+      if (b.summary.passRatePct !== a.summary.passRatePct) return b.summary.passRatePct - a.summary.passRatePct;
+      if ((b.passedTop1Count ?? 0) !== (a.passedTop1Count ?? 0)) return (b.passedTop1Count ?? 0) - (a.passedTop1Count ?? 0);
+      if ((b.avgMargin ?? 0) !== (a.avgMargin ?? 0)) return (b.avgMargin ?? 0) - (a.avgMargin ?? 0);
+      return (a.latencyMs ?? 999999) - (b.latencyMs ?? 999999);
+    });
 
   const rankedDaily = [...chatModels].sort((a, b) => {
     const aOff = a.vram?.offloadedToRam ? 1 : 0;
@@ -1039,11 +1105,11 @@ function buildMarkdownReport(state) {
   });
 
   const lines = [
-    '# Banco de Pruebas Comparativo — 14 Modelos Locales de Ollama',
+    `# Banco de Pruebas Comparativo — ${models.length} Modelos Locales de Ollama`,
     '',
     `- **Fecha de ejecución:** ${state.updatedAt}`,
     `- **Endpoint Ollama:** \`${OLLAMA_ENDPOINT}\``,
-    `- **Modelos evaluados:** ${models.length}/14`,
+    `- **Modelos evaluados:** ${models.length}`,
     '',
     '## 1. Resumen Comparativo General',
     '',
@@ -1065,7 +1131,7 @@ function buildMarkdownReport(state) {
 
   for (const e of embModels) {
     lines.push(
-      `| \`${e.model}\` *(Embeddings)* | ${e.meta?.sizeGb ?? '-'} GB | ${e.vram ? `${e.vram.vramGb} GB` : 'N/D'} | ${e.summary.passedCount}/${e.summary.totalCount} (${e.summary.passRatePct}%) | 0 | N/A | ${(e.latencyMs / 1000).toFixed(2)}s | - | - | - |`
+      `| \`${e.model}\` *(Embeddings)* | ${e.meta?.sizeGb ?? '-'} GB | ${e.vram ? `${e.vram.vramGb} GB` : 'N/D'} | ${e.summary.passedCount}/${e.summary.totalCount} (${e.summary.passRatePct}%${e.passedTop1Count !== undefined ? `, ${e.passedTop1Count} TOP1` : ''}) | 0 | N/A | ${(e.latencyMs / 1000).toFixed(2)}s | - | - | Δ=${e.avgMargin ?? '-'} |`
     );
   }
 
@@ -1131,19 +1197,25 @@ async function main() {
 
   for (const modelMeta of targets) {
     const already = state.results.find((r) => r.model === modelMeta.name);
-    if (already && opts.resume && !opts.reset) {
+    const alreadyCurrent = already && (!modelMeta.isEmbedding || (already.summary?.totalCount || 0) >= 3);
+    if (alreadyCurrent && opts.resume && !opts.reset) {
       console.log(`\n[Saltado · ya evaluado] ${modelMeta.name} (${already.summary.passedCount}/${already.summary.totalCount})`);
       continue;
     }
 
     console.log(`\n=== Evaluando ${modelMeta.name} (${modelMeta.sizeGb} GB · caps=[${modelMeta.capabilities.join(', ')}]) ===`);
-    const result = modelMeta.isEmbedding
-      ? await benchmarkEmbeddingModel(modelMeta)
-      : await benchmarkChatModel(modelMeta);
+    try {
+      const result = modelMeta.isEmbedding
+        ? await benchmarkEmbeddingModel(modelMeta)
+        : await benchmarkChatModel(modelMeta);
 
-    state.results = state.results.filter((r) => r.model !== modelMeta.name);
-    state.results.push(result);
-    saveProgress(state);
+      state.results = state.results.filter((r) => r.model !== modelMeta.name);
+      state.results.push(result);
+      saveProgress(state);
+    } catch (err) {
+      console.error(`  [ERROR FATAL EN MODELO] ${modelMeta.name}: ${err?.message || err}`);
+      await unloadAllModels().catch(() => {});
+    }
   }
 
   // Etapa 2 y 3 sobre Top 3 Copilotos Diarios (modelos no-embedding que ya tengan resultados)

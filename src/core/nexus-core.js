@@ -420,6 +420,7 @@ export function createNexusCore(configOverrides = {}) {
     backupService,
     persistenceService,
     dataDir: cfg.dataDir,
+    filesDir: cfg.filesDir,
     ollamaRuntimeService,
     clock,
   });
@@ -529,6 +530,15 @@ export function createNexusCore(configOverrides = {}) {
       if (initialized) return systemService.getSystemStatus();
       persistenceService.initializeStorage();
       migrationService.executeMigration();
+      try {
+        persistenceService.getDatabase().exec(`
+          CREATE INDEX IF NOT EXISTS idx_memory_records_origin ON memory_records(json_extract(context_json, '$.origin'));
+          CREATE INDEX IF NOT EXISTS idx_memory_records_sha256 ON memory_records(json_extract(context_json, '$.sha256'));
+          CREATE UNIQUE INDEX IF NOT EXISTS idx_space_links_primary ON space_entity_links(source_type, source_id, relation) WHERE is_primary = 1;
+        `);
+      } catch {
+        // Índices opcionales en tablas ya migradas
+      }
       for (const m of MODULE_DEFS) moduleRegistry.registerModule(m);
       const status = systemService.initialize();
       initialized = true;

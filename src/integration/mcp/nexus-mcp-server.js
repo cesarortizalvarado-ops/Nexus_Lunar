@@ -726,24 +726,35 @@ export function createNexusMcpServer({ core }) {
     let resolvedArea = null;
     if (name === 'nexus_add_space_record' && typeof safeArgs.domain === 'string' && safeArgs.domain.trim()) {
       resolvedArea = safeArgs.domain.trim();
-    } else if (
-      (name === 'nexus_space_save' || name === 'nexus_space_log_event' || name === 'nexus_space_link') &&
-      typeof safeArgs.area === 'string' &&
-      safeArgs.area.trim()
-    ) {
-      resolvedArea = safeArgs.area.trim();
-    } else if (name === 'nexus_space_log_event' && safeArgs.item_id && core.structuredSpacesService?.getItem) {
-      try {
-        resolvedArea = core.structuredSpacesService.getItem(safeArgs.item_id)?.area || null;
-      } catch {
-        resolvedArea = null;
+    } else if ((name === 'nexus_space_save' && safeArgs.id) || (name === 'nexus_space_log_event' && safeArgs.item_id)) {
+      const targetId = name === 'nexus_space_save' ? safeArgs.id : safeArgs.item_id;
+      if (core.structuredSpacesService?.getItem) {
+        let dbItem = null;
+        try {
+          dbItem = core.structuredSpacesService.getItem(targetId);
+        } catch {
+          dbItem = null;
+        }
+        if (dbItem) {
+          if (typeof safeArgs.area === 'string' && safeArgs.area.trim() && safeArgs.area.trim() !== dbItem.area) {
+            throw new NexusError(
+              ERROR_CODES.PERMISSION_DENIED,
+              `El área "${safeArgs.area}" no coincide con el área real del elemento ("${dbItem.area}").`,
+              { statusCode: 403 }
+            );
+          }
+          resolvedArea = dbItem.area;
+        }
       }
+    }
+    if (!resolvedArea && (name === 'nexus_space_save' || name === 'nexus_space_log_event' || name === 'nexus_space_link') && typeof safeArgs.area === 'string' && safeArgs.area.trim()) {
+      resolvedArea = safeArgs.area.trim();
     }
     if (resolvedArea === 'health_medical') resolvedArea = 'health';
     const areaKey = resolvedArea || def.area || 'general';
 
     const perms = core.ecosystemHubService?.getAiPermissions?.()?.permissions || {};
-    const areaPerm = perms[areaKey] || 'auto_capture_with_undo';
+    const areaPerm = Object.hasOwn(perms, areaKey) ? perms[areaKey] : 'read_only';
     if (areaPerm === 'read_only') {
       throw new NexusError(
         ERROR_CODES.PERMISSION_DENIED,

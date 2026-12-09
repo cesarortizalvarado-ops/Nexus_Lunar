@@ -2,7 +2,12 @@
 import readline from 'node:readline';
 import { createNexusCore } from '../../core/nexus-core.js';
 
-const core = createNexusCore();
+const runtimeTimezone =
+  process.env.NEXUS_LUNAR_TIMEZONE ??
+  Intl.DateTimeFormat().resolvedOptions().timeZone ??
+  'UTC';
+
+const core = createNexusCore({ timezone: runtimeTimezone });
 
 const rl = readline.createInterface({
   input: process.stdin,

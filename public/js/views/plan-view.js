@@ -600,15 +600,6 @@ export async function handlePlanChange(e, rerender) {
     }
     return true;
   }
-  if (e.target.id === 'plan-seed-starter-btn') {
-    const seeded = await apiFetch('/api/knowledge/seed-starter', { method: 'POST' });
-    state.seedResult = seeded;
-    state.planValidationBlocked = false;
-    showToast('Biblioteca MX cargada para tu agenda semanal.', { type: 'ok' });
-    await rerender();
-    return true;
-  }
-
   return false;
 }
 

@@ -165,11 +165,12 @@ export async function renderMentalView(contentEl) {
         </div>
         <form id="mental-sleep-form" class="field-row" style="align-items:end;">
           <label class="field"><span>Fecha</span><input type="date" name="sleep_date" value="${escapeHtml(refDate)}" required></label>
-          <label class="field"><span>Horas dormidas</span><input type="number" name="sleep_hours" step="0.5" min="1" max="16" value="7.5" required></label>
+          <label class="field"><span>Horas dormidas</span><input type="number" name="sleep_hours" step="0.5" min="1" max="16" placeholder="Ej. 7.5" required></label>
           <label class="field"><span>Calidad</span>
-            <select name="sleep_quality">
+            <select name="sleep_quality" required>
+              <option value="" selected disabled>Selecciona calidad...</option>
               <option value="Excelente">Excelente</option>
-              <option value="Buena" selected>Buena</option>
+              <option value="Buena">Buena</option>
               <option value="Regular">Regular</option>
               <option value="Mala / Interrumpida">Mala / Interrumpida</option>
             </select>
@@ -285,6 +286,7 @@ export async function handleMentalSubmit(form, rerender) {
         summary: `Sueño ${date}: ${hours}h (${quality})`,
         content: `Dormí ${hours} horas el ${date}. Calidad: ${quality}.${note ? ` Nota: ${note}` : ''}`,
         sensitivity: 'PERSONAL',
+        context: { origin: 'MORNING_SLEEP', date, sleepHours: Number(hours), sleepQuality: quality },
       }),
     });
     showToast(`Sueño registrado (${hours}h · ${quality}).`, { type: 'ok' });

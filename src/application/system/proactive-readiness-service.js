@@ -169,9 +169,14 @@ export function createProactiveReadinessService({
       return { hasData: false, detected: false, avgHours: null, nightsCount: 0, message: 'Sin registros recientes de sueño.' };
     }
     const minDate = addDays(refDate, -6);
-    const records = (memoryService.searchMemory({ limit: 150 }) || []).filter(
-      (m) => m.context?.origin === 'MORNING_SLEEP' || /^sue[nñ]o\b/i.test(String(m.summary || ''))
-    );
+    const byOrigin = memoryService.searchMemory({ origin: 'MORNING_SLEEP', limit: 150 }) || [];
+    const byText = memoryService.searchMemory({ q: 'Sueño', limit: 100 }) || [];
+    const seenIds = new Set();
+    const records = [...byOrigin, ...byText].filter((m) => {
+      if (seenIds.has(m.id)) return false;
+      seenIds.add(m.id);
+      return m.context?.origin === 'MORNING_SLEEP' || /^sue[nñ]o\b/i.test(String(m.summary || ''));
+    });
     const parsed = [];
     for (const r of records) {
       const dateMatch = String(r.context?.date || r.summary || r.content || r.recorded_at || '').match(/\b(\d{4}-\d{2}-\d{2})\b/);

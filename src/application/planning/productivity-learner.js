@@ -1,4 +1,6 @@
-import { addDays } from '../../shared/clock.js';
+import { addDays, getZonedParts } from '../../shared/clock.js';
+
+const MIN_SAMPLES = 3;
 
 const SLOTS = [
   { id: 'morning', label: 'Mañana (06:00–12:00)', startHour: 6, endHour: 12 },
@@ -13,8 +15,16 @@ function classifyHourToSlot(hour) {
   return 'night';
 }
 
-function parseIsoHour(isoStr) {
+function parseIsoHour(isoStr, timezone = 'UTC') {
   if (typeof isoStr !== 'string') return null;
+  if (/(?:Z|[+-]\d{2}:\d{2})$/.test(isoStr)) {
+    try {
+      const p = getZonedParts(isoStr, timezone);
+      return p.hour + p.minute / 60;
+    } catch {
+      // Fallback al parser textual
+    }
+  }
   const m = isoStr.match(/T(\d{2}):(\d{2})/);
   if (!m) return null;
   return Number(m[1]) + Number(m[2]) / 60;
@@ -63,13 +73,18 @@ export function createProductivityLearner({
           ? Number(entry.actualDurationMinutes)
           : Math.round((Number(blk.endHour || 0) - Number(blk.startHour || 0)) * 60);
 
+        const hasJustification = typeof entry.reason === 'string' && entry.reason.trim().length > 0;
         if (entry.status === 'completed' || entry.status === 'off_schedule') {
           bucket.completedCount += 1;
           if (durationMinutes > 0) {
             bucket.totalMinutes += durationMinutes;
             bucket.timedSamples += 1;
           }
-        } else if (['missed_with_reason', 'cancelled', 'interrupted', 'postponed'].includes(entry.status)) {
+        } else if (
+          entry.status === 'cancelled' ||
+          entry.status === 'postponed' ||
+          ((entry.status === 'interrupted' || entry.status === 'missed_with_reason') && !hasJustification)
+        ) {
           bucket.missedCount += 1;
         }
 
@@ -88,7 +103,7 @@ export function createProductivityLearner({
     for (const ex of execs) {
       const dateStr = String(ex.started_at || ex.created_at || '').slice(0, 10);
       if (dateStr && dateStr < cutoffDate) continue;
-      const hour = parseIsoHour(ex.started_at || ex.created_at);
+      const hour = parseIsoHour(ex.started_at || ex.created_at, clock?.timezone || 'UTC');
       const slotId = classifyHourToSlot(hour);
       const bucket = slotStats.get(slotId);
       if (!bucket) continue;
@@ -108,7 +123,7 @@ export function createProductivityLearner({
     }
 
     // 3. Analizar señales externas del ecosistema (Efecto Luna Music, Owl Study, etc.)
-    const ecosystemSignals = (memoryService.searchMemory({ limit: 100 }) || []).filter(
+    const ecosystemSignals = (memoryService.searchMemory({ origin: 'CIO', limit: 200 }) || []).filter(
       (m) => m.context?.origin === 'CIO' || m.context?.source_app
     );
     for (const sig of ecosystemSignals) {
@@ -159,7 +174,11 @@ export function createProductivityLearner({
     const totalSamples = slots.reduce((acc, s) => acc + s.totalObservations, 0);
     const rankedSlots = slots
       .filter((s) => s.totalObservations > 0)
-      .sort((a, b) => (b.completionRate ?? 0) - (a.completionRate ?? 0) || b.completedCount - a.completedCount);
+      .sort((a, b) => {
+        const scoreA = (a.completedCount + 1) / (a.totalObservations + 2);
+        const scoreB = (b.completedCount + 1) / (b.totalObservations + 2);
+        return scoreB - scoreA || b.completedCount - a.completedCount;
+      });
 
     const bestSlot = rankedSlots[0] ?? null;
     const domainAverages = [...domainDurations.values()].map((d) => ({
@@ -170,7 +189,8 @@ export function createProductivityLearner({
 
     return {
       referenceDate: refDate,
-      hasEnoughData: totalSamples >= 2,
+      hasEnoughData: totalSamples >= MIN_SAMPLES,
+      minSamplesRequired: MIN_SAMPLES,
       totalSamples,
       recommendedSlot: bestSlot,
       slots,

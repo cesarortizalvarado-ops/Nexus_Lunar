@@ -67,5 +67,15 @@ export const migrationV21StructuredSpaces = {
 
     CREATE INDEX IF NOT EXISTS idx_space_links_target
       ON space_entity_links(target_type, target_id);
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_space_links_primary
+      ON space_entity_links(source_type, source_id, relation)
+      WHERE is_primary = 1;
+
+    CREATE INDEX IF NOT EXISTS idx_memory_records_origin
+      ON memory_records(json_extract(context_json, '$.origin'));
+
+    CREATE INDEX IF NOT EXISTS idx_memory_records_sha256
+      ON memory_records(json_extract(context_json, '$.sha256'));
   `,
 };

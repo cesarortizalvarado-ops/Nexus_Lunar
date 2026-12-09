@@ -143,6 +143,44 @@ export function validateSpaceItemInput(input = {}, { isUpdate = false } = {}) {
     throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'priority debe ser un entero entre 1 y 5.', { field: 'priority' });
   }
 
+  let normalizedAmount = null;
+  if (input.amount !== undefined && input.amount !== null && input.amount !== '') {
+    const parsedAmt = Number(input.amount);
+    if (!Number.isFinite(parsedAmt) || parsedAmt < 0) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'amount debe ser un número mayor o igual a 0.', { field: 'amount' });
+    }
+    normalizedAmount = Number(parsedAmt.toFixed(2));
+  }
+
+  let normalizedAttrs;
+  if (input.attrs !== undefined) {
+    if (!input.attrs || typeof input.attrs !== 'object' || Array.isArray(input.attrs)) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'attrs debe ser un objeto clave-valor.', { field: 'attrs' });
+    }
+    normalizedAttrs = { ...input.attrs };
+    if (normalizedAttrs.progress_pct !== undefined && normalizedAttrs.progress_pct !== null && normalizedAttrs.progress_pct !== '') {
+      const pct = Number(normalizedAttrs.progress_pct);
+      if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'attrs.progress_pct debe estar entre 0 y 100.', { field: 'attrs.progress_pct' });
+      }
+      normalizedAttrs.progress_pct = Math.round(pct);
+    }
+    if (normalizedAttrs.recurrence_months !== undefined && normalizedAttrs.recurrence_months !== null && normalizedAttrs.recurrence_months !== '') {
+      const rm = Number(normalizedAttrs.recurrence_months);
+      if (!Number.isFinite(rm) || rm < 0) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'attrs.recurrence_months debe ser >= 0.', { field: 'attrs.recurrence_months' });
+      }
+      normalizedAttrs.recurrence_months = Math.round(rm);
+    }
+    if (normalizedAttrs.contact_frequency_days !== undefined && normalizedAttrs.contact_frequency_days !== null && normalizedAttrs.contact_frequency_days !== '') {
+      const cfd = Number(normalizedAttrs.contact_frequency_days);
+      if (!Number.isFinite(cfd) || cfd < 0) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'attrs.contact_frequency_days debe ser >= 0.', { field: 'attrs.contact_frequency_days' });
+      }
+      normalizedAttrs.contact_frequency_days = Math.round(cfd);
+    }
+  }
+
   return {
     ...(area ? { area } : {}),
     ...(kind ? { kind } : {}),
@@ -151,10 +189,10 @@ export function validateSpaceItemInput(input = {}, { isUpdate = false } = {}) {
     priority,
     due_date: input.due_date ?? null,
     end_date: input.end_date ?? null,
-    amount: input.amount !== undefined && input.amount !== null && input.amount !== '' ? Number(input.amount) : null,
+    amount: normalizedAmount,
     currency: String(input.currency || 'MXN').trim().toUpperCase(),
     parent_id: input.parent_id ?? null,
-    attrs: input.attrs && typeof input.attrs === 'object' && !Array.isArray(input.attrs) ? input.attrs : undefined,
+    attrs: normalizedAttrs,
     is_sensitive: input.is_sensitive !== undefined ? (input.is_sensitive ? 1 : 0) : undefined,
     origin: typeof input.origin === 'string' && input.origin.trim() ? input.origin.trim() : 'human',
     ...(input.is_deleted !== undefined ? { is_deleted: input.is_deleted ? 1 : 0 } : {}),

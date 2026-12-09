@@ -88,7 +88,12 @@ export async function runCli(argv = process.argv.slice(2), configOverrides = {},
 
   const targetId = values.id ?? positionalId ?? null;
   const authorizer = values['authorized-by'] ?? 'CLI_USER';
-  const core = createNexusCore(configOverrides);
+  const runtimeTimezone =
+    configOverrides.timezone ??
+    process.env.NEXUS_LUNAR_TIMEZONE ??
+    Intl.DateTimeFormat().resolvedOptions().timeZone ??
+    'UTC';
+  const core = createNexusCore({ ...configOverrides, timezone: runtimeTimezone });
 
   async function execOp(operation_type, payload = {}, extra = {}) {
     const resp = await core.executeOperationAsync({

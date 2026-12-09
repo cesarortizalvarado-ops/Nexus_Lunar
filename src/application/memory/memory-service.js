@@ -68,7 +68,7 @@ export function createMemoryService({ memoryRepository, sourceService, transacti
     },
 
     searchMemory(filters = {}) {
-      const safeLimit = Math.min(Math.max(Number(filters.limit) || 100, 1), 500);
+      const safeLimit = Math.min(Math.max(Number(filters.limit) || 100, 1), 1000);
       return memoryRepository.searchMemory({ ...filters, limit: safeLimit });
     },
 

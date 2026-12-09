@@ -1,8 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
+import { addDays } from '../../shared/clock.js';
 import { detectCrisisSignal } from '../../shared/crisis-guard.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+
+function isValidCivilDateInRange(dateStr, minDate, maxDate) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return { ok: false, reason: 'formato inválido' };
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) {
+    return { ok: false, reason: `fecha inexistente (${dateStr})` };
+  }
+  if ((minDate && dateStr < minDate) || (maxDate && dateStr > maxDate)) {
+    return { ok: false, reason: `fecha fuera de rango (${dateStr})` };
+  }
+  return { ok: true };
+}
 
 export const EXTENDED_DOMAINS = Object.freeze([
   'learning',
@@ -63,11 +79,13 @@ export function createEcosystemHubService({
   backupService = null,
   persistenceService = null,
   dataDir = null,
+  filesDir = null,
   ollamaRuntimeService = null,
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
+  const resolvedFilesDir = filesDir || (dataDir ? path.join(dataDir, 'files') : null);
 
   function getProductionMode() {
     try {
@@ -176,7 +194,7 @@ export function createEcosystemHubService({
   }
 
   function listInbox({ status = 'PENDING' } = {}) {
-    const all = memoryService.searchMemory({ limit: 300 }) || [];
+    const all = memoryService.searchMemory({ origin: 'INBOX', limit: 500 }) || [];
     return all
       .filter((m) => m.context?.origin === 'INBOX')
       .filter((m) => !status || status === 'ALL' || (m.context?.inboxStatus || 'PENDING') === status)
@@ -200,14 +218,14 @@ export function createEcosystemHubService({
       });
     }
     const clean = content.trim();
-    const crisisAlert = detectCrisisSignal(clean);
+    const crisisAlert = detectCrisisSignal(clean, { timezone: clock?.timezone });
     const inboxStatus = crisisAlert ? 'CRISIS_FLAGGED' : 'PENDING';
     const resolvedArea = crisisAlert ? 'mental' : String(suggestedArea || 'general');
     const created = memoryService.createMemory({
       information_type: 'USER_STATEMENT',
       summary: crisisAlert ? 'Alerta de bienestar en Inbox' : `Inbox: ${clean.slice(0, 64)}`,
       content: clean,
-      sensitivity: 'PERSONAL',
+      sensitivity: crisisAlert ? 'SENSITIVE' : 'PERSONAL',
       context: {
         origin: 'INBOX',
         inboxStatus,
@@ -264,7 +282,7 @@ export function createEcosystemHubService({
   }
 
   function listAiQueue({ status = null } = {}) {
-    const all = memoryService.searchMemory({ limit: 300 }) || [];
+    const all = memoryService.searchMemory({ origin: 'AI_QUEUE_JOB', limit: 500 }) || [];
     return all
       .filter((m) => m.context?.origin === 'AI_QUEUE_JOB')
       .filter((m) => !status || (m.context?.jobStatus || 'QUEUED') === status)
@@ -410,7 +428,7 @@ export function createEcosystemHubService({
         field: 'domain',
       });
     }
-    const all = memoryService.searchMemory({ limit: 400 }) || [];
+    const all = memoryService.searchMemory({ origin: 'DOMAIN_RECORD', limit: 500 }) || [];
     return all
       .filter((m) => m.context?.origin === 'DOMAIN_RECORD')
       .filter((m) => !domain || m.context?.domain === domain)
@@ -633,7 +651,7 @@ export function createEcosystemHubService({
 
   function listAiActions({ limit = 30 } = {}) {
     const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 30;
-    const all = memoryService.searchMemory({ limit: 400 }) || [];
+    const all = memoryService.searchMemory({ origin: 'ai_agent_action', limit: Math.max(safeLimit, 400) }) || [];
     return all
       .filter((m) => m.context?.origin === 'ai_agent_action')
       .sort((a, b) => String(b.recorded_at || b.created_at || '').localeCompare(String(a.recorded_at || a.created_at || '')))
@@ -685,6 +703,25 @@ export function createEcosystemHubService({
       },
       { reason: `Usuario deshizo acción IA (${current.context.toolName})` }
     );
+
+    if (current.context?.entityType === 'financial_transaction' && current.context?.entityId) {
+      const linkedReceipts = (memoryService.searchMemory({ origin: 'VAULT_RECEIPT', limit: 500 }) || []).filter(
+        (m) => m.context?.recordedTxId === current.context.entityId
+      );
+      for (const rec of linkedReceipts) {
+        memoryService.updateMemory(
+          rec.id,
+          {
+            context: {
+              ...rec.context,
+              recordedTxId: null,
+              lastReversedTxId: current.context.entityId,
+            },
+          },
+          { reason: 'Desvinculado gasto tras deshacer acción en Bitácora' }
+        );
+      }
+    }
 
     return {
       actionId,
@@ -784,7 +821,7 @@ export function createEcosystemHubService({
     daily: 'gemma4:12b',
     vision: 'gemma4:e4b',
     night_heavy: 'gemma4:12b',
-    embeddings: 'nomic-embed-text:latest',
+    embeddings: 'qwen3-embedding:4b',
     vramLimitGb: 12,
   };
 
@@ -869,7 +906,7 @@ export function createEcosystemHubService({
   }
 
   function listMorningReview() {
-    const all = memoryService.searchMemory({ limit: 300 }) || [];
+    const all = memoryService.searchMemory({ origin: 'AI_QUEUE_JOB', limit: 500 }) || [];
     return all
       .filter(
         (m) =>
@@ -989,7 +1026,7 @@ export function createEcosystemHubService({
 
   function listReceipts({ limit = 50 } = {}) {
     const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 50;
-    const all = memoryService.searchMemory({ limit: 300 }) || [];
+    const all = memoryService.searchMemory({ origin: 'VAULT_RECEIPT', limit: Math.max(safeLimit, 500) }) || [];
     return all
       .filter((m) => m.context?.origin === 'VAULT_RECEIPT')
       .sort((a, b) => String(b.recorded_at || '').localeCompare(String(a.recorded_at || '')))
@@ -1111,7 +1148,7 @@ export function createEcosystemHubService({
     base64Content,
     merchant = '',
     total = null,
-    category = 'compras',
+    category = null,
     date = null,
     notes = '',
     analyzeWithVision = false,
@@ -1132,13 +1169,21 @@ export function createEcosystemHubService({
 
     const sha256 = createHash('sha256').update(buf).digest('hex');
     if (allowDuplicate !== true) {
-      const existingDup = listReceipts({ limit: 200 }).find((r) => r.sha256 && r.sha256 === sha256);
-      if (existingDup) {
+      const dupMatch = (memoryService.searchMemory({ origin: 'VAULT_RECEIPT', sha256, limit: 5 }) || []).find(
+        (m) => m.context?.origin === 'VAULT_RECEIPT' && m.context?.sha256 === sha256
+      );
+      if (dupMatch) {
+        const duplicateOf = {
+          id: dupMatch.id,
+          filename: dupMatch.context?.filename,
+          date: dupMatch.context?.date || String(dupMatch.recorded_at || '').slice(0, 10),
+          sha256,
+        };
         return {
           duplicate: true,
-          duplicateOf: existingDup,
+          duplicateOf,
           sha256,
-          message: `Comprobante duplicado: ya existe "${existingDup.filename}" del ${existingDup.date}.`,
+          message: `Comprobante duplicado: ya existe "${duplicateOf.filename}" del ${duplicateOf.date}.`,
         };
       }
     }
@@ -1147,34 +1192,43 @@ export function createEcosystemHubService({
     const cleanBaseName = path.basename(String(filename || 'ticket.png')).replace(/[^a-zA-Z0-9._-]/g, '_');
     const ext = path.extname(cleanBaseName) || '.png';
     const isPdf = ext.toLowerCase() === '.pdf' || buf.subarray(0, 5).toString('latin1') === '%PDF-';
-    const receiptDate = date || todayDate();
+    const hasManualMerchant = typeof merchant === 'string' && merchant.trim().length > 0;
+    const hasManualCategory = typeof category === 'string' && category.trim().length > 0;
+    const hasManualDate = typeof date === 'string' && date.trim().length > 0;
+    const refToday = todayDate();
+    const receiptDate = hasManualDate ? date.trim() : refToday;
     const ym = receiptDate.slice(0, 7) || 'general';
     const relPath = path.join('vault', 'receipts', ym, `${receiptId.slice(0, 8)}-${cleanBaseName}`);
+    const writtenFullPath = resolvedFilesDir ? path.join(resolvedFilesDir, relPath) : null;
 
-    if (dataDir) {
-      const fullPath = path.join(dataDir, 'files', relPath);
-      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-      fs.writeFileSync(fullPath, buf);
+    if (writtenFullPath) {
+      fs.mkdirSync(path.dirname(writtenFullPath), { recursive: true });
+      fs.writeFileSync(writtenFullPath, buf);
     }
 
     const manualTotal = total !== null && total !== undefined && total !== '' ? Number(total) : null;
-    let resolvedMerchant = String(merchant || '').trim();
+    let resolvedMerchant = hasManualMerchant ? merchant.trim() : '';
     let resolvedTotal = manualTotal;
-    let resolvedCategory = String(category || 'compras').trim();
+    let resolvedCategory = hasManualCategory ? category.trim() : 'compras';
     let resolvedDate = receiptDate;
     let visionExtracted = false;
     let visionModelUsed = 'deterministic';
+    let visionError = null;
     let pdfTextExtracted = false;
     let extractedPdfText = '';
     let visionItems = [];
-    let amountDiscrepancyWarning = null;
+    const warnings = [];
 
     if (isPdf) {
       const pdfMeta = extractPdfDeterministicMetadata(buf);
       pdfTextExtracted = Boolean(pdfMeta.text);
       extractedPdfText = pdfMeta.text;
       if (resolvedTotal === null && pdfMeta.total !== null) resolvedTotal = pdfMeta.total;
-      if (!date && pdfMeta.date) resolvedDate = pdfMeta.date;
+      if (!hasManualDate && pdfMeta.date) {
+        const minDate = addDays(refToday, -365);
+        const check = isValidCivilDateInRange(pdfMeta.date, minDate, refToday);
+        if (check.ok) resolvedDate = pdfMeta.date;
+      }
     } else if (analyzeWithVision && ollamaRuntimeService?.getConfig?.()?.endpoint && typeof ollamaRuntimeService?.chat === 'function') {
       try {
         const router = readModelRouter();
@@ -1187,7 +1241,7 @@ export function createEcosystemHubService({
             {
               role: 'user',
               content:
-                'Extrae los datos de este ticket o comprobante y responde ÚNICAMENTE JSON válido con formato {"merchant": string, "date": "YYYY-MM-DD", "total": number, "category": string, "items": string[]}.',
+                'Extrae los datos de este ticket o comprobante y responde ÚNICAMENTE JSON válido con formato {"merchant": string, "date": "YYYY-MM-DD", "subtotal": number|null, "tax": number|null, "tip": number|null, "total": number, "category": string, "items": string[]}. Nota: "total" debe ser el importe total pagado final.',
               images: [cleaned],
             },
           ],
@@ -1196,20 +1250,39 @@ export function createEcosystemHubService({
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
-          if (!resolvedMerchant && parsed.merchant) resolvedMerchant = String(parsed.merchant).trim();
+          if (!hasManualMerchant && parsed.merchant) resolvedMerchant = String(parsed.merchant).trim();
           const parsedVisionTotal = Number.isFinite(Number(parsed.total)) ? Number(parsed.total) : null;
           if (manualTotal !== null && parsedVisionTotal !== null && Math.abs(manualTotal - parsedVisionTotal) > 0.01) {
-            amountDiscrepancyWarning = `El monto escrito a mano ($${manualTotal}) difiere del leído por IA ($${parsedVisionTotal}); se conservó tu monto manual.`;
+            warnings.push(`El monto escrito a mano ($${manualTotal}) difiere del leído por IA ($${parsedVisionTotal}); se conservó tu monto manual.`);
           } else if (resolvedTotal === null && parsedVisionTotal !== null) {
             resolvedTotal = parsedVisionTotal;
           }
-          if (parsed.category) resolvedCategory = String(parsed.category).trim();
-          if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) resolvedDate = parsed.date;
+          const sub = Number(parsed.subtotal);
+          const tax = Number(parsed.tax || 0);
+          const tip = Number(parsed.tip || 0);
+          if (Number.isFinite(sub) && sub > 0 && parsedVisionTotal > 0) {
+            const sum = sub + (Number.isFinite(tax) ? tax : 0) + (Number.isFinite(tip) ? tip : 0);
+            if (Math.abs(sum - parsedVisionTotal) > parsedVisionTotal * 0.02 + 1) {
+              warnings.push(`Desglose por confirmar: subtotal+IVA+propina ($${sum.toFixed(2)}) no coincide con total ($${parsedVisionTotal}).`);
+            }
+          }
+          if (!hasManualCategory && parsed.category) resolvedCategory = String(parsed.category).trim();
+          if (!hasManualDate && parsed.date) {
+            const minDate = addDays(refToday, -365);
+            const dateCheck = isValidCivilDateInRange(String(parsed.date).trim(), minDate, refToday);
+            if (dateCheck.ok) {
+              resolvedDate = String(parsed.date).trim();
+            } else {
+              warnings.push(`Fecha leída por IA descartada por ${dateCheck.reason}; se conservó ${resolvedDate}.`);
+            }
+          }
           if (Array.isArray(parsed.items)) visionItems = parsed.items.slice(0, 20);
           visionExtracted = true;
+        } else {
+          visionError = 'No se pudo interpretar JSON desde el modelo de visión; se guardó el archivo.';
         }
-      } catch {
-        // Conserva el archivo en bóveda incluso si el modelo de visión no está disponible
+      } catch (err) {
+        visionError = `No se pudo leer con IA (${err?.message || 'error de visión'}); se conservó el archivo.`;
       } finally {
         if (typeof ollamaRuntimeService?.unloadLoadedModels === 'function') {
           await ollamaRuntimeService.unloadLoadedModels({ keepModel: null }).catch(() => {});
@@ -1217,73 +1290,97 @@ export function createEcosystemHubService({
       }
     }
 
+    const amountDiscrepancyWarning = warnings.length > 0 ? warnings.join(' ') : null;
+
     let recordedTx = null;
     let actionRecord = null;
-    if (autoRecordExpense && resolvedTotal > 0) {
-      const linked = linkReceiptExpenseTransaction({
-        merchant: resolvedMerchant || cleanBaseName,
-        total: resolvedTotal,
-        category: resolvedCategory,
-        date: resolvedDate,
-        cleanBaseName,
-        accountId,
-        originMethod: visionExtracted ? 'vision_ocr' : 'vault_receipt',
-        model: visionExtracted ? visionModelUsed : 'deterministic',
-        visionTagged: visionExtracted && manualTotal === null,
+    let autoRecordSkippedReason = null;
+    try {
+      if (autoRecordExpense) {
+        if (!(resolvedTotal > 0)) {
+          autoRecordSkippedReason = 'No se registró el gasto en Finanzas porque no se detectó ni indicó un monto mayor a 0.';
+        } else {
+          const linked = linkReceiptExpenseTransaction({
+            merchant: resolvedMerchant || cleanBaseName,
+            total: resolvedTotal,
+            category: resolvedCategory,
+            date: resolvedDate,
+            cleanBaseName,
+            accountId,
+            originMethod: visionExtracted ? 'vision_ocr' : 'vault_receipt',
+            model: visionExtracted ? visionModelUsed : 'deterministic',
+            visionTagged: visionExtracted && manualTotal === null,
+          });
+          if (!linked.recordedTx) {
+            autoRecordSkippedReason = 'No se registró el gasto en Finanzas porque no hay una cuenta financiera activa.';
+          } else {
+            recordedTx = linked.recordedTx;
+            actionRecord = linked.actionRecord;
+          }
+        }
+      }
+
+      const summaryContent = notes
+        ? String(notes).trim()
+        : visionItems.length
+          ? `Conceptos: ${visionItems.join(', ')}`
+          : extractedPdfText || cleanBaseName;
+
+      const mem = memoryService.createMemory({
+        information_type: 'FACT',
+        summary: `Comprobante: ${resolvedMerchant || cleanBaseName}${resolvedTotal !== null ? ` ($${resolvedTotal})` : ''}`,
+        content: summaryContent,
+        sensitivity: 'PERSONAL',
+        context: {
+          origin: 'VAULT_RECEIPT',
+          filename: cleanBaseName,
+          ext,
+          relativePath: relPath,
+          sizeBytes: buf.length,
+          sha256,
+          merchant: resolvedMerchant || cleanBaseName,
+          total: resolvedTotal,
+          category: resolvedCategory,
+          date: resolvedDate,
+          notes: notes || '',
+          visionExtracted,
+          pdfTextExtracted,
+          visionItems,
+          recordedTxId: recordedTx?.id ?? null,
+        },
       });
-      recordedTx = linked.recordedTx;
-      actionRecord = linked.actionRecord;
-    }
 
-    const summaryContent = notes
-      ? String(notes).trim()
-      : visionItems.length
-        ? `Conceptos: ${visionItems.join(', ')}`
-        : extractedPdfText || cleanBaseName;
-
-    const mem = memoryService.createMemory({
-      information_type: 'FACT',
-      summary: `Comprobante: ${resolvedMerchant || cleanBaseName}${resolvedTotal !== null ? ` ($${resolvedTotal})` : ''}`,
-      content: summaryContent,
-      sensitivity: 'PERSONAL',
-      context: {
-        origin: 'VAULT_RECEIPT',
+      return {
+        id: mem.id,
+        duplicate: false,
+        sha256,
         filename: cleanBaseName,
-        ext,
         relativePath: relPath,
         sizeBytes: buf.length,
-        sha256,
         merchant: resolvedMerchant || cleanBaseName,
         total: resolvedTotal,
         category: resolvedCategory,
         date: resolvedDate,
-        notes: notes || '',
         visionExtracted,
+        visionError,
         pdfTextExtracted,
         visionItems,
-        recordedTxId: recordedTx?.id ?? null,
-      },
-    });
-
-    return {
-      id: mem.id,
-      duplicate: false,
-      sha256,
-      filename: cleanBaseName,
-      relativePath: relPath,
-      sizeBytes: buf.length,
-      merchant: resolvedMerchant || cleanBaseName,
-      total: resolvedTotal,
-      category: resolvedCategory,
-      date: resolvedDate,
-      visionExtracted,
-      pdfTextExtracted,
-      visionItems,
-      amountDiscrepancyWarning,
-      recordedTx,
-      actionId: actionRecord?.actionId ?? null,
-      undoSupported: Boolean(actionRecord?.undoSupported),
-    };
+        amountDiscrepancyWarning,
+        autoRecordSkippedReason,
+        recordedTx,
+        actionId: actionRecord?.actionId ?? null,
+        undoSupported: Boolean(actionRecord?.undoSupported),
+      };
+    } catch (err) {
+      if (writtenFullPath && fs.existsSync(writtenFullPath)) {
+        try {
+          fs.unlinkSync(writtenFullPath);
+        } catch {
+          // Mejor esfuerzo de limpieza
+        }
+      }
+      throw err;
+    }
   }
 
   function recordExpenseFromReceipt(receiptId, { accountId = null, amount = null, merchant = null, category = null } = {}) {
@@ -1352,8 +1449,10 @@ export function createEcosystemHubService({
     ['habitos_y_rutinas', ['nl_routine_step_executions', 'nl_routine_executions', 'nl_routine_revisions', 'nl_routine_steps', 'nl_routines', 'nl_habit_occurrences', 'nl_habit_revisions', 'nl_habits']],
     ['metas_y_tareas', ['entity_dependencies', 'goal_activities', 'goal_tasks', 'goal_projects', 'goal_outcomes', 'activities', 'personal_tasks', 'personal_projects', 'goals']],
     ['finanzas', ['financial_commitments', 'reserves', 'budgets', 'financial_transactions', 'financial_accounts', 'replenishment_cycles', 'consumptions', 'inventory_movements', 'inventories', 'payments', 'purchase_items', 'purchases']],
-    ['bienestar_y_memoria', ['mood_entries', 'important_dates', 'memory_revisions', 'memory_relations', 'memory_evidences', 'memory_records', 'adaptation_suggestions', 'adaptation_observations', 'proactive_interventions', 'domain_relations']],
+    ['bienestar_y_memoria', ['mood_entries', 'important_dates', 'memory_revisions', 'memory_relations', 'memory_evidences', 'memory_records', 'evidences', 'adaptation_suggestions', 'adaptation_observations', 'proactive_interventions', 'domain_relations']],
     ['espacios_adicionales', ['space_entity_links', 'space_events', 'space_items']],
+    ['sistema_y_auditoria', ['audit_records', 'system_events', 'stored_files', 'idempotency_keys', 'import_jobs', 'export_jobs', 'information_sources']],
+    ['datos_heredados', ['routine_step_entries', 'routine_runs', 'routine_step_effects', 'routine_steps', 'routines', 'habit_entries', 'habits', 'events', 'tasks', 'projects', 'records']],
   ];
 
   function getPurgePreview() {
@@ -1441,9 +1540,27 @@ export function createEcosystemHubService({
       throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `No se pudieron vaciar los datos de prueba: ${err.message}`);
     }
 
+    let deletedVaultFiles = 0;
+    if (resolvedFilesDir) {
+      const vaultDir = path.join(resolvedFilesDir, 'vault');
+      if (fs.existsSync(vaultDir)) {
+        const countFiles = (dir) => {
+          let n = 0;
+          for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const p = path.join(dir, entry.name);
+            n += entry.isDirectory() ? countFiles(p) : 1;
+          }
+          return n;
+        };
+        deletedVaultFiles = countFiles(vaultDir);
+        fs.rmSync(vaultDir, { recursive: true, force: true });
+      }
+    }
+
     return {
       purged: true,
       clearedRows,
+      deletedVaultFiles,
       backupCreated: preBackup ? { id: preBackup.id, created_at: preBackup.created_at } : null,
       preserved: ['ollama_config', 'ai_permissions', 'model_router', 'knowledge_libraries', 'products', 'backups'],
     };

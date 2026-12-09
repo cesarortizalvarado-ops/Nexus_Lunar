@@ -43,7 +43,8 @@ export async function renderFinanceView(contentEl) {
     total_income: 0,
     total_expense: 0,
   };
-  const commitmentsCount = (snap?.profile?.fixedCommitments || []).length;
+  const commitments = snap?.profile?.recurringCommitments || snap?.profile?.fixedCommitments || [];
+  const commitmentsCount = commitments.length;
   const unpaidCount = (snap?.unpaidCommitments || []).length;
   const ant = readiness?.antExpenseAlert;
   const budget = readiness?.budgetAlert;
@@ -131,7 +132,7 @@ export async function renderFinanceView(contentEl) {
           </div>
           <div class="list-stack">
             ${
-              (snap?.profile?.fixedCommitments || [])
+              commitments
                 .slice(0, 6)
                 .map(
                   (c) => `

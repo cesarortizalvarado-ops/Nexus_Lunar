@@ -1,4 +1,4 @@
-import { apiFetch, isTodaySaturday, showToast } from './js/api.js';
+import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
 import { handleDashboardChange, handleDashboardClick, handleDashboardSubmit, renderDashboardView } from './js/views/dashboard-view.js';
@@ -347,7 +347,7 @@ function renderSearchDrawer() {
   searchDrawerEl.classList.remove('hidden');
   searchDrawerEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-      <strong>Resultados para "${state.globalSearchQuery}" (${data.total || 0})</strong>
+      <strong>Resultados para "${escapeHtml(state.globalSearchQuery)}" (${escapeHtml(data.total || 0)})</strong>
       <button type="button" class="btn btn-secondary btn-sm" id="close-search-drawer-btn">Cerrar</button>
     </div>
     <div class="list-stack" style="max-height:240px;overflow:auto;">
@@ -356,9 +356,9 @@ function renderSearchDrawer() {
           ? data.results
               .map(
                 (r) => `
-            <button type="button" class="list-row search-result-row" data-search-jump="${r.view || 'dashboard'}">
-              <span><strong>${r.title}</strong> <small style="color:var(--text-secondary);">· ${r.detail || r.kind}</small></span>
-              <span class="badge">${r.area || r.kind}</span>
+            <button type="button" class="list-row search-result-row" data-search-jump="${escapeHtml(r.view || 'dashboard')}">
+              <span><strong>${escapeHtml(r.title)}</strong> <small style="color:var(--text-secondary);">· ${escapeHtml(r.detail || r.kind)}</small></span>
+              <span class="badge">${escapeHtml(r.area || r.kind)}</span>
             </button>
           `
               )

@@ -6,7 +6,12 @@ const idFlagIdx = args.indexOf('--id');
 const targetId = idFlagIdx >= 0 ? args[idFlagIdx + 1] : (rawId && !rawId.startsWith('--') ? rawId : null);
 const confirmed = args.includes('--confirm-restore');
 
-const core = createNexusCore();
+const runtimeTimezone =
+  process.env.NEXUS_LUNAR_TIMEZONE ??
+  Intl.DateTimeFormat().resolvedOptions().timeZone ??
+  'UTC';
+
+const core = createNexusCore({ timezone: runtimeTimezone });
 
 async function main() {
   try {

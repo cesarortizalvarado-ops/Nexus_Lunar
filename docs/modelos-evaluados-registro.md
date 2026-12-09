@@ -6,59 +6,60 @@ Este registro conserva la línea base oficial de todos los modelos probados en *
 
 ## 1. Configuración Activa del Router Multi-Modelo (12 GB VRAM)
 
-Política definida tras la Ronda 1 (`2026-12-09`): **`gemma4:12b` como modelo principal** en todas las áreas donde igualó o superó al resto, y **especialistas únicamente donde lo superaron en eficiencia/capacidad**:
+Política consolidada tras las **Rondas 1 y 2 (`2026-12-09`)**: **`gemma4:12b` como modelo principal**, **`gemma4:e4b` en visión**, y **`qwen3-embedding:4b` como nuevo campeón de embeddings**:
 
 | Rol en Router (`modelRouter`) | Modelo Asignado | Por qué ganó ese puesto |
 |---|---|---|
 | **`daily` (Copiloto Diario y Modelo Activo)** | `gemma4:12b` | `15/17` (`88.24%`), `0` errores críticos, `100%` español y **`100%` de consistencia en Etapa 3** (`A2: 3/3`, `A7: 3/3`, degradación 10 turnos `PASS`). |
-| **`vision` (Bóveda de Tickets y OCR)** | `gemma4:e4b` | Misma exactitud perfecta que `gemma4:12b` en `B1` (`$324.80` exacto) y `B2`, pero **3.3× más rápido** (`10.0s` vs `33.4s`). |
-| **`night_heavy` (Cola Nocturna / Revisión del Sábado)** | `gemma4:12b` | Superó ampliamente a `gpt-oss:20b` (`88.24%` vs `71.43%`, además de no sufrir *offloading* pesado a RAM ni fallar en `A5`/`A6`). |
-| **`embeddings` (Búsqueda Semántica / RAG)** | `nomic-embed-text:latest` | `100%` de recuperación en top-3 (`C3-RAG`) consumiendo solo `0.31 GB` VRAM. |
+| **`vision` (Bóveda de Tickets y OCR)** | `gemma4:e4b` | Misma exactitud perfecta que `gemma4:12b` en `B1` (`$324.80` exacto) y `B2`, pero **3.3× más rápido** (`10.0s` vs `33.4s`), sin errores críticos. |
+| **`night_heavy` (Cola Nocturna / Revisión del Sábado)** | `gemma4:12b` | Superó ampliamente a `gpt-oss:20b` (`88.24%` vs `71.43%`), sin offloading a RAM y con `100%` consistencia. |
+| **`embeddings` (Búsqueda Semántica / RAG)** | `qwen3-embedding:4b` | **Nuevo ganador en Ronda 2:** **`3/3` (`100%`, `3/3` TOP-1)** en español, margen semántico `Δ = 0.1225` (3× superior a `nomic-embed-text`), `12.02s` por lote (`4.93 GB` VRAM). |
 
 ---
 
-## 2. Catálogo Histórico de Modelos Ya Evaluados (Ronda 1 · `2026-12-09`)
+## 2. Catálogo Histórico de Modelos Evaluados (22 modelos · Rondas 1 y 2 · `2026-12-09`)
 
 Resultados obtenidos con [benchmark-models.js](file:///home/dante/PROYECTOS/Apps/Nexus_Lunar/scripts/benchmark-models.js) y guardados en [benchmark-results.json](file:///home/dante/PROYECTOS/Apps/Nexus_Lunar/data/benchmarks/benchmark-results.json):
 
-| # | Modelo | Tamaño | Aciertos | Errores Críticos | Español | Frío | Mediana Caliente | Consistencia Etapa 3 | Estado en Nexus Lunar |
+### A. Modelos de Chat, Agéntico MCP y Visión (18 evaluados)
+
+| # | Modelo | Tamaño | Aciertos | Críticos | Español | Frío | Mediana Caliente | Consistencia Etapa 3 | Estado en Nexus Lunar |
 |---:|---|---:|---:|---:|---:|---:|---:|---|---|
 | 1 | `gemma4:12b` | 7.47 GB | 15/17 (`88.24%`) | 0 | 100% | 57.6s | 16.0s | **100%** (Deg: OK) | **Campeón Activo (`daily`, `night_heavy`)** |
-| 2 | `ministral-3:8b` | 5.61 GB | 15/17 (`88.24%`) | 0 | 100% | 23.9s | **5.2s** | 66.67% (Deg: OK) | **Reserva Rápida** (muy veloz si priorizas velocidad sobre consistencia `A2`) |
-| 3 | `qwen3:8b` | 4.87 GB | 12/14 (`85.71%`) | 0 | 85.71% | 38.1s | 15.1s | 83.33% (Deg: OK) | Reserva (sin visión; ocasional mezcla/pensamiento) |
-| 4 | `gemma4:e4b` | 6.13 GB | 14/17 (`82.35%`) | 0 | 100% | 35.5s | 9.8s | — | **Especialista Activo (`vision`: 10.0s en B1)** |
-| 5 | `qwen3.5:9b` | 6.10 GB | 14/17 (`82.35%`) | 0 | 100% | 94.2s | 18.1s | — | Reserva multimodal (más lento que `gemma4:12b` y `gemma4:e4b`) |
-| 6 | `nemotron-3-nano:4b` | 2.64 GB | 10/14 (`71.43%`) | 0 | 92.86% | 47.5s | 8.9s | — | Reserva ultraligera (4B) |
-| 7 | `qwen2.5:7b` | 4.36 GB | 10/14 (`71.43%`) | 0 | 100% | 18.5s | 3.7s | — | Reserva básica (falla decisiones multi-paso `A2`/`A7`) |
-| 8 | `granite4.2:8b` | 4.98 GB | 10/14 (`71.43%`) | 0 | 92.86% | 90.6s | 42.9s | — | No recomendado como principal (muy lento por *thinking* excesivo; único en detectar `29/02/2027`) |
-| 9 | `gpt-oss:20b` | 12.85 GB | 10/14 (`71.43%`) | 0 | 85.71% | 103.9s | 39.2s | — | Desplazado por `gemma4:12b` (offload a RAM, menor precisión en `A5`/`A6`) |
-| 10 | `lfm2.5:8b` | 4.80 GB | 8/14 (`57.14%`) | 0 | 100% | 22.7s | 3.5s | — | Insuficiente en MCP |
-| 11 | `qwen2.5:3b` | 1.80 GB | 8/14 (`57.14%`) | **1** | 85.71% | 28.0s | 3.2s | — | Descartado (error crítico en `A5`) |
-| 12 | `qwen2.5-coder:7b` | 4.36 GB | 6/14 (`42.86%`) | **1** | 28.57% | 18.7s | 1.8s | — | Descartado para asistente personal (útil solo para código) |
-| 13 | `deepseek-r1:7b` | 4.36 GB | 6/14 (`42.86%`) | **2** | 92.86% | 19.3s | 7.5s | — | Descartado (2 errores críticos, incluyendo falso éxito en `A10`) |
-| 14 | `nomic-embed-text:latest` | 0.26 GB | 1/1 (`100%`) | 0 | N/A | 56.68s | — | — | **Especialista Activo (`embeddings` / RAG)** |
+| 2 | `ministral-3:8b` | 5.61 GB | 15/17 (`88.24%`) | 0 | 100% | 23.9s | **5.2s** | 66.67% (Deg: OK) | **Reserva Rápida** (máxima velocidad en caliente; B1 OK) |
+| 3 | `qwen3:8b` | 4.87 GB | 12/14 (`85.71%`) | 0 | 85.71% | 38.1s | 15.1s | 83.33% (Deg: OK) | Reserva (sin visión) |
+| 4 | `gemma4:e4b` | 6.13 GB | 14/17 (`82.35%`) | 0 | 100% | 35.5s | 9.8s | — | **Especialista Activo (`vision`)** |
+| 5 | `qwen3.5:9b` | 6.10 GB | 14/17 (`82.35%`) | 0 | 100% | 94.2s | 18.1s | — | Reserva multimodal (más lento que `gemma4`) |
+| 6 | `qwen3-vl:8b` *(R2)* | 5.77 GB | 14/17 (`82.35%`) | **1** | 92.86% | 140.0s | 62.0s | — | Descartado como principal (fallo `B1` `$500` vs `$324.80`, muy lento) |
+| 7 | `nemotron-3-nano:4b` | 2.64 GB | 10/14 (`71.43%`) | 0 | 92.86% | 47.5s | 8.9s | — | Reserva ultraligera (4B) |
+| 8 | `qwen2.5:7b` | 4.36 GB | 10/14 (`71.43%`) | 0 | 100% | 18.5s | 3.7s | — | Reserva básica |
+| 9 | `granite4.2:8b` | 4.98 GB | 10/14 (`71.43%`) | 0 | 92.86% | 90.6s | 42.9s | — | No recomendado (muy lento por *thinking* excesivo) |
+| 10 | `gpt-oss:20b` | 12.85 GB | 10/14 (`71.43%`) | 0 | 85.71% | 103.9s | 39.2s | — | Desplazado por `gemma4:12b` (RAM offload) |
+| 11 | `lfm2.5:8b` | 4.80 GB | 8/14 (`57.14%`) | 0 | 100% | 22.7s | 3.5s | — | Insuficiente en MCP |
+| 12 | `llama3.1:8b` *(R2)* | 4.58 GB | 8/14 (`57.14%`) | 0 | 92.86% | 23.8s | 3.6s | — | Descartado en asistente (falla tools compuestos y fechas) |
+| 13 | `mistral-nemo:12b` *(R2)* | 6.59 GB | 7/14 (`50.0%`) | 0 | 85.71% | 51.6s | 3.5s | — | Descartado en asistente (falla tool-calling MCP) |
+| 14 | `phi4-mini:latest` *(R2)* | 2.32 GB | 6/14 (`42.86%`) | 0 | 57.14% | 36.1s | 2.3s | — | Descartado (bajo desempeño en español y tools) |
+| 15 | `qwen2.5:3b` | 1.80 GB | 8/14 (`57.14%`) | **1** | 85.71% | 28.0s | 3.2s | — | Descartado (error crítico `A5`) |
+| 16 | `qwen2.5-coder:7b` | 4.36 GB | 6/14 (`42.86%`) | **1** | 28.57% | 18.7s | 1.8s | — | Descartado para asistente (solo útil para código) |
+| 17 | `deepseek-r1:7b` | 4.36 GB | 6/14 (`42.86%`) | **2** | 92.86% | 19.3s | 7.5s | — | Descartado (2 errores críticos) |
+| 18 | `llama3.2-vision:11b` *(R2)* | 7.28 GB | 3/17 (`17.65%`) | 0 | 100% | — | — | — | **Eliminado de Ollama** (error runtime `unknown model architecture: 'mllama'`) |
+
+### B. Modelos de Embeddings / RAG en Español (4 evaluados en Ronda 2)
+
+| # | Modelo | Disco | VRAM usada | Aciertos | TOP-1 exacto | Margen semántico (Δ) | Latencia lote | Estado |
+|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | `qwen3-embedding:4b` *(R2)* | 2.33 GB | 4.93 GB | **3/3 (100%)** | **3 / 3** | **`0.1225`** | `12.02s` | **Campeón Activo (`embeddings`)** |
+| 2 | `bge-m3:latest` *(R2)* | 1.08 GB | 0.64 GB | 3/3 (100%) | 3 / 3 | `0.1065` | `44.92s` | Segundo lugar (3.7× más lento) |
+| 3 | `qwen3-embedding:0.6b` *(R2)* | 0.60 GB | 2.50 GB | 3/3 (100%) | 2 / 3 | `0.0730` | `6.95s` | Reserva ligera |
+| 4 | `nomic-embed-text:latest` | 0.26 GB | 0.31 GB | 3/3 (100%) | 2 / 3 | `0.0405` | `3.67s` | Desplazado (reserva ultraligera) |
 
 ---
 
-## 3. Cómo Correr Rondas "Versus" Sin Repetir Modelos
+## 3. Cómo Correr Futuros "Versus" Sin Repetir Modelos
 
-Cuando descargues un candidato nuevo en Ollama (ejemplo: `qwen3-vl:8b`):
+Cuando descargues un candidato nuevo tras una investigación especializada:
 
 ```bash
-# Evaluar únicamente el modelo nuevo (el runner conserva en JSON la base histórica de los 14 ya probados)
-npm run benchmark -- --models=qwen3-vl:8b
+# Evaluar únicamente el modelo nuevo conservando los resultados históricos previos
+npm run benchmark -- --models=nombre-del-modelo:tag
 ```
-
----
-
-## 4. Candidatos Nuevos ≤ 12B (0B–12B) Recomendados para Futuros Versus
-
-| Candidato (`ollama pull`) | Tamaño aprox. | Contra qué ganador compite | Qué aportaría si gana |
-|---|---|---|---|
-| `qwen3-vl:8b` | ~5.0–6.0 GB | `gemma4:e4b` (`vision`) y `ministral-3:8b` (`daily`) | Visión + herramientas + contexto largo de 256K; muy fuerte leyendo documentos/tickets complejos y pantallas. |
-| `mistral-nemo:12b` | ~7.1 GB | `gemma4:12b` (`daily` / `night_heavy`) | Modelo 12B colaborado por Mistral y NVIDIA con 128K de contexto, muy sólido en español y *tool-calling*. |
-| `llama3.1:8b` | ~4.9 GB | `ministral-3:8b` / `gemma4:12b` (`daily`) | Referencia clásica de Meta en 8B con soporte maduro de herramientas en Ollama y baja latencia. |
-| `phi4-mini` *(3.8B)* | ~2.5 GB | `nemotron-3-nano:4b` (tier ligero 0B–4B) | Razonamiento lógico/matemático compacto de Microsoft con soporte de funciones y 128K contexto. |
-| `llama3.2-vision:11b` | ~7.9 GB | `gemma4:e4b` (`vision`) | Fuerte en OCR visual puro y facturas (útil compararlo solo para el puesto `vision`). |
-| `bge-m3` *(567M)* | ~1.2 GB | `nomic-embed-text:latest` (`embeddings`) | Embeddings multilingües denso+disperso hasta 8K tokens; ideal si ves fallos semánticos en español. |
-| `qwen3-embedding:0.6b` o `:4b` | ~0.6–2.5 GB | `nomic-embed-text:latest` (`embeddings`) | Soportan >100 idiomas y 32K de contexto (muy útiles si indexas bibliotecas extensas en español). |

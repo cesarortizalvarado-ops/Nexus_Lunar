@@ -84,10 +84,14 @@ function selectContextualToolNames(message = '', activeView = null) {
   return [...chosen].slice(0, 12);
 }
 
+const FAST_PARSER_AMBIGUOUS_RE =
+  /(?:^\s*(?:[¿]|si\b|no\b|creo\b|crees\b|cu[aá]nto\b|tal\s+vez\b|quiz[aá]s?\b)|[?]\s*$|\b(?:si\s+no\s+me\s+equivoco|creo\s+que|tal\s+vez|quiz[aá]s?|supongo|ayer|anoche|antier|anteayer|mes\s+pasado|semana\s+pasada|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|usd|d[oó]lares|eur|euros|gbp|libras)\b|\b\d+\.\d{3}\b)/i;
+
 async function tryFastDeterministicCommand({ message, mcpServer, conversationId }) {
   if (!mcpServer) return null;
   const trimmed = String(message || '').trim();
   if (!trimmed || trimmed.length > 140) return null;
+  if (FAST_PARSER_AMBIGUOUS_RE.test(trimmed)) return null;
 
   // 1. Peso rápido: "peso 78.5" o "mi peso es 78.5 kg"
   const weightMatch = trimmed.match(/^(?:peso|mi\s+peso\s+es(?:\s+de)?|peso\s+actual)\s+(\d+(?:\.\d+)?)\s*(?:kg|kilos?)?\.?$/i);
@@ -102,11 +106,16 @@ async function tryFastDeterministicCommand({ message, mcpServer, conversationId 
     }
   }
 
-  // 2. Gasto rápido: "gasté 180 en comida" / "pagué $220 en netflix"
-  const expMatch = trimmed.match(/^(?:gast[eé]|pagu[eé]|compr[eé])\s+\$?(\d+(?:\.\d+)?)\s+(?:pesos\s+|mxn\s+)?en\s+([^,.;\n]{2,50})\.?$/i);
-  if (expMatch && !/\by\b/i.test(expMatch[2])) {
-    const amount = Number(expMatch[1]);
-    const item = expMatch[2].trim();
+  // 2. Gasto rápido: "gasté 180 en comida" / "pagué $1,250 en renta"
+  const expMatch = trimmed.match(/^(gast[eé]|pagu[eé]|compr[eé])\s+(\$)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s+(pesos\s+|mxn\s+)?en\s+([^,.;\n]{2,50})\.?$/i);
+  if (expMatch && !/\by\b/i.test(expMatch[5])) {
+    const verb = expMatch[1].toLowerCase();
+    const hasCurrencyMarker = Boolean(expMatch[2] || expMatch[4]);
+    const amount = Number(String(expMatch[3]).replace(/,/g, ''));
+    const item = expMatch[5].trim();
+    if (verb.startsWith('compr') && !hasCurrencyMarker && Number.isInteger(amount) && amount < 10) {
+      return null;
+    }
     if (amount > 0) {
       const res = await mcpServer.callTool(
         'nexus_record_finance_transaction',
@@ -121,9 +130,9 @@ async function tryFastDeterministicCommand({ message, mcpServer, conversationId 
   }
 
   // 3. Ingreso rápido: "recibí 2500 de nómina"
-  const incMatch = trimmed.match(/^(?:recib[ií]|cobr[eé]|ingres[eé])\s+\$?(\d+(?:\.\d+)?)\s+(?:pesos\s+|mxn\s+)?(?:de|por|en)\s+([^,.;\n]{2,50})\.?$/i);
+  const incMatch = trimmed.match(/^(?:recib[ií]|cobr[eé]|ingres[eé])\s+\$?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s+(?:pesos\s+|mxn\s+)?(?:de|por|en)\s+([^,.;\n]{2,50})\.?$/i);
   if (incMatch && !/\by\b/i.test(incMatch[2])) {
-    const amount = Number(incMatch[1]);
+    const amount = Number(String(incMatch[1]).replace(/,/g, ''));
     const item = incMatch[2].trim();
     if (amount > 0) {
       const res = await mcpServer.callTool(
