@@ -1,0 +1,362 @@
+// Bitácora de acciones con origen, deshacer genérico y papelera
+// (paso 8, F1.9; R-15, R-16, R-18; decisiones L-1 a L-5).
+//
+// - Todo cambio auditado queda en la bitácora con su origen (L-5). El origen
+//   sale del contexto que fija el despachador; fuera de él es SYSTEM.
+// - Deshacer usa la foto de la fila antes y después del cambio: no hace falta
+//   una función de deshacer por herramienta. Solo para las entidades de
+//   UNDOABLE_ENTITIES (L-2); lo demás queda anotado "aún no disponible".
+// - Deshacer una creación manda la fila a la papelera (L-1). Vaciar la
+//   papelera no existe aquí: es exclusivo del usuario, como la purga.
+// - Solo se deshace en orden: si hubo cambios después, se pide deshacer esos
+//   primero (L-3).
+
+import { randomUUID } from 'node:crypto';
+import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import {
+  INFERRED_ORIGINS,
+  ORIGIN_LABELS,
+  explainUndoBlocked,
+  originFromSource,
+  undoBlockers,
+  validateActionEntry,
+} from '../../domain/actions/action-log-rules.js';
+
+const NOT_AVAILABLE = 'Deshacer aún no disponible para este tipo de cambio.';
+
+function canonical(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string') {
+    const t = value.trim();
+    if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']'))) {
+      try {
+        return canonical(JSON.parse(t));
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  }
+  if (Array.isArray(value)) return value.map(canonical);
+  if (typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((k) => [k, canonical(value[k])]));
+  }
+  return value;
+}
+
+const sameValue = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+export function rowsEqual(a, b) {
+  if (!a || !b) return !a && !b;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if (!sameValue(a[k], b[k])) return false;
+  return true;
+}
+
+// Convierte el objeto que audita un servicio a columnas de su tabla.
+function objectToRow(obj, columns) {
+  if (!obj || typeof obj !== 'object') return null;
+  const row = {};
+  for (const col of columns) {
+    let v;
+    if (Object.hasOwn(obj, col)) v = obj[col];
+    else if (col.endsWith('_json') && Object.hasOwn(obj, col.slice(0, -5))) v = obj[col.slice(0, -5)];
+    else continue;
+    if (v === undefined) continue;
+    if (typeof v === 'boolean') v = v ? 1 : 0;
+    else if (v !== null && typeof v === 'object') v = JSON.stringify(v);
+    row[col] = v;
+  }
+  return row;
+}
+
+// `currentOperationContext` lo inyecta el núcleo (el contexto vive en src/core)
+export function createActionLogService({ actionLogRepository, auditService = null, transactionService = null, clock = null, currentOperationContext = () => null }) {
+  const repo = actionLogRepository;
+  const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
+  let suppress = 0; // mientras la propia bitácora escribe, el observador no duplica
+  const atomic = (fn) => (transactionService ? transactionService.executeAtomicOperation(fn) : fn());
+
+  function quiet(fn) {
+    suppress += 1;
+    try {
+      return fn();
+    } finally {
+      suppress -= 1;
+    }
+  }
+
+  function originFields(ctx, overrides = {}) {
+    const origin = overrides.origin ?? originFromSource(ctx?.source, ctx?.origin);
+    const inference = INFERRED_ORIGINS.includes(origin) ? (overrides.inference ?? ctx?.inference ?? {}) : {};
+    return {
+      origin,
+      inference_type: inference.type ?? null,
+      confidence: inference.confidence ?? null,
+      evidence: inference.evidence ?? null,
+      conversation_id: overrides.conversation_id ?? ctx?.conversation_id ?? null,
+      model: overrides.model ?? ctx?.model ?? null,
+    };
+  }
+
+  function appendChecked(entry) {
+    const errors = validateActionEntry(entry);
+    if (errors.length > 0) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Bitácora: ${errors.join(' ')}`, { entity: 'ActionLog' });
+    }
+    return repo.append(entry);
+  }
+
+  function entityLabel(entityType) {
+    return repo.entity(entityType)?.label ?? entityType;
+  }
+
+  function describe(operationType, entityType, state) {
+    const name = state?.name ?? state?.title ?? state?.date ?? null;
+    return `${operationType} · ${entityLabel(entityType)}${name ? `: ${name}` : ''}`;
+  }
+
+  // Observador de auditService.recordChange (cambios hechos por los servicios)
+  function onAuditChange(audit) {
+    if (suppress > 0) return;
+    const ctx = currentOperationContext();
+    const meta = repo.entity(audit.entity_type);
+    let before = null;
+    let after = null;
+    let undoable = false;
+    let note = NOT_AVAILABLE;
+    if (meta) {
+      after = repo.readRow(audit.entity_type, audit.entity_id);
+      const prev = audit.raw_previous_state;
+      const next = audit.raw_new_state;
+      if (!prev && next && after) {
+        undoable = true; // creación: deshacer = mandar a la papelera
+        note = null;
+      } else if (prev && next && after) {
+        // Solo si el objeto auditado corresponde fielmente a la fila guardada
+        const columns = repo.columnsOf(meta.table);
+        const mappedNext = objectToRow(next, columns);
+        const faithful = Object.entries(after).every(([c, v]) => v === null || (Object.hasOwn(mappedNext, c) && sameValue(mappedNext[c], v)));
+        if (faithful) {
+          before = { ...after, ...objectToRow(prev, columns) };
+          undoable = true;
+          note = null;
+        } else {
+          note = 'No se pudo tomar la foto exacta de antes del cambio.';
+        }
+      } else if (!next) {
+        note = 'Era un borrado: no se puede deshacer desde la bitácora.';
+      }
+    }
+    const fields = originFields(ctx);
+    appendChecked({
+      occurred_at: audit.occurred_at,
+      ...fields,
+      operation_type: audit.operation_type,
+      entity_type: audit.entity_type,
+      entity_id: audit.entity_id,
+      summary: audit.reason || describe(audit.operation_type, audit.entity_type, audit.raw_new_state ?? audit.raw_previous_state),
+      audit_record_id: audit.id,
+      before,
+      after,
+      undoable,
+      undo_note: note,
+    });
+    if (ctx) ctx.logged = true;
+  }
+
+  // Operación sin cambio detallado auditado (la anota el despachador)
+  function logOperation({ ctx, entityType, entityId }) {
+    const fields = originFields(ctx);
+    appendChecked({
+      occurred_at: nowIso(),
+      ...fields,
+      operation_type: ctx.operation_type,
+      entity_type: entityType,
+      entity_id: entityId,
+      summary: ctx.operation_type,
+      undoable: false,
+      undo_note: NOT_AVAILABLE,
+    });
+    ctx.logged = true;
+  }
+
+  return {
+    onAuditChange,
+    logOperation,
+
+    // Cambio hecho por código nuevo (sesión nocturna, herramientas de la IA):
+    // toma la foto exacta antes y después. `mutate` puede devolver { entity_id }.
+    record(spec, mutate) {
+      if (!repo.entity(spec.entity_type)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `La bitácora no sabe deshacer '${spec.entity_type}'.`, { field: 'entity_type' });
+      }
+      return atomic(() => quiet(() => {
+        const before = spec.entity_id !== undefined && spec.entity_id !== null ? repo.readRow(spec.entity_type, spec.entity_id) : null;
+        const result = mutate();
+        const entityId = String(result?.entity_id ?? spec.entity_id);
+        const after = repo.readRow(spec.entity_type, entityId);
+        const audit = auditService?.recordChange({
+          entity_type: spec.entity_type,
+          entity_id: entityId,
+          operation_type: spec.operation_type,
+          previous_state: before,
+          new_state: after,
+          source_id: spec.origin ?? 'USER_DIRECT',
+        });
+        const fields = originFields(currentOperationContext(), {
+          origin: spec.origin ?? 'USER_DIRECT',
+          inference: { type: spec.inference_type, confidence: spec.confidence, evidence: spec.evidence },
+          conversation_id: spec.conversation_id,
+          model: spec.model,
+        });
+        const id = appendChecked({
+          occurred_at: nowIso(),
+          ...fields,
+          operation_type: spec.operation_type,
+          entity_type: spec.entity_type,
+          entity_id: entityId,
+          summary: spec.summary,
+          audit_record_id: audit?.id ?? null,
+          before,
+          after,
+          undoable: true,
+        });
+        const ctx = currentOperationContext();
+        if (ctx) ctx.logged = true;
+        return { action_id: id, entity_id: entityId, result };
+      }));
+    },
+
+    undo(actionId, { origin = 'USER_DIRECT' } = {}) {
+      const entry = repo.find(actionId);
+      if (!entry) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa acción en la bitácora.', { entity: 'ActionLog' });
+      if (entry.review_status === 'UNDONE') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa acción ya estaba deshecha.');
+      if (entry.undo_of) throw new NexusError(ERROR_CODES.CONFLICT, 'Esto ya es un deshacer; para rehacerlo, vuelve a hacer el cambio.');
+      if (!entry.undoable) throw new NexusError(ERROR_CODES.CONFLICT, entry.undo_note || NOT_AVAILABLE);
+      const blockers = undoBlockers(entry, repo.listLaterForEntity(entry));
+      if (blockers.length > 0) {
+        throw new NexusError(ERROR_CODES.CONFLICT, explainUndoBlocked(blockers), { details: { blockers: blockers.map((b) => b.id) } });
+      }
+      const current = repo.readRow(entry.entity_type, entry.entity_id);
+      if (!rowsEqual(current, entry.after)) {
+        throw new NexusError(ERROR_CODES.CONFLICT, 'No se puede deshacer: eso cambió por fuera de la bitácora después de esta acción.');
+      }
+      return atomic(() => quiet(() => {
+        const at = nowIso();
+        let trashId = null;
+        if (!entry.before) {
+          trashId = randomUUID();
+          repo.insertTrash({
+            id: trashId,
+            entity_type: entry.entity_type,
+            entity_id: entry.entity_id,
+            table_name: repo.entity(entry.entity_type).table,
+            row: current,
+            summary: entry.summary,
+            action_log_id: entry.id,
+            trashed_at: at,
+          });
+          try {
+            repo.deleteRow(entry.entity_type, entry.entity_id);
+          } catch (err) {
+            throw new NexusError(ERROR_CODES.CONFLICT, `No se puede deshacer: otros datos dependen de esto (${err?.message ?? err}).`);
+          }
+        } else if (!entry.after) {
+          repo.insertRow(entry.entity_type, entry.before);
+        } else {
+          repo.updateRow(entry.entity_type, entry.before);
+        }
+        repo.setReview(entry.id, 'UNDONE', at);
+        const audit = auditService?.recordChange({
+          entity_type: entry.entity_type,
+          entity_id: entry.entity_id,
+          operation_type: 'action.undo',
+          previous_state: current,
+          new_state: entry.before,
+          source_id: origin,
+          reason: `Deshacer ${entry.id}`,
+        });
+        const undoId = appendChecked({
+          occurred_at: at,
+          origin,
+          operation_type: 'action.undo',
+          entity_type: entry.entity_type,
+          entity_id: entry.entity_id,
+          summary: `Deshecho: ${entry.summary}${trashId ? ' (en la papelera)' : ''}`,
+          audit_record_id: audit?.id ?? null,
+          review_status: 'KEPT',
+          reviewed_at: at,
+          before: current,
+          after: entry.before,
+          undoable: false,
+          undo_note: 'Para rehacer, vuelve a hacer el cambio o recupéralo de la papelera.',
+          undo_of: entry.id,
+        });
+        return { undone: entry.id, undo_entry: undoId, trash_item_id: trashId };
+      }));
+    },
+
+    // El usuario revisa algo (sobre todo lo inferido): lo deja o lo cambió
+    review(actionId, status) {
+      if (!['KEPT', 'MODIFIED'].includes(status)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Revisar acepta KEPT (lo dejo) o MODIFIED (lo cambié); para quitarlo usa deshacer.');
+      }
+      const entry = repo.find(actionId);
+      if (!entry) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa acción en la bitácora.');
+      if (entry.review_status === 'UNDONE') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa acción ya está deshecha.');
+      repo.setReview(actionId, status, nowIso());
+      return repo.find(actionId);
+    },
+
+    list({ inferredOnly = false, origin = null, inferenceType = null, reviewStatus = null, entityType = null, from = null, to = null, limit = 100 } = {}) {
+      const origins = inferredOnly ? [...INFERRED_ORIGINS] : origin ? [origin] : null;
+      return repo
+        .list({ origins, inferenceType, reviewStatus, entityType, from, to, limit })
+        .map((e) => ({ ...e, origin_label: ORIGIN_LABELS[e.origin] ?? e.origin }));
+    },
+
+    get(actionId) {
+      return repo.find(actionId);
+    },
+
+    listTrash(options) {
+      return repo.listTrash(options);
+    },
+
+    restoreFromTrash(trashId, { origin = 'USER_DIRECT' } = {}) {
+      const item = repo.findTrash(trashId);
+      if (!item) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe eso en la papelera.');
+      if (item.restored_at) throw new NexusError(ERROR_CODES.CONFLICT, 'Eso ya se recuperó de la papelera.');
+      if (repo.readRow(item.entity_type, item.entity_id)) {
+        throw new NexusError(ERROR_CODES.CONFLICT, 'Ya existe un registro con ese mismo id; no se puede recuperar encima.');
+      }
+      return atomic(() => quiet(() => {
+        const at = nowIso();
+        repo.insertRow(item.entity_type, item.row);
+        repo.markTrashRestored(trashId, at);
+        const audit = auditService?.recordChange({
+          entity_type: item.entity_type,
+          entity_id: item.entity_id,
+          operation_type: 'trash.restore',
+          previous_state: null,
+          new_state: item.row,
+          source_id: origin,
+        });
+        const id = appendChecked({
+          occurred_at: at,
+          origin,
+          operation_type: 'trash.restore',
+          entity_type: item.entity_type,
+          entity_id: item.entity_id,
+          summary: `Recuperado de la papelera: ${item.summary}`,
+          audit_record_id: audit?.id ?? null,
+          before: null,
+          after: repo.readRow(item.entity_type, item.entity_id),
+          undoable: true,
+        });
+        return { action_id: id, entity_id: item.entity_id };
+      }));
+    },
+  };
+}

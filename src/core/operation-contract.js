@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError, normalizeError } from '../shared/errors.js';
+import { runWithOperationContext, currentOperationContext } from './operation-context.js';
 
 export function createOperationRequest({
   operation_id = randomUUID(),
@@ -61,8 +62,22 @@ export function createOperationDispatcher({
   moduleRegistry = null,
   transactionService = null,
   clock = null,
+  actionLogger = null,
 } = {}) {
   const memoryIdempotency = new Map();
+
+  // Paso 8 (L-5): cada mutación corre con su contexto de origen para la bitácora
+  function mutationContext(req) {
+    return {
+      operation_type: req.operation_type,
+      source: req.source,
+      origin: req.context?.origin ?? null,
+      inference: req.context?.inference ?? null,
+      conversation_id: req.context?.conversationId ?? req.context?.conversation_id ?? null,
+      model: req.context?.model ?? null,
+      logged: false,
+    };
+  }
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
   function getCachedIdempotencyRecord(key) {
@@ -162,6 +177,12 @@ export function createOperationDispatcher({
     const entityId = req.target?.entity_id ?? result?.id ?? result?.backup_id ?? result?.proposal_id ?? 'batch';
     const entityType = req.target?.entity_type ?? domain ?? module_id ?? 'System';
     const auditSeqAfter = auditService?.getWriteSequence ? auditService.getWriteSequence() : 0;
+
+    // Si ningún cambio detallado quedó en la bitácora, se anota la operación (sin deshacer)
+    const ctx = currentOperationContext();
+    if (actionLogger && ctx && !ctx.logged && auditMode !== 'NONE') {
+      actionLogger.logOperation({ ctx, entityType, entityId: String(entityId) });
+    }
 
     // Evitar registros duplicados cuando el servicio propietario ya registró el cambio detallado en audit_records
     if (auditService && auditMode !== 'NONE' && (auditMode === 'ALWAYS' || auditSeqAfter === auditSeqBefore)) {
@@ -280,10 +301,12 @@ export function createOperationDispatcher({
           return finalizeMutationSuccess(req, result, seqBefore, opts);
         };
 
-        if (opts.atomic && transactionService) {
-          return transactionService.executeAtomicOperation(runMutation);
-        }
-        return runMutation();
+        return runWithOperationContext(mutationContext(req), () => {
+          if (opts.atomic && transactionService) {
+            return transactionService.executeAtomicOperation(runMutation);
+          }
+          return runMutation();
+        });
       } catch (err) {
         return finalizeError(req, err, opts);
       }
@@ -315,10 +338,12 @@ export function createOperationDispatcher({
           return finalizeMutationSuccess(req, result, seqBefore, opts);
         };
 
-        if (opts.atomic && transactionService?.executeAtomicOperationAsync) {
-          return await transactionService.executeAtomicOperationAsync(runMutationAsync);
-        }
-        return await runMutationAsync();
+        return await runWithOperationContext(mutationContext(req), async () => {
+          if (opts.atomic && transactionService?.executeAtomicOperationAsync) {
+            return await transactionService.executeAtomicOperationAsync(runMutationAsync);
+          }
+          return await runMutationAsync();
+        });
       } catch (err) {
         return finalizeError(req, err, opts);
       }

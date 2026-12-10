@@ -4,6 +4,7 @@ import { ERROR_CODES, NexusError } from '../shared/errors.js';
 
 export function createAuditService({ persistenceService = null, clock = null } = {}) {
   const memoryLog = [];
+  const changeObservers = [];
   let writeSequence = 0;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
@@ -60,8 +61,13 @@ export function createAuditService({ persistenceService = null, clock = null } =
       return writeSequence;
     },
 
+    // La bitácora (paso 8) observa cada cambio con su antes y después
+    addChangeObserver(fn) {
+      changeObservers.push(fn);
+    },
+
     recordChange({ entity_type, entity_id, operation_type, previous_state = null, new_state = null, source_id = 'SYSTEM', reason = null, correlation_id = null, is_security_event = false }) {
-      return insert({
+      const entry = insert({
         id: randomUUID(),
         entity_type,
         entity_id: String(entity_id),
@@ -75,6 +81,9 @@ export function createAuditService({ persistenceService = null, clock = null } =
         correlation_id,
         is_security_event,
       });
+      // Los observadores reciben el estado sin sanear: necesitan la forma real
+      for (const fn of changeObservers) fn({ ...entry, raw_previous_state: previous_state, raw_new_state: new_state });
+      return entry;
     },
 
     recordOperation({ entity_type = 'System', entity_id = 'system', operation_type, source_id = 'SYSTEM', outcome = 'SUCCESS', reason = null, correlation_id = null, is_security_event = false }) {

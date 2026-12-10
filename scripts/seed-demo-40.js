@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
 import { sumaComposicion } from '../src/domain/knowledge/formulas.js';
+import { validateActionEntry } from '../src/domain/actions/action-log-rules.js';
 import { addDaysIso, assertSafeDemoDir, createRng } from './seed-demo.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -237,8 +238,8 @@ export function seedDemo40Database({
     const insertAction = db.prepare(`
       INSERT INTO action_log (
         id, occurred_at, origin, inference_type, confidence, operation_type, entity_type,
-        entity_id, summary, review_status, reviewed_at
-      ) VALUES (?, ?, 'INFERRED_LLM', 'exceso_cena', 0.6, 'reality.annotate', 'reality_entry', ?, ?, ?, ?)
+        entity_id, summary, review_status, reviewed_at, evidence, undoable, undo_note
+      ) VALUES (?, ?, 'INFERRED_LLM', 'exceso_comida', 0.6, 'reality.annotate', 'reality_entry', ?, ?, ?, ?, ?, 0, ?)
     `);
 
     const finance = []; // se registran al final con los servicios de la app
@@ -466,8 +467,16 @@ export function seedDemo40Database({
           const friday = addDaysIso(weekStart, 5);
           const cena = realities.find((r) => r.date === friday && items.find((i) => i.id === r.item)?.details.momento === 'cena');
           const kept = w === P12_KEPT_WEEK;
-          insertAction.run(`demo40-inferencia-${w}`, `${friday}T22:20:00`, cena.id, 'Se infiere que se pasó en la cena',
-            kept ? 'KEPT' : 'UNDONE', `${addDaysIso(friday, 1)}T09:00:00`);
+          // Historia sembrada: se escribe directo, pero con las reglas de la bitácora (paso 8)
+          const entry = {
+            origin: 'INFERRED_LLM', inference_type: 'exceso_comida', confidence: 0.6, operation_type: 'reality.annotate',
+            entity_type: 'reality_entry', summary: 'Se infiere que se pasó en la cena', review_status: kept ? 'KEPT' : 'UNDONE',
+          };
+          const problems = validateActionEntry(entry);
+          if (problems.length > 0) throw new Error(`Inferencia P12 inválida: ${problems.join(' ')}`);
+          insertAction.run(`demo40-inferencia-${w}`, `${friday}T22:20:00`, cena.id, entry.summary,
+            entry.review_status, `${addDaysIso(friday, 1)}T09:00:00`, '"Cené de más" (conversación ficticia)',
+            'Historia sembrada: sin foto de antes y después.');
           stats.inferences += 1;
           if (!kept) stats.inferencesUndone += 1;
         }

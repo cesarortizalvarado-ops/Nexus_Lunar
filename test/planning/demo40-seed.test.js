@@ -129,7 +129,7 @@ test('Demo 40 — los patrones se ven en la base, no solo en el resumen', () => 
   assert.equal(party.occurred_on, '2026-11-28');
   assert.deepEqual(JSON.parse(party.details_json), { tipo: 'comida_fuera_de_plan', energia_kcal_estimada: 1200, estimada: true });
   // P12: inferencias del mismo tipo, casi todas deshechas
-  const inferences = all("SELECT review_status FROM action_log WHERE inference_type = 'exceso_cena' AND origin = 'INFERRED_LLM'");
+  const inferences = all("SELECT review_status FROM action_log WHERE inference_type = 'exceso_comida' AND origin = 'INFERRED_LLM'");
   assert.equal(inferences.length, 5);
   assert.equal(inferences.filter((i) => i.review_status === 'UNDONE').length, 4);
   // P13: la meta anterior quedó cumplida y la nueva activa

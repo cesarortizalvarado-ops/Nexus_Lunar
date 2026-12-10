@@ -223,7 +223,7 @@ Las dos semanas se pueden correr de dos formas:
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | ✅ Implementado como funciones puras. **5a** menú, libro de cantidades y lista de compras (`test/knowledge-nutrition-plan.test.js`); **5b** entrenamiento (rutina del perfil, dolor → rutina sin rodilla o cambio por ejercicio, series contra la tabla, descanso 48 h, horario aprendido de P2) y demandas de sesiones y cocina del domingo para el armado de la semana (`test/knowledge-training-plan.test.js`). Falta conectarlo a la base de datos (leer perfil, pesos, molestias e historial reales), que se hará con la simulación de semanas |
 | 6 | F1.7: pagos, ahorro y fechas en su día | ✅ Implementado (`test/planning/dated-actions.test.js`). Función pura `src/domain/planning/dated-actions.js` con las decisiones G-1 a G-5 (§9); pagos y ahorro como pendientes esenciales de 30 min entre el aviso y el vencimiento (`notBefore` nuevo en el contrato de demandas); fechas importantes y avisos en la lista de acciones del día sin ocupar horario; lectura desde la base con `datedActionsService`. Nexus solo recuerda: nunca paga |
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | ✅ Implementado (`test/planning/relief-and-learning.test.js`). `load-factor.js` (alivio con razones), `learning.js` (multiplicadores, cumplimiento por horario, lo que casi nunca se cumple), etapa `scaleDemands` en el armado, alivio en nutrición y entrenamiento (K-3), y `weekSignalsService` que lee la base y las reglas de `tabla.reglas_alivio` y `tabla.reglas_aprendizaje`. Con Demo 40: alivio en las semanas 7, 13 y 14; Mezcla 1.6×; lectura entre semana 20 % con sugerencia; el ejercicio sale de la mañana |
-| 8 | F1.9: bitácora con origen y deshacer | Pendiente |
+| 8 | F1.9: bitácora con origen y deshacer | ✅ Implementado (`test/action-log-undo-and-trash.test.js`). Migración v24 (fotos antes y después en `action_log`, tabla `trash_items`), `actionLogService` (registrar, deshacer en orden, revisar, papelera), contexto de origen en el despachador y observador de la auditoría. Se deshacen realidades, registros del día, perfil, hábitos, tareas y fechas importantes; lo demás queda anotado como "aún no disponible" |
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | Pendiente |
 | 10 | F1.11: resumen matutino (determinista y redactado) | Pendiente |
 | 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | Pendiente |
@@ -254,6 +254,8 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-12** | La hora preferida de un hábito solo se usaba para elegir mañana, tarde o noche; el armado tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | **Resuelto:** campo opcional `preferredStart` en el contrato; el armado prefiere los bloques cercanos a esa hora | — |
 | **H-13** | La regla de alivio aprobada (K-1: "ejercicio cumplido menos de 50 %") habría marcado como de alivio casi todas las semanas de agosto a octubre, solo porque el ejercicio de las 5:30 casi nunca se cumplía (P2). Eso es un mal horario, no cansancio | **Resuelto:** el ejercicio solo penaliza si lo habitual era cumplir al menos 50 % y cayó 25 puntos o más; sin semanas previas no compara. Así solo salen de alivio las semanas 7 y 14 (P1) y la 13 (tras la rodilla, P8) | — |
 | **H-14** | En el armado, la regla general "actividad de mucha energía → mañana" pesaba más que lo aprendido: el ejercicio volvía a las 06:00 aunque ahí se falla 75 % | **Resuelto:** si hay historial de ese tipo de actividad, la regla general no aplica; manda lo aprendido | — |
+| **H-15** | Una operación hecha por el asistente (actor `AI_ASSISTANT`) exige autorización explícita (regla SEC-006 / INV-011). Eso contradice R-15 ("lo que el usuario pide se registra directo, sin confirmación") | **Abierto:** es una regla de seguridad; no se cambió sin decisión. Las pruebas usan una autorización ficticia | Decidir: o el asistente registra sin autorización lo que la bitácora puede deshacer, o se mantiene la regla y se ajusta R-15 |
+| **H-16** | La semilla de Demo 40 guardaba las inferencias de P12 con el tipo `exceso_cena`, que no está en el catálogo cerrado de inferencias (L-4) | **Resuelto:** pasa a `exceso_comida` y cada entrada se valida con las reglas de la bitácora | — |
 
 ## 7. Cómo se corre y qué se entrega
 
@@ -316,3 +318,13 @@ Decisiones del paso 7 (10 de diciembre de 2026):
 | **K-3** | En alivio: sin déficit de energía (el superávit no cambia) y mismos días de ejercicio con menos series (mínimo 1) |
 | **K-4** | Multiplicador de duración por tarea con 4 registros o más (si no, por tipo), acotado entre 0.5× y 2×; la sesión se redondea hacia arriba al bloque |
 | **K-5** | Lo que casi nunca se cumple se mueve solo si no tiene días fijos; si es un hábito diario, se sugiere en el borrador y decide el usuario |
+
+Decisiones del paso 8 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **L-1** | Papelera en una tabla nueva (`trash_items`, v24) con la foto completa de lo que se quita. No se vacía sola; vaciarla es exclusivo del usuario, como la purga |
+| **L-2** | Se pueden deshacer primero: realidades, registros del día, perfil (gustos), hábitos, tareas y fechas importantes. Lo demás queda en la bitácora con "deshacer aún no disponible" |
+| **L-3** | Solo se deshace en orden: si hubo cambios posteriores sobre lo mismo, se pide deshacer primero esos. Si algo cambió por fuera de la bitácora, tampoco se deshace encima |
+| **L-4** | Catálogo cerrado de inferencias: `no_le_gusta` (P7), `exceso_comida` (P12), `molestia_fisica` (P8), `ajuste_del_dia` |
+| **L-5** | Toda operación que cambia datos queda en la bitácora: del usuario = "directo", del asistente = "pedido"; lo inferido debe declararse con tipo, confianza y evidencia |

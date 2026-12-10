@@ -81,6 +81,9 @@ import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
 import { createDatedActionsService } from '../application/planning/dated-actions-service.js';
 import { createWeekSignalsService } from '../application/planning/week-signals-service.js';
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
+import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
+import { createActionLogService } from '../application/system/action-log-service.js';
+import { currentOperationContext } from './operation-context.js';
 
 const MODULE_DEFS = Object.freeze([
   { id: 'persistence', name: 'Persistencia y Seguridad', dependencies: [], capabilities: ['sqlite', 'migrations', 'backups', 'audit', 'security_policy'] },
@@ -118,7 +121,17 @@ export function createNexusCore(configOverrides = {}) {
 
   const moduleRegistry = createModuleRegistryService({ repository: systemRepository, eventService, clock });
   const systemService = createSystemService({ config: cfg, moduleRegistry, eventService, persistenceService, clock });
+  // Bitácora con origen, deshacer y papelera (paso 8, F1.9)
+  const actionLogService = createActionLogService({
+    actionLogRepository: createActionLogRepository(persistenceService),
+    auditService,
+    transactionService,
+    clock,
+    currentOperationContext,
+  });
+  auditService.addChangeObserver(actionLogService.onAuditChange);
   const dispatcher = createOperationDispatcher({
+    actionLogger: actionLogService,
     securityPolicyService,
     idempotencyStore: systemRepository,
     auditService,
@@ -518,6 +531,7 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeLibraryService,
     datedActionsService,
     weekSignalsService,
+    actionLogService,
     knowledgeDocumentService,
     importService,
     exportService,
