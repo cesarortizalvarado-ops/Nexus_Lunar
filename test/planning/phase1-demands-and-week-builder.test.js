@@ -148,3 +148,30 @@ test('H-9 — un hábito diario de 20 min queda los 7 días (una sesión por dí
   const porMinutos = makeDemand({ id: 'm', kind: 'learning', title: 'M', source: { area: 'a', entityType: 'b', entityId: 'c' }, minutesPerWeek: 60 });
   assert.equal(porMinutos.sessionsPerWeek, null);
 });
+
+test('H-10, H-11 y H-12 — hábitos guardados por la app: días fijos, ventana y estado ACTIVE', () => {
+  const draft = buildWeekDraft({
+    weekStart: '2026-12-06',
+    includeDefaultRest: false,
+    anchors: { sleep: { start: '23:00', end: '06:00' }, work: { days: [1, 2, 3, 4, 5], start: '07:00', end: '16:00' } },
+    habits: [
+      { id: 'lec', name: 'Lectura', frequency: { type: 'DAILY' }, preferred_time_window: { start: '21:30', end: '21:50' }, status: 'ACTIVE' },
+      { id: 'est', name: 'Estirar', frequency: { type: 'SPECIFIC_DAYS', weekdays: [1, 3, 5] }, preferred_time_window: { start: '06:30', end: '06:45' }, status: 'ACTIVE' },
+      { id: 'pau', name: 'Pausado', frequency: { type: 'DAILY' }, status: 'PAUSED' },
+      { id: 'sem', name: 'Limpieza', frequency: { type: 'WEEKLY', weekday: 6 }, preferred_time_window: { start: '10:00', end: '11:00' }, status: 'ACTIVE' },
+    ],
+  });
+  const of = (id) => draft.items.filter((it) => it.sourceEntityId === id);
+  const dow = (it) => new Date(`${it.startsAt.slice(0, 10)}T12:00:00Z`).getUTCDay();
+  // H-11: estado ACTIVE en mayúsculas sí cuenta; PAUSED no
+  assert.equal(of('lec').length, 7);
+  assert.equal(of('pau').length, 0);
+  // H-12: la hora preferida se respeta
+  assert.ok(of('lec').every((it) => it.startsAt.slice(11, 16) === '21:30'));
+  // H-10: los días fijos se respetan
+  assert.deepEqual(of('est').map(dow), [1, 3, 5]);
+  assert.ok(of('est').every((it) => it.startsAt.slice(11, 16) === '06:30'));
+  assert.deepEqual(of('sem').map(dow), [6]);
+  assert.equal(minutesBetween(of('sem')[0].startsAt, of('sem')[0].endsAt), 60, 'la duración sale de la ventana');
+  assert.equal(draft.unplaced.length, 0);
+});

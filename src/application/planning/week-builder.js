@@ -181,7 +181,14 @@ function scoreSlot(day, startMin, demand, rules, learned) {
   let score = 0;
   const part = getDayPart(startMin);
   if (demand.preferredParts?.includes(part)) score += 3;
-  if (demand.preferredDays?.includes(day.dayIndex)) score += 2;
+  // Los días fijos pesan más que la parte del día y la hora (H-10)
+  if (demand.preferredDays?.includes(day.dayIndex)) score += 4;
+  if (demand.preferredStart) {
+    // H-12: cerca de la hora preferida (a la hora exacta +3, a 1 h +2, a 2 h +1)
+    const [h, m] = demand.preferredStart.split(':').map(Number);
+    const diff = Math.abs(startMin - (h * 60 + m));
+    score += diff === 0 ? 3 : diff <= 60 ? 2 : diff <= 120 ? 1 : 0;
+  }
   if (demand.energy === 'high' && part === 'morning') score += 2;
   if (learned && typeof learned.slotSuccess === 'function') {
     score += Number(learned.slotSuccess(demand.kind, part, day.dayIndex) || 0) * 4;

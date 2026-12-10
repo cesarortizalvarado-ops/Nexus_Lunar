@@ -192,9 +192,8 @@ export function seedDemo40Database({
       name: 'Lectura',
       description: '20 min en la noche',
       frequency: { type: 'DAILY' },
-      weekdays: [0, 1, 2, 3, 4, 5, 6],
-      reminder_time: '21:30',
-      target_minutes: 20,
+      // H-11: formato que guarda la app (la duración sale de la ventana)
+      preferred_time_window: { start: '21:30', end: '21:50' },
     });
     const account = core.financialAccountService.createAccount({
       name: 'Cuenta principal (demo)',

@@ -48,6 +48,7 @@ export function makeDemand({
   notBefore = null,
   preferredParts = [],
   preferredDays = [],
+  preferredStart = null,
   energy = 'medium',
   priorityTier = 'IMPORTANT',
   flexibility = 'FLEXIBLE',
@@ -113,6 +114,8 @@ export function makeDemand({
     flexibility: flexibility === 'FIXED' ? 'FIXED' : 'FLEXIBLE',
     // Días de la semana preferidos (0 = domingo … 6 = sábado)
     preferredDays: Object.freeze(Array.isArray(preferredDays) ? preferredDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : []),
+    // Hora preferida de inicio (HH:MM); el armado prefiere los bloques cercanos
+    preferredStart: typeof preferredStart === 'string' && /^\d{1,2}:\d{2}$/.test(preferredStart) ? preferredStart : null,
     minGapHours: Math.max(0, Number(minGapHours || 0)),
     tags: Object.freeze(Array.isArray(tags) ? tags.map(String) : []),
     // Separación propia de una etiqueta; si no está, usa minGapHours
