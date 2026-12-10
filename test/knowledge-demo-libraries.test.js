@@ -97,16 +97,26 @@ test('demo — la rutina sin rodilla no usa ejercicios con carga media o alta de
   assert.ok(conRodilla.length >= 2, 'P8 necesita ejercicios que sí carguen la rodilla para excluirlos');
 });
 
-test('demo — las semanas A-B-A y torso-pierna quedan dentro de la tabla de series', () => {
+test('demo — las semanas A-B-A, torso-pierna y sin rodilla quedan dentro de la tabla de series', () => {
   const tabla = tablas.find((t) => t.id === 'tabla.series_semanales_por_grupo');
   const musculos = ejercicio.musculos;
-  for (const id of ['rutina.semana_cuerpo_completo_aba', 'rutina.semana_torso_pierna']) {
+  // H-6: la rutina alterna por dolor también se revisa. Solo se perdona el
+  // músculo que ningún ejercicio de la biblioteca trabaja sin cargar la rodilla.
+  const cargaRodilla = (e) => ['media', 'alta'].includes(e.zonas_carga?.rodilla);
+  const sinRodillaPosible = (musculoId) =>
+    [...ejercicios.values()].some((e) => e.musculos_principales.includes(musculoId) && !cargaRodilla(e));
+  for (const id of ['rutina.semana_cuerpo_completo_aba', 'rutina.semana_torso_pierna', 'rutina.semana_sin_rodilla']) {
     const semana = rutinas.get(id);
     const series = seriesPorGrupo({ sesiones: semana.sesiones.map((s) => rutinas.get(s.rutina)), ejercicios });
     for (const musculo of musculos) {
+      if (id === 'rutina.semana_sin_rodilla' && !sinRodillaPosible(musculo.id)) continue;
       const fila = tabla.filas.find((f) => f.tamano_musculo === musculo.tamano && f.nivel === 'principiante');
       const valor = series[musculo.id] ?? 0;
       assert.ok(valor >= fila.min && valor <= fila.max, `${id}: ${musculo.id} = ${valor}, rango ${fila.min}-${fila.max}`);
     }
+  }
+  const semanaSinRodilla = rutinas.get('rutina.semana_sin_rodilla');
+  for (const s of semanaSinRodilla.sesiones) {
+    for (const b of rutinas.get(s.rutina).bloques) assert.ok(!cargaRodilla(ejercicios.get(b.ejercicio)), b.ejercicio);
   }
 });

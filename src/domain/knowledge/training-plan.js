@@ -110,6 +110,8 @@ export function planTrainingWeek(input) {
   }
   const faltan = Object.entries(seriesPorMusculo).filter(([, v]) => v.estado === 'falta').map(([id, v]) => `${id} (${v.valor} de ${v.min})`);
   if (faltan.length > 0) avisos.push(`La rutina se queda corta de series en: ${faltan.join(', ')}.`);
+  const enPausa = Object.entries(seriesPorMusculo).filter(([, v]) => v.estado === 'pausado_por_dolor').map(([id]) => id);
+  if (enPausa.length > 0) avisos.push(`En pausa mientras dure la molestia en ${zonas.join(', ')}: ${enPausa.join(', ')}.`);
 
   // 4. Descanso mínimo entre sesiones que comparten músculo (días sugeridos)
   const recuperacion = lookupTableRow(get('tabla.frecuencia_y_recuperacion'), { nivel });

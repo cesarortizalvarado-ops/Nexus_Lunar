@@ -83,8 +83,12 @@ test('entrenamiento — P8: con dolor de rodilla usa la rutina sin rodilla y pau
     }
   }
   assert.equal(t.series['musculo.cuadriceps'].estado, 'pausado_por_dolor');
-  // Lo que la rutina sin rodilla deja corto se avisa (hallazgo H-6 de la biblioteca demo)
-  assert.ok(t.avisos.some((a) => /se queda corta/.test(a)));
+  // H-6 corregido: todo lo demás queda dentro de la tabla; solo se avisa la pausa
+  for (const [musculo, v] of Object.entries(t.series)) {
+    if (musculo !== 'musculo.cuadriceps') assert.equal(v.estado, 'ok', `${musculo}: ${v.valor}`);
+  }
+  assert.ok(!t.avisos.some((a) => /se queda corta/.test(a)));
+  assert.ok(t.avisos.some((a) => /En pausa .*rodilla: musculo\.cuadriceps/.test(a)), JSON.stringify(t.avisos));
 });
 
 test('entrenamiento — dolor que la rutina alterna también carga: cambia ejercicio por ejercicio', () => {
@@ -93,6 +97,8 @@ test('entrenamiento — dolor que la rutina alterna también carga: cambia ejerc
   const cambios = t.ajustes.filter((a) => a.tipo === 'ejercicio_por_dolor');
   assert.ok(cambios.some((a) => a.a === 'ejercicio.remo_mancuerna'));
   assert.ok(cambios.some((a) => a.a === null), 'sin sustituto se quita y se dice');
+  assert.equal(t.series['musculo.pectorales'].estado, 'pausado_por_dolor');
+  assert.ok(t.avisos.some((a) => /En pausa .*hombro: .*musculo\.pectorales/.test(a)), JSON.stringify(t.avisos));
   for (const s of t.sesiones) {
     for (const b of s.bloques) assert.ok(!['media', 'alta'].includes(piezas.get(b.ejercicio).zonas_carga?.hombro));
   }
