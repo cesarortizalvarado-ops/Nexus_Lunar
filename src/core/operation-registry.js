@@ -329,6 +329,19 @@ export function createOperationRegistry(core) {
   m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));
   m('night.confirmAdjustment', 'planning', 'UPDATE', req => core.nightSessionService.confirmAdjustment(req.payload.id, Boolean(req.payload.happened)));
   m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
+  // F-5 (C-7): bitácora nueva y papelera desde la app
+  q('actionlog.list', 'planning', req => core.actionLogService.list({
+    inferredOnly: Boolean(req.payload.inferredOnly),
+    origin: req.payload.origin || null,
+    reviewStatus: req.payload.reviewStatus || null,
+    from: req.payload.from || null,
+    limit: Math.min(Number(req.payload.limit) || 60, 300),
+  }), { sensitivity: 'SENSITIVE', description: 'Bitácora de cambios con su origen y estado de revisión (R-15).' });
+  m('actionlog.undo', 'planning', 'EXECUTE', req => core.actionLogService.undo(req.payload.id, { origin: 'USER_DIRECT' }), { atomic: false, bypassModuleCheck: true });
+  m('actionlog.review', 'planning', 'UPDATE', req => core.actionLogService.review(req.payload.id, req.payload.status), { atomic: false, bypassModuleCheck: true });
+  q('trash.list', 'planning', () => core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t), { sensitivity: 'SENSITIVE', description: 'Lo que está en la papelera y se puede recuperar.' });
+  m('trash.restore', 'planning', 'EXECUTE', req => core.actionLogService.restoreFromTrash(req.payload.id, { origin: 'USER_DIRECT' }), { atomic: false, bypassModuleCheck: true });
+
   // Paso 12 (F1.13): política de inferencias, menciones y modos forzados
   q('inference.policy', 'planning', () => core.actionLogService.inferencePolicy(), { description: 'Modo de cada tipo de inferencia (aplica, destaca o solo menciona)' });
   m('inference.override', 'ai_prepared', 'UPDATE', req => {

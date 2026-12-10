@@ -89,7 +89,8 @@ export default {
         ctx.memoria.sexta = sexta;
         ctx.memoria.antes = ctx.core.actionLogService.policyFor('exceso_comida');
         // No hay pantalla ni ruta para deshacer en la bitácora nueva: se usa el servicio (lo que haría la pantalla)
-        ctx.core.actionLogService.undo(sexta.action_id);
+        // F-5: se deshace por la misma operación que usa el botón "Deshacer" de Ajustes
+        ctx.memoria.deshacer = await ctx.op('actionlog.undo', { id: sexta.action_id });
         ctx.memoria.despues = ctx.core.actionLogService.policyFor('exceso_comida');
         ctx.memoria.septima = await ctx.decir('Otra vez cené de más', 'nexus_infer', {
           date: '2026-12-16', inference_type: 'exceso_comida', evidence: 'Otra vez cené de más', confidence: 0.6,
@@ -115,7 +116,10 @@ export default {
         },
         {
           texto: 'Deshacer desde la app',
-          verificar: () => falta('La bitácora nueva no tiene pantalla ni ruta para deshacer (O-13); el simulador llamó al servicio directo'),
+          verificar: (ctx) => {
+            const e = ctx.core.actionLogService.get(ctx.memoria.sexta.action_id);
+            return si(e?.review_status === 'UNDONE' && Boolean(ctx.memoria.deshacer?.undone), `Deshecha con la operación del botón (POST /api/action-log/:id/undo); estado ${e?.review_status}`);
+          },
         },
       ],
     },

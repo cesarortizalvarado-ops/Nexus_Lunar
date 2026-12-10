@@ -300,6 +300,72 @@ function renderAiQueueCard() {
 }
 
 // Paso 12 (I-5): qué hace Nexus con cada tipo de inferencia, y forzar un modo
+// F-5 (C-7): bitácora nueva con origen, deshacer, "lo dejo" y papelera.
+// Reemplaza en pantalla a la bitácora vieja del asistente (sus rutas siguen).
+const ACTION_FILTERS = [
+  ['', 'Todo'],
+  ['inferred', 'Solo lo inferido'],
+  ['USER_DIRECT', 'Lo hiciste tú'],
+  ['USER_REQUEST', 'Lo pediste al asistente'],
+  ['ENGINE', 'Lo hizo el motor'],
+];
+const REVIEW_LABELS = { UNREVIEWED: 'Sin revisar', KEPT: 'Lo dejaste', MODIFIED: 'Lo cambiaste', UNDONE: 'Deshecho' };
+function renderActionLogCard() {
+  const entries = Array.isArray(state.actionLogEntries) ? state.actionLogEntries : [];
+  const trash = Array.isArray(state.trashItems) ? state.trashItems : [];
+  const filter = state.actionLogFilter ?? '';
+  const inferred = (e) => e.origin === 'INFERRED_LLM' || e.origin === 'INFERRED_RULE';
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>🗂 Bitácora (${entries.length})</h3>
+          <small>Todo lo que cambió, quién lo originó y cómo deshacerlo. Lo nuevo que deshaces va a la papelera.</small>
+        </div>
+        <label class="field" style="min-width:200px;"><span>Mostrar</span>
+          <select id="action-log-filter" aria-label="Filtrar la bitácora">
+            ${ACTION_FILTERS.map(([v, l]) => `<option value="${v}" ${filter === v ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="list-stack" style="max-height:420px;overflow:auto;">
+        ${entries.length === 0 ? '<small style="color:var(--text-secondary);">No hay cambios con ese filtro.</small>' : entries.map((e) => `
+          <div class="list-row" style="flex-wrap:wrap;gap:6px;">
+            <div style="flex:1;min-width:220px;">
+              <strong>${escapeHtml(e.summary)}</strong>
+              <div style="font-size:11px;color:var(--text-secondary);">
+                ${escapeHtml(formatLocalDateTime(e.occurred_at, state.health?.timezone))} · ${escapeHtml(e.origin_label ?? e.origin)}${e.inference_type ? ` · ${escapeHtml(e.inference_type)}` : ''} · ${escapeHtml(REVIEW_LABELS[e.review_status] ?? e.review_status)}${e.evidence ? ` · ${escapeHtml(e.evidence)}` : ''}
+              </div>
+            </div>
+            <span style="display:flex;gap:6px;">
+              ${inferred(e) && e.review_status === 'UNREVIEWED' ? `<button type="button" class="btn btn-secondary btn-sm" data-actionlog-keep="${escapeHtml(e.id)}">Lo dejo</button>` : ''}
+              ${e.review_status === 'UNDONE' || e.undo_of ? '' : e.undoable ? `<button type="button" class="btn btn-secondary btn-sm" data-actionlog-undo="${escapeHtml(e.id)}">↩ Deshacer</button>` : `<span class="badge" title="${escapeHtml(e.undo_note ?? '')}">Sin deshacer</span>`}
+            </span>
+          </div>`).join('')}
+      </div>
+      <h4 style="margin-top:12px;">🗑 Papelera (${trash.length})</h4>
+      <div class="list-stack">
+        ${trash.length === 0 ? '<small style="color:var(--text-secondary);">La papelera está vacía.</small>' : trash.map((t) => `
+          <div class="list-row">
+            <span>${escapeHtml(t.summary)} <small class="muted">${escapeHtml(formatLocalDateTime(t.trashed_at, state.health?.timezone))}</small></span>
+            <button type="button" class="btn btn-secondary btn-sm" data-trash-restore="${escapeHtml(t.id)}">Recuperar</button>
+          </div>`).join('')}
+      </div>
+    </article>
+  `;
+}
+
+async function loadActionLog() {
+  const f = state.actionLogFilter ?? '';
+  const q = f === 'inferred' ? 'inferred=1' : f ? `origin=${encodeURIComponent(f)}` : '';
+  const [entries, trash] = await Promise.all([
+    apiFetch(`/api/action-log?limit=80${q ? `&${q}` : ''}`).catch(() => []),
+    apiFetch('/api/trash').catch(() => []),
+  ]);
+  state.actionLogEntries = Array.isArray(entries) ? entries : [];
+  state.trashItems = Array.isArray(trash) ? trash : [];
+}
+
 function renderInferencePolicyCard() {
   const rows = Array.isArray(state.inferencePolicy) ? state.inferencePolicy : [];
   const modes = [
@@ -381,41 +447,7 @@ function renderPermissionsAndAuditCards() {
 
       ${renderInferencePolicyCard()}
 
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>🗂 Bitácora de Acciones de la IA (${actions.length})</h3>
-            <small>Papelera y registro auditable: deshaz cualquier cambio hecho por el asistente</small>
-          </div>
-        </div>
-        <div class="list-stack" style="max-height:420px;overflow:auto;">
-          ${
-            actions.length > 0
-              ? actions
-                  .map(
-                    (a) => `
-                <div class="list-row">
-                  <div>
-                    <strong>${escapeHtml(a.summary)}</strong>
-                    <div style="font-size:11px;color:var(--text-secondary);">
-                      ${escapeHtml(formatLocalDateTime(a.executedAt, state.health?.timezone))} · ${escapeHtml(humanizeDomain(a.entityType))} · ${escapeHtml(a.model ? `${a.origin || 'mcp'} (${a.model})` : a.origin || 'mcp')}
-                    </div>
-                  </div>
-                  ${
-                    a.undone
-                      ? '<span class="badge">Deshecha</span>'
-                      : a.undoSupported
-                        ? `<button type="button" class="btn btn-secondary btn-sm" data-sys-undo-action="${escapeHtml(a.actionId)}">↩ Deshacer</button>`
-                        : '<span class="badge">Sin reversión</span>'
-                  }
-                </div>
-              `
-                  )
-                  .join('')
-              : '<small style="color:var(--text-secondary);">Aún no hay acciones de escritura ejecutadas por la IA.</small>'
-          }
-        </div>
-      </article>
+      ${renderActionLogCard()}
     </div>
   `;
 }
@@ -588,6 +620,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
   state.inferencePolicy = await apiFetch('/api/inference/policy').catch(() => []);
+  await loadActionLog();
   state.purgePreview = purgePreview;
   state.productionMode = productionMode || { enabled: false };
   state.storageHealth = storageHealth;
@@ -790,6 +823,14 @@ export async function renderSystemView(contentEl) {
   `;
 }
 
+// F-5: filtro de la bitácora
+export async function handleSystemChange(e, rerender) {
+  if (e.target.id !== 'action-log-filter') return false;
+  state.actionLogFilter = e.target.value;
+  await rerender();
+  return true;
+}
+
 export async function handleSystemClick(e, rerender) {
   const sysTabBtn = e.target.closest('[data-system-tab]');
   if (sysTabBtn) {
@@ -798,6 +839,35 @@ export async function handleSystemClick(e, rerender) {
     return true;
   }
 
+  const undoLogBtn = e.target.closest('[data-actionlog-undo]');
+  if (undoLogBtn) {
+    try {
+      await apiFetch(`/api/action-log/${encodeURIComponent(undoLogBtn.dataset.actionlogUndo)}/undo`, { method: 'POST', body: JSON.stringify({}) });
+      showToast('Cambio deshecho.', { type: 'ok' });
+    } catch (err) {
+      showToast(err?.message ?? 'No se pudo deshacer.', { type: 'err' });
+    }
+    await rerender();
+    return true;
+  }
+  const keepBtn = e.target.closest('[data-actionlog-keep]');
+  if (keepBtn) {
+    await apiFetch(`/api/action-log/${encodeURIComponent(keepBtn.dataset.actionlogKeep)}/review`, { method: 'PATCH', body: JSON.stringify({ status: 'KEPT' }) });
+    showToast('Marcado: lo dejas.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  const restoreBtn = e.target.closest('[data-trash-restore]');
+  if (restoreBtn) {
+    try {
+      await apiFetch(`/api/trash/${encodeURIComponent(restoreBtn.dataset.trashRestore)}/restore`, { method: 'POST', body: JSON.stringify({}) });
+      showToast('Recuperado de la papelera.', { type: 'ok' });
+    } catch (err) {
+      showToast(err?.message ?? 'No se pudo recuperar.', { type: 'err' });
+    }
+    await rerender();
+    return true;
+  }
   const undoSysBtn = e.target.closest('[data-sys-undo-action]');
   if (undoSysBtn) {
     const id = undoSysBtn.dataset.sysUndoAction;

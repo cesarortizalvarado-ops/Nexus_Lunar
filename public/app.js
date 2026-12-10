@@ -17,7 +17,7 @@ import { handleAreasChange, handleAreasClick, handleAreasSubmit } from './js/vie
 import { handleSpacesChange, handleSpacesClick, handleSpacesSubmit } from './js/views/spaces-view.js';
 import { handleSpaceLibrariesClick, handleSpaceLibrariesSubmit } from './js/views/space-libraries-widget.js';
 import { handlePlanChange, handlePlanClick, handlePlanSubmit, renderPlanView } from './js/views/plan-view.js';
-import { handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
+import { handleSystemChange, handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
 
 const VIEW_META = {
   dashboard: { label: 'INICIO', title: 'Inicio y Hoy' },
@@ -273,6 +273,7 @@ contentEl.addEventListener('change', async (e) => {
     if (state.currentView === 'mental' && (await handleMentalChange(e, renderCurrentView))) return;
     if (state.currentView === 'growth' && (await handleAreasChange(e, renderCurrentView))) return;
     if (state.currentView === 'plan') await handlePlanChange(e, renderCurrentView);
+    if (state.currentView === 'system' && (await handleSystemChange(e, renderCurrentView))) return;
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }

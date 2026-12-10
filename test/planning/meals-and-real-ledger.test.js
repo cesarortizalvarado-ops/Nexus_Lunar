@@ -138,3 +138,34 @@ test('H-28 (P4): la calibración del gasto usa la comida y los pesos reales de l
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('F-5 (C-7): bitácora desde la app — filtrar, deshacer a la papelera, recuperar y "lo dejo"', async () => {
+  await withSealedWeek(async (core, run) => {
+    await run('night.recordMeals', { date: MON, comidas: [{ momento: 'desayuno', estado: 'comi' }] });
+    const todo = await run('actionlog.list', {});
+    const meal = todo.find((e) => e.operation_type === 'meal.record');
+    assert.ok(meal?.undoable, 'la comida registrada se puede deshacer');
+    assert.equal(meal.origin_label.length > 0, true);
+
+    // Deshacer: un registro nuevo va a la papelera
+    await run('actionlog.undo', { id: meal.id });
+    assert.equal(core.nightSessionService.mealsOfDay(MON)[0].real, null);
+    const trash = await run('trash.list', {});
+    assert.equal(trash.length, 1);
+    assert.equal(trash[0].row, undefined, 'la lista de la papelera no expone la fila completa');
+
+    // Recuperar
+    await run('trash.restore', { id: trash[0].id });
+    assert.equal(core.nightSessionService.mealsOfDay(MON)[0].real.estado, 'comi');
+    assert.equal((await run('trash.list', {})).length, 0);
+
+    // Lo inferido se filtra y se marca "lo dejo"
+    const mcp = createNexusMcpServer({ core });
+    await mcp.callTool('nexus_infer', { date: MON, inference_type: 'exceso_comida', evidence: 'dijo "cené de más"', confidence: 0.6, operation: { kind: 'realidad', title: 'Cena de más', status: 'off_schedule' } }, { userMessage: 'cené de más' });
+    const inferidas = await run('actionlog.list', { inferredOnly: true });
+    assert.ok(inferidas.length >= 1);
+    assert.ok(inferidas.every((e) => e.origin === 'INFERRED_LLM' || e.origin === 'INFERRED_RULE'));
+    await run('actionlog.review', { id: inferidas[0].id, status: 'KEPT' });
+    assert.equal((await run('actionlog.list', { inferredOnly: true }))[0].review_status, 'KEPT');
+  });
+});
