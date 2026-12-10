@@ -33,7 +33,6 @@ function parseIsoHour(isoStr, timezone = 'UTC') {
 export function createProductivityLearner({
   executionService,
   memoryService,
-  specializedSpacesService,
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
@@ -48,57 +47,7 @@ export function createProductivityLearner({
 
     const domainDurations = new Map();
 
-    // 1. Analizar ejecuciones de bloques de baselines semanales
-    const snapshot = specializedSpacesService.getSnapshot();
-    const baselines = snapshot?.baselines || {};
-    const executionLogs = snapshot?.executionLogs || {};
-
-    for (const [baselineId, entries] of Object.entries(executionLogs)) {
-      const baseline = baselines[baselineId];
-      const blockMap = new Map();
-      for (const day of baseline?.plan?.dailySchedules || []) {
-        for (const blk of day.blocks || []) {
-          blockMap.set(blk.id, blk);
-        }
-      }
-
-      for (const entry of entries || []) {
-        const blk = blockMap.get(entry.blockId);
-        if (!blk || blk.category === 'sleep') continue;
-        const slotId = classifyHourToSlot(blk.startHour);
-        const bucket = slotStats.get(slotId);
-        if (!bucket) continue;
-
-        const durationMinutes = Number.isFinite(entry.actualDurationMinutes)
-          ? Number(entry.actualDurationMinutes)
-          : Math.round((Number(blk.endHour || 0) - Number(blk.startHour || 0)) * 60);
-
-        const hasJustification = typeof entry.reason === 'string' && entry.reason.trim().length > 0;
-        if (entry.status === 'completed' || entry.status === 'off_schedule') {
-          bucket.completedCount += 1;
-          if (durationMinutes > 0) {
-            bucket.totalMinutes += durationMinutes;
-            bucket.timedSamples += 1;
-          }
-        } else if (
-          entry.status === 'cancelled' ||
-          entry.status === 'postponed' ||
-          ((entry.status === 'interrupted' || entry.status === 'missed_with_reason') && !hasJustification)
-        ) {
-          bucket.missedCount += 1;
-        }
-
-        if (durationMinutes > 0) {
-          const cat = blk.category || 'general';
-          const dRec = domainDurations.get(cat) ?? { domain: cat, samples: 0, totalMinutes: 0 };
-          dRec.samples += 1;
-          dRec.totalMinutes += durationMinutes;
-          domainDurations.set(cat, dRec);
-        }
-      }
-    }
-
-    // 2. Analizar ejecuciones directas del núcleo (tasks, projects, etc.)
+    // 1. Analizar ejecuciones directas del núcleo (O-28: ya no lee las baselines del motor anterior) (tasks, projects, etc.)
     const execs = executionService.listExecutions({}) || [];
     for (const ex of execs) {
       const dateStr = String(ex.started_at || ex.created_at || '').slice(0, 10);
@@ -122,7 +71,7 @@ export function createProductivityLearner({
       }
     }
 
-    // 3. Analizar señales externas del ecosistema (Efecto Luna Music, Owl Study, etc.)
+    // 2. Analizar señales externas del ecosistema (Efecto Luna Music, Owl Study, etc.)
     const ecosystemSignals = (memoryService.searchMemory({ origin: 'CIO', limit: 200 }) || []).filter(
       (m) => m.context?.origin === 'CIO' || m.context?.source_app
     );

@@ -206,6 +206,7 @@ function buildDeterministicReply({
   calendar,
   acceptedProposals,
   weekDraft,
+  currentWeek = null,
 }) {
   const parts = [];
   const lower = message.toLowerCase();
@@ -223,7 +224,7 @@ function buildDeterministicReply({
   const asksProjects = /\b(proyecto|proyectos|meta|metas|tarea|tareas|avance|pendiente|factib)\b/i.test(lower);
   const asksHabitsMood = /\b(h[aá]bito|habito|emoci|ánimo|animo|racha|fallo|estr[eé]s|energ[ií]a)\b/i.test(lower);
   const asksCalendar = /\b(calendario|cumplea[nñ]o|fecha|evento|agenda|mes|aniversario)\b/i.test(lower);
-  const asksWeek = /\b(semana\s+actual|baseline|plan\s+activo)\b/i.test(lower);
+  const asksWeek = /\b(semana\s+actual|plan\s+activo|plan\s+de\s+(esta|la)\s+semana)\b/i.test(lower);
 
   if (asksFinance) {
     const currencies = Object.values(projectsGoals.financeSummary?.currencies || {});
@@ -299,14 +300,13 @@ function buildDeterministicReply({
   }
 
   if (asksWeek) {
-    const latestBaseline = Object.values(snapshot.baselines || {})
-      .sort((a, b) => String(b.plan?.weekStartDate || '').localeCompare(String(a.plan?.weekStartDate || '')))[0];
-    if (latestBaseline) {
-      parts.push(
-        `**Semana Activa:** Baseline \`${latestBaseline.baselineId}\` (inicio ${latestBaseline.plan?.weekStartDate}, hash \`${String(latestBaseline.integrityHash || '').slice(0, 12)}...\`).`
-      );
+    // O-28: la semana actual sale del motor nuevo (ya no de las "baselines")
+    if (currentWeek?.estado === 'APPROVED' || currentWeek?.estado === 'CLOSED') {
+      parts.push(`**Semana actual:** semana del ${currentWeek.semana_inicio}, aprobada y sellada (versión ${currentWeek.version_aprobada}).`);
+    } else if (currentWeek?.estado === 'DRAFT') {
+      parts.push(`**Semana actual:** semana del ${currentWeek.semana_inicio}, en borrador (versión ${currentWeek.version}); falta tu aprobación.`);
     } else {
-      parts.push('**Semana Activa:** No hay ninguna baseline semanal sellada todavía.');
+      parts.push('**Semana actual:** todavía no hay plan para esta semana. Pídeme "plan semanal" para armar el borrador.');
     }
   }
 
@@ -381,6 +381,7 @@ export function createCopilotChatService({
   dashboardAggregatorService,
   specializedSpacesService,
   prepareWeekDraftFn = null,
+  currentWeekFn = null,
   clock,
   ollamaConfig = null,
   ollamaRuntimeService = null,
@@ -732,7 +733,7 @@ export function createCopilotChatService({
         .map(serializeProposalRow);
     },
 
-    async applyProposal(proposalId, { authorizedBy = 'user', baselineId = null } = {}) {
+    async applyProposal(proposalId, { authorizedBy = 'user' } = {}) {
       if (!aiRepository?.findProposalById) {
         throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'Repositorio de propuestas no disponible.');
       }
@@ -758,19 +759,6 @@ export function createCopilotChatService({
         });
       } else if (type === 'record_payment') {
         executionResult = await runDispatch('spaces.commitments.pay', payload);
-      } else if (type === 'log_execution') {
-        const targetBaselineId = payload.baselineId || baselineId;
-        if (!targetBaselineId) {
-          throw new NexusError(
-            ERROR_CODES.VALIDATION_ERROR,
-            'Se requiere baselineId para aplicar log_execution.',
-            { field: 'baselineId' }
-          );
-        }
-        executionResult = await runDispatch('week.execution.record', {
-          ...payload,
-          baselineId: targetBaselineId,
-        });
       } else if (type === 'add_commitment') {
         const snapshot = specializedSpacesService.getSnapshot();
         if (!snapshot?.profile) {
@@ -1069,8 +1057,18 @@ export function createCopilotChatService({
         }
       }
 
+      let currentWeek = null;
+      if (typeof currentWeekFn === 'function') {
+        try {
+          currentWeek = currentWeekFn(refDate);
+        } catch {
+          currentWeek = null;
+        }
+      }
+
       // Paso C — Respuesta determinista fundamentada + traductor Ollama/MCP opcional
       const deterministicReply = buildDeterministicReply({
+        currentWeek,
         message,
         snapshot,
         unpaidCommitments,

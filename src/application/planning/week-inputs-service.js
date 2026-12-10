@@ -10,6 +10,7 @@ import { calibrationInput, dayIntake, recipeTotalsFrom } from '../../domain/know
 import { learningPart } from '../../domain/planning/learning.js';
 import { addDaysIso, parseMolestias } from '../../domain/planning/night-rules.js';
 import { planningProfile } from '../../domain/personal/planning-profile.js';
+import { fixedAnchorsFrom } from '../../domain/planning/fixed-anchors.js';
 
 const SEX = { male: 'hombre', female: 'mujer', hombre: 'hombre', mujer: 'mujer' };
 const DONE = new Set(['completed', 'partial', 'off_schedule']);
@@ -22,6 +23,10 @@ export function createWeekInputsService({
   knowledgeLibraryService = null,
   datedActionsService = null,
   weekSignalsService = null,
+  // H-35: eventos del calendario y compromisos con hora como anclajes fijos
+  calendarService = null,
+  commitmentService = null,
+  clock = null,
 }) {
   // F-4 (C-6): gasto real de comida de la semana anterior frente al presupuesto
   const FOOD_CATEGORIES = ['comida', 'alimentos', 'super', 'súper', 'despensa', 'restaurantes'];
@@ -77,6 +82,18 @@ export function createWeekInputsService({
     else faltantes.push('Horario de sueño del perfil: se usa 23:00 a 06:00.');
     if (profile.work.length > 0) anchors.work = profile.work;
     else faltantes.push('Horario de trabajo del perfil: no hay; la semana no reserva trabajo.');
+    if (clock && (calendarService || commitmentService)) {
+      const from = `${addDaysIso(weekStart, -1)}T00:00:00.000Z`;
+      const to = `${addDaysIso(weekStart, 8)}T23:59:59.999Z`;
+      const { fixed, avisos } = fixedAnchorsFrom({
+        events: calendarService ? calendarService.listEvents({ from, to }) ?? [] : [],
+        commitments: commitmentService ? commitmentService.listCommitments({}) ?? [] : [],
+        weekStart,
+        toLocal: (iso) => ({ date: clock.formatDate(iso), time: clock.formatTime(iso).slice(0, 5) }),
+      });
+      if (fixed.length > 0) anchors.fixed = fixed;
+      faltantes.push(...avisos);
+    }
 
     // Hábitos, metas, proyectos y tareas
     const habits = habitRoutineRepository.listHabits({ status: 'ACTIVE' });

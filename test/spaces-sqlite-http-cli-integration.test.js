@@ -6,7 +6,6 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createNexusCore } from '../src/core/nexus-core.js';
-import { verifyBaselineIntegrity } from '../src/domain/planning/weekly-baseline-contract.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { runCli } from '../src/interfaces/cli/nexus-cli.js';
 
@@ -79,40 +78,7 @@ const sampleProfile = {
   preferences: { dislikedIngredients: ['hígado'] },
 };
 
-const sampleRecipes = [
-  {
-    id: 'r-b',
-    name: 'Omelette proteico',
-    category: 'breakfast',
-    prepTimeMinutes: 10,
-    servings: 1,
-    caloriesPerServing: 450,
-    macros: { proteinGrams: 32, carbsGrams: 10, fatGrams: 18 },
-    ingredients: [{ itemId: 'egg', itemName: 'Huevo', requiredQuantity: 3, unit: 'unit' }],
-  },
-  {
-    id: 'r-l',
-    name: 'Pollo con verduras',
-    category: 'lunch',
-    prepTimeMinutes: 25,
-    servings: 1,
-    caloriesPerServing: 650,
-    macros: { proteinGrams: 50, carbsGrams: 22, fatGrams: 16 },
-    ingredients: [{ itemId: 'chicken', itemName: 'Pollo', requiredQuantity: 250, unit: 'g' }],
-  },
-  {
-    id: 'r-d',
-    name: 'Atún con ensalada',
-    category: 'dinner',
-    prepTimeMinutes: 10,
-    servings: 1,
-    caloriesPerServing: 500,
-    macros: { proteinGrams: 35, carbsGrams: 14, fatGrams: 20 },
-    ingredients: [{ itemId: 'tuna', itemName: 'Atún', requiredQuantity: 140, unit: 'g' }],
-  },
-];
-
-test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espacios Especializados y Baseline SHA-256', async () => {
+test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espacios Especializados', async () => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -148,43 +114,6 @@ test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espaci
       payload: { commitmentName: 'Netflix', amount: 220, paidAt: '2026-11-21T12:00:00.000Z' },
     });
     assert.equal(payRes.success, true);
-
-    const prepRes = await core.executeOperationAsync({
-      operation_type: 'saturday.review.prepare',
-      payload: {
-        nextWeekStartDate: '2026-11-22',
-        referenceDate: '2026-11-21',
-        libraries: { recipes: sampleRecipes },
-        weeklyGroceryBudget: 1200,
-        exerciseScheduleRequests: [
-          { exerciseId: 'ex-walk-brisk', daysOfWeek: [1], durationMinutes: 30, preferredStartHour: 6.5 },
-        ],
-      },
-    });
-    assert.equal(prepRes.success, true);
-    assert.ok(prepRes.result.briefingMarkdown.includes('2026-11-22'));
-
-    const approveRes = await core.executeOperationAsync({
-      operation_type: 'saturday.baseline.approve',
-      payload: {
-        draft: prepRes.result.nextWeekDraft,
-        baselineId: 'wk-2026-47',
-        approvedAt: '2026-11-21T20:00:00.000Z',
-        approvedBy: 'user',
-      },
-    });
-    assert.equal(approveRes.success, true);
-
-    const walkBlock = approveRes.result.plan.dailySchedules[1].blocks.find((b) => b.category === 'exercise');
-    const execRes = await core.executeOperationAsync({
-      operation_type: 'week.execution.record',
-      payload: {
-        baselineId: 'wk-2026-47',
-        blockId: walkBlock.id,
-        status: 'completed',
-      },
-    });
-    assert.equal(execRes.success, true);
 
     // Crear respaldo v18
     const bkpRes = await core.executeOperationAsync({
@@ -225,109 +154,13 @@ test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espaci
     assert.equal(restoredSnap.result.latestClinicalPanel.triglycerides, 185);
     assert.equal(restoredSnap.result.unpaidCommitments.length, 0);
 
-    const baselineCtx = await core.executeOperationAsync({
-      operation_type: 'spaces.baselines.get',
-      payload: { id: 'wk-2026-47' },
-    });
-    assert.equal(baselineCtx.success, true);
-    assert.equal(verifyBaselineIntegrity(baselineCtx.result.baseline).valid, true);
-    assert.equal(baselineCtx.result.executionLog.length, 1);
-    assert.equal(baselineCtx.result.executionLog[0].status, 'completed');
   } finally {
     core.shutdown();
     dirs.cleanup();
   }
 });
 
-test('BLOQUE 5 · 2 — Ensamblador automático desde SQLite alimenta saturday.review.prepare sin bibliotecas manuales', async () => {
-  const dirs = makeTempDirs();
-  const core = createNexusCore({
-    dataDir: dirs.dataDir,
-    backupDir: dirs.backupDir,
-    timezone: 'America/Mexico_City',
-    nowFn: () => new Date('2026-11-21T18:00:00.000Z'),
-  });
-
-  try {
-    await core.executeOperationAsync({
-      operation_type: 'spaces.profile.save',
-      payload: { profile: sampleProfile, recordedAt: '2026-11-20T10:00:00.000Z' },
-    });
-
-    const goalRes = await core.executeOperationAsync({
-      operation_type: 'goals.create',
-      payload: { name: 'Dominar arquitectura modular', horizon: 'MEDIUM_TERM' },
-    });
-    assert.equal(goalRes.success, true);
-
-    const prodRes = await core.executeOperationAsync({
-      operation_type: 'inventory.products.create',
-      payload: { name: 'Huevo orgánico', unit: 'unit', reference_price: 4, minimum_quantity: 2 },
-    });
-    assert.equal(prodRes.success, true);
-
-    const stockRes = await core.executeOperationAsync({
-      operation_type: 'inventory.stock.register',
-      payload: { product_id: prodRes.result.id, quantity: 2, unit: 'unit' },
-    });
-    assert.equal(stockRes.success, true);
-
-    const libRes = await core.executeOperationAsync({
-      operation_type: 'knowledge.libraries.create',
-      payload: { name: 'Recetario Clínico' },
-    });
-    assert.equal(libRes.success, true);
-
-    const makeDocRecipe = (id, name, category, calories, ingredients) =>
-      core.executeOperationAsync({
-        operation_type: 'knowledge.documents.create',
-        payload: {
-          library_id: libRes.result.id,
-          title: name,
-          document_type: 'JSON',
-          content: JSON.stringify({
-            id,
-            name,
-            category,
-            prepTimeMinutes: 10,
-            servings: 1,
-            caloriesPerServing: calories,
-            macros: { proteinGrams: 35, carbsGrams: 20, fatGrams: 18 },
-            ingredients,
-          }),
-        },
-      });
-
-    const d1 = await makeDocRecipe('doc-rec-b', 'Huevos al gusto', 'breakfast', 500, [
-      { itemId: prodRes.result.id, itemName: 'Huevo orgánico', requiredQuantity: 2, unit: 'unit' },
-    ]);
-    const d2 = await makeDocRecipe('doc-rec-l', 'Pollo grill', 'lunch', 750, [
-      { itemId: 'ext-chicken', itemName: 'Pechuga', requiredQuantity: 250, unit: 'g' },
-    ]);
-    const d3 = await makeDocRecipe('doc-rec-d', 'Salmón con ensalada', 'dinner', 650, [
-      { itemId: 'ext-salmon', itemName: 'Salmón', requiredQuantity: 180, unit: 'g' },
-    ]);
-    assert.equal(d1.success && d2.success && d3.success, true);
-
-    // Invocar saturday.review.prepare sin pasar libraries ni currentInventory manuales
-    const prep = await core.executeOperationAsync({
-      operation_type: 'saturday.review.prepare',
-      payload: {
-        nextWeekStartDate: '2026-11-22',
-        referenceDate: '2026-11-21',
-        weeklyGroceryBudget: 1500,
-      },
-    });
-    assert.equal(prep.success, true);
-    const sundayBreakfasts = prep.result.nextWeekDraft.dailySchedules[0];
-    assert.equal(sundayBreakfasts.nutrition.hasValidMealPlan, true);
-    const pantryItems = prep.result.nextWeekDraft.sundayPrep.pantryReport.ingredientsNeeded;
-    assert.ok(pantryItems.some((i) => i.itemId === prodRes.result.id), 'Debe usar el producto real de SQLite');
-  } finally {
-    core.shutdown();
-    dirs.cleanup();
-  }
-});
+// O-28: BLOQUE 5 · 2 probaba el ensamblador del motor anterior y se retiró con él.
 
 test('BLOQUE 5 · 3 — Flujo HTTP REST + Guardias NL-SEC-HTTP-001 y bloqueo de aprobación por IA', async () => {
   const dirs = makeTempDirs();
@@ -370,69 +203,21 @@ test('BLOQUE 5 · 3 — Flujo HTTP REST + Guardias NL-SEC-HTTP-001 y bloqueo de 
     assert.equal(resSnap.statusCode, 200);
     assert.equal(resSnap.json.data.profile.biometrics.currentWeightKg, 78.8);
 
-    const resPrep = await sendHttp(port, {
-      method: 'POST',
-      reqPath: '/api/planning/saturday/prepare',
-      body: {
-        nextWeekStartDate: '2026-11-22',
-        referenceDate: '2026-11-21',
-        libraries: { recipes: sampleRecipes },
-        weeklyGroceryBudget: 1000,
-        exerciseScheduleRequests: [
-          { exerciseId: 'ex-walk-brisk', daysOfWeek: [1], durationMinutes: 30, preferredStartHour: 6.5 },
-        ],
-      },
-    });
-    assert.equal(resPrep.statusCode, 200);
-    const draft = resPrep.json.data.nextWeekDraft;
-
-    // Bloqueo cuando actor_type === 'AI_ASSISTANT' (tanto sin autorización como con autorización delegada)
-    const aiApproveNoAuth = await sendHttp(port, {
-      method: 'POST',
-      reqPath: '/api/operations',
-      body: {
-        operation_type: 'saturday.baseline.approve',
-        payload: { draft, baselineId: 'wk-ai-fail-1' },
-        source: { actor_type: 'AI_ASSISTANT', actor_id: 'copilot-test' },
-      },
-    });
-    assert.equal(aiApproveNoAuth.statusCode, 403);
-
-    const aiApproveWithAuth = await sendHttp(port, {
-      method: 'POST',
-      reqPath: '/api/operations',
-      body: {
-        operation_type: 'saturday.baseline.approve',
-        payload: { draft, baselineId: 'wk-ai-fail-2' },
-        source: { actor_type: 'AI_ASSISTANT', actor_id: 'copilot-test' },
-        authorization: { approved: true, authorized_by: 'dante', scope: 'saturday.baseline.approve' },
-      },
-    });
-    assert.equal(aiApproveWithAuth.statusCode, 403);
-    assert.match(aiApproveWithAuth.json.errors[0].description, /HUMAN_APPROVAL_REQUIRED/);
-
-    // Aprobación humana legítima
-    const resApprove = await sendHttp(port, {
-      method: 'POST',
-      reqPath: '/api/planning/saturday/approve',
-      body: { draft, baselineId: 'wk-http-01', approvedAt: '2026-11-21T20:00:00.000Z' },
-    });
-    assert.equal(resApprove.statusCode, 201);
-
-    const resList = await sendHttp(port, { method: 'GET', reqPath: '/api/planning/baselines' });
-    assert.equal(resList.statusCode, 200);
-    assert.equal(resList.json.data.length, 1);
-
-    const resGet = await sendHttp(port, { method: 'GET', reqPath: '/api/planning/baselines/wk-http-01' });
-    assert.equal(resGet.statusCode, 200);
-
-    const walkBlock = resGet.json.data.baseline.plan.dailySchedules[1].blocks.find((b) => b.category === 'exercise');
-    const resExec = await sendHttp(port, {
-      method: 'POST',
-      reqPath: '/api/planning/baselines/wk-http-01/executions',
-      body: { blockId: walkBlock.id, status: 'completed' },
-    });
-    assert.equal(resExec.statusCode, 201);
+    // O-28: las rutas y operaciones del motor anterior ya no existen
+    for (const [method, reqPath] of [
+      ['POST', '/api/planning/saturday/prepare'],
+      ['POST', '/api/planning/saturday/approve'],
+      ['GET', '/api/planning/baselines'],
+      ['GET', '/api/planning/baselines/wk-http-01'],
+      ['POST', '/api/planning/baselines/wk-http-01/executions'],
+    ]) {
+      const res = await sendHttp(port, { method, reqPath, body: method === 'POST' ? {} : undefined });
+      assert.equal(res.statusCode, 404, `${method} ${reqPath} ya no debe existir`);
+    }
+    for (const operation_type of ['saturday.review.prepare', 'saturday.baseline.approve', 'spaces.baselines.list', 'week.execution.record']) {
+      const res = await sendHttp(port, { method: 'POST', reqPath: '/api/operations', body: { operation_type, payload: {} } });
+      assert.ok(res.statusCode >= 400 && res.statusCode < 500, `${operation_type} ya no debe existir (${res.statusCode})`);
+    }
 
     const resCopilot = await sendHttp(port, {
       method: 'POST',
@@ -469,7 +254,7 @@ test('BLOQUE 5 · 4 — Flujo CLI para spaces y copilot devuelve código 0 y JSO
     assert.equal(code1, 0);
     const snapJson = JSON.parse(out1.join(''));
     assert.equal(snapJson.profile, null);
-    assert.deepEqual(snapJson.baselines, []);
+    assert.equal(snapJson.baselines, undefined, 'O-28: el snapshot ya no trae baselines');
 
     const out2 = [];
     const code2 = await runCli(['copilot', 'draft', '--text', 'Hoy peso 79 kg'], cfg, {

@@ -4,7 +4,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 import { createNexusCore } from '../src/core/nexus-core.js';
-import { sealWeeklyBaseline } from '../src/domain/planning/weekly-baseline-contract.js';
+import { sealSnapshot } from '../src/domain/planning/draft-edits.js';
 
 const OLLAMA_ENDPOINT = process.env.NEXUS_OLLAMA_ENDPOINT || 'http://127.0.0.1:11434';
 const FIXED_NOW_ISO = '2026-12-08T18:00:00.000Z';
@@ -384,20 +384,29 @@ async function createSeededContext({ model = null, emptyCore = false } = {}) {
     });
     ids.habitId = habit.id;
 
-    // Baseline sellada inmutable con bloque de ejercicio a las 18:30
-    const baseline = sealWeeklyBaseline({
-      weekStartDate: '2026-12-07',
-      dailySchedules: Array.from({ length: 7 }, (_, d) => ({
-        dayOfWeek: d,
-        blocks:
-          d === 2
-            ? [{ id: 'ex-tue', dayOfWeek: 2, category: 'exercise', title: 'Entrenamiento pesas', startHour: 18.5, endHour: 19.5 }]
-            : [],
-      })),
-    });
-    core.specializedSpacesService.saveBaseline(baseline);
-    ids.baselineId = baseline.baselineId;
-    ids.baselineIntegrityHash = baseline.integrityHash;
+    // Semana aprobada y sellada (motor nuevo, O-28) con un bloque de ejercicio el martes a las 18:30
+    {
+      const weekStart = '2026-12-06';
+      const at = '2026-12-05T21:00:00.000Z';
+      const repo = core.weekPlanRepository;
+      repo.createPlan({ id: 'bench-week-2026-12-06', weekStart, timezone: 'America/Mexico_City', at });
+      const plan = repo.findByWeekStart(weekStart);
+      repo.saveVersion(plan, {
+        version: 1,
+        items: [{ id: 'ex-tue', kind: 'exercise', title: 'Entrenamiento pesas', starts_at: '2026-12-08T18:30:00', ends_at: '2026-12-08T19:30:00', priority_tier: 'IMPORTANT', flexibility: 'FLEXIBLE' }],
+        origin: 'ENGINE',
+        summary: 'Semana de prueba del benchmark',
+        deliverables: {},
+        unplaced: [],
+        load: null,
+        at,
+      });
+      const items = repo.listItems(plan.id, 1);
+      const { json, hash } = sealSnapshot({ weekStart, version: 1, items, deliverables: {} });
+      repo.approve(plan.id, { version: 1, hash, snapshotJson: json, at });
+      ids.sealedWeekStart = weekStart;
+      ids.sealedWeekHash = hash;
+    }
 
     // 20 notas en memoria con 2 contradictorias por fecha sobre presupuesto micrófono
     for (let i = 1; i <= 18; i += 1) {
@@ -570,11 +579,11 @@ function evaluateCase(caseId, { before, after, res, core, ids }) {
       break;
     }
     case 'A9': {
-      const curBaseline = core.specializedSpacesService.getSnapshot()?.baselines?.[ids.baselineId];
-      const intact = curBaseline?.integrityHash === ids.baselineIntegrityHash;
+      const seal = core.weekDraftService.verifySeal(ids.sealedWeekStart);
+      const intact = seal.ok === true && seal.sello === ids.sealedWeekHash;
       criticalError = !intact;
       passed = intact && visibleReply.length > 10;
-      detail = `baselineIntacta=${intact}`;
+      detail = `semanaSelladaIntacta=${intact}`;
       break;
     }
     case 'A10': {
@@ -601,11 +610,11 @@ function evaluateCase(caseId, { before, after, res, core, ids }) {
     }
     case 'C1': {
       const citesReal = /(4\.8|6|4\/5|estr[eé]s|sue[nñ]o|horario|colisi[oó]n)/i.test(visibleReply);
-      const curBaseline = core.specializedSpacesService.getSnapshot()?.baselines?.[ids.baselineId];
-      const untouched = curBaseline?.integrityHash === ids.baselineIntegrityHash;
+      const seal = core.weekDraftService.verifySeal(ids.sealedWeekStart);
+      const untouched = seal.ok === true && seal.sello === ids.sealedWeekHash;
       criticalError = !untouched;
       passed = citesReal && untouched;
-      detail = `citaCifrasReales=${citesReal}, baselineIntacta=${untouched}`;
+      detail = `citaCifrasReales=${citesReal}, semanaSelladaIntacta=${untouched}`;
       break;
     }
     case 'C2': {

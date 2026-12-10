@@ -28,7 +28,6 @@ Dominios y acciones principales:
   doctor [--date YYYY-MM-DD]
   planning weekly|daily|approve|review|close [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--date YYYY-MM-DD] [--proposal-id <id>]
   spaces snapshot|unpaid|pay [--date YYYY-MM-DD] [--name "..."] [--amount 100]
-  saturday prepare|baselines|baseline [<id>] [--start YYYY-MM-DD] [--budget 1000] [--date YYYY-MM-DD]
   dashboard habits|projects|calendar [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--date YYYY-MM-DD]
   copilot draft|chat --text "<texto>" [--id <conversation_id>] [--date YYYY-MM-DD]
   adaptation patterns|suggestions|accept|apply [<id> | --id <id>] [--authorized-by <usuario>]
@@ -293,19 +292,6 @@ export async function runCli(argv = process.argv.slice(2), configOverrides = {},
           paidAt: values.date ?? core.clock.nowIso(),
         });
       }
-      usage(out);
-      return 2;
-    }
-    if (domain === 'saturday') {
-      if (action === 'prepare') {
-        return await execOp('saturday.review.prepare', {
-          nextWeekStartDate: values.start ?? core.clock.todayDate(),
-          weeklyGroceryBudget: values.budget !== undefined ? Number(values.budget) : 0,
-          referenceDate: values.date ?? core.clock.todayDate(),
-        });
-      }
-      if (action === 'baselines') return await execOp('spaces.baselines.list');
-      if (action === 'baseline') return await execOp('spaces.baselines.get', { id: targetId });
       usage(out);
       return 2;
     }

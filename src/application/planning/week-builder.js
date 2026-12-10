@@ -129,6 +129,7 @@ export function expandProfileAnchors(grid, anchors = {}) {
   }
 
   const fixed = Array.isArray(anchors.fixed) ? anchors.fixed : [];
+  const conflicts = [];
   for (const fx of fixed) {
     const s = parseIsoLocal(fx.startsAt);
     const e = parseIsoLocal(fx.endsAt);
@@ -137,7 +138,17 @@ export function expandProfileAnchors(grid, anchors = {}) {
     if (!day) continue;
     const startSlot = Math.floor(s.minutes / slotMin);
     const count = Math.max(1, Math.ceil((e.minutes - s.minutes) / slotMin));
-    if (!isRangeFree(day, startSlot, count)) continue;
+    // H-35: un evento fijo que choca con otro horario fijo no se pierde en silencio
+    if (!isRangeFree(day, startSlot, count)) {
+      conflicts.push({
+        demandId: fx.id,
+        title: fx.title,
+        kind: fx.kind || 'calendar_event',
+        missingMinutes: e.minutes - s.minutes,
+        reason: `Choca con otro horario fijo (trabajo, sueño u otro evento) el ${s.date}`,
+      });
+      continue;
+    }
     reserveSlots(grid, day.dayIndex, startSlot, count, {
       id: fx.id,
       kind: fx.kind || 'calendar_event',
@@ -153,6 +164,7 @@ export function expandProfileAnchors(grid, anchors = {}) {
       details: fx.details || {},
     });
   }
+  return conflicts;
 }
 
 function dayAllocatedMinutes(day) {
@@ -466,7 +478,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
     fill: { ...DEFAULT_WEEK_RULES.fill, ...(rules?.fill || {}) },
   };
   const grid = buildWeekGrid(ctx.weekStart, ctx.timezone || 'America/Mexico_City', mergedRules.slotMinutes);
-  expandProfileAnchors(grid, ctx.anchors || {});
+  const anchorConflicts = expandProfileAnchors(grid, ctx.anchors || {}) ?? [];
   // Paso 11a (S-3): lo que el usuario fijó y sus restricciones se respetan al reacomodar
   const lockWarnings = reserveLockedAndBlocked(grid, ctx.lockedItems || [], ctx.blocked || []);
 
@@ -476,7 +488,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const learning = ctx.learning || null;
   const scaled = scaleDemands(collected, { load, learning, slotMinutes: mergedRules.slotMinutes });
   const learned = ctx.learned || (learning ? { slotSuccess: (kind, part) => learning.slotSuccess(kind, part) } : null);
-  const unplaced = placeDemands(grid, scaled.demands, mergedRules, learned);
+  const unplaced = [...anchorConflicts, ...placeDemands(grid, scaled.demands, mergedRules, learned)];
   fillRemaining(grid, mergedRules);
 
   const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));

@@ -144,7 +144,7 @@ test('AI-MCP · 1 — Configuración dinámica de Ollama, actualización en vivo
   }
 });
 
-test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de propuesta y rechazo seguro', async () => {
+test('AI-MCP · 2 — Persistencia, validación, aplicación de los tipos de propuesta y rechazo seguro', async () => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -155,13 +155,13 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
   const { server, baseUrl } = await startServer(core);
 
   try {
-    // Validaciones directas de contrato para los 5 tipos y bloqueo de acciones prohibidas
+    // Validaciones directas de contrato de los tipos y bloqueo de acciones prohibidas
     assert.equal(validateAiProposal({ type: 'add_commitment', payload: { name: 'Spotify', amount: 199, frequency: 'monthly', dueDayOfMonth: 10 } }).valid, true);
     assert.equal(validateAiProposal({ type: 'add_commitment', payload: { name: '', amount: -10 } }).valid, false);
     assert.equal(validateAiProposal({ type: 'propose_goal_adjustment', payload: { goalTitle: 'Laptop', monthlySavingsTarget: 4000 } }).valid, true);
     assert.equal(validateAiProposal({ type: 'execute_bank_transfer', payload: { amount: 1000 } }).valid, false);
 
-    // Sembrar perfil, meta y baseline semanal
+    // Sembrar perfil y meta
     await core.executeOperationAsync({
       operation_type: 'spaces.profile.save',
       payload: {
@@ -196,19 +196,6 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
     });
     const goalId = goalRes.result.id;
 
-    const prepRes = await apiJson(baseUrl, '/api/planning/saturday/prepare', {
-      method: 'POST',
-      body: { referenceDate: '2026-12-05', nextWeekStartDate: '2026-12-07' },
-    });
-    assert.equal(prepRes.status, 200);
-    const approveRes = await apiJson(baseUrl, '/api/planning/saturday/approve', {
-      method: 'POST',
-      body: { draft: prepRes.json.data.nextWeekDraft, baselineId: 'wk-ai-test-01', approvedBy: 'user' },
-    });
-    assert.equal(approveRes.status, 201);
-    const firstBlockId =
-      approveRes.json.data.plan.dailySchedules.find((d) => Array.isArray(d.blocks) && d.blocks.length > 0).blocks[0].id;
-
     // 1. Chat determinista extrae 3 propuestas (peso, pago y nuevo compromiso) y las persiste sin aplicarlas
     const chatRes = await apiJson(baseUrl, '/api/copilot/chat', {
       method: 'POST',
@@ -220,7 +207,7 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
     assert.equal(chatRes.status, 200);
     assert.equal(chatRes.json.data.acceptedProposals.length, 3);
 
-    // 2. Crear también propuestas log_execution y propose_goal_adjustment vía MCP
+    // 2. log_execution (motor anterior) ya no se acepta (O-28): lo real se registra en la noche
     const mcpExecProp = await apiJson(baseUrl, '/api/mcp', {
       method: 'POST',
       body: {
@@ -231,13 +218,14 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
           name: 'nexus_propose_operation',
           arguments: {
             type: 'log_execution',
-            payload: { baselineId: 'wk-ai-test-01', blockId: firstBlockId, status: 'completed' },
+            payload: { blockId: 'b1', status: 'completed' },
           },
         },
       },
     });
-    assert.equal(mcpExecProp.status, 200);
-    assert.equal(mcpExecProp.json.data.result.structuredContent.status, 'pending_human_approval');
+    assert.notEqual(mcpExecProp.json?.data?.result?.structuredContent?.status, 'pending_human_approval');
+
+    // Propuesta propose_goal_adjustment vía MCP
 
     const mcpGoalProp = await apiJson(baseUrl, '/api/mcp', {
       method: 'POST',
@@ -256,14 +244,14 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
     });
     assert.equal(mcpGoalProp.status, 200);
 
-    // 3. Cola persistente devuelve las 5 propuestas pendientes (sobrevive recarga)
+    // 3. Cola persistente devuelve las 4 propuestas pendientes (sobrevive recarga)
     const pendingList = await apiJson(baseUrl, '/api/copilot/proposals');
     assert.equal(pendingList.status, 200);
-    assert.equal(pendingList.json.data.length, 5);
+    assert.equal(pendingList.json.data.length, 4);
     // Verificar que el peso aún NO cambió antes de confirmar
     assert.equal(core.specializedSpacesService.getSnapshot().profile.biometrics.currentWeightKg, 82);
 
-    // 4. Confirmar y aplicar las 5 propuestas
+    // 4. Confirmar y aplicar las 4 propuestas
     for (const prop of pendingList.json.data) {
       const applyRes = await apiJson(baseUrl, `/api/copilot/proposals/${prop.id}/apply`, {
         method: 'POST',
@@ -277,7 +265,6 @@ test('AI-MCP · 2 — Persistencia, validación, aplicación de los 5 tipos de p
     assert.equal(snapAfter.profile.biometrics.currentWeightKg, 80.5);
     assert.equal(snapAfter.commitmentPayments.some((p) => p.commitmentName === 'Netflix'), true);
     assert.equal(snapAfter.profile.recurringCommitments.some((c) => c.name === 'Spotify' && c.amount === 199), true);
-    assert.equal(snapAfter.executionLogs['wk-ai-test-01'].length, 1);
 
     const updatedGoal = core.goalService.getGoal(goalId);
     assert.equal(updatedGoal.resourceImpact.financial.periodicContribution, 2500);

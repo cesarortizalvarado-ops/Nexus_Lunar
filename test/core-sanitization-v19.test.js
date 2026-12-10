@@ -53,7 +53,7 @@ function sendRawHttp(port, { method = 'GET', reqPath = '/health', headers = {}, 
   });
 }
 
-test('V19 · 1 — Persistencia real de resourceImpact en SQLite v19 y detección de colisión financiera automática en Sábado', async () => {
+test('V19 · 1 — Persistencia real de resourceImpact en SQLite v19 y detección de colisión financiera en el panel de metas', async () => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -107,18 +107,9 @@ test('V19 · 1 — Persistencia real de resourceImpact en SQLite v19 y detecció
     assert.equal(g1.success && g2.success, true);
     assert.equal(core.goalService.getGoal(g1.result.id).resourceImpact.financial.periodicContribution, 1500);
 
-    // Ejecutar saturday.review.prepare SIN pasar activeGoals manuales
-    const prep = await core.executeOperationAsync({
-      operation_type: 'saturday.review.prepare',
-      payload: {
-        nextWeekStartDate: '2026-11-29',
-        referenceDate: '2026-11-28',
-        weeklyGroceryBudget: 1000,
-      },
-    });
-    assert.equal(prep.success, true);
-
-    const feasibility = prep.result.nextWeekDraft.feasibilityReport;
+    // O-28: la colisión financiera se revisa en el panel de metas (ya no en el motor anterior del sábado)
+    const pg = core.dashboardAggregatorService.getProjectsAndGoalsDashboard({ referenceDate: '2026-11-28' });
+    const feasibility = pg.feasibility;
     assert.equal(feasibility.feasible, false);
     assert.equal(feasibility.totals.financialBiweekly, 2300);
     assert.equal(feasibility.conflicts.length, 1);
@@ -205,21 +196,26 @@ test('V19 · 3 — Zona horaria local America/Mexico_City y mapeo de compromisos
     });
     assert.equal(comm.success, true);
 
-    const assembled = core.weeklyContextAssembler.assembleWeeklyInputs({
-      weekStartDate: '2026-11-29',
-    });
+    // H-35 (O-28): el armado nuevo recibe el evento y el compromiso como anclajes fijos en hora local
+    const { ctx } = core.weekInputsService.readInputs('2026-11-29');
+    const fixed = ctx.anchors.fixed ?? [];
 
-    const mappedEvent = assembled.fixedCommitments.find((c) => c.title === 'Clase nocturna local');
+    const mappedEvent = fixed.find((c) => c.title === 'Clase nocturna local');
     assert.ok(mappedEvent, 'El evento nocturno debe caer en la semana local');
-    assert.equal(mappedEvent.dayOfWeek, 2); // Martes
-    assert.equal(mappedEvent.startHour, 19);
-    assert.equal(mappedEvent.endHour, 20);
+    assert.equal(mappedEvent.startsAt, '2026-12-01T19:00:00'); // Martes 19:00 local
+    assert.equal(mappedEvent.endsAt, '2026-12-01T20:00:00');
 
-    const mappedComm = assembled.fixedCommitments.find((c) => c.title === 'Entrega reporte');
+    const mappedComm = fixed.find((c) => c.title === 'Entrega reporte');
     assert.ok(mappedComm, 'El compromiso due_at debe mapearse como bloque de 1 hora');
-    assert.equal(mappedComm.dayOfWeek, 3); // Miércoles
-    assert.equal(mappedComm.startHour, 15);
-    assert.equal(mappedComm.endHour, 16);
+    assert.equal(mappedComm.startsAt, '2026-12-02T15:00:00'); // Miércoles 15:00 local
+    assert.equal(mappedComm.endsAt, '2026-12-02T16:00:00');
+
+    // Y el borrador los reserva como bloques fijos
+    const draft = core.weekDraftService.buildDraft('2026-11-29');
+    const clase = draft.bloques.find((b) => b.title === 'Clase nocturna local');
+    assert.ok(clase, 'La clase aparece en el borrador');
+    assert.equal(clase.starts_at, '2026-12-01T19:00:00');
+    assert.equal(clase.flexibility, 'FIXED');
   } finally {
     core.shutdown();
     dirs.cleanup();

@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { buildWeekDraft } from './week-builder.js';
+import { isLegacySnapshot, verifyLegacySeal } from '../../domain/planning/legacy-seal.js';
 import { addItem, diffVersions, isApprovalPhrase, moveItem, removeItem, resizeItem, sealSnapshot } from '../../domain/planning/draft-edits.js';
 
 const fromBuilder = (it) => ({
@@ -239,6 +240,11 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
       assertWeekStart(weekStart);
       const plan = planOrFail(weekStart);
       if (!plan.sealed_hash) return { sellado: false, ok: false, motivo: 'La semana no está aprobada.' };
+      // H-33: semana sellada por el motor anterior y copiada por la migración v22
+      if (isLegacySnapshot(plan.sealed_snapshot_json)) {
+        const legacy = verifyLegacySeal(plan.sealed_snapshot_json, plan.sealed_hash);
+        return { sellado: true, ok: legacy.ok, sello: plan.sealed_hash, recalculado: legacy.hash, origen: 'motor_anterior' };
+      }
       const items = repo.listItems(plan.id, plan.approved_version);
       const meta = repo.getVersion(plan.id, plan.approved_version);
       const { json, hash } = sealSnapshot({ weekStart, version: plan.approved_version, items, deliverables: meta?.deliverables ?? {} });

@@ -6,8 +6,6 @@ import path from 'node:path';
 
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
-import { closeWeekAndAnalyze } from '../src/application/planning/weekly-execution-tracker.js';
-import { sealWeeklyBaseline } from '../src/domain/planning/weekly-baseline-contract.js';
 import { captureDatabaseSnapshot, assertDatabaseSnapshotsEqual } from './http-method-integrity.test.js';
 
 function makeTempDirs() {
@@ -251,28 +249,10 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   assert.equal(tblRow.cnt, 112);
 });
 
-test('Phase 5 · 3 — P0-3 cumplimiento justo excluye interrupciones justificadas + Metas en PRINCIPAL', () => {
-  const baseline = sealWeeklyBaseline({
-    weekStartDate: '2026-12-07',
-    dailySchedules: Array.from({ length: 7 }, (_, i) => ({
-      dayOfWeek: i,
-      blocks:
-        i === 1
-          ? [
-              { id: 'b1', dayOfWeek: 1, category: 'exercise', title: 'Gimnasio', startHour: 7, endHour: 8 },
-              { id: 'b2', dayOfWeek: 1, category: 'work_fixed', title: 'Trabajo', startHour: 9, endHour: 17 },
-            ]
-          : [],
-    })),
-  });
-  const summary = closeWeekAndAnalyze(baseline, [
-    { blockId: 'b1', status: 'completed' },
-    { blockId: 'b2', status: 'interrupted', reason: 'Emergencia médica familiar' },
-  ]);
-  assert.equal(summary.justifiedBlocks, 1);
-  assert.equal(summary.effectiveConfirmedBlocks, 1);
-  assert.equal(summary.adjustedCompletionRate, 1);
-
+// O-28: la parte P0-3 (cierre de semana del motor anterior, que no contaba como fallo
+// una interrupción justificada) se retiró con él. El aprendizaje nuevo todavía no
+// distingue esas causas externas: queda anotado como O-38 en el reporte.
+test('Phase 5 · 3 — Metas en PRINCIPAL', () => {
   const html = fs.readFileSync(path.resolve(process.cwd(), 'public/index.html'), 'utf8');
   const principalSection = html.split('<div class="nav-section-label">ESPACIOS DE VIDA</div>')[0];
   assert.ok(principalSection.includes('id="tab-growth"'), 'Metas y Hábitos debe vivir en PRINCIPAL');

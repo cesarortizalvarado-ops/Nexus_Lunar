@@ -71,9 +71,6 @@ export const state = {
   storageHealth: null,
   modules: [],
   snapshot: null,
-  baselines: [],
-  selectedBaselineId: null,
-  baselineDetail: null,
   chatWeekDraft: null, // H-30: borrador pedido desde el chat
 
   // Dashboards y calendario

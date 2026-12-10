@@ -360,7 +360,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
     if (prop.id) {
       await apiFetch(`/api/copilot/proposals/${encodeURIComponent(prop.id)}/apply`, {
         method: 'POST',
-        body: JSON.stringify({ baselineId: state.selectedBaselineId || null }),
+        body: JSON.stringify({}),
       });
     } else if (prop.type === 'update_weight') {
       await apiFetch('/api/spaces/biometrics', {
@@ -369,15 +369,6 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
       });
     } else if (prop.type === 'record_payment') {
       await apiFetch('/api/spaces/commitments/payments', {
-        method: 'POST',
-        body: JSON.stringify(prop.payload),
-      });
-    } else if (prop.type === 'log_execution') {
-      const targetBaselineId = prop.payload.baselineId || state.selectedBaselineId;
-      if (!targetBaselineId) {
-        throw new Error('Selecciona una baseline activa en Plan Semanal para registrar la ejecución.');
-      }
-      await apiFetch(`/api/planning/baselines/${encodeURIComponent(targetBaselineId)}/executions`, {
         method: 'POST',
         body: JSON.stringify(prop.payload),
       });

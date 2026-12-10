@@ -1,5 +1,5 @@
+// O-28: 'log_execution' (motor anterior) se retiró; lo real se registra en la sesión de la noche
 export const ALLOWED_PROPOSAL_TYPES = Object.freeze([
-  'log_execution',
   'record_payment',
   'update_weight',
   'add_commitment',
@@ -60,10 +60,6 @@ export function validateAiProposal(rawProposal) {
       payload.amount <= 0
     ) {
       return { valid: false, reason: 'INVALID_PAYMENT_PAYLOAD', proposal: null };
-    }
-  } else if (type === 'log_execution') {
-    if (typeof payload.blockId !== 'string' || !payload.blockId.trim() || typeof payload.status !== 'string' || !payload.status.trim()) {
-      return { valid: false, reason: 'INVALID_EXECUTION_PAYLOAD', proposal: null };
     }
   } else if (type === 'add_commitment') {
     const allowedFreq = new Set(['weekly', 'biweekly', 'monthly', 'annual']);
@@ -280,43 +276,6 @@ export function formatWeekDraftBriefing(draft, { armadoAhora = false } = {}) {
   return lines.join('\n');
 }
 
-// Motor anterior: se retira junto con saturday.review.prepare (O-28)
-export function formatDeterministicSaturdayBriefing(briefing) {
-  const lines = [];
-  lines.push(`# Revisión Semanal — Semana del ${briefing.nextWeekDraft.weekStartDate}`);
-  lines.push('Estado: Pendiente de aprobación humana');
-
-  if (briefing.previousWeekSummary) {
-    const prev = briefing.previousWeekSummary;
-    const pct = Math.round(prev.confirmedCompletionRate * 100);
-    lines.push('');
-    lines.push('## Cierre de semana anterior');
-    lines.push(`- Bloques confirmados: ${prev.confirmedBlocks}/${prev.totalTrackableBlocks} (${pct}% completados).`);
-    lines.push(`- Bloques sin confirmar: ${prev.unconfirmedBlocks}.`);
-    if (prev.documentedFrictionReasons.length > 0) {
-      lines.push(`- Principal fricción registrada: ${prev.documentedFrictionReasons[0].reason} (${prev.documentedFrictionReasons[0].count}x).`);
-    }
-  }
-
-  if (briefing.pendingQuestions.length > 0) {
-    lines.push('');
-    lines.push('## Puntos a confirmar antes de sellar la semana');
-    briefing.pendingQuestions.forEach((q, idx) => {
-      lines.push(`${idx + 1}. [${q.severity}] ${q.question}`);
-    });
-  }
-
-  const pantry = briefing.nextWeekDraft.sundayPrep?.pantryReport;
-  if (pantry) {
-    lines.push('');
-    lines.push('## Preparación dominical');
-    lines.push(`- Costo estimado de despensa: $${pantry.estimatedTotalCost} (Presupuesto: $${pantry.weeklyGroceryBudget}).`);
-    lines.push(`- Artículos por comprar: ${pantry.shoppingList.length}.`);
-  }
-
-  return lines.join('\n');
-}
-
 export function createCopilotProposalBridge({ transport = null, getTransport = null } = {}) {
   async function draftProposalsFromText({ text, context = {} }) {
     if (!text || typeof text !== 'string' || !text.trim()) {
@@ -383,6 +342,6 @@ export function createCopilotProposalBridge({ transport = null, getTransport = n
 
   return {
     draftProposalsFromText,
-    formatDeterministicSaturdayBriefing,
+    formatWeekDraftBriefing,
   };
 }

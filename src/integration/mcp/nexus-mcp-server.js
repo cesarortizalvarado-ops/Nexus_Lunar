@@ -185,7 +185,7 @@ function buildToolDefinitions() {
     },
     {
       name: 'nexus_get_spaces_snapshot',
-      description: 'Consulta perfil personal, biometría, panel clínico, empleos, compromisos y baselines semanales.',
+      description: 'Consulta perfil personal, biometría, panel clínico, empleos y compromisos.',
       mode: 'READ_ONLY',
       operationType: 'spaces.snapshot',
       inputSchema: {
@@ -285,21 +285,6 @@ function buildToolDefinitions() {
           summary: { type: 'string', description: 'Resumen corto del avance o evento.' },
           content: { type: 'string', description: 'Detalle del avance, duración o estado.' },
           metadata: { type: 'object', description: 'Métricas estructuradas (ej. progressPct, minutesSpent, topic).' },
-        },
-      },
-    },
-    {
-      name: 'nexus_prepare_saturday_review',
-      description:
-        'Genera un borrador determinista de agenda semanal y preguntas pendientes (nunca sella la baseline sin aprobación humana).',
-      mode: 'DRAFT_ONLY',
-      operationType: 'saturday.review.prepare',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          referenceDate: { type: 'string' },
-          nextWeekStartDate: { type: 'string' },
-          weeklyGroceryBudget: { type: 'number' },
         },
       },
     },
@@ -1386,13 +1371,6 @@ export function createNexusMcpServer({ core }) {
         },
         { actor_type: 'EXTERNAL_APP', actor_id: sourceApp }
       );
-    }
-
-    if (name === 'nexus_prepare_saturday_review') {
-      return dispatchCoreOp('saturday.review.prepare', safeArgs, {
-        actor_type: 'MCP_AGENT',
-        actor_id: 'mcp-planner',
-      });
     }
 
     if (name === 'nexus_space_query') {

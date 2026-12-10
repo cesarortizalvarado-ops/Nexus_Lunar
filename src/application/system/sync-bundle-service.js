@@ -2,6 +2,8 @@ import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 
 export function createSyncBundleService({
   specializedSpacesService,
+  // O-28: la semana activa sale del motor nuevo (semanas aprobadas y selladas)
+  getActiveWeek = () => null,
   dashboardAggregatorService,
   proactiveReadinessService,
   wellbeingService,
@@ -14,10 +16,7 @@ export function createSyncBundleService({
   function buildMobileBundle({ referenceDate = null } = {}) {
     const refDate = referenceDate || todayDate();
     const snapshot = specializedSpacesService.getSnapshot();
-    const baselines = Object.values(snapshot?.baselines || {}).sort((a, b) =>
-      String(b.plan?.weekStartDate || '').localeCompare(String(a.plan?.weekStartDate || ''))
-    );
-    const activeBaseline = baselines[0] ?? null;
+    const activeWeek = getActiveWeek(refDate);
     const [year, month] = refDate.split('-').map(Number);
 
     const projectsGoals = dashboardAggregatorService.getProjectsAndGoalsDashboard({ referenceDate: refDate });
@@ -37,13 +36,12 @@ export function createSyncBundleService({
               : 0,
           }
         : null,
-      activeWeeklyPlan: activeBaseline
+      activeWeeklyPlan: activeWeek
         ? {
-            baselineId: activeBaseline.baselineId,
-            weekStartDate: activeBaseline.plan?.weekStartDate,
-            integrityHash: activeBaseline.integrityHash,
-            dailySchedules: activeBaseline.plan?.dailySchedules ?? [],
-            sundayPrep: activeBaseline.plan?.sundayPrep ?? null,
+            weekStartDate: activeWeek.week_start,
+            approvedVersion: activeWeek.approved_version,
+            integrityHash: activeWeek.sealed_hash,
+            items: activeWeek.items ?? [],
           }
         : null,
       goalsSummary: projectsGoals.summary,

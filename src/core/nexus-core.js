@@ -63,9 +63,7 @@ import { createRoutineService } from '../application/routines/routine-service.js
 import { createPlanningEngine } from '../application/planning/planning-engine.js';
 import { createPlanningInputService, createPlanningService, createPlanningProposalService, createAgendaService, createDailyReviewService } from '../application/planning/planning-services.js';
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
-import { createWeeklyContextAssembler } from '../application/planning/weekly-context-assembler.js';
 import { createProductivityLearner } from '../application/planning/productivity-learner.js';
-import { prepareSaturdayReview } from '../application/planning/saturday-review-orchestrator.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
 import { createDashboardAggregatorService } from '../application/dashboard/dashboard-aggregator-service.js';
 import { createAdaptiveAnalysisService, createProactivityService } from '../application/adaptation/adaptation-services.js';
@@ -305,15 +303,6 @@ export function createNexusCore(configOverrides = {}) {
       }
     },
   });
-  const weeklyContextAssembler = createWeeklyContextAssembler({
-    goalService,
-    calendarService,
-    commitmentService,
-    productService,
-    inventoryService,
-    knowledgeDocumentService,
-    clock,
-  });
 
   const adaptiveAnalysisService = createAdaptiveAnalysisService({
     adaptationRepository: adaptationRepo,
@@ -402,6 +391,9 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeLibraryService,
     datedActionsService,
     weekSignalsService,
+    calendarService,
+    commitmentService,
+    clock,
   });
   const weekDraftService = createWeekDraftService({
     weekPlanRepository,
@@ -460,6 +452,14 @@ export function createNexusCore(configOverrides = {}) {
       const draft = existing ? weekDraftService.getDraft(weekStart) : weekDraftService.buildDraft(weekStart);
       return { ...draft, armado_ahora: !existing, briefingMarkdown: formatWeekDraftBriefing(draft, { armadoAhora: !existing }) };
     },
+    // O-28: la "semana actual" del chat sale del motor nuevo
+    currentWeekFn: (referenceDate = clock.todayDate()) => {
+      const ws = addDays(referenceDate, -dayOfWeekUtc(referenceDate));
+      const plan = weekPlanRepository.findByWeekStart(ws);
+      return plan
+        ? { semana_inicio: plan.week_start, estado: plan.status, version: plan.current_version, version_aprobada: plan.approved_version }
+        : null;
+    },
     clock,
     ollamaRuntimeService,
     aiRepository: aiRepo,
@@ -501,11 +501,14 @@ export function createNexusCore(configOverrides = {}) {
   const productivityLearner = createProductivityLearner({
     executionService,
     memoryService,
-    specializedSpacesService,
     clock,
   });
   const syncBundleService = createSyncBundleService({
     specializedSpacesService,
+    getActiveWeek: (refDate) => {
+      const week = weekPlanRepository.listApproved().find((w) => w.week_start <= refDate) ?? null;
+      return week ? { ...week, items: weekPlanRepository.listItems(week.id, week.approved_version) } : null;
+    },
     dashboardAggregatorService,
     proactiveReadinessService,
     wellbeingService,
@@ -635,7 +638,6 @@ export function createNexusCore(configOverrides = {}) {
     agendaService,
     dailyReviewService,
     specializedSpacesService,
-    weeklyContextAssembler,
     wellbeingService,
     dashboardAggregatorService,
     adaptiveAnalysisService,

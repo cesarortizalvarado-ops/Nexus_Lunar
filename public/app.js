@@ -241,14 +241,7 @@ contentEl.addEventListener('click', async (e) => {
     if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceClick(e, renderCurrentView))) return;
     if (state.currentView === 'plan') {
       if (await handleSpacesClick(e, renderCurrentView)) return;
-      if (
-        await handlePlanClick(e, renderCurrentView, async () => {
-          updatePlanSaturdayBadge();
-          await renderCurrentView();
-        })
-      ) {
-        return;
-      }
+      if (await handlePlanClick(e, renderCurrentView)) return;
     }
     if (state.currentView === 'system') {
       const handled = await handleSystemClick(e, renderCurrentView);
@@ -306,7 +299,7 @@ contentEl.addEventListener('submit', async (e) => {
     if (state.currentView === 'system' && (await handleSystemSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'plan') {
       if (await handleSpacesSubmit(form, renderCurrentView)) return;
-      await handlePlanSubmit(form, renderCurrentView, updatePlanSaturdayBadge);
+      await handlePlanSubmit(form, renderCurrentView);
     }
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });

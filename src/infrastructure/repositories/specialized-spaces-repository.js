@@ -8,13 +8,12 @@ export function createEmptySpacesState() {
     profile: null,
     biometricsUpdatedAt: null,
     commitmentPayments: [],
-    baselines: {},
-    executionLogs: {},
-    revisionsLogs: {},
   };
 }
 
 function createSqliteSpacesRepository(persistenceService) {
+  // O-28: las tablas del motor anterior (specialized_weekly_baselines, specialized_baseline_executions
+  // y specialized_baseline_revisions) se conservan intactas, pero ya no se leen ni se escriben aquí.
   function loadState() {
     const db = persistenceService.getReadDatabase();
     const state = createEmptySpacesState();
@@ -40,51 +39,6 @@ function createSqliteSpacesRepository(persistenceService) {
       paidAt: r.paid_at,
       notes: r.notes ?? null,
     }));
-
-    const baselineRows = db
-      .prepare('SELECT baseline_id, baseline_json FROM specialized_weekly_baselines ORDER BY approved_at ASC')
-      .all();
-    for (const row of baselineRows) {
-      const parsedBaseline = JSON.parse(row.baseline_json);
-      state.baselines[row.baseline_id] = parsedBaseline;
-      state.executionLogs[row.baseline_id] = [];
-      state.revisionsLogs[row.baseline_id] = [];
-    }
-
-    const executionRows = db
-      .prepare('SELECT baseline_id, block_id, status, reason, notes, recorded_at FROM specialized_baseline_executions ORDER BY seq ASC')
-      .all();
-    for (const row of executionRows) {
-      if (!state.executionLogs[row.baseline_id]) {
-        state.executionLogs[row.baseline_id] = [];
-      }
-      state.executionLogs[row.baseline_id].push({
-        baselineId: row.baseline_id,
-        blockId: row.block_id,
-        status: row.status,
-        reason: row.reason ?? null,
-        notes: row.notes ?? null,
-        recordedAt: row.recorded_at,
-      });
-    }
-
-    const revisionRows = db
-      .prepare('SELECT baseline_id, original_block_id, change_type, new_window_json, reason, authorized_by, recorded_at FROM specialized_baseline_revisions ORDER BY seq ASC')
-      .all();
-    for (const row of revisionRows) {
-      if (!state.revisionsLogs[row.baseline_id]) {
-        state.revisionsLogs[row.baseline_id] = [];
-      }
-      state.revisionsLogs[row.baseline_id].push({
-        baselineId: row.baseline_id,
-        originalBlockId: row.original_block_id,
-        changeType: row.change_type,
-        newWindow: row.new_window_json ? JSON.parse(row.new_window_json) : null,
-        reason: row.reason,
-        authorizedBy: row.authorized_by,
-        recordedAt: row.recorded_at,
-      });
-    }
 
     return state;
   }
@@ -117,65 +71,6 @@ function createSqliteSpacesRepository(persistenceService) {
         p.paidAt,
         p.notes ?? null
       );
-    }
-
-    const insertBaselineStmt = db.prepare(`
-      INSERT OR IGNORE INTO specialized_weekly_baselines (
-        baseline_id, week_start_date, status, approved_at, approved_by, integrity_hash, baseline_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const b of Object.values(nextState.baselines || {})) {
-      insertBaselineStmt.run(
-        b.baselineId,
-        b.plan?.weekStartDate ?? '',
-        b.status,
-        b.approvedAt,
-        b.approvedBy ?? 'user',
-        b.integrityHash,
-        JSON.stringify(b)
-      );
-    }
-
-    const countExecStmt = db.prepare('SELECT COUNT(*) AS c FROM specialized_baseline_executions WHERE baseline_id = ?');
-    const insertExecStmt = db.prepare(`
-      INSERT INTO specialized_baseline_executions (baseline_id, block_id, status, reason, notes, recorded_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    for (const [baselineId, entries] of Object.entries(nextState.executionLogs || {})) {
-      const existingCount = countExecStmt.get(baselineId)?.c ?? 0;
-      const newEntries = Array.isArray(entries) ? entries.slice(existingCount) : [];
-      for (const entry of newEntries) {
-        insertExecStmt.run(
-          baselineId,
-          entry.blockId,
-          entry.status,
-          entry.reason ?? null,
-          entry.notes ?? null,
-          entry.recordedAt
-        );
-      }
-    }
-
-    const countRevStmt = db.prepare('SELECT COUNT(*) AS c FROM specialized_baseline_revisions WHERE baseline_id = ?');
-    const insertRevStmt = db.prepare(`
-      INSERT INTO specialized_baseline_revisions (
-        baseline_id, original_block_id, change_type, new_window_json, reason, authorized_by, recorded_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const [baselineId, entries] of Object.entries(nextState.revisionsLogs || {})) {
-      const existingCount = countRevStmt.get(baselineId)?.c ?? 0;
-      const newEntries = Array.isArray(entries) ? entries.slice(existingCount) : [];
-      for (const entry of newEntries) {
-        insertRevStmt.run(
-          baselineId,
-          entry.originalBlockId,
-          entry.changeType ?? 'reschedule',
-          entry.newWindow ? JSON.stringify(entry.newWindow) : null,
-          entry.reason,
-          entry.authorizedBy,
-          entry.recordedAt
-        );
-      }
     }
 
     return loadState();

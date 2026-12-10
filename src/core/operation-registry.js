@@ -1,12 +1,6 @@
 import { INFERENCE_TYPES } from '../domain/actions/action-log-rules.js';
 import { ERROR_CODES, NexusError, normalizeError } from '../shared/errors.js';
 import { errorResponse, createOperationRequest } from './operation-contract.js';
-import {
-  prepareSaturdayReview,
-  approveSaturdayDraft,
-} from '../application/planning/saturday-review-orchestrator.js';
-import { closeWeekAndAnalyze } from '../application/planning/weekly-execution-tracker.js';
-import { formatDeterministicSaturdayBriefing } from '../integration/ai/copilot-proposal-bridge.js';
 import { CLINICAL_RANGES } from '../domain/personal/clinical-reference-library.js';
 import { STANDARD_EXERCISES } from '../domain/knowledge/exercise-library-contract.js';
 
@@ -48,7 +42,7 @@ export function createOperationRegistry(core) {
 
   // === SYSTEM & MODULES ===
   q('system.status', 'system', () => core.systemService.getSystemStatus(), { sensitivity: 'INTERNAL', description: 'Estado general del núcleo y módulos.' });
-  q('system.doctor', 'system', async req => core.doctorService.runDiagnostics({ referenceDate: req.payload?.referenceDate ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true, description: 'Diagnóstico operativo integral de almacenamiento, baselines SHA-256, espacios, bibliotecas y sonda de IA.' });
+  q('system.doctor', 'system', async req => core.doctorService.runDiagnostics({ referenceDate: req.payload?.referenceDate ?? null }), { async: true, sensitivity: 'INTERNAL', bypassModuleCheck: true, description: 'Diagnóstico operativo integral de almacenamiento, sellos SHA-256 de las semanas aprobadas, espacios, bibliotecas y sonda de IA.' });
   q('system.readiness', 'system', req => core.proactiveReadinessService.evaluateReadiness({ referenceDate: req.payload?.referenceDate ?? null }), { sensitivity: 'SENSITIVE', bypassModuleCheck: true, description: 'Evalúa datos obligatorios/recomendados faltantes y detectores proactivos de estrés y gastos hormiga.' });
   q('system.version', 'system', () => core.systemService.getVersion(), { sensitivity: 'PUBLIC' });
   q('system.config.get', 'system', () => core.systemService.getConfiguration(), { sensitivity: 'INTERNAL' });
@@ -412,7 +406,7 @@ export function createOperationRegistry(core) {
   q('cio.contract', 'ai_prepared', () => core.cioBridge.getContractInfo(), { sensitivity: 'PUBLIC' });
   m('cio.receiveSignal', 'ai_prepared', 'CREATE', req => core.cioBridge.receiveExternalSignal(req.payload));
 
-  // === SPECIALIZED SPACES, SATURDAY ORCHESTRATOR & COPILOT BRIDGE ===
+  // === SPECIALIZED SPACES & COPILOT BRIDGE (el motor anterior se retiró en O-28) ===
   q('spaces.snapshot', 'personal', req => {
     const referenceDate = req.payload?.referenceDate ?? core.clock.todayDate();
     const snap = core.specializedSpacesService.getSnapshot();
@@ -422,33 +416,16 @@ export function createOperationRegistry(core) {
       latestClinicalPanel: core.specializedSpacesService.getLatestClinicalPanel(),
       unpaidCommitments: core.specializedSpacesService.detectUnpaidCommitments(referenceDate),
       biometricFreshness: core.specializedSpacesService.checkBiometricFreshness(referenceDate),
-      baselines: core.specializedSpacesService.listBaselines(),
     };
   });
   q('spaces.commitments.unpaid', 'finance', req =>
     core.specializedSpacesService.detectUnpaidCommitments(req.payload?.referenceDate ?? core.clock.todayDate()),
     { sensitivity: 'SENSITIVE' }
   );
-  q('spaces.baselines.list', 'planning', () => core.specializedSpacesService.listBaselines());
   q('spaces.catalog', 'personal', () => ({
     clinicalRanges: CLINICAL_RANGES,
     standardExercises: STANDARD_EXERCISES,
   }), { sensitivity: 'PUBLIC', description: 'Catálogo canónico de rangos clínicos y ejercicios estándar.' });
-  q('spaces.baselines.get', 'planning', req => {
-    const id = req.payload?.id ?? req.payload?.baselineId;
-    const ctx = core.specializedSpacesService.getExecutionContext(id);
-    if (!ctx) {
-      throw new NexusError(ERROR_CODES.NOT_FOUND, `Baseline semanal no encontrada: ${id}`, {
-        entity: 'WeeklyBaseline',
-      });
-    }
-    return {
-      baseline: ctx.baseline,
-      executionLog: ctx.executionLog,
-      revisionsLog: ctx.revisionsLog,
-      analysis: closeWeekAndAnalyze(ctx.baseline, ctx.executionLog, ctx.revisionsLog),
-    };
-  });
 
   m('spaces.profile.save', 'personal', 'CREATE', req =>
     core.specializedSpacesService.saveProfile(req.payload?.profile ?? req.payload, {
@@ -497,62 +474,6 @@ export function createOperationRegistry(core) {
     }
     return payment;
   }, { sensitivity: 'SENSITIVE' });
-  m('saturday.review.prepare', 'planning', 'EXECUTE', req => {
-    const p = req.payload ?? {};
-    const assembled = core.weeklyContextAssembler.assembleWeeklyInputs({
-      weekStartDate: p.nextWeekStartDate ?? p.weekStartDate ?? core.clock.todayDate(),
-      activeGoals: p.activeGoals ?? null,
-      fixedCommitments: p.fixedCommitments ?? null,
-      libraries: p.libraries ?? null,
-      currentInventory: p.currentInventory ?? null,
-    });
-    const review = prepareSaturdayReview({
-      spacesService: core.specializedSpacesService,
-      previousBaselineId: p.previousBaselineId ?? null,
-      nextWeekStartDate: p.nextWeekStartDate ?? assembled.weekStartDate,
-      referenceDate: p.referenceDate ?? core.clock.todayDate(),
-      activeGoals: assembled.activeGoals,
-      fixedCommitments: assembled.fixedCommitments,
-      libraries: assembled.libraries,
-      currentInventory: assembled.currentInventory,
-      weeklyGroceryBudget: p.weeklyGroceryBudget !== undefined ? Number(p.weeklyGroceryBudget) : 0,
-      exerciseScheduleRequests: p.exerciseScheduleRequests ?? [],
-      preferences: p.preferences ?? {},
-    });
-    return {
-      ...review,
-      briefingMarkdown: formatDeterministicSaturdayBriefing(review),
-    };
-  }, { atomic: false });
-  m('saturday.baseline.approve', 'planning', 'APPROVE', req => {
-    if (req.source?.actor_type === 'AI_ASSISTANT') {
-      throw new NexusError(
-        ERROR_CODES.PERMISSION_DENIED,
-        'HUMAN_APPROVAL_REQUIRED: La IA no puede aprobar ni sellar la baseline semanal.',
-        { statusCode: 403 }
-      );
-    }
-    return approveSaturdayDraft({
-      spacesService: core.specializedSpacesService,
-      draft: req.payload?.draft,
-      baselineId: req.payload?.baselineId ?? null,
-      approvedAt: req.payload?.approvedAt ?? core.clock.nowIso(),
-      approvedBy: req.payload?.approvedBy ?? 'user',
-    });
-  });
-  m('week.execution.record', 'planning', 'CREATE', req =>
-    core.specializedSpacesService.appendExecutionRecord(req.payload?.baselineId ?? req.payload?.id, {
-      ...req.payload,
-      recordedAt: req.payload?.recordedAt ?? core.clock.nowIso(),
-    })
-  );
-  m('week.revision.record', 'planning', 'CREATE', req =>
-    core.specializedSpacesService.appendPlanRevision(req.payload?.baselineId ?? req.payload?.id, {
-      ...req.payload,
-      authorizedBy: req.payload?.authorizedBy ?? 'user',
-      recordedAt: req.payload?.recordedAt ?? core.clock.nowIso(),
-    })
-  );
   m('copilot.proposals.draft', 'ai_prepared', 'EXECUTE', async req =>
     core.copilotBridge.draftProposalsFromText({
       text: req.payload?.text ?? '',
@@ -594,7 +515,6 @@ export function createOperationRegistry(core) {
   m('copilot.proposals.apply', 'ai_prepared', 'EXECUTE', async req =>
     core.copilotChatService.applyProposal(req.payload?.id, {
       authorizedBy: req.source?.actor_id ?? 'user',
-      baselineId: req.payload?.baselineId ?? null,
     }),
     { async: true, atomic: false, sensitivity: 'SENSITIVE' }
   );

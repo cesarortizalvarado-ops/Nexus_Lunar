@@ -5,14 +5,6 @@ import {
   validateRecurringCommitments,
 } from '../../domain/personal/personal-profile-contract.js';
 import { evaluateClinicalPanel } from '../../domain/personal/clinical-reference-library.js';
-import {
-  deepFreeze,
-  verifyBaselineIntegrity,
-} from '../../domain/planning/weekly-baseline-contract.js';
-import {
-  recordBlockExecution,
-  recordPlanRevision,
-} from './weekly-execution-tracker.js';
 
 function parseIsoDateParts(isoDateStr) {
   if (typeof isoDateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(isoDateStr)) {
@@ -270,91 +262,6 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     };
   }
 
-  function saveBaseline(baseline) {
-    const integrity = verifyBaselineIntegrity(baseline);
-    if (!integrity.valid) {
-      throw new Error(`INVALID_BASELINE_INTEGRITY: ${integrity.reason}`);
-    }
-
-    const state = repository.loadState();
-    if (state.baselines[baseline.baselineId]) {
-      throw new Error(`BASELINE_ALREADY_EXISTS: La baseline ${baseline.baselineId} es inmutable y no puede sobrescribirse.`);
-    }
-
-    state.baselines[baseline.baselineId] = structuredClone(baseline);
-    state.executionLogs[baseline.baselineId] = state.executionLogs[baseline.baselineId] || [];
-    state.revisionsLogs[baseline.baselineId] = state.revisionsLogs[baseline.baselineId] || [];
-    state.updatedAt = baseline.approvedAt || new Date().toISOString();
-
-    repository.saveState(state);
-    return deepFreeze(structuredClone(baseline));
-  }
-
-  function getBaseline(baselineId) {
-    const state = repository.loadState();
-    const stored = state.baselines[baselineId];
-    if (!stored) return null;
-
-    const integrity = verifyBaselineIntegrity(stored);
-    if (!integrity.valid) {
-      throw new Error(`STORED_BASELINE_CORRUPTED: ${integrity.reason} (${baselineId})`);
-    }
-    return deepFreeze(structuredClone(stored));
-  }
-
-  function appendExecutionRecord(baselineId, record) {
-    const baseline = getBaseline(baselineId);
-    if (!baseline) {
-      throw new Error(`BASELINE_NOT_FOUND: No existe la baseline ${baselineId}.`);
-    }
-    const state = repository.loadState();
-    const updatedLog = recordBlockExecution(baseline, state.executionLogs[baselineId] || [], record);
-    state.executionLogs[baselineId] = updatedLog;
-    state.updatedAt = record.recordedAt || new Date().toISOString();
-    repository.saveState(state);
-    return updatedLog;
-  }
-
-  function appendPlanRevision(baselineId, revision) {
-    const baseline = getBaseline(baselineId);
-    if (!baseline) {
-      throw new Error(`BASELINE_NOT_FOUND: No existe la baseline ${baselineId}.`);
-    }
-    const state = repository.loadState();
-    const updatedRevisions = recordPlanRevision(baseline, state.revisionsLogs[baselineId] || [], revision);
-    state.revisionsLogs[baselineId] = updatedRevisions;
-    state.updatedAt = revision.recordedAt || new Date().toISOString();
-    repository.saveState(state);
-    return updatedRevisions;
-  }
-
-  function getExecutionContext(baselineId) {
-    const baseline = getBaseline(baselineId);
-    if (!baseline) return null;
-    const state = repository.loadState();
-    return {
-      baseline,
-      executionLog: structuredClone(state.executionLogs[baselineId] || []),
-      revisionsLog: structuredClone(state.revisionsLogs[baselineId] || []),
-    };
-  }
-
-  function listBaselines() {
-    const state = repository.loadState();
-    return Object.values(state.baselines || {})
-      .map((b) => ({
-        baselineId: b.baselineId,
-        weekStartDate: b.plan?.weekStartDate ?? null,
-        status: b.status,
-        approvedAt: b.approvedAt,
-        approvedBy: b.approvedBy,
-        integrityHash: b.integrityHash,
-        executionsCount: (state.executionLogs?.[b.baselineId] || []).length,
-        revisionsCount: (state.revisionsLogs?.[b.baselineId] || []).length,
-      }))
-      .sort((a, b) => String(b.weekStartDate || '').localeCompare(String(a.weekStartDate || '')));
-  }
-
   return {
     getSnapshot,
     saveProfile,
@@ -366,11 +273,5 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     recordCommitmentPayment,
     detectUnpaidCommitments,
     checkBiometricFreshness,
-    saveBaseline,
-    getBaseline,
-    listBaselines,
-    appendExecutionRecord,
-    appendPlanRevision,
-    getExecutionContext,
   };
 }

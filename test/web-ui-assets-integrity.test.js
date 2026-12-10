@@ -138,9 +138,10 @@ test('WEB UI ASSETS: HTML, CSS y módulos ES cumplen CSP estricta, sintaxis y en
     const requiredEndpoints = [
       '/api/spaces/snapshot',
       '/api/spaces/catalog',
-      '/api/planning/saturday/prepare',
-      '/api/planning/saturday/approve',
-      '/api/planning/baselines',
+      '/api/week/draft',
+      '/api/week/approved',
+      '/api/night/form',
+      '/api/morning/brief',
       '/api/dashboard/habits-mood',
       '/api/dashboard/projects-goals',
       '/api/dashboard/calendar',
@@ -149,6 +150,10 @@ test('WEB UI ASSETS: HTML, CSS y módulos ES cumplen CSP estricta, sintaxis y en
     ];
     for (const endpoint of requiredEndpoints) {
       assert.ok(combinedJs.includes(endpoint), `Frontend modular debe consumir ${endpoint}`);
+    }
+    // O-28: la interfaz ya no llama al motor anterior
+    for (const old of ['/api/planning/saturday', '/api/planning/baselines']) {
+      assert.equal(combinedJs.includes(old), false, `La interfaz no debe llamar a ${old}`);
     }
   } finally {
     await new Promise((resolve) => server.close(resolve));

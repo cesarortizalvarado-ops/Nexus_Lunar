@@ -6,14 +6,7 @@ import path from 'node:path';
 
 import { createSpecializedSpacesRepository } from '../src/infrastructure/repositories/specialized-spaces-repository.js';
 import { createSpecializedSpacesService } from '../src/application/planning/specialized-spaces-service.js';
-import {
-  prepareSaturdayReview,
-  approveSaturdayDraft,
-} from '../src/application/planning/saturday-review-orchestrator.js';
-import {
-  createCopilotProposalBridge,
-  formatDeterministicSaturdayBriefing,
-} from '../src/integration/ai/copilot-proposal-bridge.js';
+import { createCopilotProposalBridge } from '../src/integration/ai/copilot-proposal-bridge.js';
 
 const baseProfile = {
   biometrics: { birthDate: '1985-06-05', heightCm: 158, currentWeightKg: 80, sex: 'male' },
@@ -107,63 +100,7 @@ test('SPACES PERSISTENCE: Guarda y recarga Espacios Especializados en disco con 
   }
 });
 
-test('SATURDAY ORCHESTRATOR: Cierra semana 1, detecta fricción/pagos/biometría vieja y sella semana 2 solo con aprobación humana', () => {
-  const repo = createSpecializedSpacesRepository();
-  const spacesService = createSpecializedSpacesService({ repository: repo });
-  spacesService.saveProfile(baseProfile, { recordedAt: '2026-11-01T10:00:00.000Z' });
-
-  // Semana 1: generar y aprobar
-  const reviewW1 = prepareSaturdayReview({
-    spacesService,
-    nextWeekStartDate: '2026-11-15',
-    referenceDate: '2026-11-14',
-    libraries: { recipes: sampleRecipes },
-    weeklyGroceryBudget: 1000,
-    exerciseScheduleRequests: [
-      { exerciseId: 'ex-walk-brisk', daysOfWeek: [1], durationMinutes: 30, preferredStartHour: 6.5 },
-    ],
-  });
-
-  // La IA no puede aprobar la baseline
-  assert.throws(() => {
-    approveSaturdayDraft({ spacesService, draft: reviewW1.nextWeekDraft, approvedBy: 'ai_agent' });
-  }, /HUMAN_APPROVAL_REQUIRED/);
-
-  const baselineW1 = approveSaturdayDraft({
-    spacesService,
-    draft: reviewW1.nextWeekDraft,
-    baselineId: 'wk-2026-46',
-    approvedAt: '2026-11-14T21:00:00.000Z',
-    approvedBy: 'user',
-  });
-
-  const walkBlock = baselineW1.plan.dailySchedules[1].blocks.find((b) => b.category === 'exercise');
-  spacesService.appendExecutionRecord(baselineW1.baselineId, {
-    blockId: walkBlock.id,
-    status: 'missed_with_reason',
-    reason: 'Tráfico imprevisto',
-  });
-
-  // Semana 2 (sábado 21 nov: biometría tiene 20 días de antigüedad y Netflix está pendiente)
-  const reviewW2 = prepareSaturdayReview({
-    spacesService,
-    previousBaselineId: baselineW1.baselineId,
-    nextWeekStartDate: '2026-11-22',
-    referenceDate: '2026-11-21',
-    libraries: { recipes: sampleRecipes },
-    weeklyGroceryBudget: 1000,
-  });
-
-  assert.equal(reviewW2.status, 'awaiting_human_approval');
-  assert.equal(reviewW2.previousWeekSummary.documentedFrictionReasons[0].reason, 'Tráfico imprevisto');
-  assert.equal(reviewW2.proactiveChecks.unpaidCommitments.length, 1);
-  assert.equal(reviewW2.proactiveChecks.biometricFreshness.isStale, true);
-  assert.ok(reviewW2.pendingQuestions.length >= 2);
-
-  const briefingText = formatDeterministicSaturdayBriefing(reviewW2);
-  assert.match(briefingText, /Tráfico imprevisto/);
-  assert.match(briefingText, /Netflix/);
-});
+// O-28: la prueba del orquestador del sábado (motor anterior) se retiró junto con él.
 
 test('COPILOT BRIDGE: Valida propuestas de IA, bloquea acciones sensibles y degrada sin LLM', async () => {
   // 1. Con transporte IA simulado devolviendo mezcla de propuesta válida y acción prohibida
