@@ -49,7 +49,7 @@ test('V20 · 1 — Bienestar emocional (upsert mood_entries) y Fechas Importante
   const { server, baseUrl } = await startTestServer(core);
 
   try {
-    assert.equal(core.persistenceService.getSchemaVersion(), 26);
+    assert.equal(core.persistenceService.getSchemaVersion(), 27);
     const tables = core.persistenceService
       .getReadDatabase()
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('mood_entries', 'important_dates')")

@@ -123,9 +123,10 @@ export async function apiFetch(url, options = {}) {
     const token = getUiSessionToken();
     if (token) extraHeaders['x-nexus-ui-token'] = token;
   }
+  // Las cabeceras propias se suman a las de la sesión (antes las reemplazaban y se perdía el token)
   const res = await fetch(url, {
-    headers: { 'content-type': 'application/json', ...extraHeaders, ...(options.headers || {}) },
     ...options,
+    headers: { 'content-type': 'application/json', ...extraHeaders, ...(options.headers || {}) },
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {

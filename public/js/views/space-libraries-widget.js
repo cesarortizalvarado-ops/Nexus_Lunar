@@ -1,5 +1,33 @@
 import { apiFetch, escapeHtml, showToast } from '../api.js';
 import { state } from '../state.js';
+import { askChoice, askTypedConfirm, pickFiles } from '../dialogs.js';
+import { offerBackupBefore, saveFromServer, uiToken } from '../user-files.js';
+
+// L-5: etiqueta visible de cada biblioteca (solo informa, nunca bloquea)
+const LABEL_BADGE = {
+  ficticia: 'badge-warn',
+  propia: 'badge-accent',
+  en_construccion: 'badge',
+  verificada: 'badge-ok',
+};
+const TYPE_NAMES = {
+  alimento: 'alimentos', receta: 'recetas', semana_tipo: 'semanas tipo', ejercicio: 'ejercicios', musculo: 'músculos',
+  rutina: 'rutinas', rutina_semanal: 'rutinas semanales', regla_progresion: 'reglas', tabla: 'tablas', formula: 'fórmulas',
+  perfil_meta: 'perfiles', fuente: 'fuentes', guia: 'guías', diccionario: 'diccionario',
+};
+
+function labelBadge(etiqueta) {
+  if (!etiqueta) return '';
+  return `<span class="badge ${LABEL_BADGE[etiqueta.codigo] ?? 'badge'}" title="${escapeHtml(etiqueta.aviso)} ${escapeHtml(etiqueta.motivo ?? '')}">${escapeHtml(etiqueta.texto)}</span>`;
+}
+
+function contentSummary(item) {
+  const parts = Object.entries(item.por_tipo ?? {})
+    .filter(([t]) => !['fuente', 'diccionario'].includes(t))
+    .map(([t, n]) => `${n} ${TYPE_NAMES[t] ?? t}`);
+  if (item.documentos) parts.push(`${item.documentos} documento(s) para ti`);
+  return parts.join(' · ') || 'Vacía';
+}
 
 const SPACE_KEYWORDS = {
   finance: /(financ|dinero|presupuest|ahorr|deuda|inversi[oó]n|suscrip|contabil|gast)/i,
@@ -35,6 +63,8 @@ export function classifyLibraryKind(lib) {
 export function filterLibrariesForSpace(spaceId, libraries = state.libraries) {
   const re = SPACE_KEYWORDS[spaceId];
   return (libraries || []).filter((lib) => {
+    // L-1: la ficha del catálogo dice en qué espacios se muestra
+    if (Array.isArray(lib?.espacios) && lib.espacios.length > 0) return lib.espacios.includes(spaceId);
     const cat = String(lib?.category || '').toLowerCase();
     if (cat.includes(`:${spaceId}`) || cat === spaceId) return true;
     if (spaceId === 'nutrition' && /(food|recipe|recet|alimento)/.test(cat)) return true;
@@ -46,12 +76,22 @@ export function filterLibrariesForSpace(spaceId, libraries = state.libraries) {
 }
 
 export async function loadSpaceLibraries(spaceId) {
-  const [libraries, documents, formats] = await Promise.all([
-    apiFetch('/api/libraries'),
+  const [catalog, documents, formats] = await Promise.all([
+    apiFetch('/api/knowledge/catalog'),
     apiFetch('/api/knowledge/documents'),
     apiFetch('/api/knowledge/formats').catch(() => ['MARKDOWN', 'JSON', 'CSV', 'XLSX']),
   ]);
-  state.libraries = Array.isArray(libraries) ? libraries : [];
+  // Catálogo único (L-1): cada ficha conserva también los nombres de campo antiguos
+  state.libraries = (Array.isArray(catalog) ? catalog : []).map((c) => ({
+    ...c,
+    name: c.nombre,
+    description: c.descripcion,
+    category: c.categoria,
+  }));
+  state.openedLibraryDetail = null;
+  if (state.openedSpaceLibraryId && state.libraries.some((l) => l.id === state.openedSpaceLibraryId)) {
+    state.openedLibraryDetail = await apiFetch(`/api/knowledge/catalog/${encodeURIComponent(state.openedSpaceLibraryId)}`).catch(() => null);
+  }
   state.libraryDocuments = Array.isArray(documents) ? documents : [];
   state.knowledgeFormats = Array.isArray(formats) ? formats : ['MARKDOWN', 'JSON', 'CSV', 'XLSX'];
   return filterLibrariesForSpace(spaceId, state.libraries);
@@ -102,14 +142,22 @@ export function renderSpaceLibrariesSection(
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>${escapeHtml(openedLib.name)}</h3>
-            <small>${escapeHtml(openedLib.description || 'Sin descripción corta')} · ${kind === 'catalog_large' ? 'Catálogo grande' : 'Guía corta'} (${libDocs.length} elemento(s))</small>
+            <h3>${escapeHtml(openedLib.name)} ${labelBadge(openedLib.etiqueta)}</h3>
+            <small>${escapeHtml(openedLib.description || 'Sin descripción corta')} · ${escapeHtml(contentSummary(openedLib))}</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-lib-export="${escapeHtml(openedLib.id)}">⬇ Exportar</button>
+            <button type="button" class="btn btn-danger btn-sm" data-lib-delete="${escapeHtml(openedLib.id)}">Borrar biblioteca</button>
             <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(spaceId)}">✦ Agregar con IA</button>
             <button type="button" class="btn btn-secondary btn-sm" id="space-lib-back-btn">← Volver al resumen</button>
           </div>
         </div>
+        ${
+          openedLib.etiqueta
+            ? `<div class="alert-banner ${openedLib.etiqueta.codigo === 'ficticia' ? 'warn' : ''}" style="margin-bottom:12px;"><span><strong>${escapeHtml(openedLib.etiqueta.texto)}:</strong> ${escapeHtml(openedLib.etiqueta.aviso)} ${escapeHtml(openedLib.etiqueta.motivo ?? '')}</span></div>`
+            : ''
+        }
+        ${renderPiecesBlock(state.openedLibraryDetail)}
 
         <div class="grid-2" style="margin-bottom:14px;">
           <form id="space-doc-create-form" class="list-stack">
@@ -197,7 +245,8 @@ export function renderSpaceLibrariesSection(
           <small>Resumen limpio de bibliotecas de este espacio. Abre cualquiera para consultar, editar o importar información.</small>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${allowSeedMx ? '<button type="button" class="btn btn-primary btn-sm" id="space-lib-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>' : ''}
+          <button type="button" class="btn btn-primary btn-sm" data-lib-import="${escapeHtml(spaceId)}">⬆ Importar biblioteca</button>
+          ${allowSeedMx ? '<button type="button" class="btn btn-secondary btn-sm" id="space-lib-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>' : ''}
           <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(spaceId)}">✦ Crear / llenar con IA</button>
         </div>
       </div>
@@ -208,17 +257,16 @@ export function renderSpaceLibrariesSection(
         <div class="grid-2" style="margin-bottom:14px;">
           ${spaceLibs
             .map((lib) => {
-              const kind = classifyLibraryKind(lib);
-              const count = (state.libraryDocuments || []).filter((d) => d.library_id === lib.id).length;
               return `
               <div class="library-summary-card">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                   <strong>${escapeHtml(lib.name)}</strong>
-                  <span class="badge ${kind === 'catalog_large' ? 'badge-accent' : 'badge-ok'}">${kind === 'catalog_large' ? 'Catálogo' : 'Guía corta'} · ${count}</span>
+                  ${labelBadge(lib.etiqueta)}
                 </div>
-                <p style="margin:6px 0 10px;font-size:12px;color:var(--text-secondary);">
+                <p style="margin:6px 0 4px;font-size:12px;color:var(--text-secondary);">
                   ${escapeHtml(lib.description || 'Información de referencia reutilizable para el motor determinista y la IA.')}
                 </p>
+                <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">${escapeHtml(contentSummary(lib))}</p>
                 <button type="button" class="btn btn-secondary btn-sm" data-open-space-lib="${escapeHtml(lib.id)}">Abrir biblioteca →</button>
               </div>
             `;
@@ -248,7 +296,146 @@ export function renderSpaceLibrariesSection(
   `;
 }
 
+function renderPiecesBlock(detail) {
+  const piezas = (detail?.piezas ?? []).filter((p) => p.tipo !== 'fuente');
+  if (piezas.length === 0) return '';
+  const groups = new Map();
+  for (const p of piezas) {
+    if (!groups.has(p.tipo)) groups.set(p.tipo, []);
+    groups.get(p.tipo).push(p);
+  }
+  return `
+    <div class="eyebrow" style="margin-bottom:6px;">Datos para Nexus</div>
+    <div class="list-stack" style="margin-bottom:14px;">
+      ${[...groups]
+        .map(
+          ([tipo, list]) => `
+        <details class="collapsible">
+          <summary>${escapeHtml(TYPE_NAMES[tipo] ?? tipo)} (${list.length})</summary>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-secondary);">
+            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}</li>`).join('')}
+            ${list.length > 80 ? `<li><small>… y ${list.length - 80} más</small></li>` : ''}
+          </ul>
+        </details>`
+        )
+        .join('')}
+    </div>`;
+}
+
+async function readImportSelection(files) {
+  if (files.length === 1 && files[0].name.toLowerCase().endsWith('.nexuslib')) {
+    return { binary: files[0], label: files[0].name };
+  }
+  if (files.some((f) => !f.name.toLowerCase().endsWith('.json'))) {
+    throw new Error('Elige un archivo .nexuslib, o uno o varios archivos .json de la misma biblioteca.');
+  }
+  const list = [];
+  for (const f of files) list.push({ nombre: f.name, contenido: await f.text() });
+  return { json: { files: list, nombre: files[0].name.replace(/\.json$/i, '') }, label: files.map((f) => f.name).join(', ') };
+}
+
+async function postImport(url, selection, spaces) {
+  const headers = { 'x-nexus-ui-token': uiToken() };
+  if (spaces?.length) headers['x-nexus-spaces'] = encodeURIComponent(spaces.join(','));
+  const init = selection.binary
+    ? { method: 'POST', headers: { ...headers, 'content-type': 'application/octet-stream' }, body: selection.binary }
+    : { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(selection.json) };
+  const res = await fetch(url, init);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.description ?? `Error HTTP ${res.status}`);
+  return body.data;
+}
+
+function problemList(items, max = 8) {
+  if (!items?.length) return '';
+  return `<ul style="margin:6px 0 0;padding-left:18px;">${items
+    .slice(0, max)
+    .map((e) => `<li>${escapeHtml([e.archivo, e.pieza].filter(Boolean).join(' · '))}${e.archivo || e.pieza ? ': ' : ''}${escapeHtml(e.mensaje)}</li>`)
+    .join('')}${items.length > max ? `<li>… y ${items.length - max} más</li>` : ''}</ul>`;
+}
+
+// L-3/L-5/L-6: importar con revisión previa y mensaje según la etiqueta
+async function importLibraryFlow(spaceId, rerender) {
+  const files = await pickFiles({ accept: '.nexuslib,.json,application/json', multiple: true });
+  if (files.length === 0) return;
+  const selection = await readImportSelection(files);
+  const prev = await postImport('/api/knowledge/catalog/inspect', selection);
+  if (!prev.ok) {
+    await askChoice({
+      title: 'No se puede importar',
+      message: `<p><strong>${escapeHtml(selection.label)}</strong> tiene problemas de formato y no se cargó nada. Así se evita importar una biblioteca que parezca funcionar y no funcione.</p>${problemList(prev.errores)}`,
+      buttons: [{ label: 'Cerrar', value: 'cerrar', kind: 'primary' }],
+    });
+    return;
+  }
+  const espacios = [...new Set([...(prev.espacios ?? []), spaceId])];
+  const choice = await askChoice({
+    title: `Importar "${prev.nombre}"`,
+    message: `
+      <p>Vas a importar una biblioteca <strong>${escapeHtml(prev.etiqueta.texto.toLowerCase())}</strong>. ${escapeHtml(prev.etiqueta.aviso)}</p>
+      <p style="color:var(--text-muted);font-size:13px;">${escapeHtml(prev.etiqueta.motivo ?? '')}</p>
+      <p>Trae: ${escapeHtml(contentSummary(prev))}.</p>
+      ${prev.reemplaza ? `<p><strong>Ya tienes una biblioteca con este nombre corto (${escapeHtml(prev.slug)}).</strong> Se actualizará con lo que trae este archivo.</p>` : ''}
+      ${prev.avisos?.length ? `<details><summary>${prev.avisos.length} aviso(s)</summary>${problemList(prev.avisos)}</details>` : ''}
+      <p>Tú decides si la usas.</p>`,
+    buttons: [
+      { label: 'Importar', value: 'si', kind: 'primary' },
+      { label: 'Cancelar', value: 'no', kind: 'secondary' },
+    ],
+  });
+  if (choice !== 'si') return;
+  const r = await postImport('/api/knowledge/catalog/import', selection, espacios);
+  if (!r.importada) {
+    showToast(r.errores?.[0]?.mensaje ?? 'No se pudo importar.', { type: 'err' });
+    return;
+  }
+  state.openedSpaceLibraryId = r.id;
+  showToast(`Biblioteca "${r.nombre}" importada (${r.etiqueta.texto}).`, { type: 'ok' });
+  await rerender();
+}
+
 export async function handleSpaceLibrariesClick(e, rerender) {
+  const importBtn = e.target.closest('[data-lib-import]');
+  if (importBtn) {
+    await importLibraryFlow(importBtn.dataset.libImport, rerender);
+    return true;
+  }
+
+  const exportBtn = e.target.closest('[data-lib-export]');
+  if (exportBtn) {
+    const lib = (state.libraries || []).find((l) => l.id === exportBtn.dataset.libExport);
+    const r = await saveFromServer({
+      url: `/api/knowledge/catalog/${encodeURIComponent(exportBtn.dataset.libExport)}/export`,
+      suggestedName: `${lib?.slug || 'biblioteca'}.nexuslib`,
+      description: 'Biblioteca de Nexus',
+      accept: { 'application/octet-stream': ['.nexuslib'] },
+    });
+    if (!r.cancelled) showToast(`Biblioteca exportada como ${r.filename}.`, { type: 'ok' });
+    return true;
+  }
+
+  const deleteBtn = e.target.closest('[data-lib-delete]');
+  if (deleteBtn) {
+    const lib = (state.libraries || []).find((l) => l.id === deleteBtn.dataset.libDelete);
+    if (!lib) return true;
+    if (!(await offerBackupBefore(`borrar la biblioteca "${lib.name}"`))) return true;
+    const ok = await askTypedConfirm({
+      title: 'Borrar biblioteca',
+      message: `<p>Se borran sus datos y su contenido (${escapeHtml(contentSummary(lib))}). Los planes ya aprobados conservan lo que calcularon.</p><p>Si quieres conservarla para después, primero usa <strong>Exportar</strong>.</p>`,
+      phrase: lib.name,
+      confirmLabel: 'Borrar',
+    });
+    if (!ok) return true;
+    await apiFetch(`/api/knowledge/catalog/${encodeURIComponent(lib.id)}`, {
+      method: 'DELETE',
+      headers: { 'x-nexus-confirm': encodeURIComponent(lib.name) },
+    });
+    state.openedSpaceLibraryId = null;
+    showToast(`Biblioteca "${lib.name}" borrada.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
   const openBtn = e.target.closest('[data-open-space-lib]');
   if (openBtn) {
     state.openedSpaceLibraryId = openBtn.dataset.openSpaceLib || null;

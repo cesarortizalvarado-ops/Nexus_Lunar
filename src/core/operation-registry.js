@@ -276,6 +276,14 @@ export function createOperationRegistry(core) {
   q('knowledge.documents.get', 'knowledge', req => core.knowledgeDocumentService.getDocument(req.payload.id), { sensitivity: 'INTERNAL' });
   m('knowledge.documents.create', 'knowledge', 'CREATE', req => core.knowledgeDocumentService.createDocument(req.payload), { sensitivity: 'INTERNAL' });
   m('knowledge.documents.update', 'knowledge', 'UPDATE', req => core.knowledgeDocumentService.updateDocument(req.payload.id, req.payload), { sensitivity: 'INTERNAL' });
+  // Catálogo único de bibliotecas (L-1 a L-6). Borrar es acceso exclusivo del usuario (ventana con token).
+  q('knowledge.catalog.list', 'knowledge', req => core.libraryCatalogService.catalog({ space: req.payload?.space ?? null }), { sensitivity: 'INTERNAL' });
+  q('knowledge.catalog.get', 'knowledge', req => core.libraryCatalogService.describe(req.payload.id), { sensitivity: 'INTERNAL' });
+  q('knowledge.catalog.inspect', 'knowledge', req => core.libraryCatalogService.inspectImport(req.payload.source, req.payload.overrides ?? {}), { sensitivity: 'INTERNAL' });
+  m('knowledge.catalog.import', 'knowledge', 'CREATE', req => core.libraryCatalogService.importLibrary(req.payload.source, req.payload.overrides ?? {}), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.catalog.export', 'knowledge', 'EXPORT', req => core.libraryCatalogService.exportLibrary(req.payload.id), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.catalog.discardExport', 'knowledge', 'EXECUTE', req => core.libraryCatalogService.discardExport(req.payload.workId), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.catalog.delete', 'knowledge', 'DELETE', req => core.libraryCatalogService.deleteLibrary(req.payload.id, { confirmName: req.payload.confirmName }), { sensitiveOperation: true, atomic: false, sensitivity: 'INTERNAL' });
   q('knowledge.formats', 'knowledge', () => core.importService.listSupportedFormats(), { sensitivity: 'PUBLIC' });
   m('knowledge.import', 'knowledge', 'CREATE', async req => {
     const job = core.importService.createImportJob(req.payload);

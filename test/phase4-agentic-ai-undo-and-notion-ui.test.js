@@ -56,7 +56,7 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
   // Mantener esquema v26 con 112 tablas
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 26);
+  assert.equal(health.json.schema_version, 27);
   const db = core.persistenceService.getReadDatabase();
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
   assert.equal(tblRow.cnt, 112);

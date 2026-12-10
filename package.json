@@ -28,6 +28,7 @@
     "db:backup": "node src/infrastructure/database-cli.js backup",
     "db:list": "node src/infrastructure/database-cli.js list",
     "db:verify": "node src/infrastructure/database-cli.js verify",
-    "db:restore": "node src/infrastructure/database-cli.js restore"
+    "db:restore": "node src/infrastructure/database-cli.js restore",
+    "biblioteca": "node scripts/bibliotecas.js"
   }
 }

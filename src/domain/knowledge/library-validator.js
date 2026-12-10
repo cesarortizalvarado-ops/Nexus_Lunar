@@ -8,7 +8,9 @@
 import { FORMULA_REGISTRY, metSesion, seriesPorGrupo, sumaComposicion } from './formulas.js';
 
 export const PIECE_STATES = Object.freeze(['borrador', 'por_verificar', 'verificado', 'historico', 'descartado']);
-export const CONFIDENCE_LEVELS = Object.freeze(['norma_oficial', 'consenso', 'estimacion', 'ficticio']);
+// "propia": datos del autor (por ejemplo, de su trabajo) que no se pueden comprobar
+// con fuentes públicas. Ningún nivel bloquea la carga: solo cambia la etiqueta (L-5).
+export const CONFIDENCE_LEVELS = Object.freeze(['norma_oficial', 'consenso', 'estimacion', 'propia', 'ficticio']);
 export const MIN_SOURCES_FOR_VERIFIED = 2;
 export const FICTITIOUS_SOURCE_ID = 'fuente.ficticio_demo';
 // Zonas del cuerpo que un ejercicio carga, para excluirlo si hay dolor o lesión.
@@ -116,7 +118,12 @@ export function collectLibraryPieces(files = []) {
   return pieces.map(({ file, piece }) => ({ archivo: file, pieza: piece }));
 }
 
-export function validateKnowledgeLibraries(files = []) {
+/**
+ * files: archivos de la biblioteca que se carga.
+ * contexto: archivos de OTRAS bibliotecas ya cargadas; sirven para resolver
+ * referencias y cantidades, pero no se revisan ni cuentan.
+ */
+export function validateKnowledgeLibraries(files = [], { contexto = [] } = {}) {
   const errores = [];
   const avisos = [];
   const error = (archivo, pieza, regla, mensaje) => errores.push({ archivo, pieza, regla, mensaje });
@@ -125,14 +132,17 @@ export function validateKnowledgeLibraries(files = []) {
   const pieces = [];
   const dictionaries = [];
   for (const { archivo, contenido } of files) collectPieces(archivo, contenido, pieces, dictionaries);
+  const contextPieces = [];
+  const contextDictionaries = [];
+  for (const { archivo, contenido } of contexto) collectPieces(archivo, contenido, contextPieces, contextDictionaries);
 
   // 1. Diccionario de magnitudes
   const magnitudes = new Set();
   const personalInputs = new Set();
-  if (dictionaries.length === 0) {
+  if (dictionaries.length === 0 && contextDictionaries.length === 0) {
     error(null, null, 'diccionario', 'Falta el diccionario de cantidades (magnitudes.json): sin él no se pueden revisar unidades.');
   }
-  for (const { content } of dictionaries) {
+  for (const { content } of [...dictionaries, ...contextDictionaries]) {
     content.magnitudes.forEach((m) => magnitudes.add(m.id));
     (content.datos_personales_de_entrada ?? []).forEach((d) => personalInputs.add(d.id));
   }
@@ -152,7 +162,13 @@ export function validateKnowledgeLibraries(files = []) {
       byId.set(piece.id, { file, piece });
     }
   }
-  const get = (id) => byId.get(id)?.piece;
+  const contextById = new Map(contextPieces.map(({ piece }) => [piece.id, piece]));
+  for (const { file, piece } of pieces) {
+    if (contextById.has(piece.id)) {
+      error(file, piece.id, 'otra_biblioteca', 'Este id ya existe en otra biblioteca cargada; usa otro id.');
+    }
+  }
+  const get = (id) => byId.get(id)?.piece ?? contextById.get(id);
   // Una fuente es ficticia si es la de demo o si su ficha dice confianza "ficticio".
   const isFictitious = (fuenteId) => fuenteId === FICTITIOUS_SOURCE_ID || get(fuenteId)?.confianza === 'ficticio';
   const fictitiousPieces = [];
@@ -179,20 +195,21 @@ export function validateKnowledgeLibraries(files = []) {
     if (piece.confianza !== undefined && !CONFIDENCE_LEVELS.includes(piece.confianza)) {
       error(file, id, 'confianza', `"confianza" debe ser uno de: ${CONFIDENCE_LEVELS.join(', ')}.`);
     }
+    // Origen de los datos: nunca bloquea, solo avisa y cambia la etiqueta (H-38, L-5)
     if (SOURCE_REQUIRED_TYPES.has(tipo) && sourcesOf(piece).length === 0) {
-      error(file, id, 'fuente', 'Falta la fuente: cada cifra debe decir de dónde sale.');
+      aviso(file, id, 'fuente', 'No dice de dónde salen sus cifras; la biblioteca se etiqueta "En construcción".');
     }
 
-    // 4. Verificado = al menos 2 fuentes reales con fecha de consulta
+    // 4. Verificado = al menos 2 fuentes reales con fecha de consulta (si no, se avisa)
     if (piece.estado === 'verificado') {
       const real = sourcesOf(piece).filter((f) => !isFictitious(f));
       if (real.length < MIN_SOURCES_FOR_VERIFIED) {
-        error(file, id, 'verificado_dos_fuentes', `Para marcarla "verificado" necesita al menos ${MIN_SOURCES_FOR_VERIFIED} fuentes confiables distintas (tiene ${real.length}).`);
+        aviso(file, id, 'verificado_dos_fuentes', `Dice "verificado" pero tiene ${real.length} fuente(s) confiable(s); para contar como verificada necesita ${MIN_SOURCES_FOR_VERIFIED}.`);
       }
       for (const fuenteId of real) {
         const fuente = get(fuenteId);
         if (fuente && !fuente.fecha_consulta) {
-          error(file, id, 'verificado_fecha_consulta', `Está "verificado" pero la fuente ${fuenteId} no tiene fecha de consulta.`);
+          aviso(file, id, 'verificado_fecha_consulta', `Dice "verificado" pero la fuente ${fuenteId} no tiene fecha de consulta.`);
         }
       }
     }
@@ -201,7 +218,7 @@ export function validateKnowledgeLibraries(files = []) {
     const refs = [];
     collectReferences(piece, '', refs);
     for (const { path, ref } of refs) {
-      if (!byId.has(ref)) error(file, id, 'referencia', `En "${path}" nombra ${ref}, que no existe.`);
+      if (!byId.has(ref) && !contextById.has(ref)) error(file, id, 'referencia', `En "${path}" nombra ${ref}, que no existe.`);
     }
 
     // 6. Cantidades del diccionario
@@ -323,7 +340,7 @@ export function validateKnowledgeLibraries(files = []) {
   if (fictitiousPieces.length > 0) {
     const ejemplos = fictitiousPieces.slice(0, 3).join(', ');
     const resto = fictitiousPieces.length > 3 ? ` y ${fictitiousPieces.length - 3} más` : '';
-    aviso(null, null, 'ficticio', `${fictitiousPieces.length} piezas usan una fuente ficticia (${ejemplos}${resto}): sirven para probar, no para planear de verdad.`);
+    aviso(null, null, 'ficticio', `${fictitiousPieces.length} piezas usan una fuente ficticia (${ejemplos}${resto}): la biblioteca se etiqueta "Ficticia".`);
   }
 
   const porVerificar = (stateCount.por_verificar ?? 0) + (stateCount.borrador ?? 0);

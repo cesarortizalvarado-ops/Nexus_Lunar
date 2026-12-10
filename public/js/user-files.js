@@ -3,7 +3,7 @@
 import { escapeHtml, showToast } from './api.js';
 import { askChoice, askTypedConfirm } from './dialogs.js';
 
-function uiToken() {
+export function uiToken() {
   return document.querySelector('meta[name="nexus-ui-token"]')?.getAttribute('content') || '';
 }
 

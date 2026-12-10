@@ -12,7 +12,6 @@
 import { createHash } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import {
-  FICTITIOUS_SOURCE_ID,
   collectLibraryPieces,
   validateKnowledgeLibraries,
 } from '../../domain/knowledge/library-validator.js';
@@ -29,21 +28,18 @@ export function hashPiece(piece) {
   return createHash('sha256').update(JSON.stringify(canonical(piece))).digest('hex');
 }
 
-function usesFictitiousSource(piece, fictitiousIds) {
-  const sources = [piece.fuente, ...(Array.isArray(piece.fuentes) ? piece.fuentes : [])];
-  return sources.some((s) => fictitiousIds.has(s));
-}
-
 class LoadAborted extends Error {}
 
 export function createKnowledgeLibraryService({ knowledgePiecesRepository: repo, transactionService, clock }) {
   return {
     // archivos: [{ archivo, contenido }] ya leídos. library: nombre de la carpeta.
-    loadLibrary({ library, archivos, allowFictitious = true }) {
+    // contexto: archivos de otras bibliotecas para resolver referencias (no se cargan).
+    // El origen de los datos (ficticio, propio…) nunca bloquea: solo etiqueta (H-38).
+    loadLibrary({ library, archivos, contexto = [] }) {
       if (typeof library !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(library)) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El nombre de la biblioteca debe usar minúsculas, números, "-" o "_".', { field: 'library' });
       }
-      const validation = validateKnowledgeLibraries(archivos);
+      const validation = validateKnowledgeLibraries(archivos, { contexto });
       const report = {
         ok: false,
         library,
@@ -58,22 +54,6 @@ export function createKnowledgeLibraryService({ knowledgePiecesRepository: repo,
       if (!validation.ok) return report;
 
       const pieces = collectLibraryPieces(archivos);
-      const fictitiousIds = new Set(
-        pieces.filter(({ pieza }) => pieza.tipo === 'fuente' && pieza.confianza === 'ficticio').map(({ pieza }) => pieza.id)
-      );
-      fictitiousIds.add(FICTITIOUS_SOURCE_ID);
-      if (!allowFictitious) {
-        const fictitious = pieces.filter(({ pieza }) => pieza.tipo !== 'fuente' && usesFictitiousSource(pieza, fictitiousIds));
-        if (fictitious.length > 0) {
-          report.errores.push({
-            archivo: null,
-            pieza: fictitious[0].pieza.id,
-            regla: 'ficticio_en_datos_reales',
-            mensaje: `${fictitious.length} piezas usan fuentes ficticias y esta base es de datos reales: no se carga nada.`,
-          });
-          return report;
-        }
-      }
 
       const now = clock.nowIso();
       const error = (archivo, pieza, regla, mensaje) => report.errores.push({ archivo, pieza, regla, mensaje });

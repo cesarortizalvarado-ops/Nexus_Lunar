@@ -1115,7 +1115,7 @@ export function createCoreHttpServer(core, options = {}) {
     return true;
   }
 
-  function streamArchive(res, archive) {
+  function streamArchive(res, archive, discardOp = 'backup.archive.discard') {
     const filePath = archive.filePath;
     res.writeHead(200, {
       ...SECURITY_HEADERS,
@@ -1128,7 +1128,7 @@ export function createCoreHttpServer(core, options = {}) {
     });
     // En cuanto se entrega (o se corta), se borra la copia temporal: Nexus no guarda respaldos
     const done = () => {
-      executeHttpOperation('POST', { operation_type: 'backup.archive.discard', payload: { workId: archive.workId }, source: { actor_type: 'SYSTEM', actor_id: 'http-local' } }).catch(() => {});
+      executeHttpOperation('POST', { operation_type: discardOp, payload: { workId: archive.workId }, source: { actor_type: 'SYSTEM', actor_id: 'http-local' } }).catch(() => {});
     };
     res.on('close', done);
     fs.createReadStream(filePath).pipe(res);
@@ -1220,6 +1220,82 @@ export function createCoreHttpServer(core, options = {}) {
     return false;
   }
 
+  // Bibliotecas (L-1 a L-6): un solo catálogo; exportar/importar .nexuslib; borrar solo desde la ventana
+  async function handleLibraryRoute(req, res, m, p, url) {
+    const src = { actor_type: 'USER', actor_id: 'http-local' };
+    const sendOpError = (resp) => sendJson(res, resp.metadata?.status_code ?? 400, { error: resp.errors?.[0] });
+    const decodeHeader = (name) => {
+      const v = req.headers[name];
+      if (!v) return null;
+      try { return decodeURIComponent(String(v)); } catch { return String(v); }
+    };
+    if (m === 'GET' && p === '/api/knowledge/catalog') {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.list', payload: { space: url.searchParams.get('space') || null }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    const one = p.match(/^\/api\/knowledge\/catalog\/([^/]+)$/);
+    if (m === 'GET' && one && one[1] !== 'inspect' && one[1] !== 'import') {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.get', payload: { id: decodeURIComponent(one[1]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    const exp = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/export$/);
+    if (m === 'POST' && exp) {
+      if (forbiddenWithoutUiToken(req, res, 'exportar una biblioteca')) return true;
+      const resp = await executeHttpOperation('POST', { operation_type: 'knowledge.catalog.export', payload: { id: decodeURIComponent(exp[1]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      streamArchive(res, resp.result, 'knowledge.catalog.discardExport');
+      return true;
+    }
+    if (m === 'DELETE' && one) {
+      if (forbiddenWithoutUiToken(req, res, 'borrar una biblioteca')) return true;
+      const resp = await executeHttpOperation('DELETE', {
+        operation_type: 'knowledge.catalog.delete',
+        payload: { id: decodeURIComponent(one[1]), confirmName: decodeHeader('x-nexus-confirm') },
+        authorization: { approved: true, authorized_by: 'USER_UI', scope: 'knowledge.catalog.delete' },
+        source: src,
+      });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    // Revisar o importar: .nexuslib (cuerpo binario) o .json sueltos (cuerpo JSON {files:[{nombre, contenido}]})
+    if (m === 'POST' && (p === '/api/knowledge/catalog/inspect' || p === '/api/knowledge/catalog/import')) {
+      const importing = p.endsWith('/import');
+      if (forbiddenWithoutUiToken(req, res, importing ? 'importar una biblioteca' : 'revisar una biblioteca')) return true;
+      const overrides = {};
+      const spacesHeader = decodeHeader('x-nexus-spaces');
+      if (spacesHeader) overrides.espacios = spacesHeader.split(',').map((x) => x.trim()).filter(Boolean);
+      const isJson = String(req.headers['content-type'] || '').startsWith('application/json');
+      let upload = null;
+      try {
+        let source;
+        if (isJson) {
+          const body = await readJsonBody(req, { maxBytes: 64 * 1024 * 1024 });
+          source = { jsonFiles: Array.isArray(body?.files) ? body.files : [] };
+          if (body?.nombre) overrides.nombre = String(body.nombre);
+        } else {
+          upload = await saveUploadToTemp(req, 2 * 1024 * 1024 * 1024);
+          source = { filePath: upload.file };
+        }
+        const resp = await executeHttpOperation('POST', {
+          operation_type: importing ? 'knowledge.catalog.import' : 'knowledge.catalog.inspect',
+          payload: { source, overrides },
+          source: src,
+        }, { rpcEnvelope: !importing });
+        if (!resp.success) { sendOpError(resp); return true; }
+        sendJson(res, 200, { data: resp.result });
+        return true;
+      } finally {
+        if (upload) fs.rmSync(upload.dir, { recursive: true, force: true });
+      }
+    }
+    return false;
+  }
+
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const p = url.pathname;
@@ -1250,6 +1326,10 @@ export function createCoreHttpServer(core, options = {}) {
 
       // 1c. Respaldos (R-1 a R-6): el archivo se entrega a la ventana para que el usuario
       //     elija dónde guardarlo; restaurar lee el archivo que el usuario eligió.
+      if (p.startsWith('/api/knowledge/catalog')) {
+        const handled = await handleLibraryRoute(req, res, m, p, url);
+        if (handled) return;
+      }
       if (p.startsWith('/api/backups/')) {
         const handled = await handleBackupRoute(req, res, m, p);
         if (handled) return;

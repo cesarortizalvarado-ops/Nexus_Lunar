@@ -50,6 +50,8 @@ import { createFinancialAccountService, createFinancialTransactionService, creat
 import { createProductService, createInventoryService, createPurchaseService, createPaymentService, createConsumptionService, createReplenishmentService } from '../application/inventory/inventory-services.js';
 import { createLibraryService, createKnowledgeDocumentService, createImportService, createExportService } from '../application/knowledge/knowledge-services.js';
 import { createKnowledgeLibraryService } from '../application/knowledge/knowledge-library-service.js';
+import { createLibraryCatalogService } from '../application/knowledge/library-catalog-service.js';
+import * as nexuslibFiles from '../infrastructure/knowledge/nexuslib-files.js';
 import { createKnowledgePiecesRepository } from '../infrastructure/repositories/knowledge-pieces-repository.js';
 import { createStarterLibrarySeeder } from '../application/knowledge/starter-library-seeder.js';
 import { createDoctorService } from '../application/system/doctor-service.js';
@@ -232,10 +234,22 @@ export function createNexusCore(configOverrides = {}) {
 
   const defaultFormatAdapters = [markdownAdapter, csvAdapter, jsonAdapter, xlsxAdapter];
   const libraryService = createLibraryService({ knowledgeRepository: knowledgeRepo, clock });
+  const knowledgePiecesRepository = createKnowledgePiecesRepository(persistenceService);
   const knowledgeLibraryService = createKnowledgeLibraryService({
-    knowledgePiecesRepository: createKnowledgePiecesRepository(persistenceService),
+    knowledgePiecesRepository,
     transactionService,
     clock,
+  });
+  // L-1: catálogo único de bibliotecas (exportar, importar, borrar, etiqueta)
+  const libraryCatalogService = createLibraryCatalogService({
+    persistenceService,
+    knowledgeLibraryService,
+    knowledgePiecesRepository,
+    transactionService,
+    clock,
+    config: cfg,
+    nexuslibFiles,
+    auditService,
   });
   const knowledgeDocumentService = createKnowledgeDocumentService({ knowledgeRepository: knowledgeRepo, clock });
   const importService = createImportService({
@@ -608,6 +622,7 @@ export function createNexusCore(configOverrides = {}) {
     replenishmentService,
     libraryService,
     knowledgeLibraryService,
+    libraryCatalogService,
     datedActionsService,
     weekSignalsService,
     actionLogService,

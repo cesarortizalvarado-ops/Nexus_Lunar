@@ -77,15 +77,22 @@ export async function askTypedConfirm({ title, message, phrase, confirmLabel = '
 }
 
 /**
- * Elegir un archivo del equipo. Devuelve el File o null si cancela.
+ * Elegir archivos del equipo. Devuelve una lista de File (vacía si cancela).
  */
-export function pickFile({ accept = '' } = {}) {
+export function pickFiles({ accept = '', multiple = false } = {}) {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
     if (accept) input.accept = accept;
-    input.addEventListener('change', () => resolve(input.files?.[0] ?? null), { once: true });
-    input.addEventListener('cancel', () => resolve(null), { once: true });
+    input.multiple = multiple;
+    input.addEventListener('change', () => resolve([...(input.files ?? [])]), { once: true });
+    input.addEventListener('cancel', () => resolve([]), { once: true });
     input.click();
   });
+}
+
+/** Elegir un archivo. Devuelve el File o null si cancela. */
+export async function pickFile({ accept = '' } = {}) {
+  const [file] = await pickFiles({ accept });
+  return file ?? null;
 }

@@ -5,20 +5,13 @@
 // Uso:  npm run conocimiento:cargar -- carpeta
 //       NEXUS_LUNAR_DATA_DIR=data-demo40 npm run conocimiento:cargar -- conocimiento-demo
 //
-// En la base real (carpeta data/) se niega a cargar piezas con fuentes ficticias.
+// El origen de los datos (ficticio, propio, verificado) no bloquea: solo cambia la
+// etiqueta que se muestra en cada espacio (H-38). Para compartir una biblioteca usa
+// npm run conocimiento:exportar.
 
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
-
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-export function isRealDataDir(dataDir) {
-  const realRoot = path.join(repoRoot, 'data');
-  const resolved = path.resolve(dataDir);
-  return resolved === realRoot || resolved.startsWith(realRoot + path.sep);
-}
 
 export function loadKnowledgeFolderIntoNexus({ folder, dataDir, backupDir, library = null }) {
   const { archivos, erroresLectura } = readKnowledgeFolder(folder);
@@ -28,7 +21,13 @@ export function loadKnowledgeFolderIntoNexus({ folder, dataDir, backupDir, libra
   }
   const core = createNexusCore({ dataDir, ...(backupDir ? { backupDir } : {}) });
   try {
-    return core.knowledgeLibraryService.loadLibrary({ library: name, archivos, allowFictitious: !isRealDataDir(dataDir) });
+    const report = core.knowledgeLibraryService.loadLibrary({ library: name, archivos, contexto: [] });
+    if (report.ok) {
+      core.libraryCatalogService.registerFolderLibrary(name);
+      const item = core.libraryCatalogService.catalog().find((l) => l.slug === name);
+      report.etiqueta = item?.etiqueta ?? null;
+    }
+    return report;
   } finally {
     core.shutdown();
   }
@@ -51,6 +50,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exitCode = 1;
   } else {
     console.log(`✅ Nuevas: ${r.nuevas} · Nuevas versiones: ${r.nuevas_versiones} · Actualizadas: ${r.actualizadas} · Sin cambios: ${r.sin_cambios} · Retiradas: ${r.retiradas}`);
+    if (r.etiqueta) console.log(`🏷️  Etiqueta: ${r.etiqueta.texto} — ${r.etiqueta.motivo}`);
     for (const a of r.avisos) console.log(`⚠️  ${a.mensaje}`);
   }
 }

@@ -25,6 +25,10 @@ function rules(result) {
 function errorFor(result, regla, pieza) {
   return result.errores.find((e) => e.regla === regla && (!pieza || e.pieza === pieza));
 }
+// H-38: el origen de los datos nunca bloquea; se avisa y cambia la etiqueta
+function avisoFor(result, regla, pieza) {
+  return result.avisos.find((e) => e.regla === regla && (!pieza || e.pieza === pieza));
+}
 
 test('validador — las plantillas de ejemplo pasan sin errores', () => {
   assert.deepEqual(base.erroresLectura, []);
@@ -58,30 +62,32 @@ test('validador — referencias rotas, cantidades inventadas, ids repetidos y pr
   assert.ok(errorFor(result, 'id', 'sentadilla_sin_prefijo'));
 });
 
-test('validador — "verificado" exige dos fuentes confiables con fecha de consulta', () => {
+test('validador — "verificado" sin dos fuentes confiables con fecha solo avisa, no bloquea (H-38)', () => {
   const files = copy();
   const alimento = fileOf(files, 'nutricion.ejemplo.json').alimentos[0];
   alimento.estado = 'verificado';
 
   // una sola fuente
   let result = validateKnowledgeLibraries(files);
-  assert.ok(errorFor(result, 'verificado_dos_fuentes', 'alimento.huevo_entero'));
+  assert.equal(result.ok, true);
+  assert.ok(avisoFor(result, 'verificado_dos_fuentes', 'alimento.huevo_entero'));
 
   // dos fuentes, pero una es la ficticia: no cuenta
   delete alimento.fuente;
   alimento.fuentes = ['fuente.usda_fdc', 'fuente.ficticio_demo'];
   result = validateKnowledgeLibraries(files);
-  assert.ok(errorFor(result, 'verificado_dos_fuentes', 'alimento.huevo_entero'));
+  assert.ok(avisoFor(result, 'verificado_dos_fuentes', 'alimento.huevo_entero'));
 
   // dos fuentes reales sin fecha de consulta
   alimento.fuentes = ['fuente.usda_fdc', 'fuente.smae'];
   result = validateKnowledgeLibraries(files);
-  assert.equal(rules(result).filter((r) => r === 'verificado_fecha_consulta').length, 2);
+  assert.equal(result.avisos.filter((a) => a.regla === 'verificado_fecha_consulta').length, 2);
 
   // dos fuentes reales con fecha: válido
   for (const fuente of fileOf(files, 'fuentes.ejemplo.json').fuentes) fuente.fecha_consulta = '2026-12-01';
   result = validateKnowledgeLibraries(files);
   assert.equal(result.ok, true, JSON.stringify(result.errores));
+  assert.equal(result.avisos.some((a) => a.regla.startsWith('verificado_')), false);
 });
 
 test('validador — una fuente con confianza "ficticio" nunca cuenta para verificado', () => {
@@ -94,7 +100,7 @@ test('validador — una fuente con confianza "ficticio" nunca cuenta para verifi
   alimento.estado = 'verificado';
   delete alimento.fuente;
   alimento.fuentes = ['fuente.real_de_prueba', 'fuente.otra_inventada'];
-  assert.match(errorFor(validateKnowledgeLibraries(files), 'verificado_dos_fuentes', 'alimento.huevo_entero').mensaje, /tiene 1/);
+  assert.match(avisoFor(validateKnowledgeLibraries(files), 'verificado_dos_fuentes', 'alimento.huevo_entero').mensaje, /tiene 1/);
 });
 
 test('validador — zonas de carga con zona o nivel desconocidos', () => {

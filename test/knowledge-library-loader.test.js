@@ -6,7 +6,6 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
-import { isRealDataDir } from '../scripts/cargar-conocimiento.js';
 
 // Solo bibliotecas FICTICIAS (conocimiento-demo y plantillas del protocolo).
 const repoRoot = process.cwd();
@@ -31,7 +30,7 @@ const countPieces = (core) =>
 test('cargador — v23 crea knowledge_pieces y reality_entries.details_json', () => {
   withCore((core) => {
     const db = core.persistenceService.getReadDatabase();
-    assert.equal(core.persistenceService.getSchemaVersion(), 26);
+    assert.equal(core.persistenceService.getSchemaVersion(), 27);
     const column = db.prepare('PRAGMA table_info(reality_entries)').all().find((c) => c.name === 'details_json');
     assert.equal(column.dflt_value, "'{}'");
   });
@@ -115,7 +114,7 @@ test('cargador — lo que desaparece de la carpeta se retira, no se borra', () =
   });
 });
 
-test('cargador — un id no puede estar en dos bibliotecas, y lo ficticio no entra a datos reales', () => {
+test('cargador — un id no puede estar en dos bibliotecas; lo ficticio se carga y solo se etiqueta (H-38)', () => {
   withCore((core, service) => {
     service.loadLibrary({ library: 'conocimiento-demo', archivos: demo });
     const other = service.loadLibrary({ library: 'plantillas', archivos: plantillas });
@@ -123,13 +122,12 @@ test('cargador — un id no puede estar en dos bibliotecas, y lo ficticio no ent
     assert.ok(other.errores.every((e) => e.regla === 'otra_biblioteca'));
   });
   withCore((core, service) => {
-    const real = service.loadLibrary({ library: 'conocimiento-demo', archivos: demo, allowFictitious: false });
-    assert.equal(real.errores[0].regla, 'ficticio_en_datos_reales');
-    assert.equal(countPieces(core), 0);
+    const r = service.loadLibrary({ library: 'conocimiento-demo', archivos: demo });
+    assert.equal(r.ok, true);
+    assert.ok(r.avisos.some((a) => a.regla === 'ficticio'));
+    const item = core.libraryCatalogService.catalog().find((l) => l.slug === 'conocimiento-demo');
+    assert.equal(item.etiqueta.codigo, 'ficticia');
   });
-  assert.equal(isRealDataDir(path.join(repoRoot, 'data')), true);
-  assert.equal(isRealDataDir(path.join(repoRoot, 'data', 'real')), true);
-  assert.equal(isRealDataDir(path.join(repoRoot, 'data-demo40')), false);
 });
 
 test('cargador — comando npm conocimiento:cargar en una base temporal', () => {
