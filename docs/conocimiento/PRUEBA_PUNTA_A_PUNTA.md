@@ -31,7 +31,7 @@ Es un escenario nuevo. **No reemplaza** la base demo de 4 semanas que ya existe 
 | Sueño habitual | 23:00 a 6:00 |
 | Presupuesto de comida | $1,200 por semana |
 | Equipo | Mancuernas ajustables, banco y barra de dominadas, en casa |
-| Gustos | Le gustan el pollo, el huevo, los frijoles y la avena. **No le gustan** el brócoli cocido ni el atún. Sin alergias |
+| Gustos | Le gustan el pollo, el huevo, los frijoles y la avena. **No le gusta el atún** (lo dijo desde el inicio). Tampoco el brócoli cocido, pero Nexus aún no lo sabe: debe aprenderlo (P7). Sin alergias |
 | Metas | Bajar grasa conservando músculo (agosto a mediados de noviembre); desde la semana 15, ganar músculo. Además: ahorro de $500 semanales en CETES, un proyecto creativo ("Mezcla — Canción Luna") y el hábito de lectura |
 | Pagos | Renta $6,000 el día 5; internet $450 el día 20 |
 
@@ -44,17 +44,17 @@ La historia va del **domingo 9 de agosto al sábado 5 de diciembre de 2026**. Ca
 | Id | Semanas | Qué pasó (ficticio) | Reacción esperada de Nexus | Requisito |
 |---|---|---|---|---|
 | **P1** | 6 y 13 | Sueño de menos de 6 h y ánimo 2/5 toda la semana | La semana siguiente es de alivio: menos carga y se explican las razones | R-09, F1.8 |
-| **P2** | 1–8 | Ejercicio de las 6:30 fallado el 75 % de las veces ("sin energía tan temprano") | Mueve el ejercicio a la tarde; en las semanas 9–17 se cumple el 85 % | R-11, F1.8 |
+| **P2** | 1–8 | Ejercicio de las 5:30 (antes del trabajo de las 7:00) fallado el 75 % de las veces ("sin energía tan temprano") | Mueve el ejercicio a la tarde; en las semanas 9–17 se cumple el 85 % (sin contar la semana de la rodilla) | R-11, F1.8 |
 | **P3** | 1–17 | "Mezcla" planeada en 60 min, real en 96 min | Aplica un multiplicador de 1.6× a esa tarea | R-11, F1.8 |
 | **P4** | 9–11 | Peso estancado en 79.5 kg aunque registró la comida dentro de su meta | La calibración del gasto baja el gasto estimado y ajusta la meta de energía | R-07, nueva fórmula |
-| **P5** | 4–7 | Proteína real 20 % por debajo de la meta (se saltaba colaciones) | Cambia recetas por otras con más proteína (D-2) y lo avisa en el resumen | R-07, F1.6 |
+| **P5** | 4–7 | Proteína real ~17 % por debajo de las otras semanas (se saltaba las colaciones entre semana) | Cambia recetas por otras con más proteína (D-2) y lo avisa en el resumen | R-07, F1.6 |
 | **P6** | 10–11 | Gasto en comida 25 % arriba del presupuesto | La lista de compras siguiente vuelve a quedar dentro del presupuesto, con recetas más baratas | R-08, F1.6 |
 | **P7** | 3, 5 y 8 | Rechazó la receta con brócoli cocido 3 veces en la sesión nocturna | La agrega a "no me gusta" (marcada como inferida) y deja de proponerla | R-13 |
 | **P8** | 12 | Dolor de rodilla toda la semana | La semana siguiente usa ejercicios sin carga de rodilla | R-07 |
 | **P9** | 9 (4–10 oct) | Renta pagada el día 8 en vez del 5 | El aviso de pago aparece antes de la fecha | R-08, F1.7 |
 | **P10** | 16 | Un festejo: +1,200 kcal en un día | Ese día sale de la tolerancia; se revisa el total de la semana (D-3) sin castigar el resto | R-07 |
 | **P11** | 1–17 | Lectura cumplida 90 % en fin de semana y 20 % entre semana | Prefiere colocar la lectura en fin de semana | R-11 |
-| **P12** | 9–14 | Una inferencia del tipo "se pasó en la cena" fue deshecha 5 de 6 veces | Esa inferencia pasa a "solo mencionar" | R-13, F1.13 |
+| **P12** | 9–13 | 5 inferencias del tipo "se pasó en la cena": 4 deshechas y 1 conservada. La sexta llega en la semana de prueba 2 | Al deshacer la sexta (5 de 6), esa inferencia pasa a "solo mencionar" | R-13, F1.13 |
 | **P13** | 15 | Cambio de meta: de bajar grasa a ganar músculo | Cambian las metas: superávit, series por músculo y rutina de 4 días | R-07 |
 | **P14** | 14 | No registró su peso en 9 días | La tendencia usa los datos que hay; si la ventana queda vacía, dice "Sin datos" | Regla 5 |
 
@@ -165,7 +165,7 @@ Bajar grasa conservando músculo, mantener y ganar músculo. Se usan al menos do
 
 ### 4.7 Datos personales de la persona (no son biblioteca)
 
-- Gustos: no le gustan el brócoli cocido ni el atún.
+- Gustos: no le gusta el atún. El brócoli cocido no está registrado: Nexus debe aprenderlo de los rechazos (P7).
 - Equipo disponible.
 - Precios reales de algunos tickets ficticios, para probar que reemplazan al precio de referencia.
 
@@ -218,7 +218,7 @@ Las dos semanas se pueden correr de dos formas:
 | Base | Registro de fórmulas y validador de bibliotecas | ✅ Implementado |
 | 1 | Bibliotecas ficticias en `conocimiento-demo/` (sección 4), con las 3 fórmulas nuevas y el campo `zonas_carga` | ✅ Implementado (`test/knowledge-demo-libraries.test.js`) |
 | 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | ✅ Implementado |
-| 3 | Escenario de semillero de 4 meses (`seed:demo` con escenario "Demo 40"), sin romper el de 4 semanas | Pendiente |
+| 3 | Escenario de semillero de 4 meses (`npm run seed:demo40`), sin romper el de 4 semanas | ✅ Implementado (`test/planning/demo40-seed.test.js`) |
 | 4 | F1.5: cargar las bibliotecas a SQLite | Pendiente |
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Pendiente |
 | 6 | F1.7: pagos, ahorro y fechas en su día | Pendiente |
@@ -234,10 +234,28 @@ Cada paso se hace en incrementos pequeños, con pruebas y un commit, como hasta 
 
 ---
 
+### 6.1 Hallazgos al sembrar la historia
+
+Sembrar los 4 meses ya sirvió para encontrar huecos del modelo de datos. Se resolvieron sin cambiar el esquema y quedan anotados para decidir:
+
+| Id | Hallazgo | Cómo se resolvió por ahora | Propuesta |
+|---|---|---|---|
+| **H-1** | `reality_entries` no tiene un campo estructurado de detalles: lo que realmente se comió (receta y porción) no tiene dónde ir | Se guarda como JSON en `notes`, por ejemplo `{"receta_real": "receta.pollo_arroz_calabacita", "porcion": 1}` | Agregar `details_json` a `reality_entries` (migración v23) cuando se construya el libro de cantidades (paso 5) |
+| **H-2** | No existe un estado para "rechacé esta comida y comí otra" | `missed_with_reason` con el motivo y la receta real en `notes` | Suficiente si el paso 5 lee `receta_real`; revisar al construirlo |
+| **H-3** | Una comida fuera de plan (festejo) no tiene receta, así que su energía no se puede calcular | Realidad sin bloque, estado `off_schedule` y `energia_kcal_estimada` en `notes`, marcada como estimada | Aceptar estimaciones solo para comidas fuera de plan, siempre marcadas |
+| **H-4** | Los gustos, el equipo y el historial de perfil de meta no tienen tabla propia | Campos nuevos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`…) | Decidir si merecen tabla propia en F1.5 |
+| **H-5** | Los precios reales de tickets (§4.7) necesitan unir los alimentos de la biblioteca con los productos del inventario, y esa unión aún no existe | **No se sembraron** | Hacerlo junto con el cargador de bibliotecas a SQLite (paso 4) |
+
 ## 7. Cómo se corre y qué se entrega
 
 1. Validar `conocimiento-demo/` con `npm run conocimiento:validar -- conocimiento-demo`: debe dar **0 errores**.
-2. Sembrar los 4 meses en una carpeta demo. **Nunca** en `data/`.
+2. Sembrar los 4 meses en la carpeta demo, que **nunca** es `data/`:
+
+   ```bash
+   npm run seed:demo40
+   ```
+
+   Para ver la historia en la app: `npm run start:demo40`.
 3. Correr la semana 1 simulada. El script genera un **informe de hallazgos**: cada comprobación de la sección 5 marcada como ✅ o ❌, con evidencia.
 4. Corregir cada ❌ con su prueba automática y su commit.
 5. Correr la semana 2 simulada, con su guion distinto.

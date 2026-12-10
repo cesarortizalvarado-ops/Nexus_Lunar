@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createNexusCore } from '../src/core/nexus-core.js';
 
-function createRng(seed = 42) {
+export function createRng(seed = 42) {
   let state = (Number(seed) >>> 0) || 42;
   return function next() {
     state |= 0;
@@ -14,14 +14,14 @@ function createRng(seed = 42) {
   };
 }
 
-function addDaysIso(dateStr, days) {
+export function addDaysIso(dateStr, days) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
   const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   dt.setUTCDate(dt.getUTCDate() + days);
   return dt.toISOString().slice(0, 10);
 }
 
-function assertSafeDemoDir(dataDir) {
+export function assertSafeDemoDir(dataDir) {
   const resolved = path.resolve(dataDir);
   const repoRoot = path.resolve(process.cwd());
   const forbidden = [
