@@ -1,4 +1,6 @@
-export const EXERCISE_CATEGORIES = Object.freeze(['strength', 'cardio', 'mobility', 'hiit']);
+import { kcalSesionMet } from './formulas.js';
+
+export const EXERCISE_CATEGORIES =Object.freeze(['strength', 'cardio', 'mobility', 'hiit']);
 
 export const STANDARD_EXERCISES = Object.freeze([
   { id: 'ex-walk-brisk', name: 'Caminata rápida (dog walk / paseo)', category: 'cardio', mets: 3.8, defaultDurationMinutes: 30 },
@@ -12,8 +14,10 @@ export function calculateCaloriesBurned(mets, weightKg, durationMinutes) {
   if (typeof weightKg !== 'number' || weightKg <= 0) throw new Error('INVALID_WEIGHT: Peso debe ser mayor a 0.');
   if (typeof durationMinutes !== 'number' || durationMinutes <= 0) throw new Error('INVALID_DURATION: Duración debe ser mayor a 0.');
 
-  // Fórmula estándar: Calorías = (METs * 3.5 * pesoKg / 200) * minutos
-  const kcal = (mets * 3.5 * weightKg / 200) * durationMinutes;
+  // Única definición de la fórmula: src/domain/knowledge/formulas.js.
+  // Se mantiene en bruto hasta conectar nutrición y entrenamiento al motor nuevo;
+  // ese paso cambia a neto (decisión D-1 del protocolo de bibliotecas).
+  const kcal = kcalSesionMet({ met: mets, peso_kg: weightKg, minutos: durationMinutes, modo: 'bruto' });
   return Math.round(kcal);
 }
 

@@ -424,10 +424,10 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | Elemento | Estado |
 |---|---|
 | Este protocolo y las plantillas de ejemplo | **Implementado** (documentación) |
-| Fórmula de TMB y fórmula de kcal por MET en el código | **Parcial**: existen en `personal-profile-contract.js` y en la biblioteca de ejercicios, pero no con el formato de este protocolo, y la de MET calcula en bruto (D-1 pide neto) |
+| Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 6 fórmulas; los casos de `formulas.ejemplo.json` corren como pruebas (`test/knowledge-formulas.test.js`) |
+| `calculateBmr` y `calculateCaloriesBurned` | **Parcial**: ya usan el registro, pero `calculateCaloriesBurned` sigue en bruto hasta conectar el motor nuevo (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
 | Validador de bibliotecas | **Pendiente** |
-| Registro de fórmulas `domain/knowledge/formulas.js` con casos de prueba | **Pendiente** |
 | Cargador de piezas a SQLite (tablas `foods`, `recipe_ingredients`, `exercises`, `training_templates`, `nutrition_rules` de AUDITORIAFINAL02 §6) | **Pendiente** |
 | Libro de cantidades y ajuste del motor (`planNutritionAndTraining`) | **Pendiente** |
 | Adaptador que convierte comida y ejercicio en demandas para `week-builder.js` | **Pendiente** |

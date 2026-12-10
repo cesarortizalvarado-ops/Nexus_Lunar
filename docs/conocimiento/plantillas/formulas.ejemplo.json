@@ -81,8 +81,9 @@
         "tmb_kcal": {
           "unidad": "kcal"
         },
-        "nivel_vida_diaria": {
-          "tabla": "tabla.factor_vida_diaria"
+        "factor_vida_diaria": {
+          "unidad": "multiplicador",
+          "sale_de": "tabla.factor_vida_diaria"
         }
       },
       "salida": {
@@ -94,9 +95,10 @@
         {
           "entradas": {
             "tmb_kcal": 1698.75,
-            "nivel_vida_diaria": "sedentario"
+            "factor_vida_diaria": 1.2
           },
-          "esperado": 2038.5
+          "esperado": 2038.5,
+          "nota": "factor de la fila sedentario"
         }
       ]
     },

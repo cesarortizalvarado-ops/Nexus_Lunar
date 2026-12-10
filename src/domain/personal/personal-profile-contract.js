@@ -2,6 +2,7 @@ import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { isValidDate, isValidIsoDateTime } from '../../shared/clock.js';
 import { BIWEEKLY_FREQUENCY_FACTORS, FINANCIAL_FREQUENCIES } from './goal-resource-contract.js';
 import { RECIPE_CATEGORIES } from '../knowledge/recipe-contract.js';
+import { tmbMifflinStJeor } from '../knowledge/formulas.js';
 import { evaluateClinicalPanel } from './clinical-reference-library.js';
 
 export const BIOMETRIC_SEXES = Object.freeze(['male', 'female']);
@@ -519,9 +520,15 @@ export function calculateBmr(biometricsOrProfile, referenceDateOrClock) {
   const bio = validateBiometrics(rawBiometrics);
   const ageYears = calculateAgeYears(bio.birthDate, referenceDateOrClock);
 
-  const base = 10 * bio.currentWeightKg + 6.25 * bio.heightCm - 5 * ageYears;
-  const sexAdjustment = bio.sex === 'male' ? 5 : -161;
-  return round2(base + sexAdjustment);
+  // Única definición de la fórmula: src/domain/knowledge/formulas.js.
+  return round2(
+    tmbMifflinStJeor({
+      peso_kg: bio.currentWeightKg,
+      estatura_cm: bio.heightCm,
+      edad_anios: ageYears,
+      sexo: bio.sex === 'male' ? 'hombre' : 'mujer',
+    })
+  );
 }
 
 function singleEmploymentBiweeklyIncome(employment) {
