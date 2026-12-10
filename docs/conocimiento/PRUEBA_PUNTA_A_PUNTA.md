@@ -268,6 +268,13 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-27** | La vista "Semana" no mostraba los avisos de nutrición (presupuesto, peso usado, recetas sin opción): solo llegaban por el chat | **Resuelto:** se muestran arriba del menú | — |
 | **H-28** | La calibración del gasto (P4) nunca recibía la comida ni los pesos reales de la base | **Resuelto:** el lector del borrador la alimenta con las 4 semanas anteriores; el borrador avisa el cambio | R-07 |
 | **H-29** | Deshacer, revisar o recuperar desde la app dejaba una entrada genérica extra en la bitácora | **Resuelto:** esas acciones ya no se anotan dos veces | R-15 |
+| **H-30** | El chat ("plan semanal") seguía usando el motor anterior | **Resuelto:** usa el borrador nuevo y nunca lo sella | R-01 |
+| **H-31** | La semilla de Demo 40 sellaba la historia con un formato propio | **Resuelto:** usa el sello de la app | — |
+| **H-32** | La frescura del peso ignoraba el peso del registro del día | **Resuelto:** lo cuenta | — |
+| **H-33** | Las semanas copiadas por la migración v22 tienen el sello del motor anterior | **Resuelto:** se verifican con su regla original | R-04 |
+| **H-34** | Una ausencia por causa externa cuenta como falla en el aprendizaje | **Abierto:** falta un dato que distinga la causa (O-38) | R-10 |
+| **H-35** | El armado no reservaba eventos del calendario ni compromisos con hora | **Resuelto:** son anclajes fijos; un choque sale en "sin espacio" | R-05 |
+| **H-36** | "Abrir en Semana" del chat abría la semana actual | **Resuelto:** abre la del borrador | — |
 | **H-19** | Al rearmar con una sesión fijada por el usuario (por ejemplo, la lectura del martes #3), el armado volvía a numerar las sesiones desde #1 y repetía el id; la base lo rechazaba | **Resuelto (paso 11a):** el armado salta los ids ya ocupados | — |
 
 ## 7. Cómo se corre y qué se entrega

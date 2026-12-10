@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13 y retiro del motor anterior)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 29 |
-| Resueltos y con prueba automática | 26 (H-1 a H-3, H-6 a H-14, H-16 a H-29); H-15 descartado al revisarlo |
-| Abiertos, esperando decisión | 2 (H-4 y H-5) |
-| Observaciones menores | 34 (sección 4; O-18 ya resuelta) |
+| Hallazgos registrados | 36 |
+| Resueltos y con prueba automática | 32 (H-1 a H-3, H-6 a H-14, H-16 a H-33, H-35 y H-36); H-15 descartado al revisarlo |
+| Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
+| Observaciones menores | 39 (sección 4; O-18 y O-28 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **229 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se borraron las pruebas que solo probaban el motor anterior); `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -90,6 +90,20 @@ Informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Prime
 
 También se corrigieron las etiquetas de las colaciones en la vista Semana (mostraban el nombre interno).
 
+### 2.4b Retiro del motor anterior (O-28)
+
+Se quitaron el orquestador del sábado, el optimizador multidominio, el ensamblador de contexto, el rastreador de ejecución y el contrato de "baselines", con sus rutas (`/api/planning/saturday/*`, `/api/planning/baselines*`), operaciones, la herramienta `nexus_prepare_saturday_review`, el comando `saturday`, las propuestas `log_execution` y las subpestañas viejas de la vista Plan. **Las tablas del motor anterior y sus datos se conservan intactos**; el código ya no las lee ni las escribe. Commits `ef46919`, `5b8fd74`, `ca6ded8` y el de cierre.
+
+| Id | Problema | Impacto | Solución aplicada |
+|---|---|---|---|
+| **H-30** | "Plan semanal" u "organizar mi semana" en el chat seguía armando la semana con el motor anterior | El riesgo de "dos motores" seguía vivo desde el chat | Resuelto: el chat arma (o muestra) el borrador nuevo de la semana siguiente, nunca lo sella, y "semana actual" responde con el motor nuevo |
+| **H-31** | La semilla de Demo 40 sellaba su historia con un formato propio | Al verificar sellos, las 17 semanas de historia salían "alteradas" | Resuelto: la semilla usa `sealSnapshot`, el mismo formato de la app |
+| **H-32** | La frescura del peso solo miraba el peso del perfil, no el del registro del día | El diagnóstico decía "118 días sin actualizar" aunque Demo 40 se pesa casi a diario | Resuelto: cuenta el último peso del registro del día |
+| **H-33** | Las semanas que copió la migración v22 conservan el sello del motor anterior | El diagnóstico las habría marcado como "sello inválido" (incluida una semana real) | Resuelto: `legacy-seal.js` las verifica con la regla vieja y detecta alteraciones |
+| **H-34** | El motor anterior no contaba como falla una ausencia por causa externa (P0-3: "emergencia médica"); el aprendizaje nuevo sí la cuenta | Una emergencia puede enseñar "evita este horario" | **Abierto** (ver O-38): hoy `missed_with_reason` mezcla causas del horario ("sin energía tan temprano", P2) con causas externas; hace falta un dato que las distinga |
+| **H-35** | El armado nuevo no reservaba los eventos del calendario ni los compromisos con hora (el anterior sí) | Podía encimar ejercicio o tareas sobre una clase o una cita | Resuelto: `fixed-anchors.js` los pasa a anclajes fijos en hora local; si chocan con el trabajo o el sueño salen en "sin espacio" con su motivo |
+| **H-36** | El botón "Abrir en Semana" del chat abría la semana actual, no la del borrador | Se veía "Aún no hay borrador" justo después de armarlo | Resuelto: abre la semana del borrador |
+
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
@@ -142,13 +156,18 @@ También se corrigieron las etiquetas de las colaciones en la vista Semana (most
 | O-25 | El borrador no aprende "no me gusta" de la historia por sí solo: los rechazos cuentan cuando corre la sesión nocturna (N-5). Con Demo 40, si no se cierra ninguna noche, el menú todavía trae el pollo con brócoli | Aceptable: así la inferencia queda en la bitácora. La simulación de semanas (paso 13) cerrará las noches |
 | O-26 | Las semillas guardan semanas cerradas de un jalón; con los disparadores de v25 ahora guardan el plan como borrador, después sus bloques, y al final lo cierran | Cualquier importador futuro de semanas cerradas debe seguir ese orden |
 | O-27 | El borrador guarda en cada versión la lista completa de bloques (unos 75 por semana); con muchas ediciones crece la tabla `week_items` | Aceptable para uso personal; si crece mucho, guardar solo las diferencias |
-| O-28 | **Retirar el motor anterior** (V-6): `saturday-review-orchestrator`, `multidomain-weekly-optimizer`, `weekly-context-assembler`, las "baselines" (`specialized_weekly_baselines`), `weekly-execution-tracker`, `productivity-learner` y sus rutas, herramientas, comandos de terminal y pruebas (unos 28 archivos). La pantalla ya no los usa | Tarea aparte, con su plan: migrar o descartar las baselines viejas y quitar las rutas `/api/planning/saturday/*` y `/api/planning/baselines*` |
+| ~~O-28~~ | **Resuelta** (sección 2.4b): el motor anterior se retiró. Sus tablas siguen en la base, sin uso | Decidir con el dueño si se borran (con respaldo) |
 | O-29 | Sin semana aprobada, "Tu día" dice "No hay bloques en el plan de hoy" | Que invite a armar y aprobar la semana |
 | O-30 | La vista "Semana" muestra unos 10 bloques por día (relleno incluido); en pantallas angostas la cuadrícula de 7 días se desplaza a lo ancho | Ocultar o plegar el relleno y probar en ventana chica |
 | O-32 | El plan técnico (7.3) fija 5 casos para que la política decida; su propia prueba (5 de 6 deshechas) exige 6. Se usó 6 (I-1) | Corregir 7.3 o confirmar el valor en la tabla `tabla.reglas_inferencia` |
 | O-33 | `renderPermissionsAndAiQueueCards` en `system-view.js` no se usa (la pantalla usa `renderPermissionsAndAuditCards`); duplica la tarjeta de permisos | Borrarla en una limpieza de interfaz |
 | O-34 | Una mención de "no me gusta" no se repite cada noche, pero un ajuste para mañana en "solo mencionar" se vuelve a calcular cada noche que se cumpla la regla (una mención por noche) | Aceptable por ahora; revisar en la semana de prueba si molesta |
 | O-31 | Las preferencias del contrato (`preferences.dislikedIngredients`, nombres libres) no se cruzan con `dislikedFoods` (ids de la biblioteca) que usa el menú | Unificar al definir el modelo de gustos (ligado a H-2 a H-5) |
+| O-35 | La semilla base (`knowledge.seedStarter`, 15 recetas como documentos) ya no alimenta el menú: el motor nuevo usa las piezas de `knowledge_pieces`. Cargar piezas solo se puede por terminal (`npm run conocimiento:cargar`) | Un botón en la app para cargar la biblioteca de piezas, o convertir la semilla base a piezas |
+| O-36 | Quedan dos aprendizajes: el de la agenda (`week-signals-service`, paso 7) y el de la tarjeta "Aprendizaje de horarios productivos" en Crecimiento (`productivity-learner`, con ejecuciones genéricas y señales de otras apps). Al de Crecimiento solo se le quitó la lectura de baselines | Unificarlos: que la tarjeta muestre el aprendizaje de la agenda y sume las señales de otras apps |
+| O-37 | Sin uso tras el retiro, pero con pruebas propias: `clinical-nutrition-filter.js`, `recipe-nutrition-service.js` y `pantry-planner-service.js`. También `planning-engine.js` (la "preagenda" diaria) es otro planificador anterior que sigue activo | Decidir si se borran o se integran; revisar si la preagenda contradice el plan del día |
+| O-38 | Detalle de H-34: `missed_with_reason` no distingue "el horario no me funciona" de "pasó algo externo" | Agregar un campo de causa (horario / externa) en "Cerrar el día" y excluir las externas del aprendizaje |
+| O-39 | **Dato real:** la base real tiene una semana sellada con el motor anterior (13 al 19 de diciembre de 2026). Al abrir la app, la migración la copia como semana **aprobada**: el armado del sábado no hará borrador para esa semana y se verá el plan viejo | Que el dueño decida si se conserva como está o si, con respaldo, se deja esa semana sin plan para que Nexus arme una nueva |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -157,7 +176,7 @@ También se corrigieron las etiquetas de las colaciones en la vista Semana (most
 
 Es el punto más importante para planear lo que sigue:
 
-1. **`buildWeekDraft` ya es el motor de la app** (pasos 11a y 11b): vista "Semana", rutas HTTP y herramientas del asistente. El motor anterior (`multidomain-weekly-optimizer.js`, `saturday-review-orchestrator.js`) sigue en el código y en algunas rutas, sin pantalla (O-28). Hasta retirarlo, persiste el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01).
+1. **`buildWeekDraft` es el único motor de la semana** (pasos 11a y 11b, y el retiro de O-28): vista "Semana", chat, rutas HTTP, herramientas del asistente, diagnóstico y sincronización móvil. Se cerró el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Queda otro planificador anterior, la "preagenda" diaria (O-37).
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
 3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". La bitácora nueva y la papelera ya tienen pantalla en Ajustes (F-5); la vieja del asistente sigue escribiendo por dentro (O-13, O-19).
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
@@ -189,6 +208,10 @@ Es el punto más importante para planear lo que sigue:
 | `763518b` | Cuenta real del día y de la semana, calibración con datos reales (F-2, F-3, H-3, H-28) |
 | `db4a7d4` | Gasto real en el borrador (F-4) |
 | `e150755` | Bitácora nueva en la app (F-5) |
-| (este) | Guiones con F-1 a F-3 (44 de 44 ✅), H-29 y documentos |
+| `81a1721` | Guiones con F-1 a F-3 (44 de 44 ✅), H-29 y documentos |
+| `ef46919` | El chat usa el borrador nuevo (H-30) |
+| `5b8fd74` | Diagnóstico, calendario y contador con las semanas nuevas (H-31, H-32) |
+| `ca6ded8` | Retiro del motor anterior (O-28, H-33, H-35; H-34 anotado) |
+| (este) | Botón del chat a la semana del borrador (H-36) y documentos |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

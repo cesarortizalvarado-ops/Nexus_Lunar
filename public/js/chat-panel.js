@@ -489,6 +489,8 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
   saturdaySlotEl?.addEventListener('click', (e) => {
     if (e.target.id === 'chat-open-plan-btn') {
       state.planSubMode = 'week';
+      // H-36: abre la semana del borrador, no la semana actual
+      if (state.chatWeekDraft?.semana_inicio) state.weekViewStart = state.chatWeekDraft.semana_inicio;
       onSwitchView('plan');
     }
   });
