@@ -220,7 +220,7 @@ Las dos semanas se pueden correr de dos formas:
 | 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | ✅ Implementado |
 | 3 | Escenario de semillero de 4 meses (`npm run seed:demo40`), sin romper el de 4 semanas | ✅ Implementado (`test/planning/demo40-seed.test.js`) |
 | 4 | F1.5: cargar las bibliotecas a SQLite (migración v23, `npm run conocimiento:cargar`) | ✅ Implementado (`test/knowledge-library-loader.test.js`). Una sola tabla de piezas versionadas, aprobada en lugar de las tablas separadas de AUDITORIAFINAL02 §6 |
-| 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Pendiente |
+| 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Parcial: **5a** (menú, libro de cantidades y lista de compras) ✅ implementado (`test/knowledge-nutrition-plan.test.js`); **5b** (entrenamiento y demandas para el armado de la semana) pendiente |
 | 6 | F1.7: pagos, ahorro y fechas en su día | Pendiente |
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | Pendiente |
 | 8 | F1.9: bitácora con origen y deshacer | Pendiente |

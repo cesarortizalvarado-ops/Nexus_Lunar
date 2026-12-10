@@ -450,11 +450,11 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | Elemento | Estado |
 |---|---|
 | Este protocolo y las plantillas de ejemplo | **Implementado** (documentación) |
-| Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 9 fórmulas (se sumaron peso máximo estimado, tendencia de peso y calibración del gasto); sus casos corren como pruebas |
+| Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 10 fórmulas (se sumaron peso máximo estimado, tendencia de peso, MET de la sesión y calibración del gasto); sus casos corren como pruebas |
 | Bibliotecas ficticias para la prueba de punta a punta (`conocimiento-demo/`) | **Implementado**: 42 alimentos, 23 recetas, 12 músculos, 19 ejercicios, 10 rutinas, 12 tablas, 9 fórmulas y 3 perfiles; pasan el validador. Ver [PRUEBA_PUNTA_A_PUNTA.md](PRUEBA_PUNTA_A_PUNTA.md) |
 | `calculateBmr` y `calculateCaloriesBurned` | **Parcial**: ya usan el registro, pero `calculateCaloriesBurned` sigue en bruto hasta conectar el motor nuevo (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
 | Validador de bibliotecas (`npm run conocimiento:validar`) | **Implementado**: ids, tipos, referencias, cantidades, totales escritos a mano, sobre, regla de dos fuentes, columnas y choques en tablas, zonas de carga y casos de prueba de fórmulas |
 | Cargador de piezas a SQLite (`npm run conocimiento:cargar -- carpeta`) | **Implementado**: tabla única `knowledge_pieces` (migración v23) en lugar de las tablas separadas de AUDITORIAFINAL02 §6. Valida antes de cargar, todo o nada, versiones anteriores conservadas, piezas retiradas en vez de borradas, y no carga fuentes ficticias en `data/` |
-| Libro de cantidades y ajuste del motor (`planNutritionAndTraining`) | **Pendiente** |
+| Libro de cantidades y ajuste del motor | **Parcial**: nutrición implementada en `src/domain/knowledge/nutrition-plan.js` (`planNutritionWeek`): metas con origen rastreable, menú desde la semana tipo sin lo que no te gusta ni más de 3 repeticiones, ajustes en orden fijo (porciones → proteína D-2 → presupuesto), ±5 % por día y total semanal (D-3), calibración del gasto y lista de compras. Falta la parte de entrenamiento (paso 5b) |
 | Adaptador que convierte comida y ejercicio en demandas para `week-builder.js` | **Pendiente** |

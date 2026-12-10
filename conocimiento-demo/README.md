@@ -13,7 +13,7 @@
 | `nutricion.json` | 42 alimentos, 23 recetas y una semana tipo de 5 comidas |
 | `ejercicio.json` | 12 músculos, 19 ejercicios, 7 rutinas, 3 semanas de rutina y la regla de progresión |
 | `tablas.json` | 12 tablas de requerimientos |
-| `formulas.json` | Las 9 fórmulas del registro, con casos de prueba de la persona ficticia |
+| `formulas.json` | Las 10 fórmulas del registro, con casos de prueba de la persona ficticia |
 | `perfiles-meta.json` | Bajar grasa conservando músculo, mantener y ganar músculo |
 
 **Trampas a propósito** (para comprobar la regla "Sin datos"): el champiñón no tiene fibra, la proteína en polvo no tiene precio, y el día C de la semana tipo trae una receta que a la persona de prueba no le gusta.

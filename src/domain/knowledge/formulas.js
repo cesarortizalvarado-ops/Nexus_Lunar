@@ -253,6 +253,30 @@ export function calibracionGasto(inputs) {
   return consumo - (cambio * kcalPorKg) / dias;
 }
 
+// formula.met_sesion_v1 — MET promedio de una sesión: el MET de cada ejercicio
+// ponderado por sus series. Se usa con kcal_sesion_met_v1 para el gasto de la sesión.
+export function metSesion(inputs) {
+  const data = requireInputs(inputs, 'metSesion');
+  const bloques = Array.isArray(data.bloques) ? data.bloques : [];
+  let series = 0;
+  let suma = 0;
+  bloques.forEach((bloque, b) => {
+    const field = `bloques[${b}]`;
+    const n = requireNumber(bloque ?? {}, 'series', { min: 0 });
+    const ejercicio = lookup(data.ejercicios, bloque.ejercicio, `${field}.ejercicio`);
+    const met = ejercicio.met?.valor;
+    if (typeof met !== 'number' || !Number.isFinite(met) || met <= 0) {
+      throw formulaError(FORMULA_ERROR_REASONS.SIN_DATOS, `Sin datos: ${bloque.ejercicio} no tiene MET.`, `${field}.ejercicio`);
+    }
+    series += n;
+    suma += n * met;
+  });
+  if (series === 0) {
+    throw formulaError(FORMULA_ERROR_REASONS.SIN_DATOS, 'Sin datos: la sesión no tiene series.', 'bloques');
+  }
+  return suma / series;
+}
+
 export const FORMULA_REGISTRY = Object.freeze({
   'formula.tmb_mifflin_st_jeor_v1': tmbMifflinStJeor,
   'formula.gasto_base_diario_v1': gastoBaseDiario,
@@ -263,6 +287,7 @@ export const FORMULA_REGISTRY = Object.freeze({
   'formula.repeticion_maxima_estimada_v1': repeticionMaximaEstimada,
   'formula.tendencia_peso_v1': tendenciaPeso,
   'formula.calibracion_gasto_v1': calibracionGasto,
+  'formula.met_sesion_v1': metSesion,
 });
 
 export function getFormula(id) {

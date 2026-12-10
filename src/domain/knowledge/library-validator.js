@@ -5,7 +5,7 @@
 // infrastructure/knowledge/library-files.js) y devuelve errores y avisos en
 // español simple. Puro: no lee archivos, no usa reloj ni IA.
 
-import { FORMULA_REGISTRY, seriesPorGrupo, sumaComposicion } from './formulas.js';
+import { FORMULA_REGISTRY, metSesion, seriesPorGrupo, sumaComposicion } from './formulas.js';
 
 export const PIECE_STATES = Object.freeze(['borrador', 'por_verificar', 'verificado', 'historico', 'descartado']);
 export const CONFIDENCE_LEVELS = Object.freeze(['norma_oficial', 'consenso', 'estimacion', 'ficticio']);
@@ -364,6 +364,16 @@ function runCase(formulaId, entradas, get) {
       }
     }
     return seriesPorGrupo({ sesiones, ejercicios });
+  }
+  if (formulaId === 'formula.met_sesion_v1' && typeof entradas.rutina === 'string') {
+    const rutina = get(entradas.rutina);
+    if (!rutina) throw new Error(`no existe ${entradas.rutina}`);
+    const ejercicios = new Map();
+    for (const bloque of rutina.bloques ?? []) {
+      const ejercicio = get(bloque.ejercicio);
+      if (ejercicio) ejercicios.set(bloque.ejercicio, ejercicio);
+    }
+    return metSesion({ bloques: rutina.bloques, ejercicios });
   }
   return fn(entradas);
 }
