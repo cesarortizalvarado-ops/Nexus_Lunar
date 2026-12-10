@@ -43,6 +43,7 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_infer',
   'nexus_night_close',
   'nexus_mention_resolve',
+  'nexus_night_record_meals',
   'nexus_week_draft',
   'nexus_week_draft_edit',
   'nexus_week_draft_constraint',
@@ -66,7 +67,7 @@ const TOOLS_BY_VIEW = Object.freeze({
   // Sesión nocturna (paso 9): contexto, registrar, inferir y cerrar
   morning: ['nexus_morning_brief', 'nexus_get_master_calendar'],
   week: ['nexus_week_draft', 'nexus_week_draft_edit', 'nexus_week_draft_constraint', 'nexus_week_approve'],
-  night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_infer', 'nexus_mention_resolve', 'nexus_night_close'],
+  night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_night_record_meals', 'nexus_infer', 'nexus_mention_resolve', 'nexus_night_close'],
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });
 

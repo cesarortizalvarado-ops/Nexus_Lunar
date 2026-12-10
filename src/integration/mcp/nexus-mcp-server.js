@@ -597,6 +597,21 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_night_record_meals',
+      description: 'Registra qué pasó con las comidas del menú del día. "Comí todo" → todas: "comi". Por comida: comidas [{momento (desayuno, colacion_manana, comida, colacion_tarde, cena), estado (comi, no_comi, cambie), receta_real (id de receta si cambió), descripcion, motivo ("no_le_gusta" si lo dijo)}]. Lo que no está en el menú (festejo, comer fuera) va con nexus_night_record_reality.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: {
+        type: 'object',
+        required: ['date'],
+        properties: {
+          date: { type: 'string' },
+          todas: { type: 'string', enum: ['comi', 'no_comi'] },
+          comidas: { type: 'array', items: { type: 'object' } },
+        },
+      },
+    },
+    {
       name: 'nexus_mention_resolve',
       description: 'Resuelve algo que Nexus solo mencionó (no lo registró por la política de inferencias). Úsala SOLO con la respuesta del usuario: confirm true si dijo "sí, anótalo", false si dijo que no.',
       mode: 'AGENTIC_WRITE',
@@ -1257,6 +1272,11 @@ export function createNexusMcpServer({ core }) {
       entityType = 'week_plan';
       entityId = safeArgs.weekStart;
       summary = `Semana ${safeArgs.weekStart} aprobada y sellada (versión ${result.version})`;
+    } else if (name === 'nexus_night_record_meals') {
+      result = await execOp('night.recordMeals', safeArgs);
+      entityType = 'reality_entry';
+      entityId = safeArgs.date;
+      summary = `Comidas del ${safeArgs.date}: ${result.registradas.length} registrada(s)`;
     } else if (name === 'nexus_mention_resolve') {
       result = safeArgs.confirm === true
         ? await execOp('night.mention.confirm', { id: safeArgs.id })

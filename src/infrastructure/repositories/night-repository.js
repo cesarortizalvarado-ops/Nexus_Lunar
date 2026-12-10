@@ -92,6 +92,23 @@ export function createNightRepository(persistenceService) {
       return row ? hydrateReality(row) : null;
     },
 
+    // F-1: menú del día según la versión aprobada (sellada) del plan
+    findApprovedMenuDay(plan, date) {
+      if (!plan) return null;
+      const row = db()
+        .prepare('SELECT deliverables_json FROM week_plan_versions WHERE week_plan_id = ? AND version = ?')
+        .get(plan.id, plan.approved_version ?? plan.current_version);
+      const menu = parse(row?.deliverables_json, {})?.menu ?? [];
+      return menu.find((d) => d.fecha === date) ?? null;
+    },
+
+    listMealRealitiesForDate(date) {
+      return db()
+        .prepare("SELECT * FROM reality_entries WHERE occurred_on = ? AND json_extract(details_json, '$.comida.momento') IS NOT NULL ORDER BY recorded_at, rowid")
+        .all(date)
+        .map(hydrateReality);
+    },
+
     listRejectionRealities() {
       return db()
         .prepare("SELECT * FROM reality_entries WHERE json_extract(details_json, '$.rechazo.receta') IS NOT NULL ORDER BY occurred_on")

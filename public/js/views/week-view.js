@@ -16,7 +16,7 @@ const REALITY_OPTIONS = [
   ['completed', 'Hecho'], ['partial', 'A medias'], ['off_schedule', 'Hecho a otra hora'],
   ['missed_with_reason', 'No se hizo (con motivo)'], ['missed', 'No se hizo'], ['postponed', 'Pospuesto'], ['cancelled', 'Cancelado'],
 ];
-const MOMENTO_LABELS = { desayuno: 'Desayuno', colacion_am: 'Colación AM', comida: 'Comida', colacion_pm: 'Colación PM', cena: 'Cena' };
+const MOMENTO_LABELS = { desayuno: 'Desayuno', colacion_manana: 'Colación de la mañana', comida: 'Comida', colacion_tarde: 'Colación de la tarde', cena: 'Cena', colacion_am: 'Colación AM', colacion_pm: 'Colación PM' };
 
 const hhmm = (iso) => String(iso ?? '').slice(11, 16);
 const pesos = (c) => (typeof c === 'number' ? `$${(c / 100).toLocaleString('es-MX', { maximumFractionDigits: 0 })}` : 'Sin datos');
@@ -268,6 +268,7 @@ function renderNightForm(ctx) {
             <input class="night-reason" placeholder="Motivo (opcional)" aria-label="Motivo de ${escapeHtml(b.titulo)}" value="${escapeHtml(b.realidad?.motivo ?? '')}">
           </div>`).join('')}
       </div>
+      ${renderMealsSection(ctx)}
       ${ctx.ajustes_por_confirmar.length ? `
         <h4>Ajustes de hoy: ¿pasaron?</h4>
         ${ctx.ajustes_por_confirmar.map((a) => `
@@ -285,6 +286,32 @@ function renderNightForm(ctx) {
       <button type="submit" class="btn btn-primary">Cerrar el día</button>
     </form>
   `;
+}
+
+// F-1 (C-1): las 5 comidas del menú sellado
+const MEAL_STATE_OPTIONS = [['comi', 'Comí'], ['no_comi', 'No comí'], ['cambie', 'Cambié por otra']];
+function renderMealsSection(ctx) {
+  const comidas = ctx.comidas ?? [];
+  if (comidas.length === 0) return '';
+  const recetas = ctx.recetas ?? [];
+  return `
+    <h4>Comidas de hoy</h4>
+    <label class="checkbox-inline"><input type="checkbox" name="comi_todo"> Comí todo como estaba en el menú</label>
+    <div class="list-stack">
+      ${comidas.map((c) => `
+        <div class="list-row night-meal" data-momento="${escapeHtml(c.momento)}" style="flex-wrap:wrap;gap:6px;">
+          <span><small>${escapeHtml(MOMENTO_LABELS[c.momento] ?? c.momento)}:</small> ${escapeHtml(c.nombre)}</span>
+          <select class="meal-state" aria-label="Qué pasó con ${escapeHtml(c.nombre)}">
+            <option value="">— sin registrar —</option>
+            ${MEAL_STATE_OPTIONS.map(([v, l]) => `<option value="${v}" ${c.real?.estado === v ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+          <select class="meal-recipe" aria-label="Qué comiste en lugar de ${escapeHtml(c.nombre)}">
+            <option value="">(si cambiaste) ¿qué comiste?</option>
+            ${recetas.map((r) => `<option value="${escapeHtml(r.id)}" ${c.real?.receta_real === r.id && r.id !== c.receta ? 'selected' : ''}>${escapeHtml(r.nombre)}</option>`).join('')}
+          </select>
+          <label class="checkbox-inline"><input type="checkbox" class="meal-dislike" ${c.real?.motivo === 'No me gusta' ? 'checked' : ''}> No me gusta</label>
+        </div>`).join('')}
+    </div>`;
 }
 
 // Paso 12 (I-2, I-3): lo que Nexus solo mencionó y lo inferido que conviene revisar primero
@@ -495,7 +522,16 @@ export async function handleWeekSubmit(form, rerender) {
     const ajustes = {};
     form.querySelectorAll('.night-adjust').forEach((c) => { ajustes[c.dataset.adjustId] = c.checked; });
     const molestias = fd.get('molestia_zona') ? [{ zona: String(fd.get('molestia_zona')).trim(), nota: String(fd.get('molestia_nota') ?? '').trim() || null }] : [];
-    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias } }) });
+    const lista = [...form.querySelectorAll('.night-meal')]
+      .map((row) => {
+        const estado = row.querySelector('.meal-state').value;
+        if (!estado) return null;
+        const receta = row.querySelector('.meal-recipe').value || null;
+        return { momento: row.dataset.momento, estado, ...(estado === 'cambie' ? { receta_real: receta } : {}), ...(row.querySelector('.meal-dislike').checked ? { motivo: 'no_le_gusta' } : {}) };
+      })
+      .filter(Boolean);
+    const comidas = fd.get('comi_todo') ? { todas: 'comi', lista } : { lista };
+    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, comidas } }) });
     state.weekNightResult = { ...res, date };
     showToast('Día cerrado.', { type: 'ok' });
     await rerender();

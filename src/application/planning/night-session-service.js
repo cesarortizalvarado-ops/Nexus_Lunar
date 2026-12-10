@@ -5,6 +5,7 @@
 // la bitácora con su origen y se puede deshacer. El plan aprobado nunca se
 // toca: lo real va a reality_entries y los cambios a day_adjustments.
 
+import { MEAL_STATE_LABELS, mealRealityFields, mealsOfDay } from '../../domain/planning/meals.js';
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import {
@@ -104,6 +105,12 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     }
     return { from: `${date}T00:00:00`, to: `${date}T23:59:59.999Z` };
   };
+  const MEAL_LABEL = { desayuno: 'Desayuno', colacion_manana: 'Colación de la mañana', comida: 'Comida', colacion_tarde: 'Colación de la tarde', cena: 'Cena' };
+  const recipeOptions = () =>
+    (knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [])
+      .filter((p) => p.tipo === 'receta')
+      .map((p) => ({ id: p.id, nombre: p.nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const recipeName = (id) => knowledgeLibraryService?.getPiece?.(id)?.nombre ?? id;
   // Paso 12 (I-2): lo inferido en "solo mencionar" no cambió datos
   const mentionResult = (rec) => ({
@@ -180,6 +187,9 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         fuera_de_plan: realities.filter((r) => !r.item_id).map((r) => ({ id: r.id, status: r.status, detalles: r.details })),
         registro_del_dia: checkin ? { ...checkin, molestias: parseMolestias(checkin.pain_notes) } : null,
         inferencias_sin_revisar: inferidas.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence, destacada: e.policy_mode === 'APPLY_AND_HIGHLIGHT' })),
+        // F-1: las 5 comidas del menú sellado y lo que se registró de cada una
+        comidas: service.mealsOfDay(date),
+        recetas: recipeOptions(),
       };
     },
 
@@ -375,6 +385,66 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       };
     },
 
+    // F-1 (C-1): comidas del día según el menú sellado
+    mealsOfDay(date) {
+      assertDate(date);
+      const plan = repo.findApprovedPlanForDate(date);
+      return mealsOfDay(repo.findApprovedMenuDay(plan, date), repo.listMealRealitiesForDate(date));
+    },
+
+    // F-1 (C-1, C-2): "comí todo" o comida por comida
+    recordMeals(date, { todas = null, comidas = [] } = {}, options = {}) {
+      assertDate(date);
+      const plan = planOrFail(date);
+      const delDia = service.mealsOfDay(date);
+      if (delDia.length === 0) throw new NexusError(ERROR_CODES.NOT_FOUND, `El plan aprobado no tiene menú para el ${date}.`);
+      const pedidos = new Map();
+      if (todas) for (const m of delDia) pedidos.set(m.momento, { estado: todas });
+      for (const c of comidas) {
+        if (!delDia.some((m) => m.momento === c.momento)) {
+          throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `No hay "${c.momento}" en el menú del ${date}.`, { field: 'momento' });
+        }
+        pedidos.set(c.momento, c);
+      }
+      const registradas = [];
+      for (const meal of delDia) {
+        const input = pedidos.get(meal.momento);
+        if (!input) continue;
+        const f = mealRealityFields(meal, input);
+        if (f.error) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, f.error, { field: 'estado' });
+        const existing = meal.real ? { id: meal.real.reality_id } : null;
+        const row = {
+          id: existing?.id ?? randomUUID(),
+          week_plan_id: plan.id,
+          item_id: null,
+          occurred_on: date,
+          status: f.status,
+          actual_start: null,
+          actual_minutes: null,
+          reason: f.reason,
+          notes: input.nota ?? null,
+          origin: actionLogService.resolveOrigin(options),
+          recorded_at: nowIso(),
+          details: { titulo: meal.nombre, ...f.details },
+        };
+        const rec = actionLogService.record({
+          ...options,
+          operation_type: existing ? 'meal.update' : 'meal.record',
+          entity_type: 'reality_entry',
+          entity_id: row.id,
+          summary: `${MEAL_LABEL[meal.momento] ?? meal.momento}: ${MEAL_STATE_LABELS[input.estado]}${f.details.comida.receta_real && f.details.comida.receta_real !== meal.receta ? ` (${recipeName(f.details.comida.receta_real)})` : ''}`,
+          replay: { metodo: 'recordMeals', date, input: { comidas: [{ ...input, momento: meal.momento }] } },
+        }, () => {
+          if (existing) repo.updateReality(row);
+          else repo.insertReality(row);
+          return { entity_id: row.id };
+        });
+        if (rec.mentioned) registradas.push({ momento: meal.momento, ...mentionResult(rec) });
+        else registradas.push({ momento: meal.momento, estado: input.estado, reality_id: row.id, action_id: rec.action_id });
+      }
+      return { date, registradas };
+    },
+
     // N-5: "no me gusta" en el perfil (lo usa la regla de la noche y "sí, anótalo")
     dislikeRecipe(receta, options = {}) {
       const rec = actionLogService.record({
@@ -422,6 +492,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       if (replay.metodo === 'recordReality') applied = service.recordReality(replay.date, replay.input, opts);
       else if (replay.metodo === 'addMolestia') applied = service.addMolestia(replay.date, replay.molestia, opts);
       else if (replay.metodo === 'dislikeRecipe') applied = service.dislikeRecipe(replay.receta, opts);
+      else if (replay.metodo === 'recordMeals') applied = service.recordMeals(replay.date, replay.input, opts);
       else if (replay.metodo === 'planAdjustment') applied = service.planAdjustment(replay.adj, replay.week_plan_id, opts);
       else throw new NexusError(ERROR_CODES.CONFLICT, `No sé aplicar ${replay.metodo}.`);
       actionLogService.resolveMention(actionId, 'CONFIRMED');
@@ -438,6 +509,9 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       assertDate(date);
       for (const b of form.bloques ?? []) service.recordReality(date, b);
       for (const extra of form.fuera_de_plan ?? []) service.recordReality(date, { ...extra, item_id: null });
+      if (form.comidas && (form.comidas.todas || (form.comidas.lista ?? []).length > 0)) {
+        service.recordMeals(date, { todas: form.comidas.todas ?? null, comidas: form.comidas.lista ?? [] });
+      }
       if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
       for (const m of form.molestias ?? []) service.addMolestia(date, m);
       return service.closeNight(date, { answers: form.ajustes ?? {} });
