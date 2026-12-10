@@ -403,6 +403,13 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
    ```
 
    Sin ruta, revisa las plantillas de ejemplo. Los errores (❌) hay que corregirlos; los avisos (⚠️) solo informan.
+5. Cuando pase sin errores, se carga a la base de Nexus:
+
+   ```bash
+   npm run conocimiento:cargar -- ruta/de/tu/carpeta
+   ```
+
+   Si una pieza cambia, sube su `version`: la anterior se conserva porque un plan ya aprobado puede estar usándola. Cambiar el contenido sin subir la versión es un error.
 5. Escribes la guía humana de cada tema en `guias/`.
 
 **Qué investigar y cómo:** la [lista de investigación de fase 1](INVESTIGACION_BIBLIOTECAS_FASE1.md) trae las preguntas (I-01 a I-34), las fuentes candidatas y un formato de prompt para investigación profunda.
@@ -448,6 +455,6 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | `calculateBmr` y `calculateCaloriesBurned` | **Parcial**: ya usan el registro, pero `calculateCaloriesBurned` sigue en bruto hasta conectar el motor nuevo (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
 | Validador de bibliotecas (`npm run conocimiento:validar`) | **Implementado**: ids, tipos, referencias, cantidades, totales escritos a mano, sobre, regla de dos fuentes, columnas y choques en tablas, zonas de carga y casos de prueba de fórmulas |
-| Cargador de piezas a SQLite (tablas `foods`, `recipe_ingredients`, `exercises`, `training_templates`, `nutrition_rules` de AUDITORIAFINAL02 §6) | **Pendiente** |
+| Cargador de piezas a SQLite (`npm run conocimiento:cargar -- carpeta`) | **Implementado**: tabla única `knowledge_pieces` (migración v23) en lugar de las tablas separadas de AUDITORIAFINAL02 §6. Valida antes de cargar, todo o nada, versiones anteriores conservadas, piezas retiradas en vez de borradas, y no carga fuentes ficticias en `data/` |
 | Libro de cantidades y ajuste del motor (`planNutritionAndTraining`) | **Pendiente** |
 | Adaptador que convierte comida y ejercicio en demandas para `week-builder.js` | **Pendiente** |

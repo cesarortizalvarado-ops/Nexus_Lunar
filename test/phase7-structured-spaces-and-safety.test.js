@@ -35,7 +35,7 @@ async function apiJson(baseUrl, reqPath, { method = 'GET', body = null, headers 
   return { status: res.status, json: text ? JSON.parse(text) : null };
 }
 
-test('Phase 7 · 1 — Esquema v22 (108 tablas), 5 espacios estructurados, recurrencia y enlace financiero', async (t) => {
+test('Phase 7 · 1 — Esquema v23 (109 tablas), 5 espacios estructurados, recurrencia y enlace financiero', async (t) => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -52,11 +52,11 @@ test('Phase 7 · 1 — Esquema v22 (108 tablas), 5 espacios estructurados, recur
 
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 22);
+  assert.equal(health.json.schema_version, 23);
 
   const roDb = core.persistenceService.getReadDatabase();
   const tblRow = roDb.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 108);
+  assert.equal(tblRow.cnt, 109);
 
   // Cuenta base para probar enlace financiero
   core.financialAccountService.createAccount({

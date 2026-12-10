@@ -6,16 +6,16 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { readKnowledgeFolder } from '../../src/infrastructure/knowledge/library-files.js';
+import { collectLibraryPieces } from '../../src/domain/knowledge/library-validator.js';
 
 // Escenario FICTICIO "Demo 40" (docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md §2–§3).
 function tmp(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-const libraryIds = new Set();
-for (const { contenido } of readKnowledgeFolder(path.resolve('conocimiento-demo')).archivos) {
-  for (const list of Object.values(contenido)) if (Array.isArray(list)) list.forEach((p) => p?.id && libraryIds.add(p.id));
-}
+const libraryIds = new Set(
+  collectLibraryPieces(readKnowledgeFolder(path.resolve('conocimiento-demo')).archivos).map(({ pieza }) => pieza.id)
+);
 
 const dataDir = tmp('nexus-demo40-a-');
 const backupDir = tmp('nexus-demo40-bkp-a-');
@@ -71,10 +71,14 @@ test('Demo 40 — los bloques usan piezas que existen en conocimiento-demo', () 
     const ref = item.kind === 'meal' ? details.receta : details.rutina;
     assert.ok(libraryIds.has(ref), `${ref} no existe en la biblioteca demo`);
   }
-  const eaten = all("SELECT notes FROM reality_entries WHERE notes LIKE '%receta_real%'")
-    .map((r) => JSON.parse(r.notes).receta_real)
+  const eaten = all("SELECT details_json FROM reality_entries WHERE details_json LIKE '%receta_real%'")
+    .map((r) => JSON.parse(r.details_json).receta_real)
     .filter(Boolean);
+  assert.ok(eaten.length > 500);
   assert.ok(eaten.every((id) => libraryIds.has(id)));
+  // La biblioteca demo también quedó cargada dentro de la base (v23)
+  assert.equal(result.knowledgePiecesLoaded, libraryIds.size); // incluye el diccionario de cantidades
+  assert.equal(one("SELECT COUNT(*) AS n FROM knowledge_pieces WHERE is_current = 1 AND library = 'conocimiento-demo'").n, libraryIds.size);
   const profile = JSON.parse(one('SELECT profile_json FROM specialized_spaces_profile').profile_json);
   assert.ok(profile.bodyGoalHistory.every((g) => libraryIds.has(g.profile)));
   assert.ok(profile.dislikedFoods.every((id) => libraryIds.has(id)));
@@ -121,9 +125,9 @@ test('Demo 40 — los patrones se ven en la base, no solo en el resumen', () => 
   assert.deepEqual({ ...rent }, { status: 'off_schedule', occurred_on: '2026-10-08' });
   assert.equal(one("SELECT COUNT(*) AS n FROM financial_transactions WHERE category = 'renta' AND occurred_at LIKE '2026-10-08%'").n, 1);
   // P10: festejo fuera de plan, sin bloque
-  const party = one('SELECT occurred_on, notes FROM reality_entries WHERE item_id IS NULL');
+  const party = one('SELECT occurred_on, details_json FROM reality_entries WHERE item_id IS NULL');
   assert.equal(party.occurred_on, '2026-11-28');
-  assert.equal(JSON.parse(party.notes).energia_kcal_estimada, 1200);
+  assert.deepEqual(JSON.parse(party.details_json), { tipo: 'comida_fuera_de_plan', energia_kcal_estimada: 1200, estimada: true });
   // P12: inferencias del mismo tipo, casi todas deshechas
   const inferences = all("SELECT review_status FROM action_log WHERE inference_type = 'exceso_cena' AND origin = 'INFERRED_LLM'");
   assert.equal(inferences.length, 5);

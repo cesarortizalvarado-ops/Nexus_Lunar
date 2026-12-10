@@ -219,7 +219,7 @@ Las dos semanas se pueden correr de dos formas:
 | 1 | Bibliotecas ficticias en `conocimiento-demo/` (sección 4), con las 3 fórmulas nuevas y el campo `zonas_carga` | ✅ Implementado (`test/knowledge-demo-libraries.test.js`) |
 | 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | ✅ Implementado |
 | 3 | Escenario de semillero de 4 meses (`npm run seed:demo40`), sin romper el de 4 semanas | ✅ Implementado (`test/planning/demo40-seed.test.js`) |
-| 4 | F1.5: cargar las bibliotecas a SQLite | Pendiente |
+| 4 | F1.5: cargar las bibliotecas a SQLite (migración v23, `npm run conocimiento:cargar`) | ✅ Implementado (`test/knowledge-library-loader.test.js`). Una sola tabla de piezas versionadas, aprobada en lugar de las tablas separadas de AUDITORIAFINAL02 §6 |
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Pendiente |
 | 6 | F1.7: pagos, ahorro y fechas en su día | Pendiente |
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | Pendiente |
@@ -240,7 +240,7 @@ Sembrar los 4 meses ya sirvió para encontrar huecos del modelo de datos. Se res
 
 | Id | Hallazgo | Cómo se resolvió por ahora | Propuesta |
 |---|---|---|---|
-| **H-1** | `reality_entries` no tiene un campo estructurado de detalles: lo que realmente se comió (receta y porción) no tiene dónde ir | Se guarda como JSON en `notes`, por ejemplo `{"receta_real": "receta.pollo_arroz_calabacita", "porcion": 1}` | Agregar `details_json` a `reality_entries` (migración v23) cuando se construya el libro de cantidades (paso 5) |
+| **H-1** | `reality_entries` no tenía un campo estructurado de detalles: lo que realmente se comió (receta y porción) no tenía dónde ir | **Resuelto en v23:** columna `details_json`, por ejemplo `{"receta_real": "receta.pollo_arroz_calabacita", "porcion": 1}`; `notes` queda para texto libre | — |
 | **H-2** | No existe un estado para "rechacé esta comida y comí otra" | `missed_with_reason` con el motivo y la receta real en `notes` | Suficiente si el paso 5 lee `receta_real`; revisar al construirlo |
 | **H-3** | Una comida fuera de plan (festejo) no tiene receta, así que su energía no se puede calcular | Realidad sin bloque, estado `off_schedule` y `energia_kcal_estimada` en `notes`, marcada como estimada | Aceptar estimaciones solo para comidas fuera de plan, siempre marcadas |
 | **H-4** | Los gustos, el equipo y el historial de perfil de meta no tienen tabla propia | Campos nuevos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`…) | Decidir si merecen tabla propia en F1.5 |

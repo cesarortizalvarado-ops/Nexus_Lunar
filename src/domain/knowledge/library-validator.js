@@ -103,6 +103,19 @@ function closeEnough(actual, expected, tolerance) {
   return actual === expected;
 }
 
+// Lista todas las piezas de los archivos ya leídos (las fuentes reciben tipo
+// "fuente" y el diccionario de cantidades tipo "diccionario"). La usan el
+// validador y el cargador a la base de datos.
+export function collectLibraryPieces(files = []) {
+  const pieces = [];
+  const dictionaries = [];
+  for (const { archivo, contenido } of files) collectPieces(archivo, contenido, pieces, dictionaries);
+  for (const { file, content } of dictionaries) {
+    if (typeof content.id === 'string') pieces.push({ file, piece: { tipo: 'diccionario', ...content } });
+  }
+  return pieces.map(({ file, piece }) => ({ archivo: file, pieza: piece }));
+}
+
 export function validateKnowledgeLibraries(files = []) {
   const errores = [];
   const avisos = [];

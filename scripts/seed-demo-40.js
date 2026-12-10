@@ -67,6 +67,7 @@ function weightTrendForDay(i) {
 function loadDemoLibraries() {
   const { archivos, erroresLectura } = readKnowledgeFolder(path.join(repoRoot, DEMO40.knowledgeDir));
   if (erroresLectura.length > 0) throw new Error(`No se pudo leer ${DEMO40.knowledgeDir}: ${erroresLectura[0].mensaje}`);
+  loadDemoLibraries.archivos = archivos;
   const pieces = new Map();
   for (const { contenido } of archivos) {
     for (const list of Object.values(contenido)) {
@@ -105,6 +106,13 @@ export function seedDemo40Database({
   try {
     const db = core.persistenceService.getDatabase();
     const nowIso = nowFn().toISOString();
+
+    // 0. Bibliotecas ficticias dentro de la base (tabla knowledge_pieces)
+    const libraryLoad = core.knowledgeLibraryService.loadLibrary({
+      library: DEMO40.knowledgeDir,
+      archivos: loadDemoLibraries.archivos,
+    });
+    if (!libraryLoad.ok) throw new Error(`La biblioteca demo no pasó la carga: ${libraryLoad.errores[0]?.mensaje}`);
 
     // 1. Perfil y datos personales (persona ficticia)
     const profile = {
@@ -202,8 +210,8 @@ export function seedDemo40Database({
     const insertReality = db.prepare(`
       INSERT INTO reality_entries (
         id, week_plan_id, item_id, occurred_on, status, actual_start, actual_minutes,
-        reason, notes, origin, recorded_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'USER_DIRECT', ?)
+        reason, notes, details_json, origin, recorded_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'USER_DIRECT', ?)
     `);
     const insertCheckin = db.prepare(`
       INSERT INTO daily_checkins (
@@ -258,11 +266,12 @@ export function seedDemo40Database({
           return it;
         };
         const realities = [];
-        const addReality = (item, date, status, { start = null, minutes = null, reason = null, notes = null } = {}) => {
+        // details: lo que realmente pasó, estructurado (reality_entries.details_json, v23)
+        const addReality = (item, date, status, { start = null, minutes = null, reason = null, notes = null, details = {} } = {}) => {
           realities.push({
             id: `real-${item ? item.id : `${planId}-extra-${realities.length}`}`,
-            item: item?.id ?? null, date, status, start, minutes, reason,
-            notes: notes === null ? null : JSON.stringify(notes),
+            item: item?.id ?? null, date, status, start, minutes, reason, notes,
+            details: JSON.stringify(details),
           });
         };
         stats.proteinByWeek[w] = 0;
@@ -287,17 +296,17 @@ export function seedDemo40Database({
             const snack = momento.startsWith('colacion');
             let eaten = receta;
             if (snack && weekday && P5_SHORT_PROTEIN_WEEKS.has(w)) {
-              addReality(item, date, 'missed_with_reason', { reason: 'Se me pasó la colación', notes: { receta_real: null } });
+              addReality(item, date, 'missed_with_reason', { reason: 'Se me pasó la colación', details: { receta_real: null } });
               eaten = null;
             } else if (receta === 'receta.pollo_brocoli_cocido') {
               eaten = 'receta.pollo_arroz_calabacita';
               stats.broccoliRejections += 1;
               addReality(item, date, 'missed_with_reason', {
                 reason: 'No me gusta el brócoli cocido; comí pollo con arroz',
-                notes: { receta_real: eaten, porcion: 1 },
+                details: { receta_real: eaten, porcion: 1 },
               });
             } else {
-              addReality(item, date, 'completed', { start: item.starts_at, minutes, notes: { receta_real: receta, porcion: 1 } });
+              addReality(item, date, 'completed', { start: item.starts_at, minutes, details: { receta_real: receta, porcion: 1 } });
             }
             if (eaten) {
               const t = mealTotals(eaten);
@@ -334,7 +343,7 @@ export function seedDemo40Database({
               stats.eveningTotal += 1;
               if (done) stats.eveningDone += 1;
             }
-            if (done) addReality(item, date, 'completed', { start, minutes: rutina.consume.tiempo_min, notes: { rutina: rutina.id } });
+            if (done) addReality(item, date, 'completed', { start, minutes: rutina.consume.tiempo_min, details: { rutina: rutina.id } });
             else addReality(item, date, 'missed_with_reason', { reason });
           }
 
@@ -396,7 +405,8 @@ export function seedDemo40Database({
           if (w === P10_PARTY.week && d === P10_PARTY.day) {
             addReality(null, date, 'off_schedule', {
               reason: 'Festejo de cumpleaños de un amigo',
-              notes: { tipo: 'comida_fuera_de_plan', descripcion: 'Tacos, pastel y refresco', energia_kcal_estimada: P10_PARTY.kcal },
+              notes: 'Tacos, pastel y refresco',
+              details: { tipo: 'comida_fuera_de_plan', energia_kcal_estimada: P10_PARTY.kcal, estimada: true },
             });
             stats.kcalByWeek[w] += P10_PARTY.kcal;
           }
@@ -430,7 +440,7 @@ export function seedDemo40Database({
             i.area, i.entityType, i.entityId, JSON.stringify(i.details), i.explanation);
         }
         for (const r of realities) {
-          insertReality.run(r.id, planId, r.item, r.date, r.status, r.start, r.minutes, r.reason, r.notes, `${r.date}T22:15:00`);
+          insertReality.run(r.id, planId, r.item, r.date, r.status, r.start, r.minutes, r.reason, r.notes, r.details, `${r.date}T22:15:00`);
         }
 
         // P12: inferencia "se pasó en la cena" del viernes; casi siempre deshecha
@@ -480,6 +490,7 @@ export function seedDemo40Database({
       historyStart: DEMO40.historyStart,
       historyEnd,
       weeksCreated: DEMO40.weeks,
+      knowledgePiecesLoaded: libraryLoad.nuevas,
       ids: { goalCut: goalCut.id, goalBulk: goalBulk.id, goalSavings: goalSavings.id, project: project.id, habit: habit.id },
       patterns: {
         P1_badSleepAvgHours: r2(avg(stats.sleepBad)),

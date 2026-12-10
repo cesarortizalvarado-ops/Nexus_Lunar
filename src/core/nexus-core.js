@@ -48,6 +48,8 @@ import { createExecutionService, createWorkSessionService, createOutcomeService,
 import { createFinancialAccountService, createFinancialTransactionService, createBudgetService, createReserveService, createFinancialCommitmentService } from '../application/finance/finance-services.js';
 import { createProductService, createInventoryService, createPurchaseService, createPaymentService, createConsumptionService, createReplenishmentService } from '../application/inventory/inventory-services.js';
 import { createLibraryService, createKnowledgeDocumentService, createImportService, createExportService } from '../application/knowledge/knowledge-services.js';
+import { createKnowledgeLibraryService } from '../application/knowledge/knowledge-library-service.js';
+import { createKnowledgePiecesRepository } from '../infrastructure/repositories/knowledge-pieces-repository.js';
 import { createStarterLibrarySeeder } from '../application/knowledge/starter-library-seeder.js';
 import { createDoctorService } from '../application/system/doctor-service.js';
 import { createProactiveReadinessService } from '../application/system/proactive-readiness-service.js';
@@ -194,6 +196,11 @@ export function createNexusCore(configOverrides = {}) {
 
   const defaultFormatAdapters = [markdownAdapter, csvAdapter, jsonAdapter, xlsxAdapter];
   const libraryService = createLibraryService({ knowledgeRepository: knowledgeRepo, clock });
+  const knowledgeLibraryService = createKnowledgeLibraryService({
+    knowledgePiecesRepository: createKnowledgePiecesRepository(persistenceService),
+    transactionService,
+    clock,
+  });
   const knowledgeDocumentService = createKnowledgeDocumentService({ knowledgeRepository: knowledgeRepo, clock });
   const importService = createImportService({
     knowledgeRepository: knowledgeRepo,
@@ -496,6 +503,7 @@ export function createNexusCore(configOverrides = {}) {
     consumptionService,
     replenishmentService,
     libraryService,
+    knowledgeLibraryService,
     knowledgeDocumentService,
     importService,
     exportService,

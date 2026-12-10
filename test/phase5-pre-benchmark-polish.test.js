@@ -248,7 +248,7 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
 
   // Confirmar esquema v22 / 108 tablas intacto
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 108);
+  assert.equal(tblRow.cnt, 109);
 });
 
 test('Phase 5 · 3 — P0-3 cumplimiento justo excluye interrupciones justificadas + Metas en PRINCIPAL', () => {
