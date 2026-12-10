@@ -40,6 +40,20 @@ export function parseMolestias(painNotes) {
   }
 }
 
+// O-45: una molestia sigue activa hasta que la noche diga "ya no".
+// Recibe registros del día en cualquier orden; gana lo más reciente por zona.
+export function activeMolestias(checkins = []) {
+  const zonas = new Map();
+  for (const c of [...checkins].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
+    for (const m of parseMolestias(c.pain_notes)) {
+      if (!m.zona) continue;
+      if (m.estado === 'resuelta') zonas.delete(m.zona);
+      else zonas.set(m.zona, { ...m, desde: zonas.get(m.zona)?.desde ?? c.date, ultima: c.date });
+    }
+  }
+  return [...zonas.values()];
+}
+
 // N-1: plan del día = bloques aprobados con los ajustes aplicados
 // (los descartados no cuentan). Cada bloque dice qué ajustes lleva.
 export function applyDayAdjustments(items = [], adjustments = []) {
@@ -118,7 +132,7 @@ export function tomorrowAdjustments({
   const already = (itemId, type) => existing.some((e) => e.target_item_id === itemId && e.change_type === type && e.status !== 'DISCARDED');
 
   // a) molestia → sesión sin cargar esa zona
-  const molestias = parseMolestias(checkin?.pain_notes).filter((m) => m.zona);
+  const molestias = parseMolestias(checkin?.pain_notes).filter((m) => m.zona && m.estado !== 'resuelta');
   const zonas = [...new Set(molestias.map((m) => m.zona))];
   if (zonas.length > 0) {
     const replace = (item, cuando) => {

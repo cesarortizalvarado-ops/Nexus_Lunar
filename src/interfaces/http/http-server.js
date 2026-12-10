@@ -522,6 +522,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
   },
   { method: 'PATCH', path: '/api/night/meals', status: 200, operation_type: 'night.recordMeals', readBody: true },
+  // O-45: "¿sigue la molestia?"
+  { method: 'PATCH', path: '/api/night/molestia', status: 200, operation_type: 'night.answerMolestia', readBody: true },
   {
     method: 'GET',
     path: '/api/night/real-day',

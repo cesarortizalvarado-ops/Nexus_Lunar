@@ -597,6 +597,17 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_night_molestia_sigue',
+      description: 'Respuesta del usuario a "¿Sigue la molestia en <zona>?" (las pendientes vienen en molestias_por_confirmar del contexto de la noche). sigue: true si aún le molesta; false si ya no. Con false, Nexus deja de cuidar esa zona en el plan.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'zona', 'sigue'],
+        properties: { date: { type: 'string' }, zona: { type: 'string' }, sigue: { type: 'boolean' } },
+      },
+    },
+    {
       name: 'nexus_mention_resolve',
       description: 'Resuelve algo que Nexus solo mencionó (no lo registró por la política de inferencias). Úsala SOLO con la respuesta del usuario: confirm true si dijo "sí, anótalo", false si dijo que no.',
       mode: 'AGENTIC_WRITE',
@@ -1262,6 +1273,11 @@ export function createNexusMcpServer({ core }) {
       entityType = 'reality_entry';
       entityId = safeArgs.date;
       summary = `Comidas del ${safeArgs.date}: ${result.registradas.length} registrada(s)`;
+    } else if (name === 'nexus_night_molestia_sigue') {
+      result = await execOp('night.answerMolestia', safeArgs);
+      entityType = 'daily_checkin';
+      entityId = safeArgs.date;
+      summary = safeArgs.sigue ? `Sigue la molestia en ${safeArgs.zona}` : `Ya no hay molestia en ${safeArgs.zona}`;
     } else if (name === 'nexus_mention_resolve') {
       result = safeArgs.confirm === true
         ? await execOp('night.mention.confirm', { id: safeArgs.id })

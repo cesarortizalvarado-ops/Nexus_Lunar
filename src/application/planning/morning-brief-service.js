@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { buildMorningBrief, checkRedaction, redactionPrompt } from '../../domain/planning/morning-brief.js';
-import { addDaysIso, parseMolestias } from '../../domain/planning/night-rules.js';
+import { activeMolestias, addDaysIso } from '../../domain/planning/night-rules.js';
 
 function weekStartOf(date) {
   const [y, m, d] = date.split('-').map(Number);
@@ -31,10 +31,8 @@ export function createMorningBriefService({
     const acciones = datedActionsService ? datedActionsService.planWeek(weekStart).acciones : [];
     const carga = weekSignalsService ? weekSignalsService.loadForWeek(weekStart) : null;
     const yesterday = addDaysIso(date, -1);
-    const molestias = [
-      ...parseMolestias(nightRepository.findCheckin(yesterday)?.pain_notes),
-      ...parseMolestias(nightRepository.findCheckin(date)?.pain_notes),
-    ].filter((m, i, all) => m.zona && all.findIndex((x) => x.zona === m.zona) === i);
+    // O-45: solo las molestias que siguen (las que la noche marcó "ya no" se van)
+    const molestias = activeMolestias([nightRepository.findCheckin(yesterday), nightRepository.findCheckin(date)].filter(Boolean));
     const anoche = nightSessionService.nightContext(yesterday);
     const titles = new Map(anoche.bloques.map((b) => [b.id, b.titulo]));
     return buildMorningBrief({

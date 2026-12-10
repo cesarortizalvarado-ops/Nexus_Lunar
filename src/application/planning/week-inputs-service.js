@@ -8,7 +8,7 @@ import { planNutritionWeek } from '../../domain/knowledge/nutrition-plan.js';
 import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
 import { calibrationInput, dayIntake, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { learningPart } from '../../domain/planning/learning.js';
-import { addDaysIso, parseMolestias } from '../../domain/planning/night-rules.js';
+import { activeMolestias, addDaysIso } from '../../domain/planning/night-rules.js';
 import { planningProfile } from '../../domain/personal/planning-profile.js';
 import { fixedAnchorsFrom } from '../../domain/planning/fixed-anchors.js';
 
@@ -133,10 +133,8 @@ export function createWeekInputsService({
       const registros_peso = checkins.filter((c) => typeof c.body_weight_kg === 'number').map((c) => ({ fecha: c.date, peso_kg: c.body_weight_kg }));
 
       // Entrenamiento: molestias de la semana anterior e historial real
-      const molestias = checkins
-        .filter((c) => c.date >= addDaysIso(weekStart, -7))
-        .flatMap((c) => parseMolestias(c.pain_notes))
-        .filter((m, i, all) => m.zona && all.findIndex((x) => x.zona === m.zona) === i);
+      // O-45: molestias de la última semana que la noche no marcó como "ya no"
+      const molestias = activeMolestias(checkins.filter((c) => c.date >= addDaysIso(weekStart, -7)));
       const historial_ejercicio = (weekSignalsService ? weekSignalsService.readHistory(weekStart, 8) : [])
         .filter((h) => h.kind === 'exercise' && h.status !== 'unconfirmed')
         .map((h) => ({ parte: learningPart(h.starts_at), cumplido: DONE.has(h.status) }));

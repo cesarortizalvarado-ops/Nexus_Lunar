@@ -293,6 +293,14 @@ function renderNightForm(ctx) {
         <label class="field"><span>Energía (1–5)</span><input type="number" name="energy" min="1" max="5" value="${escapeHtml(reg.energy ?? '')}"></label>
         <label class="field"><span>Peso (kg)</span><input type="number" name="body_weight_kg" min="20" max="300" step="0.1" value="${escapeHtml(reg.body_weight_kg ?? '')}"></label>
       </div>
+      ${(ctx.molestias_por_confirmar ?? []).length ? `
+        <h4>Molestias de días anteriores</h4>
+        ${ctx.molestias_por_confirmar.map((mo) => `
+          <fieldset class="night-molestia" data-zona="${escapeHtml(mo.zona)}">
+            <legend>${escapeHtml(mo.pregunta)} <small class="muted">(desde ${escapeHtml(mo.desde)})</small></legend>
+            <label class="checkbox-inline"><input type="radio" name="molestia_sigue_${escapeHtml(mo.zona)}" value="si" checked> Sí, sigue</label>
+            <label class="checkbox-inline"><input type="radio" name="molestia_sigue_${escapeHtml(mo.zona)}" value="no"> Ya no</label>
+          </fieldset>`).join('')}` : ''}
       <div class="field-row">
         <label class="field"><span>Molestia (zona)</span><input name="molestia_zona" placeholder="por ejemplo, rodilla"></label>
         <label class="field"><span>Nota de la molestia</span><input name="molestia_nota"></label>
@@ -545,7 +553,12 @@ export async function handleWeekSubmit(form, rerender) {
       })
       .filter(Boolean);
     const comidas = fd.get('comi_todo') ? { todas: 'comi', lista } : { lista };
-    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, comidas } }) });
+    const molestias_siguen = {};
+    form.querySelectorAll('.night-molestia').forEach((fs) => {
+      const marcado = fs.querySelector('input[type="radio"]:checked');
+      if (marcado) molestias_siguen[fs.dataset.zona] = marcado.value === 'si';
+    });
+    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, molestias_siguen, comidas } }) });
     state.weekNightResult = { ...res, date };
     showToast('Día cerrado.', { type: 'ok' });
     await rerender();

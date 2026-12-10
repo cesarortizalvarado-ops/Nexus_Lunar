@@ -14,6 +14,7 @@ import {
   REALITY_STATUSES,
   addDaysIso,
   applyDayAdjustments,
+  activeMolestias,
   parseMolestias,
   rejectedRecipes,
   resolveTodayAdjustments,
@@ -197,6 +198,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         ajustes_por_confirmar: adjustments.filter((a) => a.status === 'PLANNED').map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason })),
         fuera_de_plan: realities.filter((r) => !r.item_id).map((r) => ({ id: r.id, status: r.status, detalles: r.details })),
         registro_del_dia: checkin ? { ...checkin, molestias: parseMolestias(checkin.pain_notes) } : null,
+        // O-45: molestias de los últimos días que siguen activas: "¿sigue?"
+        molestias_por_confirmar: service.pendingMolestias(date),
         inferencias_sin_revisar: inferidas.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence, destacada: e.policy_mode === 'APPLY_AND_HIGHLIGHT' })),
         // F-1: las 5 comidas del menú sellado y lo que se registró de cada una
         comidas: service.mealsOfDay(date),
@@ -270,20 +273,46 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       return { date, action_id };
     },
 
+    // O-45: molestias activas de los 7 días anteriores que hoy nadie ha contestado
+    pendingMolestias(date) {
+      assertDate(date);
+      const hoy = new Set(parseMolestias(repo.findCheckin(date)?.pain_notes).map((m) => m.zona));
+      return activeMolestias(repo.listCheckins(addDaysIso(date, -7), addDaysIso(date, -1)))
+        .filter((m) => !hoy.has(m.zona))
+        .map((m) => ({ zona: m.zona, intensidad: m.intensidad ?? null, desde: m.desde, pregunta: `¿Sigue la molestia en ${m.zona}?` }));
+    },
+
+    // O-45: "¿sigue la molestia?" → sí la mantiene (y sigue cuidando esa zona); no la cierra
+    answerMolestia(date, zona, sigue, options = {}) {
+      assertDate(date);
+      if (!zona) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Falta la zona de la molestia.', { field: 'zona' });
+      if (sigue) {
+        const previa = activeMolestias(repo.listCheckins(addDaysIso(date, -7), date)).find((m) => m.zona === zona);
+        return service.addMolestia(date, { zona, intensidad: previa?.intensidad ?? 'media', nota: 'Sigue' }, options);
+      }
+      const r = service.addMolestia(date, { zona, estado: 'resuelta' }, options);
+      // Si ya no duele, los cambios de rutina pendientes por esa zona se descartan
+      const descartados = repo.listPlannedReplacementsAfter(date)
+        .filter((a) => a.reason.startsWith('Te molesta la') && a.reason.split(':')[0].includes(zona))
+        .map((a) => service.confirmAdjustment(a.id, false, options).id);
+      return { ...r, ajustes_descartados: descartados };
+    },
+
     // N-2: molestia estructurada en el registro del día
     addMolestia(date, molestia = {}, options = {}) {
       assertDate(date);
       if (!molestia.zona) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La molestia necesita una zona (por ejemplo, rodilla).', { field: 'zona' });
       const current = repo.findCheckin(date);
       const lista = parseMolestias(current?.pain_notes).filter((m) => m.zona !== molestia.zona);
-      lista.push({ zona: molestia.zona, intensidad: molestia.intensidad ?? 'media', nota: molestia.nota ?? null });
+      const resuelta = molestia.estado === 'resuelta';
+      lista.push(resuelta ? { zona: molestia.zona, estado: 'resuelta' } : { zona: molestia.zona, intensidad: molestia.intensidad ?? 'media', nota: molestia.nota ?? null });
       const next = { ...(current ?? { date, origin: actionLogService.resolveOrigin(options) }), date, pain_notes: JSON.stringify(lista), updated_at: nowIso() };
       const rec = actionLogService.record({
         ...options,
         operation_type: 'checkin.molestia',
         entity_type: 'daily_checkin',
         entity_id: date,
-        summary: `Molestia en ${molestia.zona}${molestia.nota ? `: ${molestia.nota}` : ''}`,
+        summary: resuelta ? `Ya no hay molestia en ${molestia.zona}` : `Molestia en ${molestia.zona}${molestia.nota ? `: ${molestia.nota}` : ''}`,
         replay: { metodo: 'addMolestia', date, molestia },
       }, () => repo.upsertCheckin(next));
       if (rec.mentioned) return mentionResult(rec);
@@ -555,6 +584,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       }
       if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
       for (const m of form.molestias ?? []) service.addMolestia(date, m);
+      // O-45: respuestas a "¿sigue la molestia?" ({ rodilla: true|false })
+      for (const [zona, sigue] of Object.entries(form.molestias_siguen ?? {})) service.answerMolestia(date, zona, Boolean(sigue));
       return service.closeNight(date, { answers: form.ajustes ?? {} });
     },
   };

@@ -350,6 +350,7 @@ export function createOperationRegistry(core) {
   q('night.realWeek', 'planning', req => core.nightSessionService.realWeek(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Total real de la semana y días fuera de tolerancia (F-3, D-3).' });
   m('night.recordMeals', 'planning', 'UPDATE', req => core.nightSessionService.recordMeals(req.payload.date, { todas: req.payload.todas ?? null, comidas: req.payload.comidas ?? [] }));
   m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));
+  m('night.answerMolestia', 'planning', 'UPDATE', req => core.nightSessionService.answerMolestia(req.payload.date, req.payload.zona, req.payload.sigue === true));
   m('night.confirmAdjustment', 'planning', 'UPDATE', req => core.nightSessionService.confirmAdjustment(req.payload.id, Boolean(req.payload.happened)));
   m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
   // F-5 (C-7): bitácora nueva y papelera desde la app

@@ -217,6 +217,7 @@ export async function semanaPrueba({ outDir = null, fechaInforme = new Date().to
       avisosManana[dia] = brief;
       ctx.irA(dia, '21:30');
       const noche = (await api('GET', `/api/night/context?date=${dia}`)).data;
+      if (dia === '2026-12-09') m.preguntaMie = noche?.molestias_por_confirmar ?? [];
       const reales = (noche?.bloques ?? []).filter((b) => !b.cancelado);
       const ej = reales.find((b) => b.tipo === 'exercise');
       if (dia === '2026-12-08' && ej) {
@@ -247,6 +248,7 @@ export async function semanaPrueba({ outDir = null, fechaInforme = new Date().to
     const real8 = (await api('GET', '/api/day/layers?date=2026-12-08')).data;
     const capaReal = real8?.real ?? [];
     anotar('R-12', 'El martes queda la sesión no hecha con su motivo', si(JSON.stringify(capaReal).includes('missed_with_reason') && JSON.stringify(capaReal).includes('rodilla'), JSON.stringify(capaReal.find?.((r) => r.estado === 'missed_with_reason') ?? capaReal).slice(0, 200)));
+    anotar('R-12', 'La noche siguiente pregunta "¿Sigue la molestia en rodilla?" (O-45)', si((m.preguntaMie ?? []).some((p) => p.zona === 'rodilla'), (m.preguntaMie ?? []).map((p) => p.pregunta).join(' · ') || 'No preguntó'));
     const formsOk = DIAS.filter((d) => d !== '2026-12-08').every((d) => m[`noche_${d}`]);
     anotar('R-12', 'Los otros 6 días se cerraron con el formulario, sin IA', si(formsOk, bitacora.filter((b) => b.includes('cierras el día en pantalla')).map((b) => b.slice(0, 1)).join(' ')));
 

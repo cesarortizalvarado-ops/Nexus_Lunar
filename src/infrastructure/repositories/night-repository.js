@@ -79,6 +79,18 @@ export function createNightRepository(persistenceService) {
       return id;
     },
 
+    // O-45: cambios de rutina por molestia todavía pendientes en días posteriores
+    listPlannedReplacementsAfter(date) {
+      return db()
+        .prepare(`
+          SELECT a.* FROM day_adjustments a JOIN week_items wi ON wi.id = a.target_item_id
+          WHERE a.status = 'PLANNED' AND a.change_type = 'REPLACE' AND substr(wi.starts_at, 1, 10) > ?
+          ORDER BY wi.starts_at
+        `)
+        .all(date)
+        .map(hydrateAdjustment);
+    },
+
     setAdjustmentStatus(id, status, at) {
       db().prepare('UPDATE day_adjustments SET status = ?, resolved_at = ? WHERE id = ?').run(status, at, id);
     },
@@ -151,6 +163,10 @@ export function createNightRepository(persistenceService) {
         UPDATE reality_entries SET status = ?, actual_start = ?, actual_minutes = ?, reason = ?, notes = ?, origin = ?, recorded_at = ?, details_json = ?
         WHERE id = ?
       `).run(r.status, r.actual_start ?? null, r.actual_minutes ?? null, r.reason ?? null, r.notes ?? null, r.origin, r.recorded_at, JSON.stringify(r.details ?? {}), r.id);
+    },
+
+    listCheckins(from, to) {
+      return db().prepare('SELECT * FROM daily_checkins WHERE date BETWEEN ? AND ? ORDER BY date').all(from, to);
     },
 
     findCheckin(date) {
