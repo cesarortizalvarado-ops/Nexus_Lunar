@@ -36,6 +36,11 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_space_save',
   'nexus_space_log_event',
   'nexus_space_link',
+  'nexus_night_context',
+  'nexus_night_record_reality',
+  'nexus_night_record_checkin',
+  'nexus_infer',
+  'nexus_night_close',
 ]);
 
 const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[oó]n\s+del\s+s[aá]bado|borrador\s+semanal|organizar\s+mi\s+semana)\b/i;
@@ -52,6 +57,8 @@ const TOOLS_BY_VIEW = Object.freeze({
   home_logistics: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_record_finance_transaction'],
   career: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_dashboard_projects_goals', 'nexus_create_task'],
   social: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_capture_inbox'],
+  // Sesión nocturna (paso 9): contexto, registrar, inferir y cerrar
+  night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_infer', 'nexus_night_close'],
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });
 
@@ -63,6 +70,10 @@ function selectContextualToolNames(message = '', activeView = null) {
     for (const item of arr || []) chosen.add(item);
   };
 
+  // La noche va primero: si no, el recorte a 12 herramientas la dejaría fuera
+  if (activeView === 'night' || /\b(noche|hoy|no fui|s[ií] fui|me doli|cerrar el d[ií]a|c[oó]mo me fue)\b/i.test(lower)) {
+    addList(TOOLS_BY_VIEW.night);
+  }
   if (activeView && TOOLS_BY_VIEW[activeView]) {
     addList(TOOLS_BY_VIEW[activeView]);
   }

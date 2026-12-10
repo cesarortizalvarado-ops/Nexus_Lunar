@@ -317,6 +317,15 @@ export function createOperationRegistry(core) {
   q('planning.proposals.compare', 'planning', req => core.planningProposalService.compareProposals(req.payload.proposal_a_id, req.payload.proposal_b_id));
   q('planning.agenda.conflicts', 'planning', req => core.agendaService.getAgendaConflicts(req.payload.plan_id));
   q('planning.dailyReview.get', 'planning', req => core.dailyReviewService.getDailySummary(req.payload?.date ?? core.clock.todayDate()));
+  // === SESIÓN NOCTURNA (paso 9, F1.10; R-12, R-14) ===
+  q('night.context', 'planning', req => core.nightSessionService.nightContext(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Plan del día con ajustes, lo que falta registrar e inferencias sin revisar.' });
+  m('night.recordReality', 'planning', 'UPDATE', req => core.nightSessionService.recordReality(req.payload.date, req.payload));
+  m('night.recordCheckin', 'planning', 'UPDATE', req => core.nightSessionService.recordCheckin(req.payload.date, req.payload));
+  m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));
+  m('night.confirmAdjustment', 'planning', 'UPDATE', req => core.nightSessionService.confirmAdjustment(req.payload.id, Boolean(req.payload.happened)));
+  m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
+  m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
+
   m('planning.agenda.daily', 'planning', 'CREATE', req => core.agendaService.generateDailyAgenda(req.payload));
   m('planning.generateWeekly', 'planning', 'CREATE', req => core.agendaService.generateWeeklyAgenda(req.payload));
   m('planning.proposals.present', 'planning', 'UPDATE', req => core.planningProposalService.presentProposal(req.payload.id));

@@ -185,6 +185,12 @@ export function createActionLogService({ actionLogRepository, auditService = nul
     onAuditChange,
     logOperation,
 
+    // Origen que tendrá un cambio hecho ahora (para guardarlo también en la fila)
+    resolveOrigin(spec = {}) {
+      const ctx = currentOperationContext();
+      return spec.origin ?? (ctx ? originFields(ctx).origin : 'USER_DIRECT');
+    },
+
     // Cambio hecho por código nuevo (sesión nocturna, herramientas de la IA):
     // toma la foto exacta antes y después. `mutate` puede devolver { entity_id }.
     record(spec, mutate) {
@@ -202,11 +208,13 @@ export function createActionLogService({ actionLogRepository, auditService = nul
           operation_type: spec.operation_type,
           previous_state: before,
           new_state: after,
-          source_id: spec.origin ?? 'USER_DIRECT',
+          source_id: spec.origin ?? 'NIGHT_SESSION',
         });
-        const fields = originFields(currentOperationContext(), {
-          origin: spec.origin ?? 'USER_DIRECT',
-          inference: { type: spec.inference_type, confidence: spec.confidence, evidence: spec.evidence },
+        // Sin origen explícito, manda el contexto de la operación (L-5); fuera de él, el usuario
+        const ctx = currentOperationContext();
+        const fields = originFields(ctx, {
+          origin: spec.origin ?? (ctx ? undefined : 'USER_DIRECT'),
+          inference: spec.inference_type ? { type: spec.inference_type, confidence: spec.confidence, evidence: spec.evidence } : undefined,
           conversation_id: spec.conversation_id,
           model: spec.model,
         });
@@ -222,9 +230,8 @@ export function createActionLogService({ actionLogRepository, auditService = nul
           after,
           undoable: true,
         });
-        const ctx = currentOperationContext();
         if (ctx) ctx.logged = true;
-        return { action_id: id, entity_id: entityId, result };
+        return { action_id: id, entity_id: entityId, origin: fields.origin, result };
       }));
     },
 

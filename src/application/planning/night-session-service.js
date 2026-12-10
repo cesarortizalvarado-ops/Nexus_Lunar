@@ -1,0 +1,323 @@
+// Sesión nocturna (paso 9, F1.10; R-12, R-14; decisiones N-1 a N-6).
+//
+// Funciona igual conversando (las herramientas del asistente llaman a estas
+// funciones) o como formulario (closeNightForm). Todo lo que escribe pasa por
+// la bitácora con su origen y se puede deshacer. El plan aprobado nunca se
+// toca: lo real va a reality_entries y los cambios a day_adjustments.
+
+import { randomUUID } from 'node:crypto';
+import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import {
+  DEFAULT_NIGHT_RULES,
+  REALITY_STATUSES,
+  addDaysIso,
+  applyDayAdjustments,
+  parseMolestias,
+  rejectedRecipes,
+  resolveTodayAdjustments,
+  tomorrowAdjustments,
+} from '../../domain/planning/night-rules.js';
+import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
+import { WEEK_DAY_NAMES } from '../../domain/knowledge/nutrition-plan.js';
+
+const CHECKIN_FIELDS = ['sleep_hours', 'sleep_quality', 'mood', 'energy', 'stress', 'body_weight_kg', 'night_summary'];
+
+function assertDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? ''))) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La fecha debe tener formato AAAA-MM-DD.', { field: 'date' });
+  }
+}
+
+function weekdayName(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  return WEEK_DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
+export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, clock = null }) {
+  const repo = nightRepository;
+  const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
+
+  function rules() {
+    const piece = knowledgeLibraryService?.getPiece ? knowledgeLibraryService.getPiece('tabla.reglas_noche') : null;
+    return { ...DEFAULT_NIGHT_RULES, ...(piece?.filas?.[0] ?? {}) };
+  }
+
+  function planOrFail(date) {
+    const plan = repo.findApprovedPlanForDate(date);
+    if (!plan) {
+      throw new NexusError(ERROR_CODES.NOT_FOUND, `No hay un plan aprobado que cubra el ${date}.`, { entity: 'WeekPlan' });
+    }
+    return plan;
+  }
+
+  function dayPlan(date) {
+    const plan = repo.findApprovedPlanForDate(date);
+    if (!plan) return { plan: null, items: [], adjustments: [] };
+    const approved = repo.listApprovedItemsForDate(plan, date);
+    const adjustments = repo.listAdjustmentsForDate(plan, date);
+    return { plan, approved, adjustments, items: applyDayAdjustments(approved, adjustments) };
+  }
+
+  // Cambio de rutina por molestia: reutiliza las reglas del plan de entrenamiento
+  function replacementFor(date) {
+    const profile = repo.readProfile() ?? {};
+    const history = (profile.bodyGoalHistory ?? []).filter((h) => h.from <= date).sort((a, b) => a.from.localeCompare(b.from));
+    const perfil = history.at(-1)?.profile ?? profile.bodyGoalProfile ?? null;
+    const pieces = knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [];
+    if (!perfil || pieces.length === 0) return () => null;
+    const piezas = new Map(pieces.map((p) => [p.id, p]));
+    const tomorrowName = weekdayName(addDaysIso(date, 1));
+    return (item, zonas) => {
+      const rutinaSemanal = item.details?.rutina_semanal;
+      if (!rutinaSemanal) return null;
+      const plan = planTrainingWeek({
+        piezas,
+        perfil,
+        persona: { nivel_entrenamiento: profile.trainingLevel ?? 'principiante' },
+        molestias: zonas.map((zona) => ({ zona })),
+        rutina_semanal: rutinaSemanal,
+      });
+      if (!plan.ok) return null;
+      const porDolor = plan.ajustes.filter((a) => a.tipo === 'rutina_por_dolor' || a.tipo === 'ejercicio_por_dolor');
+      if (porDolor.length === 0) return null; // la sesión no carga esa zona
+      const sesion = plan.sesiones.find((s) => s.dia_sugerido === tomorrowName)
+        ?? plan.sesiones.find((s) => s.rutina === item.details?.rutina)
+        ?? plan.sesiones[0];
+      if (!sesion) return null;
+      return {
+        title: sesion.nombre,
+        details: { rutina: sesion.rutina, rutina_semanal: plan.rutina_semanal, ajustada_por_dolor: true, bloques: sesion.bloques },
+        explicacion: porDolor.filter((a) => !a.dia || a.dia === tomorrowName).map((a) => a.texto).join(' '),
+      };
+    };
+  }
+
+  const service = {
+    // Lo que la sesión nocturna necesita para conversar o mostrar el formulario
+    nightContext(date) {
+      assertDate(date);
+      const { plan, items, adjustments } = dayPlan(date);
+      const realities = repo.listRealitiesForDate(date);
+      const byItem = new Map(realities.filter((r) => r.item_id).map((r) => [r.item_id, r]));
+      const inferidas = actionLogService
+        .list({ inferredOnly: true, reviewStatus: 'UNREVIEWED', from: `${date}T00:00:00`, to: `${date}T23:59:59` });
+      const checkin = repo.findCheckin(date);
+      return {
+        date,
+        plan_id: plan?.id ?? null,
+        sin_plan: !plan,
+        bloques: items.map((i) => ({
+          id: i.id,
+          titulo: i.title,
+          tipo: i.kind,
+          inicio: i.starts_at,
+          fin: i.ends_at,
+          prioridad: i.priority_tier,
+          cancelado: i.cancelado,
+          ajustes: i.ajustes.map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason, estado: a.status })),
+          realidad: byItem.get(i.id) ? { status: byItem.get(i.id).status, motivo: byItem.get(i.id).reason } : null,
+        })),
+        sin_registrar: items.filter((i) => !i.cancelado && !i.agregado_por_ajuste && !byItem.has(i.id)).map((i) => i.id),
+        ajustes_por_confirmar: adjustments.filter((a) => a.status === 'PLANNED').map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason })),
+        fuera_de_plan: realities.filter((r) => !r.item_id).map((r) => ({ id: r.id, status: r.status, detalles: r.details })),
+        registro_del_dia: checkin ? { ...checkin, molestias: parseMolestias(checkin.pain_notes) } : null,
+        inferencias_sin_revisar: inferidas.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence })),
+      };
+    },
+
+    // Qué pasó con un bloque (o algo fuera de plan si no hay item_id)
+    recordReality(date, input = {}, options = {}) {
+      assertDate(date);
+      if (!REALITY_STATUSES.includes(input.status)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Estado desconocido: ${input.status}. Usa: ${REALITY_STATUSES.join(', ')}.`, { field: 'status' });
+      }
+      const plan = repo.findApprovedPlanForDate(date);
+      let item = null;
+      if (input.item_id) {
+        item = (plan ? repo.listApprovedItemsForDate(plan, date) : []).find((i) => i.id === input.item_id) ?? null;
+        if (!item) throw new NexusError(ERROR_CODES.NOT_FOUND, `El bloque ${input.item_id} no está en el plan del ${date}.`, { field: 'item_id' });
+      } else if (!input.title && !input.details) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Algo fuera de plan necesita un título o detalles.', { field: 'title' });
+      }
+      const existing = item ? repo.findRealityForItem(item.id) : null;
+      const at = nowIso();
+      const row = {
+        id: existing?.id ?? randomUUID(),
+        week_plan_id: plan?.id ?? null,
+        item_id: item?.id ?? null,
+        occurred_on: date,
+        status: input.status,
+        actual_start: input.actual_start ?? null,
+        actual_minutes: input.actual_minutes ?? null,
+        reason: input.reason ?? null,
+        notes: input.notes ?? null,
+        origin: actionLogService.resolveOrigin(options),
+        recorded_at: at,
+        details: { ...(input.title ? { titulo: input.title } : {}), ...(input.details ?? {}) },
+      };
+      const titulo = item?.title ?? input.title ?? 'fuera de plan';
+      const { action_id } = actionLogService.record({
+        ...options,
+        operation_type: existing ? 'reality.update' : 'reality.record',
+        entity_type: 'reality_entry',
+        entity_id: row.id,
+        summary: `${titulo}: ${input.status}${input.reason ? ` (${input.reason})` : ''}`,
+      }, () => {
+        if (existing) repo.updateReality(row);
+        else repo.insertReality(row);
+        return { entity_id: row.id };
+      });
+      return { reality_id: row.id, action_id };
+    },
+
+    // Registro del día: sueño, ánimo, peso, resumen (se combina con lo que ya hay)
+    recordCheckin(date, fields = {}, options = {}) {
+      assertDate(date);
+      const current = repo.findCheckin(date);
+      const next = { ...(current ?? { date }), date };
+      for (const f of CHECKIN_FIELDS) if (fields[f] !== undefined) next[f] = fields[f];
+      next.origin = actionLogService.resolveOrigin(options);
+      next.updated_at = nowIso();
+      const cambios = CHECKIN_FIELDS.filter((f) => fields[f] !== undefined).join(', ') || 'sin cambios';
+      const { action_id } = actionLogService.record({
+        ...options,
+        operation_type: 'checkin.upsert',
+        entity_type: 'daily_checkin',
+        entity_id: date,
+        summary: `Registro del ${date}: ${cambios}`,
+      }, () => repo.upsertCheckin(next));
+      return { date, action_id };
+    },
+
+    // N-2: molestia estructurada en el registro del día
+    addMolestia(date, molestia = {}, options = {}) {
+      assertDate(date);
+      if (!molestia.zona) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La molestia necesita una zona (por ejemplo, rodilla).', { field: 'zona' });
+      const current = repo.findCheckin(date);
+      const lista = parseMolestias(current?.pain_notes).filter((m) => m.zona !== molestia.zona);
+      lista.push({ zona: molestia.zona, intensidad: molestia.intensidad ?? 'media', nota: molestia.nota ?? null });
+      const next = { ...(current ?? { date, origin: actionLogService.resolveOrigin(options) }), date, pain_notes: JSON.stringify(lista), updated_at: nowIso() };
+      const { action_id } = actionLogService.record({
+        ...options,
+        operation_type: 'checkin.molestia',
+        entity_type: 'daily_checkin',
+        entity_id: date,
+        summary: `Molestia en ${molestia.zona}${molestia.nota ? `: ${molestia.nota}` : ''}`,
+      }, () => repo.upsertCheckin(next));
+      return { date, action_id };
+    },
+
+    // N-4: "¿pasó?" para un ajuste de hoy
+    confirmAdjustment(adjustmentId, happened, options = {}) {
+      const adj = repo.findAdjustment(adjustmentId);
+      if (!adj) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe ese ajuste.', { entity: 'DayAdjustment' });
+      if (adj.status !== 'PLANNED') throw new NexusError(ERROR_CODES.CONFLICT, `Ese ajuste ya está ${adj.status === 'CONFIRMED' ? 'confirmado' : 'descartado'}.`);
+      const status = happened ? 'CONFIRMED' : 'DISCARDED';
+      const { action_id } = actionLogService.record({
+        ...options,
+        operation_type: 'adjustment.resolve',
+        entity_type: 'day_adjustment',
+        entity_id: adj.id,
+        summary: `${happened ? 'Pasó' : 'No pasó'}: ${adj.reason}`,
+      }, () => repo.setAdjustmentStatus(adj.id, status, nowIso()));
+      return { id: adj.id, status, action_id };
+    },
+
+    // Cierra la noche: confirma lo que falta (N-4), aprende rechazos (N-5) y
+    // deja los ajustes de mañana (N-3). Devuelve lo que el asistente debe decir.
+    closeNight(date, { answers = {} } = {}) {
+      assertDate(date);
+      const plan = planOrFail(date);
+      const r = rules();
+      const today = dayPlan(date);
+      const realities = repo.listRealitiesForDate(date);
+
+      const resueltos = [];
+      for (const res of resolveTodayAdjustments(today.adjustments, { answers, realities })) {
+        const out = service.confirmAdjustment(res.id, res.status === 'CONFIRMED', res.por === 'automatico' ? { origin: 'ENGINE' } : {});
+        resueltos.push({ ...out, por: res.por });
+      }
+
+      // N-5: rechazos repetidos → "no me gusta" (inferido por regla, se puede deshacer)
+      const profile = repo.readProfile() ?? {};
+      const gustos = [];
+      for (const rec of rejectedRecipes(repo.listRejectionRealities(), { alreadyDisliked: profile.dislikedRecipes ?? [], rules: r })) {
+        const { action_id } = actionLogService.record({
+          origin: 'INFERRED_RULE',
+          inference_type: 'no_le_gusta',
+          confidence: 0.8,
+          evidence: `Rechazada ${rec.veces} veces: ${rec.fechas.join(', ')}`,
+          operation_type: 'profile.dislike',
+          entity_type: 'personal_profile',
+          entity_id: 'default',
+          summary: `No te gusta ${rec.receta}; deja de proponerse`,
+        }, () => {
+          const p = repo.readProfile() ?? {};
+          repo.writeProfile({ ...p, dislikedRecipes: [...new Set([...(p.dislikedRecipes ?? []), rec.receta])] }, nowIso());
+        });
+        gustos.push({ ...rec, action_id });
+      }
+
+      // N-3: ajustes para mañana
+      const tomorrow = addDaysIso(date, 1);
+      const tomorrowPlan = dayPlan(tomorrow);
+      const nuevos = tomorrowAdjustments({
+        date,
+        todayItems: today.items,
+        realities,
+        checkin: repo.findCheckin(date),
+        tomorrowItems: tomorrowPlan.approved ?? [],
+        existing: tomorrowPlan.adjustments,
+        replacementFor: replacementFor(date),
+        rules: r,
+      });
+      const tomorrowPlanRow = tomorrowPlan.plan ?? null;
+      const ajustes = [];
+      for (const adj of nuevos) {
+        if (!tomorrowPlanRow) break; // mañana ya es otra semana sin plan aprobado
+        const id = randomUUID();
+        const { action_id } = actionLogService.record({
+          origin: 'INFERRED_RULE',
+          inference_type: adj.inference_type,
+          confidence: adj.confidence,
+          evidence: adj.reason,
+          operation_type: 'adjustment.plan',
+          entity_type: 'day_adjustment',
+          entity_id: id,
+          summary: adj.reason,
+        }, () => {
+          repo.insertAdjustment({ ...adj, id, week_plan_id: tomorrowPlanRow.id, origin: 'INFERRED_RULE', created_at: nowIso() });
+          return { entity_id: id };
+        });
+        ajustes.push({ id, tipo: adj.change_type, motivo: adj.reason, action_id });
+      }
+
+      const sinRegistrar = today.items.filter((i) => !i.cancelado && !i.agregado_por_ajuste && !realities.some((x) => x.item_id === i.id));
+      return {
+        date,
+        plan_id: plan.id,
+        ajustes_resueltos: resueltos,
+        gustos_aprendidos: gustos,
+        ajustes_para_manana: ajustes,
+        sin_registrar: sinRegistrar.map((i) => ({ id: i.id, titulo: i.title })),
+        // Lo que el asistente menciona antes de despedirse (R-14)
+        para_decir: [
+          ...ajustes.map((a) => a.motivo),
+          ...gustos.map((g) => `Dejo de proponerte ${g.receta}: la rechazaste ${g.veces} veces.`),
+          ...(sinRegistrar.length > 0 ? [`Quedaron sin registrar: ${sinRegistrar.map((i) => i.title).join(', ')}.`] : []),
+        ],
+      };
+    },
+
+    // Formulario sin IA (VISION: lo esencial funciona sin IA)
+    closeNightForm(date, form = {}) {
+      assertDate(date);
+      for (const b of form.bloques ?? []) service.recordReality(date, b);
+      for (const extra of form.fuera_de_plan ?? []) service.recordReality(date, { ...extra, item_id: null });
+      if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
+      for (const m of form.molestias ?? []) service.addMolestia(date, m);
+      return service.closeNight(date, { answers: form.ajustes ?? {} });
+    },
+  };
+  return service;
+}

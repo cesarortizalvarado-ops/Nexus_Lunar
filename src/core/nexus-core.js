@@ -83,6 +83,8 @@ import { createWeekSignalsService } from '../application/planning/week-signals-s
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
+import { createNightSessionService } from '../application/planning/night-session-service.js';
+import { createNightRepository } from '../infrastructure/repositories/night-repository.js';
 import { currentOperationContext } from './operation-context.js';
 
 const MODULE_DEFS = Object.freeze([
@@ -345,6 +347,12 @@ export function createNexusCore(configOverrides = {}) {
     weeklyHistoryRepository: createWeeklyHistoryRepository(persistenceService),
     knowledgeLibraryService,
   });
+  const nightSessionService = createNightSessionService({
+    nightRepository: createNightRepository(persistenceService),
+    actionLogService,
+    knowledgeLibraryService,
+    clock,
+  });
   const datedActionsService = createDatedActionsService({
     specializedSpacesService,
     financialCommitmentService,
@@ -532,6 +540,7 @@ export function createNexusCore(configOverrides = {}) {
     datedActionsService,
     weekSignalsService,
     actionLogService,
+    nightSessionService,
     knowledgeDocumentService,
     importService,
     exportService,

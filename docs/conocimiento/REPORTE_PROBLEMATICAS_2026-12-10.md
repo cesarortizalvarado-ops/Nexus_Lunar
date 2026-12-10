@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 8)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 9)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 16 |
-| Resueltos y con prueba automática | 11 (H-1, H-6 a H-14 y H-16) |
-| Abiertos, esperando decisión | 5 (H-2, H-3, H-4, H-5 y H-15) |
+| Hallazgos registrados | 17 |
+| Resueltos y con prueba automática | 12 (H-1, H-6 a H-14, H-16 y H-17); H-15 descartado al revisarlo |
+| Abiertos, esperando decisión | 4 (H-2, H-3, H-4 y H-5) |
 | Observaciones menores | 10 (sección 4) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **195 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **200 pruebas, 0 fallas**; `npm run check` sin errores.
 
 **El problema de fondo** (sección 3): tres de los hallazgos más graves (H-7, H-11 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -43,7 +43,8 @@ Estado de la suite al cierre: **195 pruebas, 0 fallas**; `npm run check` sin err
 | **H-12** | La hora preferida solo se usaba para elegir mañana, tarde o noche; se tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | Resuelto | `preferredStart` (opcional) en el contrato: +3 a la hora exacta, +2 a 1 h, +1 a 2 h | `9ea8f02` |
 | **H-13** | La regla de alivio por ejercicio "menos de 50 % cumplido" confundía un mal horario constante (P2) con cansancio: casi todas las semanas de agosto a octubre salían de alivio | Resuelto | Solo penaliza una caída clara frente a lo habitual (habitual ≥ 50 % y −25 puntos); sin historial no compara | (paso 7) |
 | **H-14** | La regla general "mucha energía → mañana" pesaba más que lo aprendido; el ejercicio volvía a las 06:00 | Resuelto | Con historial de ese tipo de actividad, manda lo aprendido | (paso 7) |
-| **H-15** | Las operaciones del asistente exigen autorización explícita (SEC-006 / INV-011), contra R-15 ("lo que pido se registra directo, sin confirmación") | **Abierto** | Es una regla de seguridad: decisión del dueño. Ahora que todo queda en la bitácora con deshacer, se puede relajar para lo que la bitácora sabe deshacer | (paso 8) |
+| **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar, contra R-15 | **Descartado** | Al revisar en el paso 9: las herramientas ponen la autorización según el permiso del área en Ajustes (por defecto "captura automática con deshacer"). R-15 se cumple | (paso 8, revisado en el 9) |
+| **H-17** | Los rechazos de comida de P7 solo existían como texto libre en el motivo; ninguna regla podía contarlos | Resuelto | La realidad guarda el rechazo estructurado y la sesión nocturna lo cuenta (N-5) | (paso 9) |
 | **H-16** | La semilla guardaba las inferencias de P12 con un tipo fuera del catálogo (`exceso_cena`) | Resuelto | Tipo `exceso_comida`, validado con las reglas de la bitácora | (paso 8) |
 | — | (Encontrado en el paso 5b, sin id) Dos sesiones de entrenamiento el mismo día y días sugeridos ignorados | Resuelto | `preferredDays` y `tagGapHours` en el contrato: una sesión por día (20 h) y 48 h por músculo | `445e03e` |
 
@@ -95,6 +96,10 @@ Estado de la suite al cierre: **195 pruebas, 0 fallas**; `npm run check` sin err
 | O-15 | La papelera no tiene todavía función de vaciar ni pantalla; tampoco hay ruta HTTP para la bitácora | Vaciar debe ser exclusivo del usuario (como la purga). Pantalla y ruta en los pasos 11 y 13 |
 | O-16 | La semilla de Demo 40 escribe su historia de inferencias directo en la base (sin foto de antes y después); por eso esas entradas no se pueden deshacer | Aceptable: es historia sembrada |
 | O-17 | `CLAUDE.md` dice "esquema v21" y "102 pruebas"; hoy son v24 y 195 | Actualizar cuando el dueño lo indique |
+| O-18 | Ningún servicio crea ni sella todavía el plan semanal en la base; las pruebas de la sesión nocturna usan una semana aprobada ficticia insertada a mano | Se resuelve en el paso 11 (revisión y sellado) |
+| O-19 | Las herramientas de la noche escriben en las dos bitácoras: la nueva (`action_log`, con deshacer) y la vieja del asistente (`recordAiAction`) | Ver O-13: retirar la vieja |
+| O-20 | Las herramientas de la noche usan el permiso del área `inbox` (registrar realidad, inferir, cerrar) y `health` (registro del día); no hay un área "plan del día" en Ajustes | Decidir si se agrega un área propia para la sesión nocturna |
+| O-21 | El cambio por molestia usa la rutina semanal alterna (`rutina.semana_sin_rodilla`); si el día de mañana no está en la alterna, toma su primera sesión | Aceptable para la demo; con más rutinas alternas, elegir por músculos |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -105,7 +110,7 @@ Es el punto más importante para planear lo que sigue:
 
 1. **`buildWeekDraft` (`src/application/planning/week-builder.js`) no lo llama ningún servicio de la app**; solo las pruebas. La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
 2. **`planNutritionWeek` y `planTrainingWeek` son funciones puras** que reciben los datos como parámetros. Falta el servicio que lea de la base el perfil, los pesos, las molestias (check-ins), el historial de ejercicio y las piezas cargadas.
-3. **`datedActionsService`, `weekSignalsService` y `actionLogService` sí leen y escriben en la base**, pero no tienen ruta HTTP ni pantalla.
+3. **`datedActionsService`, `weekSignalsService`, `actionLogService` y `nightSessionService` sí leen y escriben en la base**, pero no tienen pantalla. La sesión nocturna ya tiene operaciones (`night.*`) y herramientas del asistente, pero no ruta HTTP propia ni vista.
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) no las lee todavía ningún plan; las pruebas usan los archivos JSON directamente.
 
 ---
@@ -123,6 +128,7 @@ Es el punto más importante para planear lo que sigue:
 | `8726e99` | Una sesión por día para hábitos (H-9) |
 | `9ea8f02` | Hábitos con su formato real, días fijos y hora preferida (H-10, H-11, H-12) |
 | `7deedae`, `1ef6274` | Semana de alivio y aprendizaje (paso 7, H-13, H-14) |
-| (este) | Bitácora con origen, deshacer y papelera (paso 8, H-16; H-15 abierto) |
+| `ac9ad08` | Bitácora con origen, deshacer y papelera (paso 8, H-16) |
+| (este) | Sesión nocturna y ajustes del día siguiente (paso 9, H-17; H-15 descartado) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

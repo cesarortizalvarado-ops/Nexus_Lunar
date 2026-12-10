@@ -320,7 +320,8 @@ export function seedDemo40Database({
               stats.broccoliRejections += 1;
               addReality(item, date, 'missed_with_reason', {
                 reason: 'No me gusta el brócoli cocido; comí pollo con arroz',
-                details: { receta_real: eaten, porcion: 1 },
+                // Rechazo estructurado (N-5): la sesión nocturna lo cuenta para inferir "no me gusta"
+                details: { receta_real: eaten, porcion: 1, rechazo: { receta: 'receta.pollo_brocoli_cocido', motivo: 'no_le_gusta' } },
               });
             } else {
               addReality(item, date, 'completed', { start: item.starts_at, minutes, details: { receta_real: receta, porcion: 1 } });

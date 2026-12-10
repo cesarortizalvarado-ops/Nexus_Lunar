@@ -224,7 +224,7 @@ Las dos semanas se pueden correr de dos formas:
 | 6 | F1.7: pagos, ahorro y fechas en su día | ✅ Implementado (`test/planning/dated-actions.test.js`). Función pura `src/domain/planning/dated-actions.js` con las decisiones G-1 a G-5 (§9); pagos y ahorro como pendientes esenciales de 30 min entre el aviso y el vencimiento (`notBefore` nuevo en el contrato de demandas); fechas importantes y avisos en la lista de acciones del día sin ocupar horario; lectura desde la base con `datedActionsService`. Nexus solo recuerda: nunca paga |
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | ✅ Implementado (`test/planning/relief-and-learning.test.js`). `load-factor.js` (alivio con razones), `learning.js` (multiplicadores, cumplimiento por horario, lo que casi nunca se cumple), etapa `scaleDemands` en el armado, alivio en nutrición y entrenamiento (K-3), y `weekSignalsService` que lee la base y las reglas de `tabla.reglas_alivio` y `tabla.reglas_aprendizaje`. Con Demo 40: alivio en las semanas 7, 13 y 14; Mezcla 1.6×; lectura entre semana 20 % con sugerencia; el ejercicio sale de la mañana |
 | 8 | F1.9: bitácora con origen y deshacer | ✅ Implementado (`test/action-log-undo-and-trash.test.js`). Migración v24 (fotos antes y después en `action_log`, tabla `trash_items`), `actionLogService` (registrar, deshacer en orden, revisar, papelera), contexto de origen en el despachador y observador de la auditoría. Se deshacen realidades, registros del día, perfil, hábitos, tareas y fechas importantes; lo demás queda anotado como "aún no disponible" |
-| 9 | F1.10: sesión nocturna y ajustes del día siguiente | Pendiente |
+| 9 | F1.10: sesión nocturna y ajustes del día siguiente | ✅ Implementado (`test/planning/night-session.test.js`). `night-rules.js` (plan del día con ajustes, ajustes para mañana, rechazos), `nightSessionService` (contexto, registrar realidad, registro del día, molestias, confirmar ajustes, cerrar la noche, formulario sin IA), operaciones `night.*` y herramientas del asistente (`nexus_night_*`, `nexus_infer`). "No fui al gym, me dolía la rodilla" → realidad pedida, molestia inferida y ajuste PLANNED para mañana sin carga de rodilla |
 | 10 | F1.11: resumen matutino (determinista y redactado) | Pendiente |
 | 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | Pendiente |
 | 12 | F1.13: política de inferencias | Pendiente |
@@ -254,8 +254,9 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-12** | La hora preferida de un hábito solo se usaba para elegir mañana, tarde o noche; el armado tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | **Resuelto:** campo opcional `preferredStart` en el contrato; el armado prefiere los bloques cercanos a esa hora | — |
 | **H-13** | La regla de alivio aprobada (K-1: "ejercicio cumplido menos de 50 %") habría marcado como de alivio casi todas las semanas de agosto a octubre, solo porque el ejercicio de las 5:30 casi nunca se cumplía (P2). Eso es un mal horario, no cansancio | **Resuelto:** el ejercicio solo penaliza si lo habitual era cumplir al menos 50 % y cayó 25 puntos o más; sin semanas previas no compara. Así solo salen de alivio las semanas 7 y 14 (P1) y la 13 (tras la rodilla, P8) | — |
 | **H-14** | En el armado, la regla general "actividad de mucha energía → mañana" pesaba más que lo aprendido: el ejercicio volvía a las 06:00 aunque ahí se falla 75 % | **Resuelto:** si hay historial de ese tipo de actividad, la regla general no aplica; manda lo aprendido | — |
-| **H-15** | Una operación hecha por el asistente (actor `AI_ASSISTANT`) exige autorización explícita (regla SEC-006 / INV-011). Eso contradice R-15 ("lo que el usuario pide se registra directo, sin confirmación") | **Abierto:** es una regla de seguridad; no se cambió sin decisión. Las pruebas usan una autorización ficticia | Decidir: o el asistente registra sin autorización lo que la bitácora puede deshacer, o se mantiene la regla y se ajusta R-15 |
+| **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar (regla SEC-006 / INV-011), contra R-15 | **Descartado al revisar (paso 9):** las herramientas del asistente ya ponen la autorización según el permiso del área en Ajustes, y por defecto todas las áreas están en "captura automática con deshacer". R-15 se cumple | — |
 | **H-16** | La semilla de Demo 40 guardaba las inferencias de P12 con el tipo `exceso_cena`, que no está en el catálogo cerrado de inferencias (L-4) | **Resuelto:** pasa a `exceso_comida` y cada entrada se valida con las reglas de la bitácora | — |
+| **H-17** | Los rechazos de comida de la historia (P7) solo estaban como texto en el motivo ("No me gusta el brócoli cocido"); ninguna regla podía contarlos | **Resuelto:** la realidad guarda el rechazo estructurado (`details.rechazo = {receta, motivo: "no_le_gusta"}`) y la sesión nocturna lo cuenta (N-5) | — |
 
 ## 7. Cómo se corre y qué se entrega
 
@@ -328,3 +329,14 @@ Decisiones del paso 8 (10 de diciembre de 2026):
 | **L-3** | Solo se deshace en orden: si hubo cambios posteriores sobre lo mismo, se pide deshacer primero esos. Si algo cambió por fuera de la bitácora, tampoco se deshace encima |
 | **L-4** | Catálogo cerrado de inferencias: `no_le_gusta` (P7), `exceso_comida` (P12), `molestia_fisica` (P8), `ajuste_del_dia` |
 | **L-5** | Toda operación que cambia datos queda en la bitácora: del usuario = "directo", del asistente = "pedido"; lo inferido debe declararse con tipo, confianza y evidencia |
+
+Decisiones del paso 9 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **N-1** | Plan del día = bloques aprobados de ese día con los ajustes aplicados (los descartados no cuentan), más los ajustes por confirmar |
+| **N-2** | Las molestias se guardan estructuradas en el registro del día: `[{zona, intensidad, nota}]` |
+| **N-3** | Ajustes para mañana (inferidos por regla, `tabla.reglas_noche`): a) molestia → sesión sin cargar esa zona; b) lo esencial no hecho → mañana a la misma hora; c) sueño < 5 h → ejercicio de mañana a la mitad |
+| **N-4** | Cada ajuste de hoy se confirma con "¿pasó?"; sin respuesta, se confirma solo si el bloque quedó registrado como hecho |
+| **N-5** | Una receta rechazada 3 veces por gusto pasa a "no me gusta" en el perfil, inferido por regla y deshacible |
+| **N-6** | Herramientas del asistente para la noche con la misma validación y bitácora que el formulario; la prueba simula lo que pediría el modelo |

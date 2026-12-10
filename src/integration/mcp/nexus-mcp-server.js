@@ -487,6 +487,75 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_night_context',
+      description: 'Sesión nocturna: plan del día (con ajustes), bloques sin registrar, ajustes por confirmar e inferencias sin revisar. Úsala al empezar la sesión de la noche.',
+      mode: 'READ_ONLY',
+      operationType: 'night.context',
+      inputSchema: { type: 'object', required: ['date'], properties: { date: { type: 'string', description: 'AAAA-MM-DD' } } },
+    },
+    {
+      name: 'nexus_night_record_reality',
+      description: 'Sesión nocturna: registra lo que el usuario DIJO que pasó con un bloque del día (item_id del contexto) o algo fuera de plan (sin item_id, con title). Solo lo que el usuario dijo explícitamente; lo deducido va con nexus_infer.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'status'],
+        properties: {
+          date: { type: 'string' },
+          item_id: { type: 'string' },
+          title: { type: 'string' },
+          status: { type: 'string', enum: ['completed', 'partial', 'off_schedule', 'missed', 'missed_with_reason', 'postponed', 'interrupted', 'blocked', 'cancelled'] },
+          reason: { type: 'string' },
+          actual_minutes: { type: 'integer' },
+          details: { type: 'object' },
+        },
+      },
+    },
+    {
+      name: 'nexus_night_record_checkin',
+      description: 'Sesión nocturna: registro del día que el usuario dijo (horas de sueño, ánimo 1-5, energía 1-5, estrés 1-5, peso, resumen).',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['date'],
+        properties: {
+          date: { type: 'string' },
+          sleep_hours: { type: 'number' },
+          mood: { type: 'integer' },
+          energy: { type: 'integer' },
+          stress: { type: 'integer' },
+          body_weight_kg: { type: 'number' },
+          night_summary: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_infer',
+      description: 'Obligatoria para todo lo que el usuario NO dijo explícitamente. Exige tipo del catálogo, la frase del usuario como evidencia y una confianza 0-1. Operaciones: molestia {zona, intensidad, nota} o realidad {item_id/title, status, reason, details}.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'inference_type', 'evidence', 'confidence', 'operation'],
+        properties: {
+          date: { type: 'string' },
+          inference_type: { type: 'string', enum: ['no_le_gusta', 'exceso_comida', 'molestia_fisica', 'ajuste_del_dia'] },
+          evidence: { type: 'string' },
+          confidence: { type: 'number', minimum: 0, maximum: 1 },
+          operation: { type: 'object', description: '{ kind: "molestia", zona, intensidad, nota } o { kind: "realidad", item_id, title, status, reason, details }' },
+        },
+      },
+    },
+    {
+      name: 'nexus_night_close',
+      description: 'Cierra la sesión nocturna: confirma ajustes de hoy (answers: {id: true/false}), aprende gustos y deja los ajustes de mañana. Devuelve "para_decir": menciónalo antes de despedirte.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['date'], properties: { date: { type: 'string' }, answers: { type: 'object' } } },
+    },
+    {
       name: 'nexus_add_important_date',
       description: 'Guarda una fecha importante (cumpleaños, aniversario, renovación o plazo) en el Calendario Maestro.',
       mode: 'AGENTIC_WRITE',
@@ -701,13 +770,15 @@ export function createNexusMcpServer({ core }) {
     operationType,
     payload = {},
     actor = { actor_type: 'AI_ASSISTANT', actor_id: 'mcp-agent' },
-    authorization = null
+    authorization = null,
+    context = {}
   ) {
     const resp = await core.executeOperationAsync({
       operation_type: operationType,
       payload,
       source: actor,
       authorization,
+      context,
     });
     if (!resp.success) {
       const err = resp.errors?.[0];
@@ -1076,6 +1147,39 @@ export function createNexusMcpServer({ core }) {
           attrs: prevItem.attrs,
         };
       }
+    } else if (name === 'nexus_night_record_reality') {
+      result = await execOp('night.recordReality', safeArgs);
+      entityType = 'reality_entry';
+      entityId = result.reality_id;
+      summary = `Registrado: ${safeArgs.status}${safeArgs.reason ? ` (${safeArgs.reason})` : ''}`;
+    } else if (name === 'nexus_night_record_checkin') {
+      result = await execOp('night.recordCheckin', safeArgs);
+      entityType = 'daily_checkin';
+      entityId = safeArgs.date;
+      summary = `Registro del día ${safeArgs.date}`;
+    } else if (name === 'nexus_infer') {
+      // Lo inferido entra con origen INFERRED_LLM: la bitácora valida tipo, evidencia y confianza
+      const op = safeArgs.operation ?? {};
+      const inferContext = {
+        origin: 'INFERRED_LLM',
+        inference: { type: safeArgs.inference_type, confidence: safeArgs.confidence, evidence: safeArgs.evidence },
+        conversationId: context.conversationId ?? null,
+        model: context.model ?? null,
+      };
+      const opName = op.kind === 'molestia' ? 'night.addMolestia' : op.kind === 'realidad' ? 'night.recordReality' : null;
+      if (!opName) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'nexus_infer admite operation.kind "molestia" o "realidad".', { field: 'operation' });
+      }
+      const { kind, ...opPayload } = op;
+      result = await dispatchCoreOp(opName, { ...opPayload, date: safeArgs.date }, actor, agentAuth(opName), inferContext);
+      entityType = kind === 'molestia' ? 'daily_checkin' : 'reality_entry';
+      entityId = kind === 'molestia' ? safeArgs.date : result.reality_id;
+      summary = `Inferido (${safeArgs.inference_type}): ${safeArgs.evidence}`;
+    } else if (name === 'nexus_night_close') {
+      result = await execOp('night.close', safeArgs);
+      entityType = 'night_session';
+      entityId = safeArgs.date;
+      summary = `Sesión nocturna cerrada: ${result.ajustes_para_manana.length} ajuste(s) para mañana`;
     } else if (name === 'nexus_space_link') {
       result = await execOp('spacesV2.links.create', safeArgs);
       entityType = 'space_entity_link';
