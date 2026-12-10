@@ -210,8 +210,14 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
 
   for (const demand of sorted) {
     let remaining = Math.round(Number(demand.minutesPerWeek || 0));
-    const ideal = Math.max(slotMin, Math.round((demand.session?.ideal ?? 60) / slotMin) * slotMin);
-    const minSession = Math.max(slotMin, Math.round((demand.session?.min ?? 30) / slotMin) * slotMin);
+    let ideal = Math.max(slotMin, Math.round((demand.session?.ideal ?? 60) / slotMin) * slotMin);
+    let minSession = Math.max(slotMin, Math.round((demand.session?.min ?? 30) / slotMin) * slotMin);
+    if (demand.sessionsPerWeek) {
+      // H-9: N sesiones completas; una de 20 min ocupa un bloque de 30
+      ideal = Math.max(slotMin, Math.ceil((demand.session?.ideal ?? slotMin) / slotMin) * slotMin);
+      minSession = ideal;
+      remaining = demand.sessionsPerWeek * ideal;
+    }
     let sessionIdx = 0;
     let noSpace = false;
 

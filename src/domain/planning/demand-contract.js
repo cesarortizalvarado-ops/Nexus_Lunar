@@ -41,6 +41,7 @@ export function makeDemand({
   title,
   source,
   minutesPerWeek = null,
+  sessionsPerWeek = null,
   session = { min: 30, ideal: 60, max: 90 },
   fixedAt = null,
   dueDate = null,
@@ -98,6 +99,9 @@ export function makeDemand({
       app: String(source.app || 'nexus_lunar'),
     }),
     minutesPerWeek: normalizedMinutes,
+    // H-9: si se da, el armado coloca exactamente esta cantidad de sesiones,
+    // cada una redondeada hacia arriba al bloque de la cuadrícula.
+    sessionsPerWeek: Number.isInteger(sessionsPerWeek) && sessionsPerWeek > 0 ? sessionsPerWeek : null,
     session: Object.freeze({ min: minS, ideal: idealS, max: maxS }),
     fixedAt,
     dueDate: dueDate || null,

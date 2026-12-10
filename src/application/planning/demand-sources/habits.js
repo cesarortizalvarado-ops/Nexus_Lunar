@@ -28,6 +28,7 @@ export function collectHabitDemands({ habits = [] } = {}) {
         title: h.name || h.title || 'Hábito',
         source: { area: 'habits', entityType: 'nl_habit', entityId: String(h.id) },
         minutesPerWeek: daysCount * sessionMin,
+        sessionsPerWeek: daysCount, // H-9: una sesión por día
         session: { min: sessionMin, ideal: sessionMin, max: Math.max(sessionMin, 60) },
         preferredParts: inferPartFromReminder(h.reminder_time),
         energy: 'low',

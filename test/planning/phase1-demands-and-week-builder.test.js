@@ -129,13 +129,22 @@ test('H-8 — lo que no llena un bloque de 30 min se reporta en "sin espacio", n
   assert.equal(falta.missingMinutes, 15);
   assert.match(falta.reason, /menos que un bloque de 30 min/);
 
-  // Hallazgo H-9: un hábito diario de 20 min ocupa bloques de 30 y le sobran 20 min
+});
+
+test('H-9 — un hábito diario de 20 min queda los 7 días (una sesión por día, bloque de 30)', () => {
   const lectura = buildWeekDraft({
     weekStart: '2026-12-06',
     includeDefaultRest: false,
     anchors: { sleep: { start: '23:00', end: '06:00' } },
     habits: [{ id: 'h1', name: 'Lectura', frequency: { type: 'DAILY' }, reminder_time: '21:30', target_minutes: 20 }],
   });
-  const resto = lectura.unplaced.find((u) => u.demandId === 'habit:h1');
-  assert.equal(resto.missingMinutes, 20);
+  const sesiones = lectura.items.filter((it) => it.sourceEntityId === 'h1');
+  assert.equal(sesiones.length, 7);
+  assert.equal(new Set(sesiones.map((it) => it.startsAt.slice(0, 10))).size, 7, 'una por día');
+  assert.ok(sesiones.every((it) => minutesBetween(it.startsAt, it.endsAt) === 30));
+  assert.equal(lectura.unplaced.filter((u) => u.demandId === 'habit:h1').length, 0);
+
+  // Sin sessionsPerWeek, el comportamiento por minutos no cambia
+  const porMinutos = makeDemand({ id: 'm', kind: 'learning', title: 'M', source: { area: 'a', entityType: 'b', entityId: 'c' }, minutesPerWeek: 60 });
+  assert.equal(porMinutos.sessionsPerWeek, null);
 });
