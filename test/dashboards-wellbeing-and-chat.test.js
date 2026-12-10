@@ -418,7 +418,7 @@ test('V20 · 4 — Chat Persistente Unificado (deterministic_local, propuestas n
     assert.equal(msgs.json.data[0].role, 'USER');
     assert.equal(msgs.json.data[1].role, 'ASSISTANT');
 
-    // Turno 2: intención de Revisión del Sábado sin sellar baseline automáticamente
+    // Turno 2 (H-30): "plan semanal" arma el borrador NUEVO de la semana siguiente, sin sellarlo
     const chat2 = await apiJson(baseUrl, '/api/copilot/chat', {
       method: 'POST',
       body: {
@@ -429,10 +429,12 @@ test('V20 · 4 — Chat Persistente Unificado (deterministic_local, propuestas n
     });
     assert.equal(chat2.status, 200);
     const c2 = chat2.json.data;
-    assert.ok(c2.saturdayReview);
-    assert.equal(c2.saturdayReview.status, 'awaiting_human_approval');
-    assert.ok(c2.saturdayReview.briefingMarkdown.length > 20);
-    assert.equal(core.specializedSpacesService.listBaselines().length, 0);
+    assert.ok(c2.weekDraft, 'el chat devuelve el borrador nuevo');
+    assert.equal(c2.weekDraft.semana_inicio, '2026-11-29', 'sábado 28 → semana que empieza el domingo 29');
+    assert.equal(c2.weekDraft.estado, 'DRAFT', 'nunca se sella desde el chat');
+    assert.equal(c2.weekDraft.armado_ahora, true);
+    assert.match(c2.weekDraft.briefingMarkdown, /Solo se sella cuando tú lo apruebas/);
+    assert.equal(core.weekDraftService.getDraft('2026-11-29').estado, 'DRAFT');
 
     // CLI integration (dashboard + copilot chat)
     const cliOutputs = [];

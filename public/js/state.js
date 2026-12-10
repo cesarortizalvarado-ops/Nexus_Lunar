@@ -74,7 +74,7 @@ export const state = {
   baselines: [],
   selectedBaselineId: null,
   baselineDetail: null,
-  saturdayReview: null,
+  chatWeekDraft: null, // H-30: borrador pedido desde el chat
 
   // Dashboards y calendario
   dashHabitsMood: null,

@@ -76,9 +76,10 @@ function renderOllamaControl() {
 
 function updatePlanSaturdayBadge() {
   if (!planSatBadgeEl) return;
-  const shouldShow = isTodaySaturday(state.health) || Boolean(state.saturdayReview);
+  const draftPending = state.chatWeekDraft?.estado === 'DRAFT';
+  const shouldShow = isTodaySaturday(state.health) || draftPending;
   planSatBadgeEl.classList.toggle('hidden', !shouldShow);
-  planSatBadgeEl.textContent = state.saturdayReview ? 'BORRADOR' : 'SÁB';
+  planSatBadgeEl.textContent = draftPending ? 'BORRADOR' : 'SÁB';
 }
 
 function toggleCopilotPanel(forceOpen = null) {

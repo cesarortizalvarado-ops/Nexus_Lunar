@@ -262,6 +262,25 @@ export function createOllamaTransport({
   };
 }
 
+// H-30: resumen del borrador nuevo de la semana para el chat (determinista)
+export function formatWeekDraftBriefing(draft, { armadoAhora = false } = {}) {
+  if (!draft) return '';
+  const lines = [];
+  const aprobado = draft.estado === 'APPROVED';
+  lines.push(`# Semana del ${draft.semana_inicio}`);
+  if (aprobado) {
+    lines.push('Esta semana ya está aprobada y sellada. Los cambios van al plan del día, no al plan aprobado.');
+    return lines.join('\n');
+  }
+  lines.push(`${armadoAhora ? 'Armé el borrador' : 'Ya tenías un borrador'} (versión ${draft.version}) con ${(draft.bloques ?? []).length} bloques. Solo se sella cuando tú lo apruebas.`);
+  const sinEspacio = draft.sin_espacio ?? [];
+  if (sinEspacio.length) lines.push(`- Sin espacio: ${sinEspacio.length} pendiente(s).`);
+  for (const aviso of (draft.entregables?.nutricion_avisos ?? []).slice(0, 3)) lines.push(`- ${aviso}`);
+  lines.push('Revísalo en Agenda Semanal → Semana, o pídeme cambios aquí.');
+  return lines.join('\n');
+}
+
+// Motor anterior: se retira junto con saturday.review.prepare (O-28)
 export function formatDeterministicSaturdayBriefing(briefing) {
   const lines = [];
   lines.push(`# Revisión Semanal — Semana del ${briefing.nextWeekDraft.weekStartDate}`);

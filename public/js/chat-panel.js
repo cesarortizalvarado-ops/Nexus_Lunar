@@ -199,7 +199,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
 
   function renderSaturdayCard() {
     if (!saturdaySlotEl) return;
-    if (!state.saturdayReview) {
+    if (!state.chatWeekDraft) {
       saturdaySlotEl.innerHTML = '';
       return;
     }
@@ -207,12 +207,12 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
       <div class="chat-slot-inner">
         <div class="chat-saturday-card">
           <div>
-            <strong>Borrador semanal generado desde el chat (pendiente de aprobación)</strong>
+            <strong>${state.chatWeekDraft.estado === 'APPROVED' ? 'Semana aprobada y sellada' : 'Borrador de la semana (pendiente de tu aprobación)'}</strong>
             <div style="color:var(--text-secondary);margin-top:2px;">
-              Inicio: <span class="mono">${escapeHtml(state.saturdayReview.nextWeekDraft?.weekStartDate || '-')}</span> · Sin sellar hasta confirmación humana.
+              Inicio: <span class="mono">${escapeHtml(state.chatWeekDraft.semana_inicio || '-')}</span> · Versión ${escapeHtml(state.chatWeekDraft.version ?? '-')}
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="chat-open-plan-btn">Abrir en Plan Semanal</button>
+          <button type="button" class="btn btn-primary btn-sm" id="chat-open-plan-btn">Abrir en Semana</button>
         </div>
       </div>
     `;
@@ -497,7 +497,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
 
   saturdaySlotEl?.addEventListener('click', (e) => {
     if (e.target.id === 'chat-open-plan-btn') {
-      state.planSubMode = 'saturday';
+      state.planSubMode = 'week';
       onSwitchView('plan');
     }
   });
@@ -596,8 +596,8 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
       if (Array.isArray(res.rejectedProposals) && res.rejectedProposals.length > 0) {
         state.copilotRejected = res.rejectedProposals;
       }
-      if (res.saturdayReview) {
-        state.saturdayReview = res.saturdayReview;
+      if (res.weekDraft && !res.weekDraft.error) {
+        state.chatWeekDraft = res.weekDraft;
       }
 
       if (inputEl) inputEl.value = '';
@@ -612,7 +612,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
           },
         });
       }
-      const hasMutations = Boolean(res.saturdayReview) || (Array.isArray(res.executedActions) && res.executedActions.length > 0);
+      const hasMutations = Boolean(res.weekDraft?.armado_ahora) || (Array.isArray(res.executedActions) && res.executedActions.length > 0);
       await onDataChanged({ silentViewRefresh: !hasMutations });
     } catch (err) {
       showToast(err.message, { type: 'err', remediation: err.remediation });

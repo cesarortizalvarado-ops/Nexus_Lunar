@@ -72,7 +72,7 @@ import { createAdaptiveAnalysisService, createProactivityService } from '../appl
 import { createAIProviderRegistry, createAIConversationService, createAIContextService, createAIToolService, createAIOperationService, createAIInteractionService } from '../integration/ai/ai-services.js';
 import { createOllamaRuntimeService } from '../integration/ai/ollama-runtime-service.js';
 import { createOllamaProcessManager } from '../integration/ai/ollama-process-manager.js';
-import { createCopilotProposalBridge, formatDeterministicSaturdayBriefing } from '../integration/ai/copilot-proposal-bridge.js';
+import { createCopilotProposalBridge, formatWeekDraftBriefing } from '../integration/ai/copilot-proposal-bridge.js';
 import { createCopilotChatService } from '../integration/ai/copilot-chat-service.js';
 import { createLocalVoiceService } from '../integration/voice/local-voice-service.js';
 import { createNexusMcpServer } from '../integration/mcp/nexus-mcp-server.js';
@@ -438,31 +438,13 @@ export function createNexusCore(configOverrides = {}) {
     copilotBridge,
     dashboardAggregatorService,
     specializedSpacesService,
-    prepareSaturdayReviewFn: ({
-      referenceDate = clock.todayDate(),
-      weeklyGroceryBudget = 1200,
-      exerciseScheduleRequests = [],
-    } = {}) => {
+    // H-30: "plan semanal" en el chat usa el borrador nuevo (antes, el motor anterior)
+    prepareWeekDraftFn: ({ referenceDate = clock.todayDate() } = {}) => {
       const dow = dayOfWeekUtc(referenceDate);
-      const daysUntilMonday = dow === 0 ? 1 : (8 - dow);
-      const nextWeekStartDate = addDays(referenceDate, daysUntilMonday);
-      const assembled = weeklyContextAssembler.assembleWeeklyInputs({ weekStartDate: nextWeekStartDate });
-      const review = prepareSaturdayReview({
-        spacesService: specializedSpacesService,
-        previousBaselineId: null,
-        nextWeekStartDate,
-        referenceDate,
-        activeGoals: assembled.activeGoals,
-        fixedCommitments: assembled.fixedCommitments,
-        libraries: assembled.libraries,
-        currentInventory: assembled.currentInventory,
-        weeklyGroceryBudget,
-        exerciseScheduleRequests,
-      });
-      return {
-        ...review,
-        briefingMarkdown: formatDeterministicSaturdayBriefing(review),
-      };
+      const weekStart = dow === 0 ? referenceDate : addDays(referenceDate, 7 - dow);
+      const existing = weekPlanRepository.findByWeekStart(weekStart);
+      const draft = existing ? weekDraftService.getDraft(weekStart) : weekDraftService.buildDraft(weekStart);
+      return { ...draft, armado_ahora: !existing, briefingMarkdown: formatWeekDraftBriefing(draft, { armadoAhora: !existing }) };
     },
     clock,
     ollamaRuntimeService,

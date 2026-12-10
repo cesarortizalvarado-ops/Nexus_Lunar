@@ -205,19 +205,12 @@ function buildDeterministicReply({
   habitsMood,
   calendar,
   acceptedProposals,
-  saturdayReview,
+  weekDraft,
 }) {
   const parts = [];
   const lower = message.toLowerCase();
 
-  if (saturdayReview) {
-    parts.push(
-      'Generé un borrador determinista para la revisión semanal. **Requiere tu aprobación humana explícita** antes de sellarse como baseline inmutable.'
-    );
-    if (saturdayReview.briefingMarkdown) {
-      parts.push(saturdayReview.briefingMarkdown);
-    }
-  }
+  if (weekDraft?.briefingMarkdown) parts.push(weekDraft.briefingMarkdown);
 
   if (acceptedProposals.length > 0) {
     const summaryList = acceptedProposals.map((p) => `- \`${p.type}\`: ${JSON.stringify(p.payload)}`).join('\n');
@@ -387,7 +380,7 @@ export function createCopilotChatService({
   copilotBridge,
   dashboardAggregatorService,
   specializedSpacesService,
-  prepareSaturdayReviewFn = null,
+  prepareWeekDraftFn = null,
   clock,
   ollamaConfig = null,
   ollamaRuntimeService = null,
@@ -935,8 +928,6 @@ export function createCopilotChatService({
       message,
       referenceDate = null,
       activeView = null,
-      weeklyGroceryBudget = 1200,
-      exerciseScheduleRequests = [],
     } = {}) {
       if (typeof message !== 'string' || !message.trim()) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'message es obligatorio en copilot.chat.send.', {
@@ -983,7 +974,7 @@ export function createCopilotChatService({
           assistantMessage: crisisMsg,
           acceptedProposals: [],
           rejectedProposals: [],
-          saturdayReview: null,
+          weekDraft: null,
         };
       }
 
@@ -1020,7 +1011,7 @@ export function createCopilotChatService({
             assistantMessage: fastAssistant,
             acceptedProposals: [],
             rejectedProposals: [],
-            saturdayReview: null,
+            weekDraft: null,
           };
         }
       } catch {
@@ -1069,13 +1060,13 @@ export function createCopilotChatService({
       }
 
       // Paso B — Detección de intención de Planificación Semanal / Sábado (nunca sella automáticamente)
-      let saturdayReview = null;
-      if (SATURDAY_PLAN_INTENT_RE.test(message) && snapshot.profile && typeof prepareSaturdayReviewFn === 'function') {
-        saturdayReview = prepareSaturdayReviewFn({
-          referenceDate: refDate,
-          weeklyGroceryBudget,
-          exerciseScheduleRequests,
-        });
+      let weekDraft = null;
+      if (SATURDAY_PLAN_INTENT_RE.test(message) && typeof prepareWeekDraftFn === 'function') {
+        try {
+          weekDraft = prepareWeekDraftFn({ referenceDate: refDate });
+        } catch (err) {
+          weekDraft = { error: err.message, briefingMarkdown: `No pude armar el borrador de la semana: ${err.message}` };
+        }
       }
 
       // Paso C — Respuesta determinista fundamentada + traductor Ollama/MCP opcional
@@ -1087,7 +1078,7 @@ export function createCopilotChatService({
         habitsMood,
         calendar,
         acceptedProposals,
-        saturdayReview,
+        weekDraft,
       });
 
       let finalReply = deterministicReply;
@@ -1151,7 +1142,7 @@ export function createCopilotChatService({
           executedActions,
           acceptedProposals,
           rejectedProposals,
-          hasSaturdayReview: Boolean(saturdayReview),
+          hasWeekDraft: Boolean(weekDraft),
         },
       });
 
@@ -1167,7 +1158,7 @@ export function createCopilotChatService({
         assistantMessage,
         acceptedProposals,
         rejectedProposals,
-        saturdayReview,
+        weekDraft,
       };
     },
   };
