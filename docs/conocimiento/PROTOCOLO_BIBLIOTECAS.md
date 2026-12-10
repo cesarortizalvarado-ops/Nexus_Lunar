@@ -400,6 +400,8 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
    Sin ruta, revisa las plantillas de ejemplo. Los errores (❌) hay que corregirlos; los avisos (⚠️) solo informan.
 5. Escribes la guía humana de cada tema en `guias/`.
 
+**Qué investigar y cómo:** la [lista de investigación de fase 1](INVESTIGACION_BIBLIOTECAS_FASE1.md) trae las preguntas (I-01 a I-34), las fuentes candidatas y un formato de prompt para investigación profunda.
+
 **Para empezar, basta con:** ~30 alimentos, 10–15 recetas que cubran los 5 momentos del día, ~12 ejercicios (6 grandes y 6 complementarios), las tablas de proteína, agua, fibra y series, y 3 perfiles (bajar grasa, mantener, ganar músculo).
 
 ---
