@@ -1,3 +1,4 @@
+import { createWeekAutoBuildService } from '../application/planning/week-auto-build-service.js';
 import { createConfig } from '../config.js';
 import { addDays, createClock, dayOfWeekUtc } from '../shared/clock.js';
 import { ERROR_CODES, NexusError } from '../shared/errors.js';
@@ -379,8 +380,9 @@ export function createNexusCore(configOverrides = {}) {
     financialCommitmentService,
     wellbeingService,
   });
+  const weekPlanRepository = createWeekPlanRepository(persistenceService);
   const weekDraftService = createWeekDraftService({
-    weekPlanRepository: createWeekPlanRepository(persistenceService),
+    weekPlanRepository,
     weekInputsService: createWeekInputsService({
       nightRepository,
       weeklyHistoryRepository,
@@ -393,6 +395,19 @@ export function createNexusCore(configOverrides = {}) {
     nightRepository,
     actionLogService,
     clock,
+  });
+  // Paso 13 (T-6): el borrador se arma solo el sábado por la noche
+  const weekAutoBuildService = createWeekAutoBuildService({
+    clock,
+    weekPlanRepository,
+    weekDraftService,
+    getRules: () => {
+      try {
+        return knowledgeLibraryService.getPiece('tabla.reglas_armado')?.filas?.[0] ?? null;
+      } catch {
+        return null;
+      }
+    },
   });
   const morningBriefService = createMorningBriefService({
     nightSessionService,
@@ -588,6 +603,7 @@ export function createNexusCore(configOverrides = {}) {
     nightSessionService,
     morningBriefService,
     weekDraftService,
+    weekAutoBuildService,
     knowledgeDocumentService,
     importService,
     exportService,

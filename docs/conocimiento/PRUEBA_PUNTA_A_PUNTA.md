@@ -228,7 +228,7 @@ Las dos semanas se pueden correr de dos formas:
 | 10 | F1.11: resumen matutino (determinista y redactado) | ✅ Implementado (`test/planning/morning-brief.test.js`). `morning-brief.js` (contenido, plantilla y revisión de cifras), `morningBriefService` (plan del día ajustado, pagos y fechas, alivio, molestias, pendientes de anoche; redacción opcional de la IA revisada; guardado en el registro del día), operaciones `morning.brief` y `morning.brief.preview`, herramienta `nexus_morning_brief`. Con IA simulada salen las mismas cifras; si inventa una hora se usa la plantilla |
 | 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | ✅ Implementado. **11a** (`test/planning/week-draft.test.js`): lector de datos desde la base, borrador por versiones con ediciones y restricciones, aprobación solo del usuario (en el chat, con su frase real), sello SHA-256 protegido por disparadores (v25). **11b** (`test/planning/week-http.test.js`): rutas `/api/week/*`, `/api/day/layers`, `/api/night/*` y `/api/morning/brief`; vista "Semana" en Plan (`public/js/views/week-view.js`) con agenda editable, entregables, aprobación, 3 capas por día y "Cerrar el día" sin IA; tarjeta "Tu día" en Inicio. Revisado a mano en el navegador con una copia de Demo 40. El motor anterior ya no se muestra, pero sigue en el código (V-6) |
 | 12 | F1.13: política de inferencias | ✅ Implementado (`test/planning/inference-policy.test.js`): regla pura `inference-policy.js` con su tabla `tabla.reglas_inferencia`; la bitácora consulta la política antes de **toda** inferencia (del asistente o de una regla); "solo mencionar" no cambia datos y queda como mención pendiente (v26); "sí, anótalo" la aplica como pedida por el usuario y cuenta como conservada; menciones y lo destacado salen primero en "Cerrar el día"; tabla con modo forzado en Ajustes → Permisos y Bitácora. P12 con Demo 40: la 6.ª se aplica; al deshacerla, el tipo pasa a solo mencionar (1 de 6, 25 %) |
-| 13 | Script `simular-semana` con reloj ficticio e informe automático | Pendiente |
+| 13 | Script `simular-semana` con reloj ficticio e informe automático | ✅ Implementado (`test/planning/week-simulation.test.js`): `npm run simular:semana -- 1` (o `1,2`) siembra Demo 40 en una carpeta temporal, avanza un reloj ficticio por los eventos de `scripts/simulacion/guion-semana-*.js` y escribe el informe en `docs/conocimiento/informes/`. El borrador se arma solo el sábado a las 21:00 (`week.draft.auto`, cada 15 min en el servidor y al abrir la app; rescate el domingo). Primer informe: 34 de 44 ✅, 4 ❌ y 6 por construir (H-23 a H-26) |
 
 Cada paso se hace en incrementos pequeños, con pruebas y un commit, como hasta ahora.
 
@@ -261,6 +261,10 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-20** | Las sesiones de ejercicio que arma el borrador no guardaban su `rutina_semanal`; la regla nocturna de la molestia la necesita, así que **en una semana real nunca cambiaba la rutina por la rodilla** (solo funcionaba en la semana de prueba hecha a mano) | **Resuelto (paso 11b):** la sesión guarda `rutina_semanal`; la prueba HTTP exige el cambio del martes | — |
 | **H-21** | La app guarda el perfil con el contrato (`biometrics.sex/birthDate/heightCm/currentWeightKg`, empleos con `workingHoursWindows`). Demo 40 y la semilla demo lo guardaban plano (`sex`, `heightCm`, `employments[].days/start/end`) y el borrador y los pagos leían ese formato plano. Con Demo 40, Inicio no cargaba ("biometrics debe ser un objeto válido") | **Resuelto (paso 11b):** `planning-profile.js` lee los dos formatos; las semillas guardan el perfil con el contrato y lo validan | — |
 | **H-22** | Con una semana armada por el borrador, la noche pedía registrar sueño, trabajo, descansos y tiempo libre (unos 10 bloques por día) | **Resuelto (paso 11b):** solo se pide registrar lo accionable; el formulario y "Lo que pasó" muestran lo mismo | — |
+| **H-23** | La noche filtra lo de "hoy" comparando la fecha local con la hora guardada en UTC: lo inferido después de las 18:00 (UTC−6) no sale en "inferencias sin revisar" ni en las menciones de esa noche | **Abierto** (encontrado por el simulador, paso 13): se corrige al correr las semanas de prueba | Filtrar por los límites UTC del día local (`clock.dateBoundsUtc`) |
+| **H-24** | La regla de la molestia solo mira el día siguiente: si mañana no hay ejercicio, la siguiente sesión que carga la rodilla (Pierna 2 del viernes) no se cambia | **Abierto** (simulador) | Que la molestia activa ajuste la siguiente sesión afectada de la semana, no solo la de mañana |
+| **H-25** | El resumen matutino no usa el sueño de la noche anterior: con 5.2 h no lo menciona ni sugiere bajar la intensidad | **Abierto** (simulador) | Agregar el sueño de hoy a los datos del resumen y una sugerencia (sin cambiar el plan) bajo un umbral de la tabla de reglas |
+| **H-26** | Sin pesarse en toda la semana, el borrador siguiente no dice nada sobre el peso (P14 solo avisa pasado un plazo) | **Abierto** (simulador) | Avisar con qué peso se calculó y de qué fecha es, siempre que no haya peso de la última semana |
 | **H-19** | Al rearmar con una sesión fijada por el usuario (por ejemplo, la lectura del martes #3), el armado volvía a numerar las sesiones desde #1 y repetía el id; la base lo rechazaba | **Resuelto (paso 11a):** el armado salta los ids ya ocupados | — |
 
 ## 7. Cómo se corre y qué se entrega
@@ -389,3 +393,14 @@ Decisiones del paso 12 (10 de diciembre de 2026):
 | **I-4** | La política se consulta en un solo lugar: `actionLogService.record`, por donde pasa toda inferencia |
 | **I-5** | Ajustes → Permisos y Bitácora: tabla por tipo (casos, conservadas, modo, motivo) y modo forzado (Automático, Aplicar, Aplicar y destacar, Solo mencionar), guardado junto a los permisos de la IA |
 | **I-6** | Una mención no cuenta como caso; "sí, anótalo" cuenta como conservada, así un tipo puede volver a aplicarse solo |
+
+Decisiones del paso 13 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **T-1** | `npm run simular:semana -- 1` (o `1,2`): siembra Demo 40 en una carpeta temporal, nunca en `data/`, y avanza un reloj ficticio evento por evento |
+| **T-2** | Las frases se convierten en las mismas herramientas que pediría el asistente; no depende de Ollama |
+| **T-3** | Un guion por semana en `scripts/simulacion/`, con eventos, hora y comprobaciones de la sección 5 |
+| **T-4** | Informe en `docs/conocimiento/informes/` con ✅, ❌ o "❌ falta construir" y su evidencia |
+| **T-5** | Lo que no existe no se construye en el paso 13: el informe lo marca como "falta construir" |
+| **T-6** | Armado automático desde el sábado a las 21:00 si no hay borrador (origen: motor); el servidor lo revisa cada 15 min y al abrir; rescate el domingo. Hora en `tabla.reglas_armado` |

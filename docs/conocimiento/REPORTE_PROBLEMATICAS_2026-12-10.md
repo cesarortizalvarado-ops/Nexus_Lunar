@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 12)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 22 |
+| Hallazgos registrados | 26 |
 | Resueltos y con prueba automática | 17 (H-1, H-6 a H-14, H-16 a H-22); H-15 descartado al revisarlo |
 | Abiertos, esperando decisión | 4 (H-2, H-3, H-4 y H-5) |
 | Observaciones menores | 34 (sección 4; O-18 ya resuelta) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **218 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **220 pruebas, 0 fallas**; `npm run check` sin errores.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -59,7 +59,28 @@ Estado de la suite al cierre: **218 pruebas, 0 fallas**; `npm run check` sin err
 |---|---|---|---|---|
 | **H-6** | La rutina alterna por dolor de rodilla se quedaba corta de series (pantorrillas 0/4, hombro lateral 0/4, pecho y espalda 9/10). La revisión de series contra la tabla solo cubría las rutinas normales | Resuelto | Rutina versión 2 en `conocimiento-demo`. La prueba revisa también la alterna, y el plan avisa qué músculos quedan "en pausa por dolor" | `aea6ed6` |
 
-### 2.4 Modelo de datos (abiertos, esperan decisión)
+### 2.4 Encontrados por el simulador (abiertos; se corrigen al correr las semanas de prueba)
+
+Primer informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md` (34 de 44 ✅).
+
+| Id | Problema | Impacto | Propuesta |
+|---|---|---|---|
+| **H-23** | La noche compara la fecha local con la hora de la bitácora guardada en UTC | Lo inferido después de las 18:00 (UTC−6) no sale esa noche en "sin revisar" ni en las menciones del paso 12 | Filtrar con los límites UTC del día local (`clock.dateBoundsUtc`) |
+| **H-24** | La regla de la molestia solo ajusta el día siguiente | Si mañana no hay ejercicio, la sesión que carga la rodilla dos días después sigue igual | Ajustar la siguiente sesión afectada mientras la molestia siga activa |
+| **H-25** | El resumen matutino no usa el sueño de la noche anterior | Con 5.2 h no lo menciona ni sugiere bajar la intensidad | Agregar el sueño de hoy y una sugerencia bajo un umbral, sin cambiar el plan |
+| **H-26** | Sin pesarse en la semana, el borrador siguiente no avisa con qué peso calculó | La meta se calcula con un peso viejo sin decirlo | Avisar siempre el peso usado y su fecha si no hay uno de la última semana |
+
+**Funciones que el guion pide y no existen** (marcadas "falta construir"; son alcance nuevo, no se construyeron):
+
+| Id | Falta | Comprobación del guion |
+|---|---|---|
+| F-1 | Registrar "comí todo" o lo comido contra el menú del día (las comidas no son bloques del plan del día) | Lun 7 |
+| F-2 | Libro de cantidades del día: energía real con lo comido | Mié 9 |
+| F-3 | Tolerancia diaria y total semanal de energía (D-3) | Sáb 12 |
+| F-4 | Que el borrador lea lo gastado en la semana y ajuste la lista de compras | Sáb 12 y Sáb 19 |
+| F-5 | Deshacer desde la app en la bitácora nueva (O-13) | Mié 16 |
+
+### 2.5 Modelo de datos (abiertos, esperan decisión)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
 |---|---|---|---|
@@ -151,6 +172,7 @@ Es el punto más importante para planear lo que sigue:
 | `209543b` | Resumen matutino (paso 10) |
 | `980c74f` | Borrador semanal por versiones, aprobación y sello (paso 11a, H-18, H-19) |
 | `8a0ee07` | Vista "Semana", 3 capas, cierre del día y "Tu día" (paso 11b, H-20 a H-22) |
-| (este) | Política de inferencias: aplicar, destacar o solo mencionar (paso 12) |
+| `74e4a21` | Política de inferencias: aplicar, destacar o solo mencionar (paso 12) |
+| (este) | Simulador de semanas y armado automático del sábado (paso 13) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

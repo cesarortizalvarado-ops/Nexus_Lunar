@@ -484,6 +484,25 @@
         }
       ],
       "nota": "Valores ficticios de demostración (decisión I-1 del paso 12)."
+    },
+    {
+      "id": "tabla.reglas_armado",
+      "tipo": "tabla",
+      "nombre": "Cuándo Nexus arma solo el borrador de la semana siguiente",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "dia_semana": 6,
+          "hora": "21:00",
+          "rescate_domingo": true
+        }
+      ],
+      "nota": "Valores ficticios de demostración (decisión T-6 del paso 13). dia_semana: 0 domingo … 6 sábado."
     }
   ]
 }
