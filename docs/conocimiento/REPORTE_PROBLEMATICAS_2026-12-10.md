@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 6)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 7)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 12 |
-| Resueltos y con prueba automática | 8 (H-1 y H-6 a H-12) |
+| Hallazgos registrados | 14 |
+| Resueltos y con prueba automática | 10 (H-1 y H-6 a H-14) |
 | Abiertos, esperando decisión | 4 (H-2, H-3, H-4, H-5) |
 | Observaciones menores | 10 (sección 4) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **183 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **189 pruebas, 0 fallas**; `npm run check` sin errores.
 
 **El problema de fondo** (sección 3): tres de los hallazgos más graves (H-7, H-11 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -41,6 +41,8 @@ Estado de la suite al cierre: **183 pruebas, 0 fallas**; `npm run check` sin err
 |---|---|---|---|---|
 | **H-10** | Un hábito con días fijos (lun-mié-vie) se colocaba en los primeros días con espacio | Resuelto | Los días van como `preferredDays`; pesan +4, más que la parte del día (+3) | `9ea8f02` |
 | **H-12** | La hora preferida solo se usaba para elegir mañana, tarde o noche; se tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | Resuelto | `preferredStart` (opcional) en el contrato: +3 a la hora exacta, +2 a 1 h, +1 a 2 h | `9ea8f02` |
+| **H-13** | La regla de alivio por ejercicio "menos de 50 % cumplido" confundía un mal horario constante (P2) con cansancio: casi todas las semanas de agosto a octubre salían de alivio | Resuelto | Solo penaliza una caída clara frente a lo habitual (habitual ≥ 50 % y −25 puntos); sin historial no compara | (paso 7) |
+| **H-14** | La regla general "mucha energía → mañana" pesaba más que lo aprendido; el ejercicio volvía a las 06:00 | Resuelto | Con historial de ese tipo de actividad, manda lo aprendido | (paso 7) |
 | — | (Encontrado en el paso 5b, sin id) Dos sesiones de entrenamiento el mismo día y días sugeridos ignorados | Resuelto | `preferredDays` y `tagGapHours` en el contrato: una sesión por día (20 h) y 48 h por músculo | `445e03e` |
 
 ### 2.3 Bibliotecas de conocimiento
@@ -84,6 +86,8 @@ Estado de la suite al cierre: **183 pruebas, 0 fallas**; `npm run check` sin err
 | O-7 | Pagos y ahorro ocupan 30 min aunque bastan 15, por el tamaño del bloque | Aceptable mientras la cuadrícula sea de 30 min |
 | O-8 | `semana_tipo`, gustos y presupuesto llegan al plan de nutrición como parámetros; todavía no se leen de la base | Ver sección 5 |
 | O-9 | Las carpetas demo ya sembradas (`data-demo40`) tienen el formato viejo de pagos y hábitos | Volver a sembrar con `npm run seed:demo40` |
+| O-11 | El aprendiz anterior (`productivity-learner.js`) lee el formato del motor viejo; el paso 7 creó uno nuevo (`learning.js`) sobre `week_items` y `reality_entries`. Conviven dos | Retirar el viejo cuando el armado nuevo reemplace al anterior |
+| O-12 | El multiplicador por tipo aprende también de actividades como el súper (1.17×); se aplica a todo lo de ese tipo | Revisar si conviene limitarlo a tareas y proyectos |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -94,7 +98,7 @@ Es el punto más importante para planear lo que sigue:
 
 1. **`buildWeekDraft` (`src/application/planning/week-builder.js`) no lo llama ningún servicio de la app**; solo las pruebas. La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
 2. **`planNutritionWeek` y `planTrainingWeek` son funciones puras** que reciben los datos como parámetros. Falta el servicio que lea de la base el perfil, los pesos, las molestias (check-ins), el historial de ejercicio y las piezas cargadas.
-3. **`datedActionsService` sí lee de la base**, pero no tiene ruta HTTP ni pantalla.
+3. **`datedActionsService` y `weekSignalsService` sí leen de la base**, pero no tienen ruta HTTP ni pantalla.
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) no las lee todavía ningún plan; las pruebas usan los archivos JSON directamente.
 
 ---

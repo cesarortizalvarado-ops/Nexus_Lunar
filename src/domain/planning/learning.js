@@ -142,6 +142,13 @@ export function deriveLearning({ historial = [], reglas = {} } = {}) {
   const kinds = [...new Set(Object.values(cumplimiento).map((c) => c.kind))].sort();
   for (const kind of kinds) {
     const partes = LEARNING_PARTS.map((p) => cumplimiento[`${kind}|${p}`]).filter((c) => c && c.total >= r.min_muestras);
+    if (partes.length === 1) {
+      const solo = partes[0];
+      if (solo.tasa < r.cronico_max) {
+        resumen.push(`${kind}: en ${PART_NAMES[solo.parte]} cumples ${pct(solo.tasa)}; se evita ese horario.`);
+      }
+      continue;
+    }
     if (partes.length < 2) continue;
     const mejor = [...partes].sort((a, b) => b.tasa - a.tasa)[0];
     const peor = [...partes].sort((a, b) => a.tasa - b.tasa)[0];

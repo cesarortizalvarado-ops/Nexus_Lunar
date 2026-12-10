@@ -190,7 +190,13 @@ function scoreSlot(day, startMin, demand, rules, learned) {
     const diff = Math.abs(startMin - (h * 60 + m));
     score += diff === 0 ? 3 : diff <= 60 ? 2 : diff <= 120 ? 1 : 0;
   }
-  if (demand.energy === 'high' && part === 'morning') score += 2;
+  // H-14: lo aprendido manda sobre la regla general. La preferencia "mucha
+  // energía → mañana" solo aplica si no hay historial de ese tipo de actividad.
+  const learnedScores = learned && typeof learned.slotSuccess === 'function'
+    ? ['morning', 'afternoon', 'evening'].map((p) => Number(learned.slotSuccess(demand.kind, p, day.dayIndex) || 0))
+    : [];
+  const hasLearned = learnedScores.some((v) => v !== 0);
+  if (demand.energy === 'high' && part === 'morning' && !hasLearned) score += 2;
   if (learned && typeof learned.slotSuccess === 'function') {
     score += Number(learned.slotSuccess(demand.kind, part, day.dayIndex) || 0) * 4;
   }

@@ -67,12 +67,13 @@ export function computeLoadFactor({ checkins = [], adherencia_ejercicio: adheren
     const previas = conDatos.slice(-5, -1).map((a) => a.cumplidas / a.total);
     const habitual = previas.length > 0 ? median(previas) : null;
     if (habitual !== null) senales.ejercicio_habitual = round1(habitual * 100) / 100;
-    const caida = habitual === null || habitual - tasa >= r.caida_adherencia_min;
-    if (tasa < r.adherencia_ejercicio_min && caida) {
+    // Solo cuenta si lo habitual era cumplir (≥ mínimo) y hubo una caída clara.
+    // Sin semanas previas no hay con qué comparar: no penaliza (H-13).
+    if (habitual === null) {
+      sinDatos.push('Ejercicio: sin semanas previas para comparar; no se toma en cuenta.');
+    } else if (habitual >= r.adherencia_ejercicio_min && tasa < r.adherencia_ejercicio_min && habitual - tasa >= r.caida_adherencia_min) {
       factor -= r.penal_adherencia;
-      reasons.push(habitual === null
-        ? `Cumpliste ${Math.round(tasa * 100)} % del ejercicio la semana pasada.`
-        : `Cumpliste ${Math.round(tasa * 100)} % del ejercicio la semana pasada; lo habitual es ${Math.round(habitual * 100)} %.`);
+      reasons.push(`Cumpliste ${Math.round(tasa * 100)} % del ejercicio la semana pasada; lo habitual es ${Math.round(habitual * 100)} %.`);
     }
   } else {
     sinDatos.push('Ejercicio: sin sesiones registradas la semana pasada; no se toma en cuenta.');

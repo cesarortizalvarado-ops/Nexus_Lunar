@@ -222,7 +222,7 @@ Las dos semanas se pueden correr de dos formas:
 | 4 | F1.5: cargar las bibliotecas a SQLite (migración v23, `npm run conocimiento:cargar`) | ✅ Implementado (`test/knowledge-library-loader.test.js`). Una sola tabla de piezas versionadas, aprobada en lugar de las tablas separadas de AUDITORIAFINAL02 §6 |
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | ✅ Implementado como funciones puras. **5a** menú, libro de cantidades y lista de compras (`test/knowledge-nutrition-plan.test.js`); **5b** entrenamiento (rutina del perfil, dolor → rutina sin rodilla o cambio por ejercicio, series contra la tabla, descanso 48 h, horario aprendido de P2) y demandas de sesiones y cocina del domingo para el armado de la semana (`test/knowledge-training-plan.test.js`). Falta conectarlo a la base de datos (leer perfil, pesos, molestias e historial reales), que se hará con la simulación de semanas |
 | 6 | F1.7: pagos, ahorro y fechas en su día | ✅ Implementado (`test/planning/dated-actions.test.js`). Función pura `src/domain/planning/dated-actions.js` con las decisiones G-1 a G-5 (§9); pagos y ahorro como pendientes esenciales de 30 min entre el aviso y el vencimiento (`notBefore` nuevo en el contrato de demandas); fechas importantes y avisos en la lista de acciones del día sin ocupar horario; lectura desde la base con `datedActionsService`. Nexus solo recuerda: nunca paga |
-| 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | Pendiente |
+| 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | ✅ Implementado (`test/planning/relief-and-learning.test.js`). `load-factor.js` (alivio con razones), `learning.js` (multiplicadores, cumplimiento por horario, lo que casi nunca se cumple), etapa `scaleDemands` en el armado, alivio en nutrición y entrenamiento (K-3), y `weekSignalsService` que lee la base y las reglas de `tabla.reglas_alivio` y `tabla.reglas_aprendizaje`. Con Demo 40: alivio en las semanas 7, 13 y 14; Mezcla 1.6×; lectura entre semana 20 % con sugerencia; el ejercicio sale de la mañana |
 | 8 | F1.9: bitácora con origen y deshacer | Pendiente |
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | Pendiente |
 | 10 | F1.11: resumen matutino (determinista y redactado) | Pendiente |
@@ -252,6 +252,8 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-10** | Un hábito semanal con días fijos (por ejemplo lunes, miércoles y viernes) no respeta esos días: el armado lo pone en los primeros días con espacio | **Resuelto:** los días del hábito se pasan como días preferidos y pesan más que la parte del día y la hora | — |
 | **H-11** | El adaptador de hábitos leía un formato distinto al que guarda la app: esperaba `weekdays`, `reminder_time`, `target_minutes` y `status: 'active'`, pero la app guarda `frequency.weekdays`, `preferred_time_window` y `status: 'ACTIVE'`. Con hábitos reales los descartaba todos, y las semillas creaban la lectura con campos que la app tiraba al guardar | **Resuelto:** el adaptador lee el formato de la app (DAILY, SPECIFIC_DAYS, WEEKLY, TIMES_PER_WEEK, INTERVAL; duración desde la ventana) y sigue aceptando el antiguo; las dos semillas usan `preferred_time_window` | Volver a sembrar los escenarios demo |
 | **H-12** | La hora preferida de un hábito solo se usaba para elegir mañana, tarde o noche; el armado tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | **Resuelto:** campo opcional `preferredStart` en el contrato; el armado prefiere los bloques cercanos a esa hora | — |
+| **H-13** | La regla de alivio aprobada (K-1: "ejercicio cumplido menos de 50 %") habría marcado como de alivio casi todas las semanas de agosto a octubre, solo porque el ejercicio de las 5:30 casi nunca se cumplía (P2). Eso es un mal horario, no cansancio | **Resuelto:** el ejercicio solo penaliza si lo habitual era cumplir al menos 50 % y cayó 25 puntos o más; sin semanas previas no compara. Así solo salen de alivio las semanas 7 y 14 (P1) y la 13 (tras la rodilla, P8) | — |
+| **H-14** | En el armado, la regla general "actividad de mucha energía → mañana" pesaba más que lo aprendido: el ejercicio volvía a las 06:00 aunque ahí se falla 75 % | **Resuelto:** si hay historial de ese tipo de actividad, la regla general no aplica; manda lo aprendido | — |
 
 ## 7. Cómo se corre y qué se entrega
 
@@ -304,3 +306,13 @@ Decisiones del paso 6 (10 de diciembre de 2026):
 | **G-3** | El aviso de pago sale 2 días antes del vencimiento; si ese mismo pago ya se pagó tarde, se adelanta esos días de retraso. Lo ya pagado no aparece |
 | **G-4** | Un día de pago que no existe en el mes pasa al último día del mes; si cae en fin de semana, se queda en su día |
 | **G-5** | Las fechas importantes aparecen en su día como marca de día completo, sin ocupar horario, con aviso 7 días antes |
+
+Decisiones del paso 7 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **K-1** | Los umbrales de alivio viven en `tabla.reglas_alivio` (ficticios): sueño < 6 h −15 %, ánimo ≤ 2/5 −15 %, caída del ejercicio −10 % (ajustada por H-13), mínimo 60 %. Sin datos no penaliza |
+| **K-2** | En alivio se reduce lo COMPLEMENTARY y OPTIONAL según la carga; lo ESSENTIAL e IMPORTANT no cambia; el tiempo libre queda para descanso |
+| **K-3** | En alivio: sin déficit de energía (el superávit no cambia) y mismos días de ejercicio con menos series (mínimo 1) |
+| **K-4** | Multiplicador de duración por tarea con 4 registros o más (si no, por tipo), acotado entre 0.5× y 2×; la sesión se redondea hacia arriba al bloque |
+| **K-5** | Lo que casi nunca se cumple se mueve solo si no tiene días fijos; si es un hábito diario, se sugiere en el borrador y decide el usuario |
