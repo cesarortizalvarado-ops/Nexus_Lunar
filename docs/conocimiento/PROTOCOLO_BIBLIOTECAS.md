@@ -120,9 +120,9 @@ Equivalencias con las propuestas externas: E y C = "bibliotecas de referencia y 
 3. **Las fórmulas viven una sola vez, en código.** La biblioteca solo nombra la fórmula (`formula.tmb_mifflin_st_jeor_v1`); no guarda el cálculo como texto ni se evalúa texto (sin `eval`).
 4. **Toda fórmula trae casos de prueba.** Se convierten en pruebas automáticas: si alguien cambia el código y el resultado cambia, la prueba falla.
 5. **Sin dato, "Sin datos".** Si falta tu peso o una fila de la tabla, el motor lo dice. No usa promedios a escondidas.
-6. **No contar dos veces.** El factor de vida diaria cubre solo la vida cotidiana y el trabajo; el ejercicio se suma aparte, sesión por sesión. (Ver decisión pendiente D-1 sobre MET bruto o neto.)
+6. **No contar dos veces.** El factor de vida diaria cubre solo la vida cotidiana y el trabajo; el ejercicio se suma aparte, sesión por sesión, y **en neto** (MET − 1), porque el gasto en reposo de esos minutos ya está en la TMB (decisión D-1).
 7. **Lo tuyo no se mezcla con lo universal.** Tus gustos, tu despensa, el precio real de tu ticket y tus registros son datos internos que **apuntan** a piezas externas, nunca las editan (sección 9).
-8. **"Por verificar" se usa, pero se nota.** Una pieza sin verificar sí alimenta el plan, y el resultado lo indica ("cálculo con 2 valores por verificar").
+8. **"Por verificar" se usa, pero se nota.** Una pieza sin verificar sí alimenta el plan, y el resultado lo indica ("cálculo con 2 valores por verificar") (decisión D-4). Excepción: los rangos clínicos (glucosa, lípidos, presión) no alimentan el plan hasta que los revise un profesional (decisión D-5).
 9. **La IA no escribe bibliotecas.** Las consulta y las explica. Las piezas las editas tú (o tu equipo), y cada cambio sube la versión.
 
 ---
@@ -286,9 +286,11 @@ Un archivo Markdown normal, escrito para ti. Arriba lleva las piezas que explica
 4. Elegir     recetas por momento del día (respetando tus gustos) y rutina
 5. Sumar      el libro de cantidades del día y de la semana
 6. Comparar   cada cantidad contra el objetivo del perfil  → ok / falta / sobra / sin_datos
-7. Ajustar    (a) escalar porciones dentro de su rango
-              (b) cambiar la receta de un momento por otra con mejor proteína por kcal
-              (c) agregar o quitar series
+              energía: ±5 % por día y revisión del total de la semana (D-3)
+7. Ajustar    (a) si falta proteína: cambiar la receta de un momento por otra
+                  con más proteína por kcal (D-2)
+              (b) si la energía sale de tolerancia: escalar porciones dentro de su rango
+              (c) si faltan o sobran series: agregar o quitar series
               (empates se deciden por id, para que el resultado sea siempre el mismo)
 8. Entregar   - minutos de cocina y de ejercicio como demandas para el armado de la semana
               - lista de compras (gramos × precio) para Finanzas
@@ -311,12 +313,14 @@ Un archivo Markdown normal, escrito para ti. Arriba lleva las piezas que explica
 |---|---|---|
 | TMB | 10 × 80 + 6.25 × 175 − 5 × 40 + 5 | **1,698.75 kcal/día** |
 | Gasto base | 1,698.75 × 1.2 | **2,038.5 kcal/día** |
-| Sesión de pesas | (5.0 MET × 3.5 × 80 / 200) × 50 min | **350 kcal** (bruto) |
-| Semana | 2,038.5 × 7 + 3 × 350 | **15,319.5 kcal** |
-| Meta de energía | (15,319.5 − 7 × 400) / 7 | **≈ 1,789 kcal/día** |
-| Piso | 1,789 ≥ TMB 1,699 | ✅ pasa |
+| Sesión de pesas (neto) | ((5.0 − 1) MET × 3.5 × 80 / 200) × 50 min | **280 kcal** |
+| Semana | 2,038.5 × 7 + 3 × 280 | **15,109.5 kcal** |
+| Meta de energía | (15,109.5 − 7 × 400) / 7 | **≈ 1,759 kcal/día** |
+| Piso | 1,759 ≥ TMB 1,699 | ✅ pasa |
 | Proteína mínima | 1.6 g/kg × 80 kg | **128 g/día** |
-| Fibra mínima | 14 g × 1.789 | **≈ 25 g/día** |
+| Fibra mínima | 14 g × 1.759 | **≈ 25 g/día** |
+
+(En bruto la sesión daría 350 kcal y la meta 1,789 kcal/día: esa diferencia de 30 kcal diarias es el gasto en reposo que se contaría dos veces.)
 
 ### 8.2 Un día tipo con 5 comidas
 
@@ -333,12 +337,12 @@ Un archivo Markdown normal, escrito para ti. Arriba lleva las piezas que explica
 
 | Cantidad | Objetivo | Aportado | Diferencia | Estado |
 |---|---|---|---|---|
-| Energía | 1,789 kcal (±5 %) | 1,766 kcal | −23 kcal (−1.3 %) | ✅ ok |
+| Energía | 1,759 kcal (±5 %) | 1,766 kcal | +7 kcal (+0.4 %) | ✅ ok |
 | Proteína | ≥ 128 g | 112.3 g | **−15.7 g** | ⚠️ falta |
 | Fibra | ≥ 25 g | 33.1 g | +8.1 g | ✅ ok |
 | Dinero | presupuesto de comida | $70.62/día ≈ $494/semana | — | lo compara Finanzas |
 
-El motor ve que falta proteína. Primero intenta escalar porciones (paso 7a), pero eso subiría también la energía. Entonces aplica 7b: cambia la colación de la tarde por otra con más proteína por kcal. Si ninguna opción del recetario alcanza, lo reporta como "falta proteína: el recetario no tiene opciones suficientes" en lugar de inventar.
+El motor ve que falta proteína. Según D-2, primero cambia una receta (paso 7a): sustituye la colación de la tarde por otra del mismo momento con más proteína por kcal. No escala porciones, porque eso también subiría la energía, que ya está en su meta. Si ninguna opción del recetario alcanza, lo reporta como "falta proteína: el recetario no tiene opciones suficientes" en lugar de inventar.
 
 ### 8.4 Estímulo muscular de la semana
 
@@ -388,15 +392,15 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 
 ---
 
-## 11. Decisiones pendientes (tuyas)
+## 11. Decisiones tomadas (9 de diciembre de 2026)
 
-| Id | Pregunta | Opciones | Recomendación |
-|---|---|---|---|
-| **D-1** | ¿Las kcal de ejercicio se cuentan en **bruto** o en **neto**? El bruto incluye el gasto en reposo de esos minutos, que ya está en la TMB. | Bruto (como el código actual: 350 kcal) o neto, MET − 1 (280 kcal por sesión) | **Neto**, porque evita contar dos veces. Cambia la meta del ejemplo de 1,789 a ~1,759 kcal. |
-| **D-2** | Cuando falta proteína, ¿qué intenta primero el motor? | Escalar porciones o cambiar recetas | Cambiar receta, porque escalar también sube la energía. |
-| **D-3** | Tolerancia de energía diaria | ±3 %, ±5 % o ±10 % | ±5 % por día, revisando también el total de la semana. |
-| **D-4** | ¿Las piezas "por verificar" alimentan el plan? | Sí, con marca, o no | Sí, con marca visible (regla 8). |
-| **D-5** | ¿Quién verifica cifras de salud? | Tú contra la fuente, o un profesional | Tú para alimentos y ejercicios. Un profesional antes de usar rangos clínicos (glucosa, lípidos). |
+| Id | Pregunta | Decisión |
+|---|---|---|
+| **D-1** | ¿Las kcal de ejercicio se cuentan en bruto o en neto? | **Neto (MET − 1).** El bruto incluye el gasto en reposo de esos minutos, que ya está en la TMB. El código actual usa bruto y habrá que cambiarlo al implementar el registro de fórmulas. |
+| **D-2** | Cuando falta proteína, ¿qué intenta primero el motor? | **Cambiar la receta** por otra del mismo momento con más proteína por kcal. Escalar porciones queda para ajustar la energía. |
+| **D-3** | Tolerancia de energía | **±5 % por día**, y además se revisa el total de la semana (útil cuando un día se sale, por ejemplo un festejo). |
+| **D-4** | ¿Las piezas "por verificar" alimentan el plan? | **Sí, con marca visible** en el resultado (regla 8). |
+| **D-5** | ¿Quién verifica las cifras de salud? | **Tú** verificas alimentos y ejercicios contra su fuente. Los **rangos clínicos** (glucosa, lípidos, presión) esperan la revisión de un profesional antes de alimentar el plan. |
 
 ---
 
@@ -420,7 +424,7 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | Elemento | Estado |
 |---|---|
 | Este protocolo y las plantillas de ejemplo | **Implementado** (documentación) |
-| Fórmula de TMB y fórmula de kcal por MET en el código | **Parcial**: existen en `personal-profile-contract.js` y en la biblioteca de ejercicios, pero no con el formato de este protocolo |
+| Fórmula de TMB y fórmula de kcal por MET en el código | **Parcial**: existen en `personal-profile-contract.js` y en la biblioteca de ejercicios, pero no con el formato de este protocolo, y la de MET calcula en bruto (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
 | Validador de bibliotecas | **Pendiente** |
 | Registro de fórmulas `domain/knowledge/formulas.js` con casos de prueba | **Pendiente** |

@@ -3,63 +3,272 @@
   "version": 1,
   "nota": "Rangos de ejemplo por verificar. Cada perfil declara qué datos necesita: si falta uno, el motor responde 'Sin datos: falta X' en vez de suponer.",
   "perfiles": [
-    { "id": "perfil.bajar_grasa_conservando_musculo", "tipo": "perfil_meta", "nombre": "Bajar grasa conservando músculo", "version": 1, "estado": "por_verificar",
-      "datos_requeridos": ["peso_kg", "estatura_cm", "edad_anios", "sexo", "nivel_vida_diaria"],
+    {
+      "id": "perfil.bajar_grasa_conservando_musculo",
+      "tipo": "perfil_meta",
+      "nombre": "Bajar grasa conservando músculo",
+      "version": 1,
+      "estado": "por_verificar",
+      "datos_requeridos": [
+        "peso_kg",
+        "estatura_cm",
+        "edad_anios",
+        "sexo",
+        "nivel_vida_diaria"
+      ],
       "calcula": [
-        { "formula": "formula.tmb_mifflin_st_jeor_v1", "guarda_en": "tmb_kcal" },
-        { "formula": "formula.gasto_base_diario_v1", "guarda_en": "gasto_base_kcal" },
-        { "formula": "formula.kcal_sesion_met_v1", "por_cada": "sesion_de_la_semana", "guarda_en": "kcal_sesiones_semana" },
-        { "formula": "formula.balance_semanal_energia_v1", "guarda_en": "meta_energia_kcal" }
+        {
+          "formula": "formula.tmb_mifflin_st_jeor_v1",
+          "guarda_en": "tmb_kcal"
+        },
+        {
+          "formula": "formula.gasto_base_diario_v1",
+          "guarda_en": "gasto_base_kcal"
+        },
+        {
+          "formula": "formula.kcal_sesion_met_v1",
+          "por_cada": "sesion_de_la_semana",
+          "guarda_en": "kcal_sesiones_semana",
+          "modo": "neto"
+        },
+        {
+          "formula": "formula.balance_semanal_energia_v1",
+          "guarda_en": "meta_energia_kcal"
+        }
       ],
       "objetivos": [
-        { "magnitud": "energia_kcal", "periodo": "dia", "tipo": "balance", "desde": -500, "hasta": -300, "ideal": -400, "tolerancia_pct": 5 },
-        { "magnitud": "proteina_g", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.proteina_g_por_kg", "objetivo_tabla": "bajar_grasa_conservando_musculo", "usa": "min", "multiplica_por": "peso_kg" },
-        { "magnitud": "fibra_g", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.fibra_por_energia", "usa": "min", "multiplica_por": "meta_energia_kcal/1000" },
-        { "magnitud": "agua_ml", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.agua_base", "usa": "min", "multiplica_por": "peso_kg" },
-        { "magnitud": "series_efectivas", "periodo": "semana", "tipo": "rango_por_grupo", "tabla": "tabla.series_semanales_por_grupo" }
+        {
+          "magnitud": "energia_kcal",
+          "periodo": "dia",
+          "tipo": "balance",
+          "desde": -500,
+          "hasta": -300,
+          "ideal": -400,
+          "tolerancia_pct": 5,
+          "revisar_total_semana": true
+        },
+        {
+          "magnitud": "proteina_g",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.proteina_g_por_kg",
+          "objetivo_tabla": "bajar_grasa_conservando_musculo",
+          "usa": "min",
+          "multiplica_por": "peso_kg",
+          "si_falta": "cambiar_receta_mismo_momento"
+        },
+        {
+          "magnitud": "fibra_g",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.fibra_por_energia",
+          "usa": "min",
+          "multiplica_por": "meta_energia_kcal/1000"
+        },
+        {
+          "magnitud": "agua_ml",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.agua_base",
+          "usa": "min",
+          "multiplica_por": "peso_kg"
+        },
+        {
+          "magnitud": "series_efectivas",
+          "periodo": "semana",
+          "tipo": "rango_por_grupo",
+          "tabla": "tabla.series_semanales_por_grupo"
+        }
       ],
       "limites": [
-        { "id": "piso_tmb", "magnitud": "energia_kcal", "periodo": "dia", "minimo_desde": "tmb_kcal", "si_falla": "subir_al_piso" },
-        { "id": "ritmo_maximo", "magnitud": "peso_kg", "periodo": "semana", "cambio_maximo_pct": 1.0, "si_falla": "reducir_deficit" }
+        {
+          "id": "piso_tmb",
+          "magnitud": "energia_kcal",
+          "periodo": "dia",
+          "minimo_desde": "tmb_kcal",
+          "si_falla": "subir_al_piso"
+        },
+        {
+          "id": "ritmo_maximo",
+          "magnitud": "peso_kg",
+          "periodo": "semana",
+          "cambio_maximo_pct": 1,
+          "si_falla": "reducir_deficit"
+        }
       ],
-      "plantillas": { "comida": "semana.dia_tipo_5_comidas", "ejercicio": "rutina.semana_cuerpo_completo_aba" },
-      "guia": null },
-    { "id": "perfil.mantener", "tipo": "perfil_meta", "nombre": "Mantener peso", "version": 1, "estado": "por_verificar",
-      "datos_requeridos": ["peso_kg", "estatura_cm", "edad_anios", "sexo", "nivel_vida_diaria"],
+      "plantillas": {
+        "comida": "semana.dia_tipo_5_comidas",
+        "ejercicio": "rutina.semana_cuerpo_completo_aba"
+      },
+      "guia": null
+    },
+    {
+      "id": "perfil.mantener",
+      "tipo": "perfil_meta",
+      "nombre": "Mantener peso",
+      "version": 1,
+      "estado": "por_verificar",
+      "datos_requeridos": [
+        "peso_kg",
+        "estatura_cm",
+        "edad_anios",
+        "sexo",
+        "nivel_vida_diaria"
+      ],
       "calcula": [
-        { "formula": "formula.tmb_mifflin_st_jeor_v1", "guarda_en": "tmb_kcal" },
-        { "formula": "formula.gasto_base_diario_v1", "guarda_en": "gasto_base_kcal" },
-        { "formula": "formula.kcal_sesion_met_v1", "por_cada": "sesion_de_la_semana", "guarda_en": "kcal_sesiones_semana" },
-        { "formula": "formula.balance_semanal_energia_v1", "guarda_en": "meta_energia_kcal" }
+        {
+          "formula": "formula.tmb_mifflin_st_jeor_v1",
+          "guarda_en": "tmb_kcal"
+        },
+        {
+          "formula": "formula.gasto_base_diario_v1",
+          "guarda_en": "gasto_base_kcal"
+        },
+        {
+          "formula": "formula.kcal_sesion_met_v1",
+          "por_cada": "sesion_de_la_semana",
+          "guarda_en": "kcal_sesiones_semana",
+          "modo": "neto"
+        },
+        {
+          "formula": "formula.balance_semanal_energia_v1",
+          "guarda_en": "meta_energia_kcal"
+        }
       ],
       "objetivos": [
-        { "magnitud": "energia_kcal", "periodo": "dia", "tipo": "balance", "desde": -100, "hasta": 100, "ideal": 0, "tolerancia_pct": 5 },
-        { "magnitud": "proteina_g", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.proteina_g_por_kg", "objetivo_tabla": "mantener_activo", "usa": "min", "multiplica_por": "peso_kg" },
-        { "magnitud": "fibra_g", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.fibra_por_energia", "usa": "min", "multiplica_por": "meta_energia_kcal/1000" }
+        {
+          "magnitud": "energia_kcal",
+          "periodo": "dia",
+          "tipo": "balance",
+          "desde": -100,
+          "hasta": 100,
+          "ideal": 0,
+          "tolerancia_pct": 5,
+          "revisar_total_semana": true
+        },
+        {
+          "magnitud": "proteina_g",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.proteina_g_por_kg",
+          "objetivo_tabla": "mantener_activo",
+          "usa": "min",
+          "multiplica_por": "peso_kg",
+          "si_falta": "cambiar_receta_mismo_momento"
+        },
+        {
+          "magnitud": "fibra_g",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.fibra_por_energia",
+          "usa": "min",
+          "multiplica_por": "meta_energia_kcal/1000"
+        }
       ],
       "limites": [],
-      "plantillas": { "comida": "semana.dia_tipo_5_comidas", "ejercicio": "rutina.semana_cuerpo_completo_aba" },
-      "guia": null },
-    { "id": "perfil.ganar_musculo", "tipo": "perfil_meta", "nombre": "Ganar músculo", "version": 1, "estado": "por_verificar",
-      "datos_requeridos": ["peso_kg", "estatura_cm", "edad_anios", "sexo", "nivel_vida_diaria", "historial_entrenamiento"],
+      "plantillas": {
+        "comida": "semana.dia_tipo_5_comidas",
+        "ejercicio": "rutina.semana_cuerpo_completo_aba"
+      },
+      "guia": null
+    },
+    {
+      "id": "perfil.ganar_musculo",
+      "tipo": "perfil_meta",
+      "nombre": "Ganar músculo",
+      "version": 1,
+      "estado": "por_verificar",
+      "datos_requeridos": [
+        "peso_kg",
+        "estatura_cm",
+        "edad_anios",
+        "sexo",
+        "nivel_vida_diaria",
+        "historial_entrenamiento"
+      ],
       "calcula": [
-        { "formula": "formula.tmb_mifflin_st_jeor_v1", "guarda_en": "tmb_kcal" },
-        { "formula": "formula.gasto_base_diario_v1", "guarda_en": "gasto_base_kcal" },
-        { "formula": "formula.kcal_sesion_met_v1", "por_cada": "sesion_de_la_semana", "guarda_en": "kcal_sesiones_semana" },
-        { "formula": "formula.balance_semanal_energia_v1", "guarda_en": "meta_energia_kcal" },
-        { "formula": "formula.series_por_grupo_v1", "guarda_en": "series_por_grupo" }
+        {
+          "formula": "formula.tmb_mifflin_st_jeor_v1",
+          "guarda_en": "tmb_kcal"
+        },
+        {
+          "formula": "formula.gasto_base_diario_v1",
+          "guarda_en": "gasto_base_kcal"
+        },
+        {
+          "formula": "formula.kcal_sesion_met_v1",
+          "por_cada": "sesion_de_la_semana",
+          "guarda_en": "kcal_sesiones_semana",
+          "modo": "neto"
+        },
+        {
+          "formula": "formula.balance_semanal_energia_v1",
+          "guarda_en": "meta_energia_kcal"
+        },
+        {
+          "formula": "formula.series_por_grupo_v1",
+          "guarda_en": "series_por_grupo"
+        }
       ],
       "objetivos": [
-        { "magnitud": "energia_kcal", "periodo": "dia", "tipo": "balance", "desde": 150, "hasta": 300, "ideal": 250, "tolerancia_pct": 5 },
-        { "magnitud": "proteina_g", "periodo": "dia", "tipo": "minimo", "tabla": "tabla.proteina_g_por_kg", "objetivo_tabla": "ganar_musculo", "usa": "min", "multiplica_por": "peso_kg", "reparto": { "tomas_min": 3, "tomas_max": 5 } },
-        { "magnitud": "series_efectivas", "periodo": "semana", "tipo": "rango_por_grupo", "tabla": "tabla.series_semanales_por_grupo" }
+        {
+          "magnitud": "energia_kcal",
+          "periodo": "dia",
+          "tipo": "balance",
+          "desde": 150,
+          "hasta": 300,
+          "ideal": 250,
+          "tolerancia_pct": 5,
+          "revisar_total_semana": true
+        },
+        {
+          "magnitud": "proteina_g",
+          "periodo": "dia",
+          "tipo": "minimo",
+          "tabla": "tabla.proteina_g_por_kg",
+          "objetivo_tabla": "ganar_musculo",
+          "usa": "min",
+          "multiplica_por": "peso_kg",
+          "reparto": {
+            "tomas_min": 3,
+            "tomas_max": 5
+          },
+          "si_falta": "cambiar_receta_mismo_momento"
+        },
+        {
+          "magnitud": "series_efectivas",
+          "periodo": "semana",
+          "tipo": "rango_por_grupo",
+          "tabla": "tabla.series_semanales_por_grupo"
+        }
       ],
       "limites": [
-        { "id": "ritmo_maximo_subida", "magnitud": "peso_kg", "periodo": "semana", "cambio_maximo_pct": 0.5, "si_falla": "reducir_superavit" },
-        { "id": "descanso_mismo_grupo", "magnitud": "tiempo_min", "periodo": "entre_sesiones_mismo_grupo", "minimo": 2880, "si_falla": "mover_sesion" }
+        {
+          "id": "ritmo_maximo_subida",
+          "magnitud": "peso_kg",
+          "periodo": "semana",
+          "cambio_maximo_pct": 0.5,
+          "si_falla": "reducir_superavit"
+        },
+        {
+          "id": "descanso_mismo_grupo",
+          "magnitud": "tiempo_min",
+          "periodo": "entre_sesiones_mismo_grupo",
+          "minimo": 2880,
+          "si_falla": "mover_sesion"
+        }
       ],
       "regla_progresion": "regla.doble_progresion",
-      "plantillas": { "comida": "semana.dia_tipo_5_comidas", "ejercicio": "rutina.semana_cuerpo_completo_aba" },
-      "guia": "guias/ganar-musculo.ejemplo.md" }
-  ]
+      "plantillas": {
+        "comida": "semana.dia_tipo_5_comidas",
+        "ejercicio": "rutina.semana_cuerpo_completo_aba"
+      },
+      "guia": "guias/ganar-musculo.ejemplo.md"
+    }
+  ],
+  "politicas": {
+    "piezas_por_verificar": "se_usan_con_marca",
+    "rangos_clinicos": "no_se_usan_sin_revision_profesional",
+    "decisiones": "D-2, D-3, D-4, D-5 del protocolo"
+  }
 }

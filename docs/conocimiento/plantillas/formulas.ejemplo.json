@@ -3,58 +3,269 @@
   "version": 1,
   "nota": "La biblioteca solo NOMBRA cada fórmula; el cálculo vive una vez en código (pendiente: src/domain/knowledge/formulas.js). Los casos de prueba se vuelven pruebas automáticas.",
   "formulas": [
-    { "id": "formula.tmb_mifflin_st_jeor_v1", "tipo": "formula", "nombre": "Gasto basal (Mifflin-St Jeor)", "version": 1, "estado": "por_verificar", "fuente": "fuente.mifflin_1990",
+    {
+      "id": "formula.tmb_mifflin_st_jeor_v1",
+      "tipo": "formula",
+      "nombre": "Gasto basal (Mifflin-St Jeor)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.mifflin_1990",
       "implementacion": "domain/knowledge/formulas.js#tmbMifflinStJeor",
       "expresion_legible": "10 × peso_kg + 6.25 × estatura_cm − 5 × edad_anios + (5 si hombre, −161 si mujer)",
       "entradas": {
-        "peso_kg": { "unidad": "kg", "rango_valido": [30, 250] },
-        "estatura_cm": { "unidad": "cm", "rango_valido": [120, 230] },
-        "edad_anios": { "unidad": "anios", "rango_valido": [18, 100] },
-        "sexo": { "valores": ["hombre", "mujer"] }
+        "peso_kg": {
+          "unidad": "kg",
+          "rango_valido": [
+            30,
+            250
+          ]
+        },
+        "estatura_cm": {
+          "unidad": "cm",
+          "rango_valido": [
+            120,
+            230
+          ]
+        },
+        "edad_anios": {
+          "unidad": "anios",
+          "rango_valido": [
+            18,
+            100
+          ]
+        },
+        "sexo": {
+          "valores": [
+            "hombre",
+            "mujer"
+          ]
+        }
       },
-      "salida": { "nombre": "tmb_kcal", "magnitud": "energia_kcal", "periodo": "dia" },
+      "salida": {
+        "nombre": "tmb_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
       "casos_prueba": [
-        { "entradas": { "peso_kg": 80, "estatura_cm": 175, "edad_anios": 40, "sexo": "hombre" }, "esperado": 1698.75 },
-        { "entradas": { "peso_kg": 60, "estatura_cm": 160, "edad_anios": 40, "sexo": "mujer" }, "esperado": 1239 }
+        {
+          "entradas": {
+            "peso_kg": 80,
+            "estatura_cm": 175,
+            "edad_anios": 40,
+            "sexo": "hombre"
+          },
+          "esperado": 1698.75
+        },
+        {
+          "entradas": {
+            "peso_kg": 60,
+            "estatura_cm": 160,
+            "edad_anios": 40,
+            "sexo": "mujer"
+          },
+          "esperado": 1239
+        }
       ],
-      "limitaciones": "Estimación poblacional; puede errar alrededor de ±10 % en una persona." },
-    { "id": "formula.gasto_base_diario_v1", "tipo": "formula", "nombre": "Gasto base diario (sin ejercicio)", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+      "limitaciones": "Estimación poblacional; puede errar alrededor de ±10 % en una persona."
+    },
+    {
+      "id": "formula.gasto_base_diario_v1",
+      "tipo": "formula",
+      "nombre": "Gasto base diario (sin ejercicio)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
       "implementacion": "domain/knowledge/formulas.js#gastoBaseDiario",
       "expresion_legible": "tmb_kcal × factor de tabla.factor_vida_diaria",
-      "entradas": { "tmb_kcal": { "unidad": "kcal" }, "nivel_vida_diaria": { "tabla": "tabla.factor_vida_diaria" } },
-      "salida": { "nombre": "gasto_base_kcal", "magnitud": "energia_kcal", "periodo": "dia" },
-      "casos_prueba": [ { "entradas": { "tmb_kcal": 1698.75, "nivel_vida_diaria": "sedentario" }, "esperado": 2038.5 } ] },
-    { "id": "formula.kcal_sesion_met_v1", "tipo": "formula", "nombre": "Energía de una sesión por MET", "version": 1, "estado": "por_verificar", "fuente": "fuente.compendium_actividades",
+      "entradas": {
+        "tmb_kcal": {
+          "unidad": "kcal"
+        },
+        "nivel_vida_diaria": {
+          "tabla": "tabla.factor_vida_diaria"
+        }
+      },
+      "salida": {
+        "nombre": "gasto_base_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "tmb_kcal": 1698.75,
+            "nivel_vida_diaria": "sedentario"
+          },
+          "esperado": 2038.5
+        }
+      ]
+    },
+    {
+      "id": "formula.kcal_sesion_met_v1",
+      "tipo": "formula",
+      "nombre": "Energía de una sesión por MET",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.compendium_actividades",
       "implementacion": "domain/knowledge/formulas.js#kcalSesionMet",
       "expresion_legible": "bruto: (MET × 3.5 × peso_kg / 200) × minutos · neto: ((MET − 1) × 3.5 × peso_kg / 200) × minutos",
-      "entradas": { "met": { "unidad": "MET", "rango_valido": [1, 20] }, "peso_kg": { "unidad": "kg" }, "minutos": { "unidad": "min" }, "modo": { "valores": ["bruto", "neto"] } },
-      "salida": { "nombre": "kcal_sesion", "magnitud": "energia_kcal", "periodo": "sesion" },
+      "entradas": {
+        "met": {
+          "unidad": "MET",
+          "rango_valido": [
+            1,
+            20
+          ]
+        },
+        "peso_kg": {
+          "unidad": "kg"
+        },
+        "minutos": {
+          "unidad": "min"
+        },
+        "modo": {
+          "valores": [
+            "bruto",
+            "neto"
+          ],
+          "por_defecto": "neto"
+        }
+      },
+      "salida": {
+        "nombre": "kcal_sesion",
+        "magnitud": "energia_kcal",
+        "periodo": "sesion"
+      },
       "casos_prueba": [
-        { "entradas": { "met": 5.0, "peso_kg": 80, "minutos": 50, "modo": "bruto" }, "esperado": 350 },
-        { "entradas": { "met": 5.0, "peso_kg": 80, "minutos": 50, "modo": "neto" }, "esperado": 280 }
+        {
+          "entradas": {
+            "met": 5,
+            "peso_kg": 80,
+            "minutos": 50,
+            "modo": "bruto"
+          },
+          "esperado": 350
+        },
+        {
+          "entradas": {
+            "met": 5,
+            "peso_kg": 80,
+            "minutos": 50,
+            "modo": "neto"
+          },
+          "esperado": 280
+        }
       ],
-      "decision_pendiente": "D-1: bruto o neto" },
-    { "id": "formula.suma_composicion_v1", "tipo": "formula", "nombre": "Totales de una receta", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+      "decision": "D-1: se usa neto (MET − 1) para no contar dos veces el gasto en reposo."
+    },
+    {
+      "id": "formula.suma_composicion_v1",
+      "tipo": "formula",
+      "nombre": "Totales de una receta",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
       "implementacion": "domain/knowledge/formulas.js#sumaComposicion",
       "expresion_legible": "para cada magnitud: Σ (aporta_por_100g × gramos / 100); dinero: Σ (centavos_por_kg × gramos / 1000)",
-      "entradas": { "receta": { "tipo": "receta" } },
-      "salida": { "nombre": "totales_receta", "magnitudes": ["energia_kcal", "proteina_g", "carbohidratos_g", "grasa_g", "fibra_g", "dinero_centavos"] },
+      "entradas": {
+        "receta": {
+          "tipo": "receta"
+        }
+      },
+      "salida": {
+        "nombre": "totales_receta",
+        "magnitudes": [
+          "energia_kcal",
+          "proteina_g",
+          "carbohidratos_g",
+          "grasa_g",
+          "fibra_g",
+          "dinero_centavos"
+        ]
+      },
       "casos_prueba": [
-        { "entradas": { "receta": "receta.pollo_arroz_brocoli" }, "esperado": { "energia_kcal": 491.2, "proteina_g": 41.91, "fibra_g": 4.5, "dinero_centavos": 2822 }, "tolerancia": 0.5 }
-      ] },
-    { "id": "formula.series_por_grupo_v1", "tipo": "formula", "nombre": "Series efectivas por grupo muscular", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+        {
+          "entradas": {
+            "receta": "receta.pollo_arroz_brocoli"
+          },
+          "esperado": {
+            "energia_kcal": 491.2,
+            "proteina_g": 41.91,
+            "fibra_g": 4.5,
+            "dinero_centavos": 2822
+          },
+          "tolerancia": 0.5
+        }
+      ]
+    },
+    {
+      "id": "formula.series_por_grupo_v1",
+      "tipo": "formula",
+      "nombre": "Series efectivas por grupo muscular",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
       "implementacion": "domain/knowledge/formulas.js#seriesPorGrupo",
       "expresion_legible": "para cada bloque: series × 1 a cada músculo principal y series × 0.5 a cada complementario; sumar todas las sesiones de la semana",
-      "entradas": { "rutina_semanal": { "tipo": "rutina_semanal" } },
-      "salida": { "nombre": "series_por_grupo", "magnitud": "series_efectivas", "periodo": "semana" },
+      "entradas": {
+        "rutina_semanal": {
+          "tipo": "rutina_semanal"
+        }
+      },
+      "salida": {
+        "nombre": "series_por_grupo",
+        "magnitud": "series_efectivas",
+        "periodo": "semana"
+      },
       "casos_prueba": [
-        { "entradas": { "rutina_semanal": "rutina.semana_cuerpo_completo_aba" }, "esperado": { "musculo.pecho": 6, "musculo.gluteos": 18, "musculo.triceps": 4.5 } }
-      ] },
-    { "id": "formula.balance_semanal_energia_v1", "tipo": "formula", "nombre": "Meta de energía diaria desde el balance semanal", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+        {
+          "entradas": {
+            "rutina_semanal": "rutina.semana_cuerpo_completo_aba"
+          },
+          "esperado": {
+            "musculo.pecho": 6,
+            "musculo.gluteos": 18,
+            "musculo.triceps": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "formula.balance_semanal_energia_v1",
+      "tipo": "formula",
+      "nombre": "Meta de energía diaria desde el balance semanal",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
       "implementacion": "domain/knowledge/formulas.js#metaEnergiaDiaria",
       "expresion_legible": "(gasto_base_kcal × 7 + Σ kcal_sesion + balance_diario × 7) / 7",
-      "entradas": { "gasto_base_kcal": { "unidad": "kcal" }, "kcal_sesiones_semana": { "unidad": "kcal" }, "balance_diario": { "unidad": "kcal" } },
-      "salida": { "nombre": "meta_energia_kcal", "magnitud": "energia_kcal", "periodo": "dia" },
-      "casos_prueba": [ { "entradas": { "gasto_base_kcal": 2038.5, "kcal_sesiones_semana": 1050, "balance_diario": -400 }, "esperado": 1788.5 } ] }
+      "entradas": {
+        "gasto_base_kcal": {
+          "unidad": "kcal"
+        },
+        "kcal_sesiones_semana": {
+          "unidad": "kcal"
+        },
+        "balance_diario": {
+          "unidad": "kcal"
+        }
+      },
+      "salida": {
+        "nombre": "meta_energia_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "gasto_base_kcal": 2038.5,
+            "kcal_sesiones_semana": 840,
+            "balance_diario": -400
+          },
+          "esperado": 1758.5,
+          "nota": "3 sesiones de 280 kcal en neto"
+        }
+      ]
+    }
   ]
 }
