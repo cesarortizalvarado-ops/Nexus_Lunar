@@ -1,0 +1,95 @@
+{
+  "id": "biblioteca.nutricion_ejemplo",
+  "version": 1,
+  "nota": "Valores nutricionales APROXIMADOS de ejemplo (estado por_verificar). Precios FICTICIOS. Las recetas no llevan totales: se calculan.",
+  "alimentos": [
+    { "id": "alimento.huevo_entero", "tipo": "alimento", "nombre": "Huevo entero", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 143, "proteina_g": 12.6, "carbohidratos_g": 0.7, "grasa_g": 9.5, "fibra_g": 0 },
+      "precio_referencia": { "dinero_centavos_por_kg": 4800, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": 50, "dias_refrigerador": 21, "etiquetas": ["proteina_animal"] },
+    { "id": "alimento.pechuga_pollo_cruda", "tipo": "alimento", "nombre": "Pechuga de pollo sin piel, cruda", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 120, "proteina_g": 22.5, "carbohidratos_g": 0, "grasa_g": 2.6, "fibra_g": 0 },
+      "precio_referencia": { "dinero_centavos_por_kg": 13000, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_refrigerador": 2, "etiquetas": ["proteina_animal"] },
+    { "id": "alimento.arroz_blanco_crudo", "tipo": "alimento", "nombre": "Arroz blanco, crudo", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 360, "proteina_g": 6.6, "carbohidratos_g": 79, "grasa_g": 0.6, "fibra_g": 1.0 },
+      "precio_referencia": { "dinero_centavos_por_kg": 3200, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_alacena": 365, "etiquetas": ["cereal"] },
+    { "id": "alimento.brocoli_crudo", "tipo": "alimento", "nombre": "Brócoli, crudo", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 34, "proteina_g": 2.8, "carbohidratos_g": 6.6, "grasa_g": 0.4, "fibra_g": 2.6 },
+      "precio_referencia": { "dinero_centavos_por_kg": 4000, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_refrigerador": 5, "etiquetas": ["verdura"] },
+    { "id": "alimento.avena_hojuelas", "tipo": "alimento", "nombre": "Avena en hojuelas", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 379, "proteina_g": 13.2, "carbohidratos_g": 67.7, "grasa_g": 6.5, "fibra_g": 10.1 },
+      "precio_referencia": { "dinero_centavos_por_kg": 5000, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_alacena": 180, "etiquetas": ["cereal"] },
+    { "id": "alimento.frijol_negro_cocido", "tipo": "alimento", "nombre": "Frijol negro cocido", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 132, "proteina_g": 8.9, "carbohidratos_g": 23.7, "grasa_g": 0.5, "fibra_g": 8.7 },
+      "precio_referencia": { "dinero_centavos_por_kg": 4000, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_refrigerador": 4, "etiquetas": ["leguminosa"] },
+    { "id": "alimento.tortilla_maiz", "tipo": "alimento", "nombre": "Tortilla de maíz", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 218, "proteina_g": 5.7, "carbohidratos_g": 44.6, "grasa_g": 2.9, "fibra_g": 6.3 },
+      "precio_referencia": { "dinero_centavos_por_kg": 2400, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": 30, "dias_refrigerador": 5, "etiquetas": ["cereal"] },
+    { "id": "alimento.aceite_oliva", "tipo": "alimento", "nombre": "Aceite de oliva", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 884, "proteina_g": 0, "carbohidratos_g": 0, "grasa_g": 100, "fibra_g": 0 },
+      "precio_referencia": { "dinero_centavos_por_kg": 16000, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_alacena": 365, "etiquetas": ["grasa"] },
+    { "id": "alimento.platano", "tipo": "alimento", "nombre": "Plátano", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 89, "proteina_g": 1.1, "carbohidratos_g": 22.8, "grasa_g": 0.3, "fibra_g": 2.6 },
+      "precio_referencia": { "dinero_centavos_por_kg": 2600, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": 100, "dias_alacena": 5, "etiquetas": ["fruta"] },
+    { "id": "alimento.yogur_natural", "tipo": "alimento", "nombre": "Yogur natural entero", "version": 1, "estado": "por_verificar", "fuente": "fuente.usda_fdc", "region": "MX",
+      "por": "100_g", "aporta": { "energia_kcal": 61, "proteina_g": 3.5, "carbohidratos_g": 4.7, "grasa_g": 3.3, "fibra_g": 0 },
+      "precio_referencia": { "dinero_centavos_por_kg": 4500, "fuente": "fuente.ficticio_demo" }, "gramos_por_pieza": null, "dias_refrigerador": 10, "etiquetas": ["lacteo"] }
+  ],
+  "recetas": [
+    { "id": "receta.huevo_frijoles_tortilla", "tipo": "receta", "nombre": "Huevo con frijoles y tortilla", "version": 1, "estado": "borrador", "momento": ["desayuno"],
+      "porciones": 1, "porcion_escalable": { "min": 0.75, "max": 1.5 },
+      "ingredientes": [
+        { "alimento": "alimento.huevo_entero", "g": 100 },
+        { "alimento": "alimento.frijol_negro_cocido", "g": 120 },
+        { "alimento": "alimento.tortilla_maiz", "g": 60 },
+        { "alimento": "alimento.aceite_oliva", "g": 5 }
+      ],
+      "consume": { "tiempo_min": { "activo": 10, "pasivo": 0 } }, "dias_refrigerador": 0, "apta_preparar_domingo": false },
+    { "id": "receta.avena_platano", "tipo": "receta", "nombre": "Avena con plátano", "version": 1, "estado": "borrador", "momento": ["colacion"],
+      "porciones": 1, "porcion_escalable": { "min": 0.5, "max": 1.5 },
+      "ingredientes": [
+        { "alimento": "alimento.avena_hojuelas", "g": 40 },
+        { "alimento": "alimento.platano", "g": 100 }
+      ],
+      "consume": { "tiempo_min": { "activo": 5, "pasivo": 0 } }, "dias_refrigerador": 2, "apta_preparar_domingo": true },
+    { "id": "receta.pollo_arroz_brocoli", "tipo": "receta", "nombre": "Pollo con arroz y brócoli", "version": 1, "estado": "borrador", "momento": ["comida"],
+      "porciones": 1, "porcion_escalable": { "min": 0.75, "max": 1.5 },
+      "ingredientes": [
+        { "alimento": "alimento.pechuga_pollo_cruda", "g": 150 },
+        { "alimento": "alimento.arroz_blanco_crudo", "g": 60 },
+        { "alimento": "alimento.brocoli_crudo", "g": 150 },
+        { "alimento": "alimento.aceite_oliva", "g": 5 }
+      ],
+      "consume": { "tiempo_min": { "activo": 20, "pasivo": 15 } }, "dias_refrigerador": 3, "apta_preparar_domingo": true },
+    { "id": "receta.yogur_avena", "tipo": "receta", "nombre": "Yogur con avena", "version": 1, "estado": "borrador", "momento": ["colacion"],
+      "porciones": 1, "porcion_escalable": { "min": 0.5, "max": 1.5 },
+      "ingredientes": [
+        { "alimento": "alimento.yogur_natural", "g": 200 },
+        { "alimento": "alimento.avena_hojuelas", "g": 20 }
+      ],
+      "consume": { "tiempo_min": { "activo": 2, "pasivo": 0 } }, "dias_refrigerador": 0, "apta_preparar_domingo": false },
+    { "id": "receta.tacos_pollo", "tipo": "receta", "nombre": "Tacos de pollo", "version": 1, "estado": "borrador", "momento": ["cena"],
+      "porciones": 1, "porcion_escalable": { "min": 0.75, "max": 1.5 },
+      "ingredientes": [
+        { "alimento": "alimento.pechuga_pollo_cruda", "g": 100 },
+        { "alimento": "alimento.tortilla_maiz", "g": 90 },
+        { "alimento": "alimento.aceite_oliva", "g": 5 }
+      ],
+      "consume": { "tiempo_min": { "activo": 15, "pasivo": 0 } }, "dias_refrigerador": 2, "apta_preparar_domingo": true }
+  ],
+  "semanas": [
+    { "id": "semana.dia_tipo_5_comidas", "tipo": "semana_tipo", "nombre": "Recetario semanal genérico, 5 comidas", "version": 1, "estado": "borrador",
+      "momentos": ["desayuno", "colacion_manana", "comida", "colacion_tarde", "cena"],
+      "dias_tipo": {
+        "A": {
+          "desayuno": "receta.huevo_frijoles_tortilla",
+          "colacion_manana": "receta.avena_platano",
+          "comida": "receta.pollo_arroz_brocoli",
+          "colacion_tarde": "receta.yogur_avena",
+          "cena": "receta.tacos_pollo"
+        }
+      },
+      "asignacion": { "domingo": "A", "lunes": "A", "martes": "A", "miercoles": "A", "jueves": "A", "viernes": "A", "sabado": "A" },
+      "nota": "Con más recetas se agregan días tipo B, C... El motor escala porciones o cambia recetas para acercarse a los objetivos del perfil de meta."
+    }
+  ]
+}

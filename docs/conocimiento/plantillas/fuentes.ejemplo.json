@@ -1,0 +1,15 @@
+{
+  "id": "catalogo.fuentes",
+  "version": 1,
+  "nota": "Fuentes CANDIDATAS. Nadie las ha consultado todavía para este proyecto: fecha_consulta vacía hasta verificar.",
+  "fuentes": [
+    { "id": "fuente.ficticio_demo", "nombre": "Datos ficticios para pruebas", "confianza": "ficticio", "region": "MX", "enlace": null, "fecha_consulta": null },
+    { "id": "fuente.usda_fdc", "nombre": "USDA FoodData Central", "institucion": "Departamento de Agricultura de EE. UU.", "confianza": "consenso", "region": "global", "enlace": "https://fdc.nal.usda.gov/", "fecha_consulta": null },
+    { "id": "fuente.smae", "nombre": "Sistema Mexicano de Alimentos Equivalentes", "confianza": "consenso", "region": "MX", "enlace": null, "fecha_consulta": null },
+    { "id": "fuente.compendium_actividades", "nombre": "Compendium of Physical Activities", "confianza": "consenso", "region": "global", "enlace": "https://pacompendium.com/", "fecha_consulta": null },
+    { "id": "fuente.mifflin_1990", "nombre": "Mifflin MD, St Jeor ST et al. (1990). A new predictive equation for resting energy expenditure. Am J Clin Nutr.", "confianza": "consenso", "region": "global", "enlace": null, "fecha_consulta": null },
+    { "id": "fuente.iom_dri_2005", "nombre": "Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat... (2005)", "confianza": "consenso", "region": "global", "enlace": null, "fecha_consulta": null },
+    { "id": "fuente.issn_proteina_2017", "nombre": "International Society of Sports Nutrition. Position stand: protein and exercise (2017)", "confianza": "consenso", "region": "global", "enlace": null, "fecha_consulta": null },
+    { "id": "fuente.volumen_entrenamiento", "nombre": "Literatura sobre dosis-respuesta de volumen semanal e hipertrofia (por elegir)", "confianza": "estimacion", "region": "global", "enlace": null, "fecha_consulta": null }
+  ]
+}

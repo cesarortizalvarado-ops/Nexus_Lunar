@@ -1,0 +1,38 @@
+{
+  "id": "biblioteca.tablas_ejemplo",
+  "version": 1,
+  "nota": "TODAS las cifras son de ejemplo y por verificar. Vienen de las propuestas externas y de fuentes candidatas que aún no se consultan.",
+  "tablas": [
+    { "id": "tabla.proteina_g_por_kg", "tipo": "tabla", "nombre": "Proteína diaria por kg de peso", "version": 1, "estado": "por_verificar", "fuente": "fuente.issn_proteina_2017",
+      "unidad_valor": "g_por_kg_dia", "busca_por": ["edad_anios", "objetivo"], "si_no_hay_fila": "sin_datos",
+      "filas": [
+        { "edad_min": 18, "edad_max": 64, "objetivo": "mantener_sedentario", "min": 0.8, "max": 1.0 },
+        { "edad_min": 18, "edad_max": 64, "objetivo": "mantener_activo", "min": 1.2, "max": 1.6 },
+        { "edad_min": 18, "edad_max": 64, "objetivo": "bajar_grasa_conservando_musculo", "min": 1.6, "max": 2.2 },
+        { "edad_min": 18, "edad_max": 64, "objetivo": "ganar_musculo", "min": 1.6, "max": 2.2 }
+      ] },
+    { "id": "tabla.fibra_por_energia", "tipo": "tabla", "nombre": "Fibra por cada 1,000 kcal", "version": 1, "estado": "por_verificar", "fuente": "fuente.iom_dri_2005",
+      "unidad_valor": "g_por_1000_kcal", "busca_por": ["edad_anios"], "si_no_hay_fila": "sin_datos",
+      "filas": [ { "edad_min": 18, "edad_max": 100, "min": 14, "max": null } ] },
+    { "id": "tabla.agua_base", "tipo": "tabla", "nombre": "Agua base diaria", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "ml_por_kg_dia", "busca_por": ["edad_anios"], "si_no_hay_fila": "sin_datos",
+      "filas": [ { "edad_min": 18, "edad_max": 64, "min": 35, "max": 35, "extra_por_hora_ejercicio_ml": 500 } ],
+      "nota": "Valor de la propuesta de German. Falta fuente real." },
+    { "id": "tabla.factor_vida_diaria", "tipo": "tabla", "nombre": "Factor de vida diaria (sin ejercicio)", "version": 1, "estado": "por_verificar", "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "multiplicador", "busca_por": ["nivel_vida_diaria"], "si_no_hay_fila": "sin_datos",
+      "filas": [
+        { "nivel_vida_diaria": "sedentario", "valor": 1.2 },
+        { "nivel_vida_diaria": "ligero", "valor": 1.3 },
+        { "nivel_vida_diaria": "moderado", "valor": 1.4 },
+        { "nivel_vida_diaria": "alto", "valor": 1.5 }
+      ],
+      "nota": "Cubre solo vida diaria y trabajo. Los factores clásicos (1.375, 1.55...) incluyen ejercicio y contarían dos veces. Valores ligero/moderado/alto por decidir." },
+    { "id": "tabla.series_semanales_por_grupo", "tipo": "tabla", "nombre": "Series efectivas por semana y grupo muscular", "version": 1, "estado": "por_verificar", "fuente": "fuente.volumen_entrenamiento",
+      "unidad_valor": "series_por_semana", "busca_por": ["tamano_musculo", "nivel"], "si_no_hay_fila": "sin_datos",
+      "filas": [
+        { "tamano_musculo": "grande", "nivel": "principiante", "min": 10, "max": 20 },
+        { "tamano_musculo": "mediano", "nivel": "principiante", "min": 6, "max": 12 },
+        { "tamano_musculo": "pequeno", "nivel": "principiante", "min": 6, "max": 12 }
+      ] }
+  ]
+}
