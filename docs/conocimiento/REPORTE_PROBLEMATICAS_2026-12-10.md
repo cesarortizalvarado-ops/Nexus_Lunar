@@ -1,0 +1,115 @@
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 6)
+
+**Fecha:** 10 de diciembre de 2026
+**Para:** equipo técnico
+**Alcance:** lo encontrado al construir los pasos 1 a 6 de `PRUEBA_PUNTA_A_PUNTA.md` (bibliotecas ficticias, escenario Demo 40, carga a SQLite, plan de nutrición, plan de entrenamiento, pagos, ahorro y fechas). Todo se probó con datos ficticios.
+
+> **Ids.** Los hallazgos de este reporte (H-1 a H-12) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+
+---
+
+## 1. Resumen
+
+| | Cantidad |
+|---|---|
+| Hallazgos registrados | 12 |
+| Resueltos y con prueba automática | 8 (H-1 y H-6 a H-12) |
+| Abiertos, esperando decisión | 4 (H-2, H-3, H-4, H-5) |
+| Observaciones menores | 10 (sección 4) |
+| Piezas construidas que aún no usa la app | 4 (sección 5) |
+
+Estado de la suite al cierre: **183 pruebas, 0 fallas**; `npm run check` sin errores.
+
+**El problema de fondo** (sección 3): tres de los hallazgos más graves (H-7, H-11 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
+
+---
+
+## 2. Hallazgos
+
+### 2.1 Datos que se pierden o no se leen (graves)
+
+| Id | Problema | Impacto | Estado | Solución aplicada | Commit |
+|---|---|---|---|---|---|
+| **H-11** | El adaptador de hábitos para el armado de la semana leía `weekdays`, `reminder_time`, `target_minutes` y `status: 'active'`. La app guarda `frequency.weekdays`, `preferred_time_window` y `status: 'ACTIVE'`. Además, las dos semillas demo creaban hábitos con campos que `createHabit` descarta al guardar | **Con hábitos reales, el armado los descartaba todos** (el filtro de estado no coincidía). Con el formato viejo, cualquier frecuencia distinta de diaria se volvía "3 veces por semana" | Resuelto | El adaptador lee el formato de la app (DAILY, SPECIFIC_DAYS, WEEKLY, TIMES_PER_WEEK, INTERVAL; la duración sale de la ventana) y sigue aceptando el viejo. Las semillas usan `preferred_time_window` | `9ea8f02` |
+| **H-7** | La semilla Demo 40 guardaba los pagos fijos como `dayOfMonth` y `amountMinor`. El contrato del perfil y `detectUnpaidCommitments` esperan `dueDayOfMonth`, `amount` y `frequency`. Los pagos se registraban solo como gastos, nunca como "pago del compromiso" | Ningún pago fijo se detectaba. No se podía saber qué renta se pagó ni con cuánto retraso (P9) | Resuelto | Formato del perfil; cada pago queda registrado en `specialized_commitment_payments` con su fecha real | `0736a43` |
+| **H-8** | El armado (`placeDemands`) trabaja en bloques de 30 min. Los minutos que no llenan un bloque se descartaban **sin aparecer en "sin espacio"** | Un pendiente de 15 min no salía nunca, y nadie se enteraba | Resuelto | Los minutos sobrantes van a `unplaced` con el motivo "Quedan N min, menos que un bloque de 30 min" | `94818dd` |
+| **H-9** | Consecuencia de H-8: un hábito diario de 20 min ocupaba bloques de 30 y solo quedaba en 4 de los 7 días | La lectura diaria aparecía 4 días | Resuelto | `sessionsPerWeek` (opcional) en el contrato de demandas: N sesiones, cada una redondeada hacia arriba al bloque | `8726e99` |
+
+### 2.2 Armado de la semana: reglas que faltaban
+
+| Id | Problema | Estado | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-10** | Un hábito con días fijos (lun-mié-vie) se colocaba en los primeros días con espacio | Resuelto | Los días van como `preferredDays`; pesan +4, más que la parte del día (+3) | `9ea8f02` |
+| **H-12** | La hora preferida solo se usaba para elegir mañana, tarde o noche; se tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | Resuelto | `preferredStart` (opcional) en el contrato: +3 a la hora exacta, +2 a 1 h, +1 a 2 h | `9ea8f02` |
+| — | (Encontrado en el paso 5b, sin id) Dos sesiones de entrenamiento el mismo día y días sugeridos ignorados | Resuelto | `preferredDays` y `tagGapHours` en el contrato: una sesión por día (20 h) y 48 h por músculo | `445e03e` |
+
+### 2.3 Bibliotecas de conocimiento
+
+| Id | Problema | Estado | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-6** | La rutina alterna por dolor de rodilla se quedaba corta de series (pantorrillas 0/4, hombro lateral 0/4, pecho y espalda 9/10). La revisión de series contra la tabla solo cubría las rutinas normales | Resuelto | Rutina versión 2 en `conocimiento-demo`. La prueba revisa también la alterna, y el plan avisa qué músculos quedan "en pausa por dolor" | `aea6ed6` |
+
+### 2.4 Modelo de datos (abiertos, esperan decisión)
+
+| Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
+|---|---|---|---|
+| **H-2** | No hay un estado de realidad para "rechacé esta comida y comí otra" | `missed_with_reason`, con la receta real en `details_json.receta_real` | Decidir si basta con leer `receta_real` o si hace falta un estado `replaced`. Se resuelve al conectar el plan de nutrición con la base |
+| **H-3** | Una comida fuera de plan (festejo) no tiene receta y su energía no se puede calcular | Realidad sin bloque, `off_schedule`, con `energia_kcal_estimada` marcada como estimada | Aceptar estimaciones **solo** para comidas fuera de plan y siempre marcadas; definir cómo cuentan en el total semanal (D-3) |
+| **H-4** | Gustos, equipo e historial de perfil de meta no tienen tabla propia | Campos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`, `savingsRules`…) | Decidir si merecen tabla propia. El JSON del perfil crece sin validación, y es el mismo patrón que causó H-7 |
+| **H-5** | Los precios de los tickets no se pueden unir con los alimentos de la biblioteca: no existe la relación alimento ↔ producto del inventario | No se sembraron precios de ticket | Tabla de relación `alimento de biblioteca ↔ producto`. Sin ella, el costo del menú sale solo de los precios de referencia de la biblioteca |
+
+---
+
+## 3. Patrones y recomendaciones
+
+1. **Formatos duplicados sin contrato entre capas (H-7, H-11).** El mismo concepto (pago fijo, hábito) tiene un formato al guardarse y otro al leerse para planear. Nada lo comprueba, así que el error no truena: el dato desaparece.
+   *Recomendación:* que cada adaptador de demandas valide su entrada con el validador de dominio que ya existe (`validateHabitFrequency`, `validateRecurringCommitments`), y pruebas de contrato que pasen datos **creados por el servicio real** (no objetos armados a mano) por el adaptador.
+2. **Pérdidas silenciosas (H-8).** Cualquier paso que descarte algo debe dejarlo en `unplaced`, `avisos` o `sin_datos` con su motivo. Este principio ya se cumple en las funciones nuevas (nutrición, entrenamiento, acciones con fecha).
+3. **Reglas de calidad de bibliotecas que solo viven en pruebas (H-6).** La revisión "series de la rutina contra la tabla" está en `test/knowledge-demo-libraries.test.js`, no en el validador (`npm run conocimiento:validar`).
+   *Recomendación:* moverla al validador **antes** de armar las bibliotecas reales, para que también aplique a ellas.
+4. **El JSON del perfil como cajón (H-4, H-7).** `specialized_spaces_profile.profile_json` acumula campos sin esquema. Es el mismo patrón que AUDITORIAFINAL02 señala en su H-04 para `memory_records`.
+
+---
+
+## 4. Observaciones menores (sin corregir)
+
+| Id | Observación | Sugerencia |
+|---|---|---|
+| O-1 | El plan de nutrición **reporta** la fibra baja, pero no la corrige: el orden de ajustes fijo (porciones → proteína D-2 → presupuesto) no la incluye | Decidir si la fibra entra al orden de ajustes del protocolo |
+| O-2 | Cuando varios bloques empatan en puntuación, el armado toma el primero. La cocina del domingo queda a las 06:00 y un pago queda el primer día de su ventana | Añadir una preferencia de hora a la cocina o una penalización a los bloques al borde del sueño |
+| O-3 | Constantes elegidas sin fuente: 6 sesiones mínimas para confiar en el horario (P2), máximo 3 repeticiones por receta, 20 h entre sesiones de entrenamiento, aviso de pago de 2 días, aviso de fecha de 7 días | Moverlas a reglas configurables (`rules`) o a las bibliotecas |
+| O-4 | La cocina del domingo solo cuenta el tiempo activo; el pasivo (horno, olla) se supone en paralelo | Aceptable; confirmarlo con el usuario |
+| O-5 | La biblioteca demo no tiene ningún ejercicio de cuádriceps sin carga de rodilla, así que con dolor queda "en pausa". Es intencional en la demo | Las bibliotecas reales deberían incluir alternativas para cada zona de dolor común |
+| O-6 | Los pagos semanales (`frequency: weekly`) no tienen un campo de día en el contrato del perfil. El plan usa `dueWeekday` si existe y, si no, el lunes; pero `validateRecurringCommitments` descarta `dueWeekday` al guardar | Agregar `dueWeekday` al contrato `validateRecurringCommitments` |
+| O-7 | Pagos y ahorro ocupan 30 min aunque bastan 15, por el tamaño del bloque | Aceptable mientras la cuadrícula sea de 30 min |
+| O-8 | `semana_tipo`, gustos y presupuesto llegan al plan de nutrición como parámetros; todavía no se leen de la base | Ver sección 5 |
+| O-9 | Las carpetas demo ya sembradas (`data-demo40`) tienen el formato viejo de pagos y hábitos | Volver a sembrar con `npm run seed:demo40` |
+| O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
+
+---
+
+## 5. Lo construido que la app todavía no usa
+
+Es el punto más importante para planear lo que sigue:
+
+1. **`buildWeekDraft` (`src/application/planning/week-builder.js`) no lo llama ningún servicio de la app**; solo las pruebas. La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
+2. **`planNutritionWeek` y `planTrainingWeek` son funciones puras** que reciben los datos como parámetros. Falta el servicio que lea de la base el perfil, los pesos, las molestias (check-ins), el historial de ejercicio y las piezas cargadas.
+3. **`datedActionsService` sí lee de la base**, pero no tiene ruta HTTP ni pantalla.
+4. **Las piezas cargadas en `knowledge_pieces`** (v23) no las lee todavía ningún plan; las pruebas usan los archivos JSON directamente.
+
+---
+
+## 6. Commits de este trabajo
+
+| Commit | Qué |
+|---|---|
+| `4339abf` | Migración v23, piezas de conocimiento en SQLite, `details_json` (H-1) |
+| `72d59f0` | Plan de nutrición (paso 5a) |
+| `445e03e` | Plan de entrenamiento y demandas de sesiones y cocina (paso 5b) |
+| `aea6ed6` | Rutina sin rodilla corregida (H-6) |
+| `0736a43` | Pagos, ahorro y fechas (paso 6, H-7) |
+| `94818dd` | Minutos sobrantes reportados (H-8) |
+| `8726e99` | Una sesión por día para hábitos (H-9) |
+| `9ea8f02` | Hábitos con su formato real, días fijos y hora preferida (H-10, H-11, H-12) |
+
+El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
