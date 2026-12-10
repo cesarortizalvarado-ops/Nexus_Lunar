@@ -1,3 +1,4 @@
+import { INFERENCE_TYPES } from '../domain/actions/action-log-rules.js';
 import { ERROR_CODES, NexusError, normalizeError } from '../shared/errors.js';
 import { errorResponse, createOperationRequest } from './operation-contract.js';
 import {
@@ -324,6 +325,15 @@ export function createOperationRegistry(core) {
   m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));
   m('night.confirmAdjustment', 'planning', 'UPDATE', req => core.nightSessionService.confirmAdjustment(req.payload.id, Boolean(req.payload.happened)));
   m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
+  // Paso 12 (F1.13): política de inferencias, menciones y modos forzados
+  q('inference.policy', 'planning', () => core.actionLogService.inferencePolicy(), { description: 'Modo de cada tipo de inferencia (aplica, destaca o solo menciona)' });
+  m('inference.override', 'ai_prepared', 'UPDATE', req => {
+    core.ecosystemHubService.setInferenceOverride(req.payload.type, req.payload.mode ?? 'AUTO', Object.keys(INFERENCE_TYPES));
+    return core.actionLogService.inferencePolicy();
+  }, { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
+  q('night.mentions', 'planning', req => core.actionLogService.listMentions({ state: req.payload.state ?? 'PENDING' }), { sensitivity: 'SENSITIVE' });
+  m('night.mention.confirm', 'planning', 'UPDATE', req => core.nightSessionService.confirmMention(req.payload.id));
+  m('night.mention.dismiss', 'planning', 'UPDATE', req => core.nightSessionService.dismissMention(req.payload.id));
   m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
 
   // === BORRADOR SEMANAL: armar, editar, aprobar y sellar (paso 11a, F1.12; R-01 a R-04) ===

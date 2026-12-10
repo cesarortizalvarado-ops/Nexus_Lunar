@@ -255,6 +255,7 @@ function renderNightForm(ctx) {
     <form id="night-form" class="card" data-date="${escapeHtml(ctx.date)}">
       <h3>Cerrar el día — ${escapeHtml(dayLabel(ctx.date))}</h3>
       <p class="muted">Sin IA: marca qué pasó. Nexus guarda todo en la bitácora y calcula los ajustes de mañana.</p>
+      ${renderMentions(ctx)}
       <div class="list-stack">
         ${bloques.map((b) => `
           <div class="list-row night-row" data-item-id="${escapeHtml(b.id)}">
@@ -283,6 +284,26 @@ function renderNightForm(ctx) {
       <button type="submit" class="btn btn-primary">Cerrar el día</button>
     </form>
   `;
+}
+
+// Paso 12 (I-2, I-3): lo que Nexus solo mencionó y lo inferido que conviene revisar primero
+function renderMentions(ctx) {
+  const menciones = ctx.menciones ?? [];
+  const destacadas = ctx.destacadas ?? [];
+  if (menciones.length === 0 && destacadas.length === 0) return '';
+  return `
+    <div class="week-notice" role="region" aria-label="Para revisar primero">
+      ${menciones.map((m) => `
+        <div class="list-row" style="flex-wrap:wrap;gap:6px;">
+          <span><strong>No lo anoté:</strong> ${escapeHtml(m.resumen)}${m.evidencia ? ` <small class="muted">(${escapeHtml(m.evidencia)})</small>` : ''}</span>
+          <span>
+            <button type="button" class="btn btn-primary btn-sm" data-mention-confirm="${escapeHtml(m.id)}">Sí, anótalo</button>
+            <button type="button" class="btn btn-sm" data-mention-dismiss="${escapeHtml(m.id)}">No</button>
+          </span>
+        </div>`).join('')}
+      ${destacadas.map((d) => `
+        <div class="list-row"><span><strong>Revisa:</strong> ${escapeHtml(d.resumen)} <small class="muted">— lo anoté, pero sueles cambiarlo; puedes deshacerlo en la bitácora.</small></span></div>`).join('')}
+    </div>`;
 }
 
 function renderNightResult(res) {
@@ -362,6 +383,15 @@ async function patch(path, body) {
 }
 
 export async function handleWeekClick(e, rerender) {
+  const mention = e.target.closest('[data-mention-confirm], [data-mention-dismiss]');
+  if (mention) {
+    const confirm = Boolean(mention.dataset.mentionConfirm);
+    const id = mention.dataset.mentionConfirm || mention.dataset.mentionDismiss;
+    await apiFetch(`/api/night/mention/${confirm ? 'confirm' : 'dismiss'}`, { method: 'PATCH', body: JSON.stringify({ id }) });
+    showToast(confirm ? 'Anotado.' : 'Descartado; no lo anoto.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
   const shift = e.target.closest('[data-week-shift]');
   if (shift) {
     const v = shift.dataset.weekShift;

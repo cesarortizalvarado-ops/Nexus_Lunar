@@ -492,6 +492,11 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
   },
   { method: 'POST', path: '/api/night/form', status: 201, operation_type: 'night.form', readBody: true },
+  { method: 'GET', path: '/api/night/mentions', status: 200, operation_type: 'night.mentions' },
+  { method: 'PATCH', path: '/api/night/mention/confirm', status: 200, operation_type: 'night.mention.confirm', readBody: true },
+  { method: 'PATCH', path: '/api/night/mention/dismiss', status: 200, operation_type: 'night.mention.dismiss', readBody: true },
+  { method: 'GET', path: '/api/inference/policy', status: 200, operation_type: 'inference.policy' },
+  { method: 'PUT', path: '/api/inference/policy', status: 200, operation_type: 'inference.override', readBody: true },
   {
     method: 'GET',
     path: '/api/morning/brief',

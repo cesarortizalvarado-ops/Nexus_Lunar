@@ -35,7 +35,7 @@ async function apiJson(baseUrl, reqPath, { method = 'GET', body = null, headers 
   return { status: res.status, json: text ? JSON.parse(text) : null };
 }
 
-test('Phase 7 · 1 — Esquema v25 (112 tablas), 5 espacios estructurados, recurrencia y enlace financiero', async (t) => {
+test('Phase 7 · 1 — Esquema v26 (112 tablas), 5 espacios estructurados, recurrencia y enlace financiero', async (t) => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -52,7 +52,7 @@ test('Phase 7 · 1 — Esquema v25 (112 tablas), 5 espacios estructurados, recur
 
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 25);
+  assert.equal(health.json.schema_version, 26);
 
   const roDb = core.persistenceService.getReadDatabase();
   const tblRow = roDb.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();

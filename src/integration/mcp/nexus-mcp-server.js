@@ -597,6 +597,13 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_mention_resolve',
+      description: 'Resuelve algo que Nexus solo mencionó (no lo registró por la política de inferencias). Úsala SOLO con la respuesta del usuario: confirm true si dijo "sí, anótalo", false si dijo que no.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['id', 'confirm'], properties: { id: { type: 'string' }, confirm: { type: 'boolean' } } },
+    },
+    {
       name: 'nexus_night_close',
       description: 'Cierra la sesión nocturna: confirma ajustes de hoy (answers: {id: true/false}), aprende gustos y deja los ajustes de mañana. Devuelve "para_decir": menciónalo antes de despedirte.',
       mode: 'AGENTIC_WRITE',
@@ -1222,7 +1229,9 @@ export function createNexusMcpServer({ core }) {
       result = await dispatchCoreOp(opName, { ...opPayload, date: safeArgs.date }, actor, agentAuth(opName), inferContext);
       entityType = kind === 'molestia' ? 'daily_checkin' : 'reality_entry';
       entityId = kind === 'molestia' ? safeArgs.date : result.reality_id;
-      summary = `Inferido (${safeArgs.inference_type}): ${safeArgs.evidence}`;
+      summary = result?.mencionado
+        ? `Solo mencionado (${safeArgs.inference_type}): ${safeArgs.evidence}`
+        : `Inferido (${safeArgs.inference_type}): ${safeArgs.evidence}`;
     } else if (name === 'nexus_week_draft') {
       result = safeArgs.build === true
         ? await execOp('week.draft.build', { weekStart: safeArgs.weekStart })
@@ -1248,6 +1257,13 @@ export function createNexusMcpServer({ core }) {
       entityType = 'week_plan';
       entityId = safeArgs.weekStart;
       summary = `Semana ${safeArgs.weekStart} aprobada y sellada (versión ${result.version})`;
+    } else if (name === 'nexus_mention_resolve') {
+      result = safeArgs.confirm === true
+        ? await execOp('night.mention.confirm', { id: safeArgs.id })
+        : await execOp('night.mention.dismiss', { id: safeArgs.id });
+      entityType = 'action_log';
+      entityId = safeArgs.id;
+      summary = safeArgs.confirm === true ? 'Mención anotada a pedido del usuario' : 'Mención descartada';
     } else if (name === 'nexus_night_close') {
       result = await execOp('night.close', safeArgs);
       entityType = 'night_session';

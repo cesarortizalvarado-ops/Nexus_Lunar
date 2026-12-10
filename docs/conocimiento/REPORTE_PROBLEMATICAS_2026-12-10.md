@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 11)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 12)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -15,10 +15,10 @@
 | Hallazgos registrados | 22 |
 | Resueltos y con prueba automática | 17 (H-1, H-6 a H-14, H-16 a H-22); H-15 descartado al revisarlo |
 | Abiertos, esperando decisión | 4 (H-2, H-3, H-4 y H-5) |
-| Observaciones menores | 31 (sección 4; O-18 ya resuelta) |
+| Observaciones menores | 34 (sección 4; O-18 ya resuelta) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **215 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **218 pruebas, 0 fallas**; `npm run check` sin errores.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -114,6 +114,9 @@ Estado de la suite al cierre: **215 pruebas, 0 fallas**; `npm run check` sin err
 | O-28 | **Retirar el motor anterior** (V-6): `saturday-review-orchestrator`, `multidomain-weekly-optimizer`, `weekly-context-assembler`, las "baselines" (`specialized_weekly_baselines`), `weekly-execution-tracker`, `productivity-learner` y sus rutas, herramientas, comandos de terminal y pruebas (unos 28 archivos). La pantalla ya no los usa | Tarea aparte, con su plan: migrar o descartar las baselines viejas y quitar las rutas `/api/planning/saturday/*` y `/api/planning/baselines*` |
 | O-29 | Sin semana aprobada, "Tu día" dice "No hay bloques en el plan de hoy" | Que invite a armar y aprobar la semana |
 | O-30 | La vista "Semana" muestra unos 10 bloques por día (relleno incluido); en pantallas angostas la cuadrícula de 7 días se desplaza a lo ancho | Ocultar o plegar el relleno y probar en ventana chica |
+| O-32 | El plan técnico (7.3) fija 5 casos para que la política decida; su propia prueba (5 de 6 deshechas) exige 6. Se usó 6 (I-1) | Corregir 7.3 o confirmar el valor en la tabla `tabla.reglas_inferencia` |
+| O-33 | `renderPermissionsAndAiQueueCards` en `system-view.js` no se usa (la pantalla usa `renderPermissionsAndAuditCards`); duplica la tarjeta de permisos | Borrarla en una limpieza de interfaz |
+| O-34 | Una mención de "no me gusta" no se repite cada noche, pero un ajuste para mañana en "solo mencionar" se vuelve a calcular cada noche que se cumpla la regla (una mención por noche) | Aceptable por ahora; revisar en la semana de prueba si molesta |
 | O-31 | Las preferencias del contrato (`preferences.dislikedIngredients`, nombres libres) no se cruzan con `dislikedFoods` (ids de la biblioteca) que usa el menú | Unificar al definir el modelo de gustos (ligado a H-2 a H-5) |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
@@ -123,9 +126,9 @@ Estado de la suite al cierre: **215 pruebas, 0 fallas**; `npm run check` sin err
 
 Es el punto más importante para planear lo que sigue:
 
-1. **`buildWeekDraft` ya es el motor de la app** (pasos 11a y 11b): vista "Semana", rutas HTTP y herramientas del asistente. El motor anterior sigue en el código y en algunas rutas, sin pantalla (O-28). La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
+1. **`buildWeekDraft` ya es el motor de la app** (pasos 11a y 11b): vista "Semana", rutas HTTP y herramientas del asistente. El motor anterior (`multidomain-weekly-optimizer.js`, `saturday-review-orchestrator.js`) sigue en el código y en algunas rutas, sin pantalla (O-28). Hasta retirarlo, persiste el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01).
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
-3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. **La bitácora y la papelera** (`actionLogService`) siguen sin pantalla ni ruta HTTP.
+3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". **La bitácora nueva y la papelera** (`actionLogService`) siguen sin pantalla propia (Ajustes muestra la bitácora vieja del asistente, O-13).
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
 
 ---
@@ -147,6 +150,7 @@ Es el punto más importante para planear lo que sigue:
 | `0ed60dd` | Sesión nocturna y ajustes del día siguiente (paso 9, H-17; H-15 descartado) |
 | `209543b` | Resumen matutino (paso 10) |
 | `980c74f` | Borrador semanal por versiones, aprobación y sello (paso 11a, H-18, H-19) |
-| (este) | Vista "Semana", 3 capas, cierre del día y "Tu día" (paso 11b, H-20 a H-22) |
+| `8a0ee07` | Vista "Semana", 3 capas, cierre del día y "Tu día" (paso 11b, H-20 a H-22) |
+| (este) | Política de inferencias: aplicar, destacar o solo mencionar (paso 12) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

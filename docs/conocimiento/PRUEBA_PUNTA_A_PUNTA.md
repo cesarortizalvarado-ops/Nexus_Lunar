@@ -227,7 +227,7 @@ Las dos semanas se pueden correr de dos formas:
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | ✅ Implementado (`test/planning/night-session.test.js`). `night-rules.js` (plan del día con ajustes, ajustes para mañana, rechazos), `nightSessionService` (contexto, registrar realidad, registro del día, molestias, confirmar ajustes, cerrar la noche, formulario sin IA), operaciones `night.*` y herramientas del asistente (`nexus_night_*`, `nexus_infer`). "No fui al gym, me dolía la rodilla" → realidad pedida, molestia inferida y ajuste PLANNED para mañana sin carga de rodilla |
 | 10 | F1.11: resumen matutino (determinista y redactado) | ✅ Implementado (`test/planning/morning-brief.test.js`). `morning-brief.js` (contenido, plantilla y revisión de cifras), `morningBriefService` (plan del día ajustado, pagos y fechas, alivio, molestias, pendientes de anoche; redacción opcional de la IA revisada; guardado en el registro del día), operaciones `morning.brief` y `morning.brief.preview`, herramienta `nexus_morning_brief`. Con IA simulada salen las mismas cifras; si inventa una hora se usa la plantilla |
 | 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | ✅ Implementado. **11a** (`test/planning/week-draft.test.js`): lector de datos desde la base, borrador por versiones con ediciones y restricciones, aprobación solo del usuario (en el chat, con su frase real), sello SHA-256 protegido por disparadores (v25). **11b** (`test/planning/week-http.test.js`): rutas `/api/week/*`, `/api/day/layers`, `/api/night/*` y `/api/morning/brief`; vista "Semana" en Plan (`public/js/views/week-view.js`) con agenda editable, entregables, aprobación, 3 capas por día y "Cerrar el día" sin IA; tarjeta "Tu día" en Inicio. Revisado a mano en el navegador con una copia de Demo 40. El motor anterior ya no se muestra, pero sigue en el código (V-6) |
-| 12 | F1.13: política de inferencias | Pendiente |
+| 12 | F1.13: política de inferencias | ✅ Implementado (`test/planning/inference-policy.test.js`): regla pura `inference-policy.js` con su tabla `tabla.reglas_inferencia`; la bitácora consulta la política antes de **toda** inferencia (del asistente o de una regla); "solo mencionar" no cambia datos y queda como mención pendiente (v26); "sí, anótalo" la aplica como pedida por el usuario y cuenta como conservada; menciones y lo destacado salen primero en "Cerrar el día"; tabla con modo forzado en Ajustes → Permisos y Bitácora. P12 con Demo 40: la 6.ª se aplica; al deshacerla, el tipo pasa a solo mencionar (1 de 6, 25 %) |
 | 13 | Script `simular-semana` con reloj ficticio e informe automático | Pendiente |
 
 Cada paso se hace en incrementos pequeños, con pruebas y un commit, como hasta ahora.
@@ -378,3 +378,14 @@ Decisiones del paso 11b (10 de diciembre de 2026):
 | **V-4** | Inicio: tarjeta "Tu día" con el resumen del paso 10; la vieja se llama "Resultados de tareas de fondo" |
 | **V-5** | "Cerrar el día" en la vista Semana: formulario sin IA que usa el mismo servicio que el chat |
 | **V-6** | El motor anterior se oculta de la pantalla pero no se borra; retirarlo es una tarea aparte (reporte, sección 5) |
+
+Decisiones del paso 12 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **I-1** | Cuentan las inferencias conservadas, cambiadas o deshechas (no las sin revisar). Con menos de **6** casos siempre se aplica. Con 6 o más, proporción conservada suavizada (Laplace): ≥ 70 % aplica; 40–69 % aplica y destaca; < 40 % solo menciona. Se aparta del plan técnico (7.3 usa 5 casos), que habría cambiado en la 5.ª y no en la 6.ª |
+| **I-2** | "Solo mencionar" no cambia datos: queda en la bitácora como mención pendiente, sin deshacer; sale en la noche ("No lo anoté…") y "sí, anótalo" la registra como pedida por el usuario |
+| **I-3** | "Aplicar y destacar": se aplica y sale primero en "Cerrar el día" para revisarlo |
+| **I-4** | La política se consulta en un solo lugar: `actionLogService.record`, por donde pasa toda inferencia |
+| **I-5** | Ajustes → Permisos y Bitácora: tabla por tipo (casos, conservadas, modo, motivo) y modo forzado (Automático, Aplicar, Aplicar y destacar, Solo mencionar), guardado junto a los permisos de la IA |
+| **I-6** | Una mención no cuenta como caso; "sí, anótalo" cuenta como conservada, así un tipo puede volver a aplicarse solo |

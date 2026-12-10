@@ -299,6 +299,40 @@ function renderAiQueueCard() {
   `;
 }
 
+// Paso 12 (I-5): qué hace Nexus con cada tipo de inferencia, y forzar un modo
+function renderInferencePolicyCard() {
+  const rows = Array.isArray(state.inferencePolicy) ? state.inferencePolicy : [];
+  const modes = [
+    ['AUTO', 'Automático'],
+    ['APPLY', 'Aplicar'],
+    ['APPLY_AND_HIGHLIGHT', 'Aplicar y destacar'],
+    ['MENTION_ONLY', 'Solo mencionar'],
+  ];
+  return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🧭 Qué hace Nexus con lo que infiere</h3>
+            <small>Aprende de lo que conservas o deshaces. Con pocos casos siempre aplica; si casi siempre lo deshaces, solo te lo menciona</small>
+          </div>
+        </div>
+        ${rows.length === 0 ? '<p class="muted">Sin datos de inferencias todavía.</p>' : `
+        <form id="inference-policy-form" class="list-stack">
+          ${rows.map((r) => `
+            <div class="list-row" style="flex-wrap:wrap;gap:6px;">
+              <div style="flex:1;min-width:220px;">
+                <strong>${escapeHtml(r.descripcion)}</strong><br>
+                <small class="muted">${escapeHtml(r.etiqueta)} · ${r.casos} caso(s), conservaste ${r.conservadas} · ${escapeHtml(r.motivo)}</small>
+              </div>
+              <select aria-label="Modo para ${escapeHtml(r.descripcion)}" name="inf_${escapeHtml(r.tipo)}" data-current="${escapeHtml(r.forzado ?? 'AUTO')}" style="width:auto;min-width:170px;">
+                ${modes.map(([v, l]) => `<option value="${v}" ${(r.forzado ?? 'AUTO') === v ? 'selected' : ''}>${l}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar modos</button></div>
+        </form>`}
+      </article>`;
+}
+
 function renderPermissionsAndAuditCards() {
   const perms = state.aiPermissions?.permissions || {};
   const permEntries = [
@@ -344,6 +378,8 @@ function renderPermissionsAndAuditCards() {
           <div><button type="submit" class="btn btn-primary btn-sm">Guardar Permisos IA</button></div>
         </form>
       </article>
+
+      ${renderInferencePolicyCard()}
 
       <article class="card">
         <div class="card-head">
@@ -551,6 +587,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'backups' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
     activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
+  state.inferencePolicy = await apiFetch('/api/inference/policy').catch(() => []);
   state.purgePreview = purgePreview;
   state.productionMode = productionMode || { enabled: false };
   state.storageHealth = storageHealth;
@@ -1010,6 +1047,18 @@ export async function handleSystemSubmit(form, rerender) {
       }),
     });
     showToast(`Datos de prueba vaciados (${res.clearedRows} filas). Respaldo previo: ${res.backupCreated?.id || 'creado'}.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'inference-policy-form') {
+    let cambios = 0;
+    for (const sel of form.querySelectorAll('select[name^="inf_"]')) {
+      if (sel.value === sel.dataset.current) continue;
+      await apiFetch('/api/inference/policy', { method: 'PUT', body: JSON.stringify({ type: sel.name.slice(4), mode: sel.value }) });
+      cambios += 1;
+    }
+    showToast(cambios ? `Modo actualizado en ${cambios} tipo(s) de inferencia.` : 'Sin cambios.', { type: 'ok' });
     await rerender();
     return true;
   }

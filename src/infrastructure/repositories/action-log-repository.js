@@ -20,6 +20,7 @@ function hydrate(row) {
     ...row,
     before: row.before_json ? JSON.parse(row.before_json) : null,
     after: row.after_json ? JSON.parse(row.after_json) : null,
+    mention_replay: row.mention_replay_json ? JSON.parse(row.mention_replay_json) : null,
     undoable: row.undoable === 1,
   };
 }
@@ -73,8 +74,9 @@ export function createActionLogRepository(persistenceService) {
         INSERT INTO action_log (
           id, occurred_at, origin, inference_type, confidence, operation_type, entity_type, entity_id,
           summary, audit_record_id, conversation_id, model, review_status, reviewed_at,
-          evidence, before_json, after_json, undoable, undo_note, undo_of
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          evidence, before_json, after_json, undoable, undo_note, undo_of,
+          policy_mode, mention_state, mention_replay_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         id, entry.occurred_at, entry.origin, entry.inference_type ?? null, entry.confidence ?? null,
         entry.operation_type, entry.entity_type, entry.entity_id === null || entry.entity_id === undefined ? null : String(entry.entity_id),
@@ -82,7 +84,9 @@ export function createActionLogRepository(persistenceService) {
         entry.review_status ?? 'UNREVIEWED', entry.reviewed_at ?? null, entry.evidence ?? null,
         entry.before === undefined || entry.before === null ? null : JSON.stringify(entry.before),
         entry.after === undefined || entry.after === null ? null : JSON.stringify(entry.after),
-        entry.undoable ? 1 : 0, entry.undo_note ?? null, entry.undo_of ?? null
+        entry.undoable ? 1 : 0, entry.undo_note ?? null, entry.undo_of ?? null,
+        entry.policy_mode ?? null, entry.mention_state ?? null,
+        entry.mention_replay === undefined || entry.mention_replay === null ? null : JSON.stringify(entry.mention_replay)
       );
       return id;
     },
@@ -102,6 +106,26 @@ export function createActionLogRepository(persistenceService) {
         `)
         .all(entry.entity_type, entry.entity_id, entry.id, entry.occurred_at, entry.occurred_at, entry.id)
         .map(hydrate);
+    },
+
+    // Paso 12: inferencias para calcular la política (sin límite de fecha)
+    listInferred() {
+      return db()
+        .prepare("SELECT inference_type, review_status, policy_mode, mention_state FROM action_log WHERE origin IN ('INFERRED_LLM', 'INFERRED_RULE') AND inference_type IS NOT NULL")
+        .all();
+    },
+
+    setMentionState(id, state, at) {
+      db().prepare('UPDATE action_log SET mention_state = ?, reviewed_at = ? WHERE id = ?').run(state, at, id);
+    },
+
+    listMentions({ state = 'PENDING', from = null, to = null } = {}) {
+      const where = ["policy_mode = 'MENTION_ONLY'"];
+      const params = [];
+      if (state) { where.push('mention_state = ?'); params.push(state); }
+      if (from) { where.push('occurred_at >= ?'); params.push(from); }
+      if (to) { where.push('occurred_at <= ?'); params.push(to); }
+      return db().prepare(`SELECT * FROM action_log WHERE ${where.join(' AND ')} ORDER BY occurred_at, rowid`).all(...params).map(hydrate);
     },
 
     setReview(id, status, at) {

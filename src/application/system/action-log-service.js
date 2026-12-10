@@ -13,7 +13,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import { DEFAULT_POLICY_RULES, POLICY_LABELS, policyForStats, statsByType } from '../../domain/actions/inference-policy.js';
 import {
+  INFERENCE_TYPES,
   INFERRED_ORIGINS,
   ORIGIN_LABELS,
   explainUndoBlocked,
@@ -71,7 +73,16 @@ function objectToRow(obj, columns) {
 }
 
 // `currentOperationContext` lo inyecta el núcleo (el contexto vive en src/core)
-export function createActionLogService({ actionLogRepository, auditService = null, transactionService = null, clock = null, currentOperationContext = () => null }) {
+export function createActionLogService({
+  actionLogRepository,
+  auditService = null,
+  transactionService = null,
+  clock = null,
+  currentOperationContext = () => null,
+  // Paso 12: reglas de la política (tabla de la biblioteca) y modos forzados en Ajustes
+  getPolicyRules = () => null,
+  getPolicyOverrides = () => ({}),
+}) {
   const repo = actionLogRepository;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
   let suppress = 0; // mientras la propia bitácora escribe, el observador no duplica
@@ -181,9 +192,45 @@ export function createActionLogService({ actionLogRepository, auditService = nul
     ctx.logged = true;
   }
 
+  // Paso 12 (I-1, I-5): modo para el siguiente caso de un tipo de inferencia
+  function policyFor(type) {
+    const stats = statsByType(repo.listInferred())[type] ?? {};
+    return policyForStats(stats, getPolicyRules() ?? DEFAULT_POLICY_RULES, (getPolicyOverrides() ?? {})[type] ?? null);
+  }
+
   return {
     onAuditChange,
     logOperation,
+    policyFor,
+
+    // Política de todos los tipos del catálogo (para Ajustes)
+    inferencePolicy() {
+      const stats = statsByType(repo.listInferred());
+      const rules = getPolicyRules() ?? DEFAULT_POLICY_RULES;
+      const overrides = getPolicyOverrides() ?? {};
+      return Object.entries(INFERENCE_TYPES).map(([tipo, descripcion]) => ({
+        tipo,
+        descripcion,
+        ...policyForStats(stats[tipo] ?? {}, rules, overrides[tipo] ?? null),
+        etiqueta: POLICY_LABELS[policyForStats(stats[tipo] ?? {}, rules, overrides[tipo] ?? null).modo],
+      }));
+    },
+
+    listMentions(options) {
+      return repo.listMentions(options);
+    },
+
+    // I-2/I-6: el usuario dice "sí, anótalo" (CONFIRMED) o "no" (DISMISSED)
+    resolveMention(actionId, state) {
+      if (!['CONFIRMED', 'DISMISSED'].includes(state)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Una mención se confirma (CONFIRMED) o se descarta (DISMISSED).');
+      }
+      const entry = repo.find(actionId);
+      if (!entry || entry.policy_mode !== 'MENTION_ONLY') throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa mención en la bitácora.');
+      if (entry.mention_state !== 'PENDING') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa mención ya se resolvió.');
+      repo.setMentionState(actionId, state, nowIso());
+      return repo.find(actionId);
+    },
 
     // Origen que tendrá un cambio hecho ahora (para guardarlo también en la fila)
     resolveOrigin(spec = {}) {
@@ -196,6 +243,33 @@ export function createActionLogService({ actionLogRepository, auditService = nul
     record(spec, mutate) {
       if (!repo.entity(spec.entity_type)) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `La bitácora no sabe deshacer '${spec.entity_type}'.`, { field: 'entity_type' });
+      }
+      // Sin origen explícito, manda el contexto de la operación (L-5); fuera de él, el usuario
+      const ctx = currentOperationContext();
+      const fields = originFields(ctx, {
+        origin: spec.origin ?? (ctx ? undefined : 'USER_DIRECT'),
+        inference: spec.inference_type ? { type: spec.inference_type, confidence: spec.confidence, evidence: spec.evidence } : undefined,
+        conversation_id: spec.conversation_id,
+        model: spec.model,
+      });
+      // Paso 12 (I-4): toda inferencia consulta la política antes de cambiar datos
+      const policy = INFERRED_ORIGINS.includes(fields.origin) && fields.inference_type ? policyFor(fields.inference_type) : null;
+      if (policy?.modo === 'MENTION_ONLY') {
+        const id = appendChecked({
+          occurred_at: nowIso(),
+          ...fields,
+          operation_type: spec.operation_type,
+          entity_type: spec.entity_type,
+          entity_id: spec.entity_id ?? null,
+          summary: spec.summary,
+          undoable: false,
+          undo_note: 'Solo se mencionó: no cambió ningún dato.',
+          policy_mode: 'MENTION_ONLY',
+          mention_state: 'PENDING',
+          mention_replay: spec.replay ?? null,
+        });
+        if (ctx) ctx.logged = true;
+        return { action_id: id, entity_id: null, origin: fields.origin, result: null, mentioned: true, policy };
       }
       return atomic(() => quiet(() => {
         const before = spec.entity_id !== undefined && spec.entity_id !== null ? repo.readRow(spec.entity_type, spec.entity_id) : null;
@@ -210,14 +284,6 @@ export function createActionLogService({ actionLogRepository, auditService = nul
           new_state: after,
           source_id: spec.origin ?? 'NIGHT_SESSION',
         });
-        // Sin origen explícito, manda el contexto de la operación (L-5); fuera de él, el usuario
-        const ctx = currentOperationContext();
-        const fields = originFields(ctx, {
-          origin: spec.origin ?? (ctx ? undefined : 'USER_DIRECT'),
-          inference: spec.inference_type ? { type: spec.inference_type, confidence: spec.confidence, evidence: spec.evidence } : undefined,
-          conversation_id: spec.conversation_id,
-          model: spec.model,
-        });
         const id = appendChecked({
           occurred_at: nowIso(),
           ...fields,
@@ -229,9 +295,10 @@ export function createActionLogService({ actionLogRepository, auditService = nul
           before,
           after,
           undoable: true,
+          policy_mode: policy?.modo ?? null,
         });
         if (ctx) ctx.logged = true;
-        return { action_id: id, entity_id: entityId, origin: fields.origin, result };
+        return { action_id: id, entity_id: entityId, origin: fields.origin, result, mentioned: false, policy };
       }));
     },
 

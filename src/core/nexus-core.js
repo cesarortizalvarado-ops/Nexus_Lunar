@@ -134,6 +134,21 @@ export function createNexusCore(configOverrides = {}) {
     transactionService,
     clock,
     currentOperationContext,
+    // Paso 12: se leen al momento (los servicios se crean más abajo)
+    getPolicyRules: () => {
+      try {
+        return knowledgeLibraryService?.getPiece?.('tabla.reglas_inferencia')?.filas?.[0] ?? null;
+      } catch {
+        return null;
+      }
+    },
+    getPolicyOverrides: () => {
+      try {
+        return ecosystemHubService?.getInferenceOverrides?.() ?? {};
+      } catch {
+        return {};
+      }
+    },
   });
   auditService.addChangeObserver(actionLogService.onAuditChange);
   const dispatcher = createOperationDispatcher({

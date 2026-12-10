@@ -96,6 +96,14 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     };
   }
 
+  const recipeName = (id) => knowledgeLibraryService?.getPiece?.(id)?.nombre ?? id;
+  // Paso 12 (I-2): lo inferido en "solo mencionar" no cambió datos
+  const mentionResult = (rec) => ({
+    mencionado: true,
+    action_id: rec.action_id,
+    politica: rec.policy ? { modo: rec.policy.modo, motivo: rec.policy.motivo } : null,
+    mensaje: 'Solo se menciona: no se registró nada. Pregúntale al usuario si lo anoto.',
+  });
   const service = {
     // Plan del día con ajustes aplicados (lo usa también el resumen matutino)
     planForDate(date) {
@@ -135,10 +143,16 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       const inferidas = actionLogService
         .list({ inferredOnly: true, reviewStatus: 'UNREVIEWED', from: `${date}T00:00:00`, to: `${date}T23:59:59` });
       const checkin = repo.findCheckin(date);
+      // Paso 12 (I-2, I-3): primero lo que solo se mencionó y lo destacado
+      const menciones = actionLogService.listMentions({ state: 'PENDING', to: `${date}T23:59:59` });
       return {
         date,
         plan_id: plan?.id ?? null,
         sin_plan: !plan,
+        menciones: menciones.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence, fecha: e.occurred_at.slice(0, 10) })),
+        destacadas: inferidas
+          .filter((e) => e.policy_mode === 'APPLY_AND_HIGHLIGHT')
+          .map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence })),
         bloques: items.map((i) => ({
           id: i.id,
           titulo: i.title,
@@ -154,7 +168,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         ajustes_por_confirmar: adjustments.filter((a) => a.status === 'PLANNED').map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason })),
         fuera_de_plan: realities.filter((r) => !r.item_id).map((r) => ({ id: r.id, status: r.status, detalles: r.details })),
         registro_del_dia: checkin ? { ...checkin, molestias: parseMolestias(checkin.pain_notes) } : null,
-        inferencias_sin_revisar: inferidas.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence })),
+        inferencias_sin_revisar: inferidas.map((e) => ({ id: e.id, tipo: e.inference_type, resumen: e.summary, evidencia: e.evidence, destacada: e.policy_mode === 'APPLY_AND_HIGHLIGHT' })),
       };
     },
 
@@ -189,18 +203,20 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         details: { ...(input.title ? { titulo: input.title } : {}), ...(input.details ?? {}) },
       };
       const titulo = item?.title ?? input.title ?? 'fuera de plan';
-      const { action_id } = actionLogService.record({
+      const rec = actionLogService.record({
         ...options,
         operation_type: existing ? 'reality.update' : 'reality.record',
         entity_type: 'reality_entry',
         entity_id: row.id,
         summary: `${titulo}: ${input.status}${input.reason ? ` (${input.reason})` : ''}`,
+        replay: { metodo: 'recordReality', date, input },
       }, () => {
         if (existing) repo.updateReality(row);
         else repo.insertReality(row);
         return { entity_id: row.id };
       });
-      return { reality_id: row.id, action_id };
+      if (rec.mentioned) return mentionResult(rec);
+      return { reality_id: row.id, action_id: rec.action_id };
     },
 
     // Registro del día: sueño, ánimo, peso, resumen (se combina con lo que ya hay)
@@ -230,14 +246,16 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       const lista = parseMolestias(current?.pain_notes).filter((m) => m.zona !== molestia.zona);
       lista.push({ zona: molestia.zona, intensidad: molestia.intensidad ?? 'media', nota: molestia.nota ?? null });
       const next = { ...(current ?? { date, origin: actionLogService.resolveOrigin(options) }), date, pain_notes: JSON.stringify(lista), updated_at: nowIso() };
-      const { action_id } = actionLogService.record({
+      const rec = actionLogService.record({
         ...options,
         operation_type: 'checkin.molestia',
         entity_type: 'daily_checkin',
         entity_id: date,
         summary: `Molestia en ${molestia.zona}${molestia.nota ? `: ${molestia.nota}` : ''}`,
+        replay: { metodo: 'addMolestia', date, molestia },
       }, () => repo.upsertCheckin(next));
-      return { date, action_id };
+      if (rec.mentioned) return mentionResult(rec);
+      return { date, action_id: rec.action_id };
     },
 
     // N-4: "¿pasó?" para un ajuste de hoy
@@ -274,21 +292,20 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       // N-5: rechazos repetidos → "no me gusta" (inferido por regla, se puede deshacer)
       const profile = repo.readProfile() ?? {};
       const gustos = [];
+      const yaMencionadas = new Set(
+        actionLogService.listMentions({ state: null }).filter((e) => e.mention_replay?.metodo === 'dislikeRecipe').map((e) => e.mention_replay.receta)
+      );
+      const menciones = [];
       for (const rec of rejectedRecipes(repo.listRejectionRealities(), { alreadyDisliked: profile.dislikedRecipes ?? [], rules: r })) {
-        const { action_id } = actionLogService.record({
+        if (yaMencionadas.has(rec.receta)) continue; // ya se te preguntó; no se repite cada noche
+        const out = service.dislikeRecipe(rec.receta, {
           origin: 'INFERRED_RULE',
           inference_type: 'no_le_gusta',
           confidence: 0.8,
           evidence: `Rechazada ${rec.veces} veces: ${rec.fechas.join(', ')}`,
-          operation_type: 'profile.dislike',
-          entity_type: 'personal_profile',
-          entity_id: 'default',
-          summary: `No te gusta ${rec.receta}; deja de proponerse`,
-        }, () => {
-          const p = repo.readProfile() ?? {};
-          repo.writeProfile({ ...p, dislikedRecipes: [...new Set([...(p.dislikedRecipes ?? []), rec.receta])] }, nowIso());
         });
-        gustos.push({ ...rec, action_id });
+        if (out.mencionado) menciones.push({ ...out, texto: `¿Ya no te propongo ${recipeName(rec.receta)}? La rechazaste ${rec.veces} veces; no lo cambié.` });
+        else gustos.push({ ...rec, action_id: out.action_id });
       }
 
       // N-3: ajustes para mañana
@@ -308,21 +325,14 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       const ajustes = [];
       for (const adj of nuevos) {
         if (!tomorrowPlanRow) break; // mañana ya es otra semana sin plan aprobado
-        const id = randomUUID();
-        const { action_id } = actionLogService.record({
+        const out = service.planAdjustment(adj, tomorrowPlanRow.id, {
           origin: 'INFERRED_RULE',
           inference_type: adj.inference_type,
           confidence: adj.confidence,
           evidence: adj.reason,
-          operation_type: 'adjustment.plan',
-          entity_type: 'day_adjustment',
-          entity_id: id,
-          summary: adj.reason,
-        }, () => {
-          repo.insertAdjustment({ ...adj, id, week_plan_id: tomorrowPlanRow.id, origin: 'INFERRED_RULE', created_at: nowIso() });
-          return { entity_id: id };
         });
-        ajustes.push({ id, tipo: adj.change_type, motivo: adj.reason, action_id });
+        if (out.mencionado) menciones.push({ ...out, texto: `${adj.reason} (No lo cambié; ¿lo aplico?)` });
+        else ajustes.push({ id: out.id, tipo: adj.change_type, motivo: adj.reason, action_id: out.action_id });
       }
 
       const sinRegistrar = today.items.filter((i) => needsRecord(i) && !realities.some((x) => x.item_id === i.id));
@@ -332,14 +342,74 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         ajustes_resueltos: resueltos,
         gustos_aprendidos: gustos,
         ajustes_para_manana: ajustes,
+        menciones,
         sin_registrar: sinRegistrar.map((i) => ({ id: i.id, titulo: i.title })),
         // Lo que el asistente menciona antes de despedirse (R-14)
         para_decir: [
           ...ajustes.map((a) => a.motivo),
-          ...gustos.map((g) => `Dejo de proponerte ${knowledgeLibraryService?.getPiece?.(g.receta)?.nombre ?? g.receta}: la rechazaste ${g.veces} veces.`),
+          ...gustos.map((g) => `Dejo de proponerte ${recipeName(g.receta)}: la rechazaste ${g.veces} veces.`),
+          ...menciones.map((m) => m.texto),
           ...(sinRegistrar.length > 0 ? [`Quedaron sin registrar: ${sinRegistrar.map((i) => i.title).join(', ')}.`] : []),
         ],
       };
+    },
+
+    // N-5: "no me gusta" en el perfil (lo usa la regla de la noche y "sí, anótalo")
+    dislikeRecipe(receta, options = {}) {
+      const rec = actionLogService.record({
+        ...options,
+        operation_type: 'profile.dislike',
+        entity_type: 'personal_profile',
+        entity_id: 'default',
+        summary: `No te gusta ${recipeName(receta)}; deja de proponerse`,
+        replay: { metodo: 'dislikeRecipe', receta },
+      }, () => {
+        const p = repo.readProfile() ?? {};
+        repo.writeProfile({ ...p, dislikedRecipes: [...new Set([...(p.dislikedRecipes ?? []), receta])] }, nowIso());
+      });
+      if (rec.mentioned) return mentionResult(rec);
+      return { receta, action_id: rec.action_id };
+    },
+
+    // N-3: un ajuste para un día del plan aprobado
+    planAdjustment(adj, weekPlanId, options = {}) {
+      const id = randomUUID();
+      const rec = actionLogService.record({
+        ...options,
+        operation_type: 'adjustment.plan',
+        entity_type: 'day_adjustment',
+        entity_id: id,
+        summary: adj.reason,
+        replay: { metodo: 'planAdjustment', adj, week_plan_id: weekPlanId },
+      }, () => {
+        repo.insertAdjustment({ ...adj, id, week_plan_id: weekPlanId, origin: actionLogService.resolveOrigin(options), created_at: nowIso() });
+        return { entity_id: id };
+      });
+      if (rec.mentioned) return mentionResult(rec);
+      return { id, action_id: rec.action_id };
+    },
+
+    // Paso 12 (I-2, I-6): "sí, anótalo" aplica lo mencionado como pedido por el usuario
+    confirmMention(actionId, options = {}) {
+      const entry = actionLogService.get(actionId);
+      if (!entry || entry.policy_mode !== 'MENTION_ONLY') throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa mención.');
+      if (entry.mention_state !== 'PENDING') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa mención ya se resolvió.');
+      const replay = entry.mention_replay;
+      if (!replay?.metodo) throw new NexusError(ERROR_CODES.CONFLICT, 'Esa mención no guardó cómo aplicarse; regístralo a mano.');
+      const opts = { origin: options.origin ?? undefined };
+      let applied;
+      if (replay.metodo === 'recordReality') applied = service.recordReality(replay.date, replay.input, opts);
+      else if (replay.metodo === 'addMolestia') applied = service.addMolestia(replay.date, replay.molestia, opts);
+      else if (replay.metodo === 'dislikeRecipe') applied = service.dislikeRecipe(replay.receta, opts);
+      else if (replay.metodo === 'planAdjustment') applied = service.planAdjustment(replay.adj, replay.week_plan_id, opts);
+      else throw new NexusError(ERROR_CODES.CONFLICT, `No sé aplicar ${replay.metodo}.`);
+      actionLogService.resolveMention(actionId, 'CONFIRMED');
+      return { mention_id: actionId, aplicado: applied };
+    },
+
+    dismissMention(actionId) {
+      actionLogService.resolveMention(actionId, 'DISMISSED');
+      return { mention_id: actionId, descartada: true };
     },
 
     // Formulario sin IA (VISION: lo esencial funciona sin IA)
