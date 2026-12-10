@@ -107,3 +107,35 @@ test('F1.4 — buildWeekDraft dom-sab sin huecos vacios entre 06:00 y 23:00, res
   assert.equal(wbSource.includes('node:sqlite'), false);
   assert.equal(wbSource.includes('infrastructure/'), false);
 });
+
+test('H-8 — lo que no llena un bloque de 30 min se reporta en "sin espacio", no se pierde', () => {
+  const corta = buildWeekDraft({
+    weekStart: '2026-12-06',
+    includeDefaultRest: false,
+    anchors: { sleep: { start: '23:00', end: '06:00' } },
+    demands: [
+      makeDemand({
+        id: 'corta-15',
+        kind: 'finance_action',
+        title: 'Pago de 15 min',
+        source: { area: 'finance', entityType: 'demo', entityId: 'x' },
+        minutesPerWeek: 15,
+        session: { min: 15, ideal: 15, max: 15 },
+      }),
+    ],
+  });
+  assert.equal(corta.items.filter((it) => it.sourceEntityId === 'x').length, 0);
+  const falta = corta.unplaced.find((u) => u.demandId === 'corta-15');
+  assert.equal(falta.missingMinutes, 15);
+  assert.match(falta.reason, /menos que un bloque de 30 min/);
+
+  // Hallazgo H-9: un hábito diario de 20 min ocupa bloques de 30 y le sobran 20 min
+  const lectura = buildWeekDraft({
+    weekStart: '2026-12-06',
+    includeDefaultRest: false,
+    anchors: { sleep: { start: '23:00', end: '06:00' } },
+    habits: [{ id: 'h1', name: 'Lectura', frequency: { type: 'DAILY' }, reminder_time: '21:30', target_minutes: 20 }],
+  });
+  const resto = lectura.unplaced.find((u) => u.demandId === 'habit:h1');
+  assert.equal(resto.missingMinutes, 20);
+});

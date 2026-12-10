@@ -213,6 +213,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
     const ideal = Math.max(slotMin, Math.round((demand.session?.ideal ?? 60) / slotMin) * slotMin);
     const minSession = Math.max(slotMin, Math.round((demand.session?.min ?? 30) / slotMin) * slotMin);
     let sessionIdx = 0;
+    let noSpace = false;
 
     while (remaining >= slotMin) {
       const targetMin = remaining >= ideal ? ideal : Math.max(minSession, Math.floor(remaining / slotMin) * slotMin);
@@ -246,6 +247,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
             ? `Sin espacio disponible${demand.notBefore ? ` entre ${demand.notBefore} y` : ' antes de'} ${demand.dueDate}`
             : 'Sin espacio disponible respetando anclajes y separación mínima',
         });
+        noSpace = true;
         break;
       }
 
@@ -274,6 +276,17 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
       }
 
       remaining -= slotCount * slotMin;
+    }
+
+    // H-8: los minutos que no llenan un bloque no se pierden en silencio
+    if (!noSpace && remaining > 0) {
+      unplaced.push({
+        demandId: demand.id,
+        title: demand.title,
+        kind: demand.kind,
+        missingMinutes: remaining,
+        reason: `Quedan ${remaining} min, menos que un bloque de ${slotMin} min`,
+      });
     }
   }
 
