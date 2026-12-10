@@ -2,7 +2,7 @@
 
 Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** Demo 40 en una carpeta temporal y un reloj ficticio. Sin Ollama: las frases se convierten en las mismas herramientas que pediría el asistente.
 
-**Resultado:** 34 de 44 comprobaciones ✅ · 4 ❌ · 6 ❌ falta construir.
+**Resultado:** 38 de 44 comprobaciones ✅ · 0 ❌ · 6 ❌ falta construir.
 
 ## Semana de prueba 1 (domingo 6 al sábado 12 de diciembre)
 
@@ -31,7 +31,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Se crea una versión nueva del borrador | Versión 2: Lectura: 2026-12-08 21:30 → 2026-12-08 21:00 |
-| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello b55ccc908f06…, verificación: {"sellado":true,"ok":true,"sello":"b55ccc908f06706e22634c797bd7ac1b24461635072a4 |
+| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 90c506994c05…, verificación: {"sellado":true,"ok":true,"sello":"90c506994c05d9a99b807b487e865a261c0bc4b730124 |
 | ✅ | El plan aprobado ya no cambia | Editar después del sello: rechazado (Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).) |
 
 ### Dom 6: cocina por lotes
@@ -53,7 +53,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 |---|---|---|
 | ✅ | Ejercicio marcado como no hecho, con motivo | Pierna 1: missed_with_reason (Me dolió la rodilla) |
 | ✅ | Nota de salud inferida | Molestia en rodilla — INFERRED_LLM, molestia_fisica |
-| ❌ | La siguiente sesión que carga la rodilla cambia a una rutina sin rodilla | Próximas sesiones: Torso 2 12-10, Pierna 2 12-11. Ajustes REPLACE: ninguno. La regla solo mira el día siguiente (miércoles 9, sin ejercicio) |
+| ✅ | La siguiente sesión que carga la rodilla cambia a una rutina sin rodilla | Próximas sesiones: Torso 2 12-10, Pierna 2 12-11. Ajustes REPLACE: Te molesta la rodilla: el jueves Cuerpo completo C sin carga de rodilla en lugar de Torso 2. Por molestia en rodilla se usa Cuerpo completo 3 días sin carga de rodilla. |
 
 ### Mié 9, mañana: resumen matutino
 
@@ -67,7 +67,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Gasto registrado | EXPENSE comida: Cena fuera: tacos (2026-12-10T03:30) |
-| ✅ | Comida real registrada | Fuera de plan: bbd6eb1f-c658-45b0-8edf-7123fbe57e2f |
+| ✅ | Comida real registrada | Fuera de plan: f2ba9aec-f85a-428c-b80a-7687233b5269 |
 | ❌ falta construir | El libro de cantidades del día recalcula la energía | No existe el registro de lo comido de verdad con sus cantidades: la energía del día no se recalcula |
 
 ### Jue 10, noche: "La mezcla me tomó 2 horas"
@@ -80,8 +80,8 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 
 | | Comprobación | Evidencia |
 |---|---|---|
-| ❌ | El resumen menciona el mal sueño y sugiere bajar la intensidad | No menciona el sueño de hoy ni sugiere bajar la intensidad. Inicio: "Buenos días. Hoy es viernes 11 de diciembre. Tu plan de hoy: - 06:00 a 07:00: Tiempo libre con intención - 07:00 a 16:00: Trabajo principal …" |
-| ✅ | No cambia el plan por su cuenta | Ajustes antes y después del resumen: 0 → 0 |
+| ✅ | El resumen menciona el mal sueño y sugiere bajar la intensidad | Menciona el sueño y sugiere |
+| ✅ | No cambia el plan por su cuenta | Ajustes antes y después del resumen: 1 → 1 |
 
 ### Sáb 12: festejo, +1,000 kcal
 
@@ -124,7 +124,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Ese tipo de inferencia pasa a "solo mencionar" (P12) | Antes de deshacer: APPLY (5 casos). Después: MENTION_ONLY — Deshiciste 5 de 6: ya no se anota solo, se te menciona. |
-| ❌ | La siguiente ya no se anota: se menciona en la noche | Menciones pendientes:  |
+| ✅ | La siguiente ya no se anota: se menciona en la noche | Menciones pendientes: Cena con exceso (2): completed |
 | ❌ falta construir | Deshacer desde la app | La bitácora nueva no tiene pantalla ni ruta para deshacer (O-13); el simulador llamó al servicio directo |
 
 ### Jue 17: compra de $1,600 en el súper
@@ -140,5 +140,5 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | ✅ | El borrador de la semana 3 se arma solo | Es 21:00 del día de armado: se prepara la semana siguiente. |
 | ✅ | Incluye el pago de internet el domingo 20 | Pagar Internet 2026-12-20 |
 | ❌ falta construir | La lista se ajusta al presupuesto después de la compra de $1,600 | El borrador no lee lo gastado: la lista de la semana 3 cuesta $856 con el mismo presupuesto del perfil |
-| ❌ | Sin pesarte en la semana: el peso dice "Sin datos" o usa el último real y lo marca, sin inventar (P14) | Avisos de nutrición: ninguno |
+| ✅ | Sin pesarte en la semana: el peso dice "Sin datos" o usa el último real y lo marca, sin inventar (P14) | Peso usado: 78.9 kg, el último que registraste (2026-12-11). No hay pesos de los 7 días anteriores: pésate para afinar el plan. |
 

@@ -21,7 +21,7 @@ export function pesos(centavos) {
 const hhmm = (iso) => String(iso).slice(11, 16);
 
 // M-1: contenido del resumen, en orden
-export function buildMorningBrief({ date, items = [], acciones = [], carga = null, molestias = [], pendientes = {} } = {}) {
+export function buildMorningBrief({ date, items = [], acciones = [], carga = null, molestias = [], sueno = null, pendientes = {} } = {}) {
   // El sueño no se lista como parte del plan del día
   const bloques = items
     .filter((i) => !i.cancelado && i.kind !== 'sleep')
@@ -47,6 +47,11 @@ export function buildMorningBrief({ date, items = [], acciones = [], carga = nul
     acciones: delDia,
     alivio: carga?.isRelief ? { carga_pct: Math.round(carga.factor * 100), razones: carga.reasons ?? [] } : null,
     molestias: molestias.filter((m) => m.zona).map((m) => ({ zona: m.zona, intensidad: m.intensidad ?? null })),
+    // H-25: dormir poco → sugerencia, nunca un cambio del plan
+    sueno_corto:
+      typeof sueno?.horas === 'number' && sueno.horas < (sueno.umbral ?? 6)
+        ? { horas: sueno.horas, umbral: sueno.umbral ?? 6, con_ejercicio: bloques.some((b) => b.tipo === 'exercise') }
+        : null,
     pendientes_de_anoche: {
       sin_registrar: pendientes.sin_registrar ?? [],
       inferencias_sin_revisar: pendientes.inferencias_sin_revisar ?? 0,
@@ -77,6 +82,12 @@ export function renderTemplate(facts) {
   }
   if (facts.molestias.length > 0) {
     lines.push(`Ojo con: ${facts.molestias.map((m) => m.zona).join(', ')}.`);
+  }
+  if (facts.sueno_corto) {
+    const s = facts.sueno_corto;
+    lines.push(
+      `Dormiste ${s.horas} h (menos de ${s.umbral} h). ${s.con_ejercicio ? 'Si te sientes cansado, baja la intensidad del ejercicio de hoy' : 'Tómalo con calma hoy'}; tu plan no cambia.`
+    );
   }
   const p = facts.pendientes_de_anoche;
   if (p.sin_registrar.length > 0) lines.push(`De ayer quedó sin registrar: ${p.sin_registrar.join(', ')}.`);

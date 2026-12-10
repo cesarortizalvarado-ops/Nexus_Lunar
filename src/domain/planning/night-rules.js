@@ -3,6 +3,7 @@
 
 export const DEFAULT_NIGHT_RULES = Object.freeze({
   sueno_corto_h: 5, // N-3c: dormir menos de esto acorta el ejercicio de mañana
+  sueno_sugerir_h: 6, // H-25: dormir menos de esto → el resumen sugiere bajar la intensidad (sin cambiar el plan)
   factor_acortar: 0.5,
   rechazos_para_inferir: 3, // N-5
 });
@@ -95,6 +96,8 @@ export function resolveTodayAdjustments(adjustments = [], { answers = {}, realit
     });
 }
 
+const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
 // N-3: ajustes para mañana (origen INFERRED_RULE).
 // - replacementFor(item, zonas) → { title, details, explicacion } | null (lo da el servicio)
 export function tomorrowAdjustments({
@@ -103,6 +106,8 @@ export function tomorrowAdjustments({
   realities = [],
   checkin = null,
   tomorrowItems = [],
+  // H-24: sesiones de los días siguientes de la semana (si mañana no hay ejercicio)
+  upcomingItems = [],
   existing = [],
   replacementFor = () => null,
   rules = {},
@@ -116,18 +121,29 @@ export function tomorrowAdjustments({
   const molestias = parseMolestias(checkin?.pain_notes).filter((m) => m.zona);
   const zonas = [...new Set(molestias.map((m) => m.zona))];
   if (zonas.length > 0) {
-    for (const item of tomorrowItems.filter((i) => i.kind === 'exercise')) {
-      if (already(item.id, 'REPLACE')) continue;
+    const replace = (item, cuando) => {
       const rep = replacementFor(item, zonas);
-      if (!rep) continue;
+      if (!rep) return false;
       out.push({
         target_item_id: item.id,
         change_type: 'REPLACE',
         new_values: { title: rep.title, details: rep.details },
-        reason: `Te molesta la ${zonas.join(' y la ')}: mañana ${rep.title} en lugar de ${item.title}.${rep.explicacion ? ` ${rep.explicacion}` : ''}`,
+        reason: `Te molesta la ${zonas.join(' y la ')}: ${cuando} ${rep.title} en lugar de ${item.title}.${rep.explicacion ? ` ${rep.explicacion}` : ''}`,
         inference_type: 'molestia_fisica',
         confidence: 0.8,
       });
+      return true;
+    };
+    const manana = tomorrowItems.filter((i) => i.kind === 'exercise');
+    for (const item of manana) {
+      if (!already(item.id, 'REPLACE')) replace(item, 'mañana');
+    }
+    // H-24: si mañana no hay ejercicio, se ajusta la siguiente sesión de la semana que cargue esa zona
+    if (manana.length === 0) {
+      for (const item of upcomingItems.filter((i) => i.kind === 'exercise').sort((a, b) => a.starts_at.localeCompare(b.starts_at))) {
+        if (already(item.id, 'REPLACE')) break;
+        if (replace(item, `el ${DAY_NAMES[new Date(`${item.starts_at.slice(0, 10)}T12:00:00Z`).getUTCDay()]}`)) break;
+      }
     }
   }
 

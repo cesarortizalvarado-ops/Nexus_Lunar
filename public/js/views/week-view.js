@@ -170,6 +170,7 @@ function renderDeliverables(draft) {
     <div class="week-deliverables">
       <details class="card" open>
         <summary><strong>Menú de la semana</strong></summary>
+        ${(e.nutricion_avisos ?? []).map((t) => `<p class="muted">${escapeHtml(typeof t === 'string' ? t : t.texto ?? '')}</p>`).join('')}
         ${menu.length ? `<div class="week-menu">${menu.map((d) => `
           <div><h4>${escapeHtml(dayLabel(d.fecha))}</h4><ul>${d.comidas.map((c) => `<li><small>${escapeHtml(MOMENTO_LABELS[c.momento] ?? c.momento)}:</small> ${escapeHtml(c.nombre ?? c.receta)}${c.porcion && c.porcion !== 1 ? ` ×${escapeHtml(c.porcion)}` : ''}</li>`).join('')}</ul></div>`).join('')}</div>` : '<p class="muted">Sin menú: revisa los datos que faltan.</p>'}
       </details>

@@ -39,6 +39,18 @@ const toLocked = (it) => ({
   details: it.details,
 });
 
+// H-26: con qué peso se calculó el plan de comida (P14: sin inventar)
+function pesoUsado(n) {
+  const p = n?.metas?.peso_kg;
+  if (!p || typeof p.valor !== 'number') return [];
+  const o = p.origen ?? {};
+  const kg = Math.round(p.valor * 10) / 10;
+  if (o.dato === 'ultimo_peso_registrado') {
+    return [`Peso usado: ${kg} kg, el último que registraste (${o.fecha}). No hay pesos de los 7 días anteriores: pésate para afinar el plan.`];
+  }
+  return [`Peso usado: ${kg} kg (tendencia de tus pesos de la última semana).`];
+}
+
 function assertWeekStart(weekStart) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart ?? ''))) {
     throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La semana debe indicarse con su domingo (AAAA-MM-DD).', { field: 'weekStart' });
@@ -56,7 +68,9 @@ function deliverablesFrom(ctx, draft, faltantes) {
   return {
     menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? ctx.getKnowledgePiece?.(c.receta)?.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
     lista_compras: n ? n.lista_compras : null,
-    nutricion_avisos: n ? n.avisos : [],
+    // H-26: siempre se dice con qué peso se calculó y de cuándo es
+    nutricion_avisos: n ? [...pesoUsado(n), ...(n.avisos ?? [])] : [],
+    nutricion_sin_datos: n?.sin_datos ?? [],
     rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,
     pagos_y_fechas: draft.actions ?? [],
     carga: draft.load,

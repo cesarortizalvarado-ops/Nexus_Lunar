@@ -43,6 +43,8 @@ export function createMorningBriefService({
       acciones,
       carga,
       molestias,
+      // H-25: el sueño de anoche se registra en el día de hoy
+      sueno: { horas: nightRepository.findCheckin(date)?.sleep_hours ?? null, umbral: nightSessionService.rules?.().sueno_sugerir_h ?? 6 },
       pendientes: {
         sin_registrar: anoche.sin_registrar.map((id) => titles.get(id) ?? id),
         inferencias_sin_revisar: anoche.inferencias_sin_revisar.length,

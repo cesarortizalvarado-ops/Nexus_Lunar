@@ -451,7 +451,7 @@
       "id": "tabla.reglas_noche",
       "tipo": "tabla",
       "nombre": "Reglas de la sesión nocturna para ajustar el día siguiente",
-      "version": 1,
+      "version": 2,
       "estado": "por_verificar",
       "fuente": "fuente.ficticio_demo",
       "unidad_valor": "reglas",
@@ -461,10 +461,11 @@
         {
           "sueno_corto_h": 5,
           "factor_acortar": 0.5,
-          "rechazos_para_inferir": 3
+          "rechazos_para_inferir": 3,
+          "sueno_sugerir_h": 6
         }
       ],
-      "nota": "Valores ficticios de demostración (decisiones N-3 y N-5 del paso 9)."
+      "nota": "Valores ficticios de demostración (decisiones N-3 y N-5 del paso 9); sueno_sugerir_h por el hallazgo H-25."
     },
     {
       "id": "tabla.reglas_inferencia",

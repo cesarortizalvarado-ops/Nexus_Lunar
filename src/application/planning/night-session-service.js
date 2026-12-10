@@ -70,8 +70,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     const pieces = knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [];
     if (!perfil || pieces.length === 0) return () => null;
     const piezas = new Map(pieces.map((p) => [p.id, p]));
-    const tomorrowName = weekdayName(addDaysIso(date, 1));
     return (item, zonas) => {
+      const tomorrowName = weekdayName(item.starts_at.slice(0, 10)); // el día de la sesión (H-24)
       const rutinaSemanal = item.details?.rutina_semanal;
       if (!rutinaSemanal) return null;
       const plan = planTrainingWeek({
@@ -96,6 +96,14 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     };
   }
 
+  // H-23: la bitácora guarda la hora en UTC; el "día" es el día local del usuario
+  const dayBounds = (date) => {
+    if (clock?.dateBoundsUtc) {
+      const b = clock.dateBoundsUtc(date);
+      return { from: b.startUtc, to: b.endUtc };
+    }
+    return { from: `${date}T00:00:00`, to: `${date}T23:59:59.999Z` };
+  };
   const recipeName = (id) => knowledgeLibraryService?.getPiece?.(id)?.nombre ?? id;
   // Paso 12 (I-2): lo inferido en "solo mencionar" no cambió datos
   const mentionResult = (rec) => ({
@@ -105,6 +113,9 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     mensaje: 'Solo se menciona: no se registró nada. Pregúntale al usuario si lo anoto.',
   });
   const service = {
+    // Reglas de la noche (las usa también el resumen matutino, H-25)
+    rules,
+
     // Plan del día con ajustes aplicados (lo usa también el resumen matutino)
     planForDate(date) {
       assertDate(date);
@@ -141,10 +152,10 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       const realities = repo.listRealitiesForDate(date);
       const byItem = new Map(realities.filter((r) => r.item_id).map((r) => [r.item_id, r]));
       const inferidas = actionLogService
-        .list({ inferredOnly: true, reviewStatus: 'UNREVIEWED', from: `${date}T00:00:00`, to: `${date}T23:59:59` });
+        .list({ inferredOnly: true, reviewStatus: 'UNREVIEWED', from: dayBounds(date).from, to: dayBounds(date).to });
       const checkin = repo.findCheckin(date);
       // Paso 12 (I-2, I-3): primero lo que solo se mencionó y lo destacado
-      const menciones = actionLogService.listMentions({ state: 'PENDING', to: `${date}T23:59:59` });
+      const menciones = actionLogService.listMentions({ state: 'PENDING', to: dayBounds(date).to });
       return {
         date,
         plan_id: plan?.id ?? null,
@@ -311,13 +322,23 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       // N-3: ajustes para mañana
       const tomorrow = addDaysIso(date, 1);
       const tomorrowPlan = dayPlan(tomorrow);
+      // H-24: el resto de la semana aprobada, por si mañana no hay ejercicio
+      const upcoming = [];
+      const upcomingAdjustments = [];
+      for (let d = 2; d <= 6 && tomorrowPlan.plan; d += 1) {
+        const p = dayPlan(addDaysIso(date, d));
+        if (p.plan?.id !== tomorrowPlan.plan.id) break;
+        upcoming.push(...(p.approved ?? []));
+        upcomingAdjustments.push(...p.adjustments);
+      }
       const nuevos = tomorrowAdjustments({
         date,
         todayItems: today.items,
         realities,
         checkin: repo.findCheckin(date),
         tomorrowItems: tomorrowPlan.approved ?? [],
-        existing: tomorrowPlan.adjustments,
+        upcomingItems: upcoming,
+        existing: [...tomorrowPlan.adjustments, ...upcomingAdjustments],
         replacementFor: replacementFor(date),
         rules: r,
       });
