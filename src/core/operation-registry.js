@@ -326,6 +326,10 @@ export function createOperationRegistry(core) {
   m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
   m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
 
+  // === RESUMEN MATUTINO (paso 10, F1.11; R-13) ===
+  q('morning.brief.preview', 'planning', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi === true, store: false }), { async: true, sensitivity: 'SENSITIVE', description: 'Resumen matutino calculado por reglas, sin guardar (con useAi: true lo redacta la IA).' });
+  m('morning.brief', 'planning', 'EXECUTE', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi !== false, store: true }), { async: true, atomic: false });
+
   m('planning.agenda.daily', 'planning', 'CREATE', req => core.agendaService.generateDailyAgenda(req.payload));
   m('planning.generateWeekly', 'planning', 'CREATE', req => core.agendaService.generateWeeklyAgenda(req.payload));
   m('planning.proposals.present', 'planning', 'UPDATE', req => core.planningProposalService.presentProposal(req.payload.id));

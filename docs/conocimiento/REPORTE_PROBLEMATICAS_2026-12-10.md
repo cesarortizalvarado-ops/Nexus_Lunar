@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 9)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 10)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -18,7 +18,7 @@
 | Observaciones menores | 10 (sección 4) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **200 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **207 pruebas, 0 fallas**; `npm run check` sin errores.
 
 **El problema de fondo** (sección 3): tres de los hallazgos más graves (H-7, H-11 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -100,6 +100,8 @@ Estado de la suite al cierre: **200 pruebas, 0 fallas**; `npm run check` sin err
 | O-19 | Las herramientas de la noche escriben en las dos bitácoras: la nueva (`action_log`, con deshacer) y la vieja del asistente (`recordAiAction`) | Ver O-13: retirar la vieja |
 | O-20 | Las herramientas de la noche usan el permiso del área `inbox` (registrar realidad, inferir, cerrar) y `health` (registro del día); no hay un área "plan del día" en Ajustes | Decidir si se agrega un área propia para la sesión nocturna |
 | O-21 | El cambio por molestia usa la rutina semanal alterna (`rutina.semana_sin_rodilla`); si el día de mañana no está en la alterna, toma su primera sesión | Aceptable para la demo; con más rutinas alternas, elegir por músculos |
+| O-22 | El "resumen matutino" que muestra hoy la app (`listMorningReview`, ruta `/api/ai/morning-review`) son en realidad los resultados de tareas de IA de la noche; el resumen nuevo (`morning.brief`) aún no tiene pantalla | Renombrar el viejo "Resultados de tareas de fondo" y mostrar el nuevo en la pantalla de inicio (pasos 11 y 13) |
+| O-23 | La revisión de la IA (M-2) compara cifras y horas, no palabras: una IA podría cambiar un título sin cambiar números | Aceptable: los títulos van también en los datos; si hiciera falta, comparar también los títulos de los bloques |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -110,7 +112,7 @@ Es el punto más importante para planear lo que sigue:
 
 1. **`buildWeekDraft` (`src/application/planning/week-builder.js`) no lo llama ningún servicio de la app**; solo las pruebas. La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
 2. **`planNutritionWeek` y `planTrainingWeek` son funciones puras** que reciben los datos como parámetros. Falta el servicio que lea de la base el perfil, los pesos, las molestias (check-ins), el historial de ejercicio y las piezas cargadas.
-3. **`datedActionsService`, `weekSignalsService`, `actionLogService` y `nightSessionService` sí leen y escriben en la base**, pero no tienen pantalla. La sesión nocturna ya tiene operaciones (`night.*`) y herramientas del asistente, pero no ruta HTTP propia ni vista.
+3. **`datedActionsService`, `weekSignalsService`, `actionLogService`, `nightSessionService` y `morningBriefService` sí leen y escriben en la base**, pero no tienen pantalla. La sesión nocturna ya tiene operaciones (`night.*`) y herramientas del asistente, pero no ruta HTTP propia ni vista.
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) no las lee todavía ningún plan; las pruebas usan los archivos JSON directamente.
 
 ---
@@ -129,6 +131,7 @@ Es el punto más importante para planear lo que sigue:
 | `9ea8f02` | Hábitos con su formato real, días fijos y hora preferida (H-10, H-11, H-12) |
 | `7deedae`, `1ef6274` | Semana de alivio y aprendizaje (paso 7, H-13, H-14) |
 | `ac9ad08` | Bitácora con origen, deshacer y papelera (paso 8, H-16) |
-| (este) | Sesión nocturna y ajustes del día siguiente (paso 9, H-17; H-15 descartado) |
+| `0ed60dd` | Sesión nocturna y ajustes del día siguiente (paso 9, H-17; H-15 descartado) |
+| (este) | Resumen matutino (paso 10) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

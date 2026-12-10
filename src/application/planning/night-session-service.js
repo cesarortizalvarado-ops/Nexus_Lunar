@@ -93,6 +93,12 @@ export function createNightSessionService({ nightRepository, actionLogService, k
   }
 
   const service = {
+    // Plan del día con ajustes aplicados (lo usa también el resumen matutino)
+    planForDate(date) {
+      assertDate(date);
+      return dayPlan(date);
+    },
+
     // Lo que la sesión nocturna necesita para conversar o mostrar el formulario
     nightContext(date) {
       assertDate(date);

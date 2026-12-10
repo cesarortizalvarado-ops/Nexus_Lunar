@@ -487,6 +487,13 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_morning_brief',
+      description: 'Resumen de la mañana calculado por Nexus: plan del día ya ajustado (con motivo de cada cambio), pagos, ahorro y fechas del día, semana de alivio, molestias y pendientes de anoche. Cuéntalo sin cambiar horas ni cifras.',
+      mode: 'READ_ONLY',
+      operationType: 'morning.brief.preview',
+      inputSchema: { type: 'object', required: ['date'], properties: { date: { type: 'string', description: 'AAAA-MM-DD' } } },
+    },
+    {
       name: 'nexus_night_context',
       description: 'Sesión nocturna: plan del día (con ajustes), bloques sin registrar, ajustes por confirmar e inferencias sin revisar. Úsala al empezar la sesión de la noche.',
       mode: 'READ_ONLY',

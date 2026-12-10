@@ -225,7 +225,7 @@ Las dos semanas se pueden correr de dos formas:
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | ✅ Implementado (`test/planning/relief-and-learning.test.js`). `load-factor.js` (alivio con razones), `learning.js` (multiplicadores, cumplimiento por horario, lo que casi nunca se cumple), etapa `scaleDemands` en el armado, alivio en nutrición y entrenamiento (K-3), y `weekSignalsService` que lee la base y las reglas de `tabla.reglas_alivio` y `tabla.reglas_aprendizaje`. Con Demo 40: alivio en las semanas 7, 13 y 14; Mezcla 1.6×; lectura entre semana 20 % con sugerencia; el ejercicio sale de la mañana |
 | 8 | F1.9: bitácora con origen y deshacer | ✅ Implementado (`test/action-log-undo-and-trash.test.js`). Migración v24 (fotos antes y después en `action_log`, tabla `trash_items`), `actionLogService` (registrar, deshacer en orden, revisar, papelera), contexto de origen en el despachador y observador de la auditoría. Se deshacen realidades, registros del día, perfil, hábitos, tareas y fechas importantes; lo demás queda anotado como "aún no disponible" |
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | ✅ Implementado (`test/planning/night-session.test.js`). `night-rules.js` (plan del día con ajustes, ajustes para mañana, rechazos), `nightSessionService` (contexto, registrar realidad, registro del día, molestias, confirmar ajustes, cerrar la noche, formulario sin IA), operaciones `night.*` y herramientas del asistente (`nexus_night_*`, `nexus_infer`). "No fui al gym, me dolía la rodilla" → realidad pedida, molestia inferida y ajuste PLANNED para mañana sin carga de rodilla |
-| 10 | F1.11: resumen matutino (determinista y redactado) | Pendiente |
+| 10 | F1.11: resumen matutino (determinista y redactado) | ✅ Implementado (`test/planning/morning-brief.test.js`). `morning-brief.js` (contenido, plantilla y revisión de cifras), `morningBriefService` (plan del día ajustado, pagos y fechas, alivio, molestias, pendientes de anoche; redacción opcional de la IA revisada; guardado en el registro del día), operaciones `morning.brief` y `morning.brief.preview`, herramienta `nexus_morning_brief`. Con IA simulada salen las mismas cifras; si inventa una hora se usa la plantilla |
 | 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | Pendiente |
 | 12 | F1.13: política de inferencias | Pendiente |
 | 13 | Script `simular-semana` con reloj ficticio e informe automático | Pendiente |
@@ -340,3 +340,13 @@ Decisiones del paso 9 (10 de diciembre de 2026):
 | **N-4** | Cada ajuste de hoy se confirma con "¿pasó?"; sin respuesta, se confirma solo si el bloque quedó registrado como hecho |
 | **N-5** | Una receta rechazada 3 veces por gusto pasa a "no me gusta" en el perfil, inferido por regla y deshacible |
 | **N-6** | Herramientas del asistente para la noche con la misma validación y bitácora que el formulario; la prueba simula lo que pediría el modelo |
+
+Decisiones del paso 10 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **M-1** | El resumen lleva: plan del día en orden con cada ajuste y su motivo, pagos/ahorro/fechas del día, semana de alivio y por qué, molestias activas y lo pendiente de anoche (sin registrar, inferencias sin revisar) |
+| **M-2** | La redacción de la IA debe traer todas las horas y cifras de la plantilla y ninguna nueva; si no, se muestra la plantilla y se dice por qué |
+| **M-3** | Se guarda en el registro del día (origen "motor"); solo se recalcula si cambiaron los datos |
+| **M-4** | El "resumen matutino" viejo (`listMorningReview`) no se toca; se renombrará "Resultados de tareas de fondo" con la pantalla |
+| **M-5** | Herramienta de solo lectura `nexus_morning_brief` para que el asistente lo cuente |

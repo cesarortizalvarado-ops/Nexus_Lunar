@@ -85,6 +85,7 @@ import { createActionLogRepository } from '../infrastructure/repositories/action
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
 import { createNightRepository } from '../infrastructure/repositories/night-repository.js';
+import { createMorningBriefService } from '../application/planning/morning-brief-service.js';
 import { currentOperationContext } from './operation-context.js';
 
 const MODULE_DEFS = Object.freeze([
@@ -347,8 +348,9 @@ export function createNexusCore(configOverrides = {}) {
     weeklyHistoryRepository: createWeeklyHistoryRepository(persistenceService),
     knowledgeLibraryService,
   });
+  const nightRepository = createNightRepository(persistenceService);
   const nightSessionService = createNightSessionService({
-    nightRepository: createNightRepository(persistenceService),
+    nightRepository,
     actionLogService,
     knowledgeLibraryService,
     clock,
@@ -357,6 +359,15 @@ export function createNexusCore(configOverrides = {}) {
     specializedSpacesService,
     financialCommitmentService,
     wellbeingService,
+  });
+  const morningBriefService = createMorningBriefService({
+    nightSessionService,
+    nightRepository,
+    datedActionsService,
+    weekSignalsService,
+    ollamaRuntimeService,
+    actionLogService,
+    clock,
   });
   const dashboardAggregatorService = createDashboardAggregatorService({
     habitService,
@@ -541,6 +552,7 @@ export function createNexusCore(configOverrides = {}) {
     weekSignalsService,
     actionLogService,
     nightSessionService,
+    morningBriefService,
     knowledgeDocumentService,
     importService,
     exportService,
