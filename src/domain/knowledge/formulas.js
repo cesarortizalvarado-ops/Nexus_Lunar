@@ -198,6 +198,61 @@ export function seriesPorGrupo(inputs) {
   return result;
 }
 
+// formula.repeticion_maxima_estimada_v1 — peso máximo para 1 repetición (1RM)
+// estimado con Epley a partir de una serie real. Solo es fiable con pocas
+// repeticiones, por eso acepta de 1 a 12.
+export const EPLEY_MAX_REPS = 12;
+export function repeticionMaximaEstimada(inputs) {
+  const data = requireInputs(inputs, 'repeticionMaximaEstimada');
+  const carga = requireNumber(data, 'carga_kg', { min: 0, allowZero: false });
+  const reps = requireNumber(data, 'repeticiones', { min: 1 });
+  if (!Number.isInteger(reps) || reps > EPLEY_MAX_REPS) {
+    throw formulaError(
+      FORMULA_ERROR_REASONS.VALOR_INVALIDO,
+      `repeticiones debe ser un entero de 1 a ${EPLEY_MAX_REPS}: con más repeticiones la estimación no es fiable.`,
+      'repeticiones'
+    );
+  }
+  return reps === 1 ? carga : carga * (1 + reps / 30);
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function dayNumber(value, field) {
+  const m = typeof value === 'string' ? ISO_DATE.exec(value) : null;
+  if (!m) throw formulaError(FORMULA_ERROR_REASONS.VALOR_INVALIDO, `${field} debe ser una fecha AAAA-MM-DD.`, field);
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000;
+}
+
+// formula.tendencia_peso_v1 — promedio del peso en los últimos `ventana_dias`
+// días hasta `fecha_referencia` (incluida). Suaviza las variaciones de agua.
+// Si no hay registros en la ventana devuelve tendencia_kg null (regla 5).
+export function tendenciaPeso(inputs) {
+  const data = requireInputs(inputs, 'tendenciaPeso');
+  if (!Array.isArray(data.registros)) {
+    throw formulaError(FORMULA_ERROR_REASONS.SIN_DATOS, 'Sin datos: faltan los registros de peso.', 'registros');
+  }
+  const fin = dayNumber(data.fecha_referencia, 'fecha_referencia');
+  const ventana = data.ventana_dias === undefined ? 7 : requireNumber(data, 'ventana_dias', { min: 1 });
+  const usados = data.registros.filter((r, i) => {
+    const dia = dayNumber(r?.fecha, `registros[${i}].fecha`);
+    return dia <= fin && dia > fin - ventana && typeof r.peso_kg === 'number' && Number.isFinite(r.peso_kg);
+  });
+  const tendencia = usados.length === 0 ? null : usados.reduce((sum, r) => sum + r.peso_kg, 0) / usados.length;
+  return { tendencia_kg: tendencia, registros_usados: usados.length, ventana_dias: ventana };
+}
+
+// formula.calibracion_gasto_v1 — gasto diario real estimado a partir de lo que
+// se comió y del cambio de la tendencia de peso: si comiste C kcal al día y tu
+// peso no cambió, tu gasto real es C. `kcal_por_kg` sale de una tabla, no del código.
+export function calibracionGasto(inputs) {
+  const data = requireInputs(inputs, 'calibracionGasto');
+  const consumo = requireNumber(data, 'consumo_promedio_kcal_dia', { min: 0, allowZero: false });
+  const cambio = requireNumber(data, 'cambio_tendencia_kg');
+  const dias = requireNumber(data, 'dias', { min: 0, allowZero: false });
+  const kcalPorKg = requireNumber(data, 'kcal_por_kg', { min: 0, allowZero: false });
+  return consumo - (cambio * kcalPorKg) / dias;
+}
+
 export const FORMULA_REGISTRY = Object.freeze({
   'formula.tmb_mifflin_st_jeor_v1': tmbMifflinStJeor,
   'formula.gasto_base_diario_v1': gastoBaseDiario,
@@ -205,6 +260,9 @@ export const FORMULA_REGISTRY = Object.freeze({
   'formula.balance_semanal_energia_v1': metaEnergiaDiaria,
   'formula.suma_composicion_v1': sumaComposicion,
   'formula.series_por_grupo_v1': seriesPorGrupo,
+  'formula.repeticion_maxima_estimada_v1': repeticionMaximaEstimada,
+  'formula.tendencia_peso_v1': tendenciaPeso,
+  'formula.calibracion_gasto_v1': calibracionGasto,
 });
 
 export function getFormula(id) {

@@ -11,6 +11,9 @@ export const PIECE_STATES = Object.freeze(['borrador', 'por_verificar', 'verific
 export const CONFIDENCE_LEVELS = Object.freeze(['norma_oficial', 'consenso', 'estimacion', 'ficticio']);
 export const MIN_SOURCES_FOR_VERIFIED = 2;
 export const FICTITIOUS_SOURCE_ID = 'fuente.ficticio_demo';
+// Zonas del cuerpo que un ejercicio carga, para excluirlo si hay dolor o lesión.
+export const LOAD_ZONES = Object.freeze(['rodilla', 'cadera', 'espalda_baja', 'hombro', 'codo', 'muneca', 'tobillo']);
+export const LOAD_LEVELS = Object.freeze(['baja', 'media', 'alta']);
 
 // tipo de pieza → prefijo obligatorio de su id
 export const PIECE_PREFIXES = Object.freeze({
@@ -137,6 +140,9 @@ export function validateKnowledgeLibraries(files = []) {
     }
   }
   const get = (id) => byId.get(id)?.piece;
+  // Una fuente es ficticia si es la de demo o si su ficha dice confianza "ficticio".
+  const isFictitious = (fuenteId) => fuenteId === FICTITIOUS_SOURCE_ID || get(fuenteId)?.confianza === 'ficticio';
+  const fictitiousPieces = [];
 
   const stateCount = {};
   const typeCount = {};
@@ -166,7 +172,7 @@ export function validateKnowledgeLibraries(files = []) {
 
     // 4. Verificado = al menos 2 fuentes reales con fecha de consulta
     if (piece.estado === 'verificado') {
-      const real = sourcesOf(piece).filter((f) => f !== FICTITIOUS_SOURCE_ID);
+      const real = sourcesOf(piece).filter((f) => !isFictitious(f));
       if (real.length < MIN_SOURCES_FOR_VERIFIED) {
         error(file, id, 'verificado_dos_fuentes', `Para marcarla "verificado" necesita al menos ${MIN_SOURCES_FOR_VERIFIED} fuentes confiables distintas (tiene ${real.length}).`);
       }
@@ -226,15 +232,36 @@ export function validateKnowledgeLibraries(files = []) {
         });
       }
     }
+    if (piece.zonas_carga !== undefined) {
+      if (!isPlainObject(piece.zonas_carga)) {
+        error(file, id, 'zonas_carga', '"zonas_carga" debe ser un objeto como {"rodilla": "alta"}.');
+      } else {
+        for (const [zona, nivel] of Object.entries(piece.zonas_carga)) {
+          if (!LOAD_ZONES.includes(zona)) {
+            error(file, id, 'zonas_carga', `Zona "${zona}" desconocida. Zonas permitidas: ${LOAD_ZONES.join(', ')}.`);
+          }
+          if (!LOAD_LEVELS.includes(nivel)) {
+            error(file, id, 'zonas_carga', `La carga de "${zona}" debe ser: ${LOAD_LEVELS.join(', ')}.`);
+          }
+        }
+      }
+    }
     if (tipo === 'alimento' && piece.por !== '100_g' && piece.por !== '100_ml') {
       error(file, id, 'unidad', 'Los alimentos se describen "por": "100_g" o "100_ml".');
     }
 
     // 8. Tablas: filas sin choques y con min ≤ max
     if (tipo === 'tabla' && Array.isArray(piece.filas)) {
+      // Columnas de búsqueda: las de "busca_por" (edad_anios se busca con edad_min/edad_max).
+      const lookupKeys = Array.isArray(piece.busca_por) ? piece.busca_por.filter((k) => k !== 'edad_anios') : null;
       const keyOf = (fila) =>
-        JSON.stringify(Object.keys(fila).filter((k) => !TABLE_VALUE_KEYS.has(k)).sort().map((k) => [k, fila[k]]));
+        JSON.stringify(
+          (lookupKeys ?? Object.keys(fila).filter((k) => !TABLE_VALUE_KEYS.has(k))).slice().sort().map((k) => [k, fila[k]])
+        );
       piece.filas.forEach((fila, i) => {
+        for (const k of lookupKeys ?? []) {
+          if (fila[k] === undefined) error(file, id, 'tabla_fila', `La fila ${i + 1} no dice "${k}", que la tabla usa para buscar.`);
+        }
         if (typeof fila.min === 'number' && typeof fila.max === 'number' && fila.min > fila.max) {
           error(file, id, 'tabla_rango', `La fila ${i + 1} tiene "min" mayor que "max".`);
         }
@@ -277,9 +304,13 @@ export function validateKnowledgeLibraries(files = []) {
     }
 
     // 10. Avisos de confianza
-    if (sourcesOf(piece).includes(FICTITIOUS_SOURCE_ID) && tipo !== 'fuente') {
-      aviso(file, id, 'ficticio', 'Usa una fuente ficticia: sirve para probar, no para planear de verdad.');
-    }
+    if (tipo !== 'fuente' && sourcesOf(piece).some(isFictitious)) fictitiousPieces.push(id);
+  }
+
+  if (fictitiousPieces.length > 0) {
+    const ejemplos = fictitiousPieces.slice(0, 3).join(', ');
+    const resto = fictitiousPieces.length > 3 ? ` y ${fictitiousPieces.length - 3} más` : '';
+    aviso(null, null, 'ficticio', `${fictitiousPieces.length} piezas usan una fuente ficticia (${ejemplos}${resto}): sirven para probar, no para planear de verdad.`);
   }
 
   const porVerificar = (stateCount.por_verificar ?? 0) + (stateCount.borrador ?? 0);

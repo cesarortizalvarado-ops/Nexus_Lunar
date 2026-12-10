@@ -111,7 +111,7 @@ Equivalencias con las propuestas externas: E y C = "bibliotecas de referencia y 
 
 **Una cifra, un lugar.** La fuente se escribe una sola vez en `fuentes.ejemplo.json` y las piezas solo la nombran.
 
-**Regla de verificación.** Una pieza solo puede marcarse `verificado` si la respaldan **al menos dos fuentes confiables distintas** (la ficticia no cuenta), y cada una tiene `fecha_consulta`. Los datos reales se crearán con investigación profunda y revisión de fuentes; esta regla hace que el validador lo exija.
+**Regla de verificación.** Una pieza solo puede marcarse `verificado` si la respaldan **al menos dos fuentes confiables distintas** (ninguna fuente con `confianza: "ficticio"` cuenta), y cada una tiene `fecha_consulta`. Los datos reales se crearán con investigación profunda y revisión de fuentes; esta regla hace que el validador lo exija.
 
 ```json
 { "id": "alimento.huevo_entero", "estado": "verificado", "fuentes": ["fuente.usda_fdc", "fuente.smae"] }
@@ -189,11 +189,14 @@ Resultado calculado (valores de ejemplo): **491 kcal · 41.9 g proteína · 57.3
   "equipo": ["mancuerna"],
   "nivel": "principiante",
   "met": { "valor": 5.0, "fuente": "fuente.compendium_actividades" },
+  "zonas_carga": { "rodilla": "alta", "espalda_baja": "baja" },
   "se_mide_en": ["repeticiones", "kg"],
   "mas_facil": "ejercicio.sentadilla_peso_corporal",
   "mas_dificil": "ejercicio.sentadilla_bulgara"
 }
 ```
+
+**Zonas de carga:** dicen qué parte del cuerpo carga el ejercicio y cuánto (`baja`, `media` o `alta`). Zonas permitidas: rodilla, cadera, espalda_baja, hombro, codo, muneca y tobillo. Si hay dolor en una zona, el motor excluye los ejercicios con carga media o alta en ella.
 
 **Regla de conteo del estímulo:** cada serie cuenta **1** para cada músculo principal y **0.5** para cada complementario. Así los músculos complementarios que mencionas quedan medidos sin tener que programarlos aparte.
 
@@ -227,6 +230,8 @@ El gasto en kcal de la sesión **no se escribe**: lo calcula `formula.kcal_sesio
   "si_no_hay_fila": "sin_datos"
 }
 ```
+
+Cada fila debe traer las columnas de `busca_por` (la edad se busca con `edad_min` y `edad_max`). Dos filas que aplican a la misma persona son un error, porque el motor no sabría cuál usar.
 
 ### 6.6 Fórmula (F)
 
@@ -438,10 +443,11 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | Elemento | Estado |
 |---|---|
 | Este protocolo y las plantillas de ejemplo | **Implementado** (documentación) |
-| Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 6 fórmulas; los casos de `formulas.ejemplo.json` corren como pruebas (`test/knowledge-formulas.test.js`) |
+| Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 9 fórmulas (se sumaron peso máximo estimado, tendencia de peso y calibración del gasto); sus casos corren como pruebas |
+| Bibliotecas ficticias para la prueba de punta a punta (`conocimiento-demo/`) | **Implementado**: 42 alimentos, 23 recetas, 12 músculos, 19 ejercicios, 10 rutinas, 12 tablas, 9 fórmulas y 3 perfiles; pasan el validador. Ver [PRUEBA_PUNTA_A_PUNTA.md](PRUEBA_PUNTA_A_PUNTA.md) |
 | `calculateBmr` y `calculateCaloriesBurned` | **Parcial**: ya usan el registro, pero `calculateCaloriesBurned` sigue en bruto hasta conectar el motor nuevo (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
-| Validador de bibliotecas (`npm run conocimiento:validar`) | **Implementado**: ids, tipos, referencias, cantidades, totales escritos a mano, sobre, regla de dos fuentes, choques en tablas y casos de prueba de fórmulas |
+| Validador de bibliotecas (`npm run conocimiento:validar`) | **Implementado**: ids, tipos, referencias, cantidades, totales escritos a mano, sobre, regla de dos fuentes, columnas y choques en tablas, zonas de carga y casos de prueba de fórmulas |
 | Cargador de piezas a SQLite (tablas `foods`, `recipe_ingredients`, `exercises`, `training_templates`, `nutrition_rules` de AUDITORIAFINAL02 §6) | **Pendiente** |
 | Libro de cantidades y ajuste del motor (`planNutritionAndTraining`) | **Pendiente** |
 | Adaptador que convierte comida y ejercicio en demandas para `week-builder.js` | **Pendiente** |

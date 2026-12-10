@@ -1,0 +1,8 @@
+{
+  "id": "catalogo.fuentes_demo",
+  "version": 1,
+  "nota": "Solo la fuente ficticia. Ninguna cifra de esta carpeta sirve para planear de verdad.",
+  "fuentes": [
+    {"id": "fuente.ficticio_demo", "nombre": "Datos ficticios para la prueba de punta a punta", "confianza": "ficticio", "region": "MX", "enlace": null, "fecha_consulta": null}
+  ]
+}

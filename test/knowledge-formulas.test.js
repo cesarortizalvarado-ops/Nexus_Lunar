@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import {
   FORMULA_REGISTRY,
   FORMULA_ERROR_REASONS,
+  calibracionGasto,
+  repeticionMaximaEstimada,
+  tendenciaPeso,
   getFormula,
   kcalSesionMet,
   runFormula,
@@ -55,7 +58,8 @@ test('formulas — cada fórmula de la plantilla existe en el registro con el no
     const declaredName = formula.implementacion.split('#')[1];
     assert.equal(fn.name, declaredName, `${formula.id} declara ${declaredName}`);
   }
-  assert.equal(Object.keys(FORMULA_REGISTRY).length, formulasLib.formulas.length);
+  // Las plantillas muestran solo algunas; conocimiento-demo/ documenta todas (ver knowledge-demo-libraries.test.js).
+  assert.ok(Object.keys(FORMULA_REGISTRY).length >= formulasLib.formulas.length);
 });
 
 test('formulas — los casos de prueba numéricos de la plantilla se ejecutan solos', () => {
@@ -172,5 +176,43 @@ test('formulas — las funciones existentes conservan su resultado al usar el re
   assert.equal(
     calculateBmr({ birthDate: '1996-05-15', heightCm: 178, currentWeightKg: 80, sex: 'male' }, '2026-05-15'),
     1767.5
+  );
+});
+
+test('formulas — peso máximo estimado (Epley) solo con 1 a 12 repeticiones', () => {
+  assert.ok(Math.abs(repeticionMaximaEstimada({ carga_kg: 40, repeticiones: 10 }) - 53.333) < 0.001);
+  assert.equal(repeticionMaximaEstimada({ carga_kg: 60, repeticiones: 1 }), 60);
+  assert.throws(
+    () => repeticionMaximaEstimada({ carga_kg: 40, repeticiones: 15 }),
+    (err) => err.details?.reason === FORMULA_ERROR_REASONS.VALOR_INVALIDO
+  );
+});
+
+test('formulas — tendencia de peso usa solo la ventana y dice "sin datos" si está vacía', () => {
+  const registros = [
+    { fecha: '2026-10-17', peso_kg: 90 }, // fuera de la ventana (8 días antes)
+    { fecha: '2026-10-18', peso_kg: 79.6 },
+    { fecha: '2026-10-21', peso_kg: null }, // día sin pesarse
+    { fecha: '2026-10-24', peso_kg: 79.4 },
+    { fecha: '2026-10-25', peso_kg: 70 }, // después de la fecha de referencia
+  ];
+  assert.deepEqual(tendenciaPeso({ registros, fecha_referencia: '2026-10-24' }), {
+    tendencia_kg: 79.5,
+    registros_usados: 2,
+    ventana_dias: 7,
+  });
+  assert.equal(tendenciaPeso({ registros, fecha_referencia: '2026-12-01' }).tendencia_kg, null);
+  assert.throws(
+    () => tendenciaPeso({ registros: [{ fecha: '24/10/2026', peso_kg: 79 }], fecha_referencia: '2026-10-24' }),
+    (err) => err.details?.reason === FORMULA_ERROR_REASONS.VALOR_INVALIDO
+  );
+});
+
+test('formulas — calibración del gasto: peso estable significa gasto igual a lo comido', () => {
+  assert.equal(calibracionGasto({ consumo_promedio_kcal_dia: 1800, cambio_tendencia_kg: 0, dias: 21, kcal_por_kg: 7700 }), 1800);
+  assert.equal(calibracionGasto({ consumo_promedio_kcal_dia: 2000, cambio_tendencia_kg: -0.6, dias: 14, kcal_por_kg: 7700 }), 2330);
+  assert.throws(
+    () => calibracionGasto({ consumo_promedio_kcal_dia: 2000, cambio_tendencia_kg: -0.6, dias: 14 }),
+    (err) => err.details?.reason === FORMULA_ERROR_REASONS.SIN_DATOS
   );
 });

@@ -84,6 +84,36 @@ test('validador — "verificado" exige dos fuentes confiables con fecha de consu
   assert.equal(result.ok, true, JSON.stringify(result.errores));
 });
 
+test('validador — una fuente con confianza "ficticio" nunca cuenta para verificado', () => {
+  const files = copy();
+  fileOf(files, 'fuentes.ejemplo.json').fuentes.push(
+    { id: 'fuente.otra_inventada', nombre: 'Inventada', confianza: 'ficticio', fecha_consulta: '2026-12-01' },
+    { id: 'fuente.real_de_prueba', nombre: 'Real', confianza: 'consenso', fecha_consulta: '2026-12-01' }
+  );
+  const alimento = fileOf(files, 'nutricion.ejemplo.json').alimentos[0];
+  alimento.estado = 'verificado';
+  delete alimento.fuente;
+  alimento.fuentes = ['fuente.real_de_prueba', 'fuente.otra_inventada'];
+  assert.match(errorFor(validateKnowledgeLibraries(files), 'verificado_dos_fuentes', 'alimento.huevo_entero').mensaje, /tiene 1/);
+});
+
+test('validador — zonas de carga con zona o nivel desconocidos', () => {
+  const files = copy();
+  const ejercicio = fileOf(files, 'ejercicio.ejemplo.json').ejercicios[0];
+  ejercicio.zonas_carga = { rodilla: 'alta' };
+  assert.equal(validateKnowledgeLibraries(files).ok, true);
+  ejercicio.zonas_carga = { oreja: 'alta', hombro: 'muchisima' };
+  const result = validateKnowledgeLibraries(files);
+  assert.equal(result.errores.filter((e) => e.regla === 'zonas_carga').length, 2);
+});
+
+test('validador — una fila de tabla sin la columna de búsqueda es un error', () => {
+  const files = copy();
+  const tabla = fileOf(files, 'tablas.ejemplo.json').tablas.find((t) => t.id === 'tabla.factor_vida_diaria');
+  delete tabla.filas[0].nivel_vida_diaria;
+  assert.match(errorFor(validateKnowledgeLibraries(files), 'tabla_fila', 'tabla.factor_vida_diaria').mensaje, /nivel_vida_diaria/);
+});
+
 test('validador — un caso de prueba de fórmula que no cuadra es un error', () => {
   const files = copy();
   const formulas = fileOf(files, 'formulas.ejemplo.json').formulas;

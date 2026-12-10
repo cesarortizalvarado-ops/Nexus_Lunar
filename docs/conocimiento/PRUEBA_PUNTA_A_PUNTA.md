@@ -106,7 +106,7 @@ Vivirán en una carpeta versionada **`conocimiento-demo/`**, separada de la futu
 - al menos **6 recetas aptas para cocinar el domingo** por lotes;
 - todas con `porcion_escalable`.
 
-### 4.3 Músculos (12) y ejercicios (~16)
+### 4.3 Músculos (12) y ejercicios (19)
 
 **Músculos:** cuádriceps, glúteo mayor, glúteo medio, isquiotibiales, pantorrillas, pectorales, dorsal, deltoides anterior, deltoides lateral, tríceps, bíceps y core.
 
@@ -116,11 +116,12 @@ Vivirán en una carpeta versionada **`conocimiento-demo/`**, separada de la futu
 |---|---|---|
 | Sentadilla | sentadilla goblet, sentadilla búlgara | alta |
 | Bisagra | peso muerto rumano, puente de glúteo | baja |
-| Empuje horizontal | press de banca con mancuernas, lagartijas | ninguna |
+| Empuje horizontal | press de banca con mancuernas, press inclinado con mancuernas, lagartijas | ninguna |
 | Empuje vertical | press militar con mancuernas | ninguna |
 | Jalón horizontal | remo con mancuerna | ninguna |
 | Jalón vertical | dominadas asistidas con banda | ninguna |
 | Complementarios | curl de bíceps, extensión de tríceps, elevaciones laterales, elevación de talones, plancha, abducción de cadera con banda | baja o ninguna |
+| Isquiotibiales | curl femoral acostado con mancuerna (se agregó para que la semana A-B-A llegue al volumen de la tabla) | media |
 | Cardio | caminata, bicicleta estática | baja |
 
 **Campo nuevo que exige esta prueba:** `zonas_carga` (por ejemplo `["rodilla"]`), para que el motor pueda excluir ejercicios cuando hay dolor (P8).
@@ -131,7 +132,7 @@ Vivirán en una carpeta versionada **`conocimiento-demo/`**, separada de la futu
 - C sin carga de rodilla (para P8);
 - torso y pierna en 4 días (para ganar músculo, desde la semana 15).
 
-### 4.4 Tablas ficticias (11)
+### 4.4 Tablas ficticias (12)
 
 Son las 11 de la [lista de investigación](INVESTIGACION_BIBLIOTECAS_FASE1.md), con **valores ficticios pero razonables**:
 
@@ -145,7 +146,8 @@ Son las 11 de la [lista de investigación](INVESTIGACION_BIBLIOTECAS_FASE1.md), 
 - frecuencia y recuperación;
 - ritmo de cambio de peso;
 - balance de energía por objetivo;
-- piso de energía.
+- piso de energía;
+- **energía por kg de cambio de peso** (nueva: la necesita la fórmula de calibración del gasto, para que la cifra viva en una tabla y no en el código).
 
 La prueba **no valida esos números**: valida que el motor los lea y los use bien. Los valores reales saldrán de la investigación.
 
@@ -214,8 +216,8 @@ Las dos semanas se pueden correr de dos formas:
 | Paso | Qué | Estado |
 |---|---|---|
 | Base | Registro de fórmulas y validador de bibliotecas | ✅ Implementado |
-| 1 | Bibliotecas ficticias en `conocimiento-demo/` (sección 4), con las 3 fórmulas nuevas y el campo `zonas_carga` | Pendiente |
-| 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | Pendiente |
+| 1 | Bibliotecas ficticias en `conocimiento-demo/` (sección 4), con las 3 fórmulas nuevas y el campo `zonas_carga` | ✅ Implementado (`test/knowledge-demo-libraries.test.js`) |
+| 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | ✅ Implementado |
 | 3 | Escenario de semillero de 4 meses (`seed:demo` con escenario "Demo 40"), sin romper el de 4 semanas | Pendiente |
 | 4 | F1.5: cargar las bibliotecas a SQLite | Pendiente |
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Pendiente |
@@ -259,11 +261,11 @@ Con eso, las bibliotecas reales se llenan con la investigación profunda **usand
 
 ---
 
-## 9. Decisiones para ti
+## 9. Decisiones tomadas (9 de diciembre de 2026)
 
-| Id | Pregunta | Recomendación |
-|---|---|---|
-| **E-1** | ¿Persona ficticia de 40 años en un escenario nuevo, conservando el de 4 semanas? | Sí: prueba las reglas de tu edad sin romper lo que ya funciona |
-| **E-2** | ¿Simulada primero y luego una semana en tiempo real? | Sí |
-| **E-3** | ¿Bibliotecas ficticias en `conocimiento-demo/`, separadas de las reales? | Sí |
-| **E-4** | ¿Orden de construcción de la sección 6 tal como está? | Sí: primero bibliotecas y semillero; después el ciclo |
+| Id | Decisión |
+|---|---|
+| **E-1** | Persona ficticia de 40 años en un escenario nuevo; el escenario de 4 semanas se conserva |
+| **E-2** | Primero las dos semanas simuladas; después una semana en tiempo real |
+| **E-3** | Bibliotecas ficticias en `conocimiento-demo/`, separadas de las reales. Usan los mismos ids que tendrán las reales, para que el formato aprobado pase tal cual |
+| **E-4** | Se construye en el orden de la sección 6 |
