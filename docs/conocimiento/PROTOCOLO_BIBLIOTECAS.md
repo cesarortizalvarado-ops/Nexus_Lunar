@@ -104,12 +104,18 @@ Equivalencias con las propuestas externas: E y C = "bibliotecas de referencia y 
 | `id` | Nombre único, con prefijo del tipo | `alimento.*`, `receta.*`, `ejercicio.*`, `musculo.*`, `tabla.*`, `formula.*`, `perfil.*`, `semana.*`, `rutina.*`, `fuente.*` |
 | `version` | Cambiar una cifra sin romper planes pasados | entero que sube con cada cambio |
 | `estado` | Qué tan confiable es | `borrador`, `por_verificar`, `verificado`, `historico`, `descartado` |
-| `fuente` | De dónde sale el dato | id de una ficha en [`fuentes.ejemplo.json`](plantillas/fuentes.ejemplo.json) |
+| `fuente` o `fuentes` | De dónde sale el dato | id de una ficha en [`fuentes.ejemplo.json`](plantillas/fuentes.ejemplo.json), o una lista de ids cuando varias fuentes respaldan la misma cifra |
 | `confianza` | Qué tipo de respaldo tiene | `norma_oficial`, `consenso`, `estimacion`, `ficticio` |
 | `region` | Evitar aplicar valores de otro país | `MX`, `global`… |
 | `guia` | Liga a la explicación humana | ruta a un `.md` o `null` |
 
 **Una cifra, un lugar.** La fuente se escribe una sola vez en `fuentes.ejemplo.json` y las piezas solo la nombran.
+
+**Regla de verificación.** Una pieza solo puede marcarse `verificado` si la respaldan **al menos dos fuentes confiables distintas** (la ficticia no cuenta), y cada una tiene `fecha_consulta`. Los datos reales se crearán con investigación profunda y revisión de fuentes; esta regla hace que el validador lo exija.
+
+```json
+{ "id": "alimento.huevo_entero", "estado": "verificado", "fuentes": ["fuente.usda_fdc", "fuente.smae"] }
+```
 
 ---
 
@@ -384,8 +390,14 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 
 1. Copias una plantilla de [`plantillas/`](plantillas/) (por ejemplo `nutricion.ejemplo.json`).
 2. Escribes tus alimentos y recetas siguiendo el mismo formato. Puedes dictárselos a la IA en una sesión de trabajo y ella los pasa al formato.
-3. Marcas el `estado`: `borrador` mientras escribes y `por_verificar` cuando esté completo. Pasa a `verificado` cuando confirmes el valor contra su fuente.
-4. Un validador revisa todo y te dice qué está mal en lenguaje simple. (**Pendiente de construir.**)
+3. Marcas el `estado`: `borrador` mientras escribes y `por_verificar` cuando esté completo. Pasa a `verificado` cuando al menos dos fuentes confiables respalden el valor.
+4. El validador revisa todo y te dice qué está mal en lenguaje simple:
+
+   ```bash
+   npm run conocimiento:validar -- ruta/de/tu/carpeta
+   ```
+
+   Sin ruta, revisa las plantillas de ejemplo. Los errores (❌) hay que corregirlos; los avisos (⚠️) solo informan.
 5. Escribes la guía humana de cada tema en `guias/`.
 
 **Para empezar, basta con:** ~30 alimentos, 10–15 recetas que cubran los 5 momentos del día, ~12 ejercicios (6 grandes y 6 complementarios), las tablas de proteína, agua, fibra y series, y 3 perfiles (bajar grasa, mantener, ganar músculo).
@@ -427,7 +439,7 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 | Registro de fórmulas `src/domain/knowledge/formulas.js` con casos de prueba | **Implementado**: 6 fórmulas; los casos de `formulas.ejemplo.json` corren como pruebas (`test/knowledge-formulas.test.js`) |
 | `calculateBmr` y `calculateCaloriesBurned` | **Parcial**: ya usan el registro, pero `calculateCaloriesBurned` sigue en bruto hasta conectar el motor nuevo (D-1 pide neto) |
 | Recetas e ingredientes en el código | **Parcial**: 27 productos y 15 recetas en `starter-catalog-data.js`, con macros escritas a mano |
-| Validador de bibliotecas | **Pendiente** |
+| Validador de bibliotecas (`npm run conocimiento:validar`) | **Implementado**: ids, tipos, referencias, cantidades, totales escritos a mano, sobre, regla de dos fuentes, choques en tablas y casos de prueba de fórmulas |
 | Cargador de piezas a SQLite (tablas `foods`, `recipe_ingredients`, `exercises`, `training_templates`, `nutrition_rules` de AUDITORIAFINAL02 §6) | **Pendiente** |
 | Libro de cantidades y ajuste del motor (`planNutritionAndTraining`) | **Pendiente** |
 | Adaptador que convierte comida y ejercicio en demandas para `week-builder.js` | **Pendiente** |

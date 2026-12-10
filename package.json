@@ -14,6 +14,7 @@
     "start": "node src/index.js",
     "start:demo": "NEXUS_LUNAR_DATA_DIR=data-demo NEXUS_LUNAR_BACKUP_DIR=backups-demo node src/index.js",
     "seed:demo": "node scripts/seed-demo.js --reset",
+    "conocimiento:validar": "node scripts/validar-conocimiento.js",
     "dev": "node --watch src/index.js",
     "cli": "node src/interfaces/cli/nexus-cli.js",
     "mcp": "node src/interfaces/mcp/mcp-stdio.js",
