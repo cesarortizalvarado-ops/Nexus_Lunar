@@ -169,3 +169,19 @@ test('F-5 (C-7): bitácora desde la app — filtrar, deshacer a la papelera, rec
     assert.equal((await run('actionlog.list', { inferredOnly: true }))[0].review_status, 'KEPT');
   });
 });
+
+test('H-29: deshacer, revisar y recuperar desde la app no dejan una entrada genérica extra', async () => {
+  await withSealedWeek(async (core, run) => {
+    await run('night.recordMeals', { date: MON, comidas: [{ momento: 'desayuno', estado: 'comi' }] });
+    const meal = (await run('actionlog.list', {})).find((e) => e.operation_type === 'meal.record');
+    await run('actionlog.undo', { id: meal.id });
+    const [t] = await run('trash.list', {});
+    await run('trash.restore', { id: t.id });
+    const log = await run('actionlog.list', { limit: 300 });
+    // La entrada genérica del despachador tiene como resumen el nombre de la operación
+    const genericas = log.filter((e) => ['actionlog.undo', 'actionlog.review', 'trash.restore'].includes(e.summary));
+    assert.deepEqual(genericas.map((e) => e.summary), []);
+    assert.ok(log.some((e) => e.operation_type === 'action.undo'), 'queda la entrada propia del deshacer');
+    assert.ok(log.some((e) => /^Recuperado de la papelera/.test(e.summary)), 'queda la entrada propia de recuperar');
+  });
+});

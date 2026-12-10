@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 27 |
-| Resueltos y con prueba automática | 22 (H-1, H-6 a H-14, H-16 a H-27); H-15 descartado al revisarlo |
-| Abiertos, esperando decisión | 4 (H-2, H-3, H-4 y H-5) |
+| Hallazgos registrados | 29 |
+| Resueltos y con prueba automática | 26 (H-1 a H-3, H-6 a H-14, H-16 a H-29); H-15 descartado al revisarlo |
+| Abiertos, esperando decisión | 2 (H-4 y H-5) |
 | Observaciones menores | 34 (sección 4; O-18 ya resuelta) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **223 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **229 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -61,7 +61,7 @@ Estado de la suite al cierre: **223 pruebas, 0 fallas**; `npm run check` sin err
 
 ### 2.4 Encontrados por el simulador (resueltos)
 
-Informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Primera corrida: 34 de 44 ✅; tras corregir H-23 a H-26: **38 de 44 ✅, 0 ❌** (solo quedan F-1 a F-5).
+Informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Primera corrida: 34 de 44 ✅; tras corregir H-23 a H-26: 38 de 44 ✅, 0 ❌; tras construir F-1 a F-5: **44 de 44 ✅**.
 
 | Id | Problema | Impacto | Solución aplicada |
 |---|---|---|---|
@@ -71,22 +71,31 @@ Informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Prime
 | **H-26** | Sin pesarse en la semana, el borrador siguiente no avisa con qué peso calculó | La meta se calcula con un peso viejo sin decirlo | Resuelto: el borrador siempre dice el peso usado y, si es viejo, su fecha |
 | **H-27** | La vista "Semana" no mostraba los avisos de nutrición | El aviso de presupuesto y el del peso solo llegaban por el chat | Resuelto: se muestran arriba del menú |
 
-**Funciones que el guion pide y no existen** (marcadas "falta construir"; son alcance nuevo, no se construyeron):
+**Funciones que el guion pedía y no existían** (construidas con la aprobación del usuario, decisiones C-1 a C-7):
 
-| Id | Falta | Comprobación del guion |
-|---|---|---|
-| F-1 | Registrar "comí todo" o lo comido contra el menú del día (las comidas no son bloques del plan del día) | Lun 7 |
-| F-2 | Libro de cantidades del día: energía real con lo comido | Mié 9 |
-| F-3 | Tolerancia diaria y total semanal de energía (D-3) | Sáb 12 |
-| F-4 | Que el borrador lea lo gastado en la semana y ajuste la lista de compras | Sáb 12 y Sáb 19 |
-| F-5 | Deshacer desde la app en la bitácora nueva (O-13) | Mié 16 |
+| Id | Qué se construyó | Comprobación del guion | Commit |
+|---|---|---|---|
+| F-1 | "Comidas de hoy" en "Cerrar el día" y la herramienta `nexus_night_record_meals`: "comí todo" o comida por comida (comí / no comí / cambié por otra) contra el menú sellado. No son bloques del plan (C-1) | Lun 7 ✅ | `2f2253b` |
+| F-2 | Cuenta real del día (`real-intake.js`): energía, proteína y fibra de lo comido; lo estimado se marca y lo que no trae cifra queda "sin datos" (C-3, C-4) | Mié 9 ✅ | `763518b` |
+| F-3 | Tolerancia ±5 % por día y total de la semana (D-3): informa sin recortar los días siguientes (C-5) | Sáb 12 ✅ | `763518b` |
+| F-4 | El borrador lee lo gastado en comida la semana anterior; si se pasó, la lista apunta a menos (piso 80 %), sin quitar proteína ni energía (C-6) | Sáb 12 y Sáb 19 ✅ | `db4a7d4` |
+| F-5 | Bitácora nueva y papelera en Ajustes: filtros, Deshacer, "Lo dejo" y Recuperar (C-7); la vieja ya no se muestra | Mié 16 ✅ | `e150755` |
+
+**Hallazgos al construirlas (resueltos):**
+
+| Id | Problema | Causa | Estado |
+|---|---|---|---|
+| **H-28** | La calibración del gasto con peso y comida reales (P4) nunca recibía datos de la base: solo la usaba su prueba | El lector del borrador no juntaba la comida real; no existía la cuenta de F-2 | Resuelto: usa las 4 semanas anteriores (mín. 14 días completos). Con Demo 40, tras el estancamiento el gasto base baja de 2,033 a 1,875 kcal/día y el borrador lo avisa |
+| **H-29** | Deshacer, revisar o recuperar desde la app dejaba además una entrada genérica "actionlog.undo" que decía "Deshacer aún no disponible" | El despachador anota toda operación que no se marcó como ya registrada | Resuelto: esas tres acciones se marcan como registradas; queda solo su entrada propia |
+
+También se corrigieron las etiquetas de las colaciones en la vista Semana (mostraban el nombre interno).
 
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
 |---|---|---|---|
-| **H-2** | No hay un estado de realidad para "rechacé esta comida y comí otra" | `missed_with_reason`, con la receta real en `details_json.receta_real` | Decidir si basta con leer `receta_real` o si hace falta un estado `replaced`. Se resuelve al conectar el plan de nutrición con la base |
-| **H-3** | Una comida fuera de plan (festejo) no tiene receta y su energía no se puede calcular | Realidad sin bloque, `off_schedule`, con `energia_kcal_estimada` marcada como estimada | Aceptar estimaciones **solo** para comidas fuera de plan y siempre marcadas; definir cómo cuentan en el total semanal (D-3) |
+| ~~H-2~~ | **Resuelto (C-2):** "cambié por otra" se guarda en `details.comida` con la receta real, sin estado nuevo; "no me gusta" cuenta para la regla de 3 rechazos | — | — |
+| ~~H-3~~ | **Resuelto (C-3):** estimación solo para lo que no está en el menú, siempre marcada; sin cifra cuenta como "sin datos" y nunca se inventa; entra al total semanal marcada como estimada | — | — |
 | **H-4** | Gustos, equipo e historial de perfil de meta no tienen tabla propia | Campos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`, `savingsRules`…) | Decidir si merecen tabla propia. El JSON del perfil crece sin validación, y es el mismo patrón que causó H-7 |
 | **H-5** | Los precios de los tickets no se pueden unir con los alimentos de la biblioteca: no existe la relación alimento ↔ producto del inventario | No se sembraron precios de ticket | Tabla de relación `alimento de biblioteca ↔ producto`. Sin ella, el costo del menú sale solo de los precios de referencia de la biblioteca |
 
@@ -150,7 +159,7 @@ Es el punto más importante para planear lo que sigue:
 
 1. **`buildWeekDraft` ya es el motor de la app** (pasos 11a y 11b): vista "Semana", rutas HTTP y herramientas del asistente. El motor anterior (`multidomain-weekly-optimizer.js`, `saturday-review-orchestrator.js`) sigue en el código y en algunas rutas, sin pantalla (O-28). Hasta retirarlo, persiste el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01).
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
-3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". **La bitácora nueva y la papelera** (`actionLogService`) siguen sin pantalla propia (Ajustes muestra la bitácora vieja del asistente, O-13).
+3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". La bitácora nueva y la papelera ya tienen pantalla en Ajustes (F-5); la vieja del asistente sigue escribiendo por dentro (O-13, O-19).
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
 
 ---
@@ -175,6 +184,11 @@ Es el punto más importante para planear lo que sigue:
 | `8a0ee07` | Vista "Semana", 3 capas, cierre del día y "Tu día" (paso 11b, H-20 a H-22) |
 | `74e4a21` | Política de inferencias: aplicar, destacar o solo mencionar (paso 12) |
 | `c9247a3` | Simulador de semanas y armado automático del sábado (paso 13) |
-| (este) | Correcciones H-23 a H-27 encontradas por el simulador |
+| `849d68e` | Correcciones H-23 a H-27 encontradas por el simulador |
+| `2f2253b` | Comidas del día y "comí todo" (F-1, H-2) |
+| `763518b` | Cuenta real del día y de la semana, calibración con datos reales (F-2, F-3, H-3, H-28) |
+| `db4a7d4` | Gasto real en el borrador (F-4) |
+| `e150755` | Bitácora nueva en la app (F-5) |
+| (este) | Guiones con F-1 a F-3 (44 de 44 ✅), H-29 y documentos |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

@@ -176,6 +176,13 @@ export function createActionLogService({
     if (ctx) ctx.logged = true;
   }
 
+  // H-29: deshacer, revisar y recuperar escriben (o cambian) su propia entrada;
+  // el despachador no debe anotar además una entrada genérica sin deshacer
+  function markLogged() {
+    const ctx = currentOperationContext();
+    if (ctx) ctx.logged = true;
+  }
+
   // Operación sin cambio detallado auditado (la anota el despachador)
   function logOperation({ ctx, entityType, entityId }) {
     const fields = originFields(ctx);
@@ -303,6 +310,7 @@ export function createActionLogService({
     },
 
     undo(actionId, { origin = 'USER_DIRECT' } = {}) {
+      markLogged();
       const entry = repo.find(actionId);
       if (!entry) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa acción en la bitácora.', { entity: 'ActionLog' });
       if (entry.review_status === 'UNDONE') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa acción ya estaba deshecha.');
@@ -373,6 +381,7 @@ export function createActionLogService({
 
     // El usuario revisa algo (sobre todo lo inferido): lo deja o lo cambió
     review(actionId, status) {
+      markLogged();
       if (!['KEPT', 'MODIFIED'].includes(status)) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Revisar acepta KEPT (lo dejo) o MODIFIED (lo cambié); para quitarlo usa deshacer.');
       }
@@ -399,6 +408,7 @@ export function createActionLogService({
     },
 
     restoreFromTrash(trashId, { origin = 'USER_DIRECT' } = {}) {
+      markLogged();
       const item = repo.findTrash(trashId);
       if (!item) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe eso en la papelera.');
       if (item.restored_at) throw new NexusError(ERROR_CODES.CONFLICT, 'Eso ya se recuperó de la papelera.');

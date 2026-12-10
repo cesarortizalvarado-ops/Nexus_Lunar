@@ -2,7 +2,7 @@
 
 Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** Demo 40 en una carpeta temporal y un reloj ficticio. Sin Ollama: las frases se convierten en las mismas herramientas que pediría el asistente.
 
-**Resultado:** 38 de 44 comprobaciones ✅ · 0 ❌ · 6 ❌ falta construir.
+**Resultado:** 44 de 44 comprobaciones ✅ · 0 ❌ · 0 ❌ falta construir.
 
 ## Semana de prueba 1 (domingo 6 al sábado 12 de diciembre)
 
@@ -22,7 +22,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | ✅ | Bloques de "Mezcla" de 96 min (P3; K-4 redondea al bloque de 30 min) | Sesiones: 120 min (60 planeados × 1.6 = 96 → bloque de 120) |
 | ✅ | Lectura en fin de semana (P11; K-5: Nexus lo sugiere, no lo cambia solo) | El borrador sugiere: "¿Lectura solo en fin de semana?"; la lectura diaria sigue hasta que decidas |
 | ✅ | Ahorro CETES el lunes | Ahorro CETES: $500 el 2026-12-07 |
-| ✅ | Lista de compras ≤ $1,200 | Total conocido $856 en 33 alimentos; sin precio (se avisa como "Sin datos"): Proteína de suero en polvo |
+| ✅ | Lista de compras ≤ $1,200 | Total conocido $800 en 33 alimentos; sin precio (se avisa como "Sin datos"): Proteína de suero en polvo |
 | ✅ | Ninguna receta con brócoli cocido ni atún (P7) | Ninguna en el menú |
 | ✅ | Ninguna receta más de 3 veces en la semana | Máximo 3 veces |
 
@@ -31,7 +31,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Se crea una versión nueva del borrador | Versión 2: Lectura: 2026-12-08 21:30 → 2026-12-08 21:00 |
-| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 90c506994c05…, verificación: {"sellado":true,"ok":true,"sello":"90c506994c05d9a99b807b487e865a261c0bc4b730124 |
+| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 8c7b215a8451…, verificación: {"sellado":true,"ok":true,"sello":"8c7b215a8451718af78bb126d59f473afe2190a439b12 |
 | ✅ | El plan aprobado ya no cambia | Editar después del sello: rechazado (Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).) |
 
 ### Dom 6: cocina por lotes
@@ -45,7 +45,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | La realidad registra lo cumplido y la bitácora marca el origen USER_REQUEST | Torso 1: completed; bitácora: USER_REQUEST |
-| ❌ falta construir | "Comí todo" queda registrado contra el menú del día | Las comidas del menú son un entregable, no bloques del plan del día: no hay dónde marcar "comí todo". Solo queda en el resumen de la noche |
+| ✅ | "Comí todo" queda registrado contra el menú del día | 5 de 5 comidas del menú como "comí"; bitácora: USER_REQUEST |
 
 ### Mar 8, noche: "No fui al gym, me dolió la rodilla"
 
@@ -67,8 +67,8 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Gasto registrado | EXPENSE comida: Cena fuera: tacos (2026-12-10T03:30) |
-| ✅ | Comida real registrada | Fuera de plan: f2ba9aec-f85a-428c-b80a-7687233b5269 |
-| ❌ falta construir | El libro de cantidades del día recalcula la energía | No existe el registro de lo comido de verdad con sus cantidades: la energía del día no se recalcula |
+| ✅ | Comida real registrada | Fuera de plan: 0c7f591f-736c-4c80-af8c-786579dd495a |
+| ✅ | El libro de cantidades del día recalcula la energía | 5 comidas registradas; energía "sin datos" por: Cena fuera: tacos, tacos (no se inventa la cifra) |
 
 ### Jue 10, noche: "La mezcla me tomó 2 horas"
 
@@ -87,7 +87,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 
 | | Comprobación | Evidencia |
 |---|---|---|
-| ❌ falta construir | El día queda fuera de tolerancia y se revisa el total semanal (D-3) | No hay cuenta de energía real por día ni tolerancia semanal (D-3); el festejo solo queda como nota |
+| ✅ | El día queda fuera de tolerancia y se revisa el total semanal (D-3) | Día: 3306.4 kcal de 2298 (44 %). El sábado 12 te pasaste 1,008 kcal (+44 %), con una parte estimada. En los 2 día(s) con registro la semana va +21 % frente a la meta: fuera de la tolerancia. No se recortan los días siguientes. |
 
 ### Sáb 12, 21:00: Nexus genera el borrador de la semana 2
 
@@ -96,7 +96,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | ✅ | El borrador de la semana 2 se arma solo | Es 21:00 del día de armado: se prepara la semana siguiente. |
 | ✅ | Considera la rodilla (ejercicios sin rodilla o con menos carga) | Rutina: rutina.semana_sin_rodilla; En pausa mientras dure la molestia en rodilla: musculo.cuadriceps. |
 | ✅ | Considera el multiplicador de "Mezcla" | Sesiones de Mezcla: 120 min |
-| ❌ falta construir | Considera el gasto de la semana | El borrador no lee los gastos reales de la semana (finanzas); el presupuesto de comida es fijo del perfil |
+| ✅ | Considera el gasto de la semana | La semana pasada gastaste $280 en comida de $1,200 de presupuesto. |
 
 ## Semana de prueba 2 (domingo 13 al sábado 19 de diciembre)
 
@@ -125,7 +125,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 |---|---|---|
 | ✅ | Ese tipo de inferencia pasa a "solo mencionar" (P12) | Antes de deshacer: APPLY (5 casos). Después: MENTION_ONLY — Deshiciste 5 de 6: ya no se anota solo, se te menciona. |
 | ✅ | La siguiente ya no se anota: se menciona en la noche | Menciones pendientes: Cena con exceso (2): completed |
-| ❌ falta construir | Deshacer desde la app | La bitácora nueva no tiene pantalla ni ruta para deshacer (O-13); el simulador llamó al servicio directo |
+| ✅ | Deshacer desde la app | Deshecha con la operación del botón (POST /api/action-log/:id/undo); estado UNDONE |
 
 ### Jue 17: compra de $1,600 en el súper
 
@@ -139,6 +139,6 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 |---|---|---|
 | ✅ | El borrador de la semana 3 se arma solo | Es 21:00 del día de armado: se prepara la semana siguiente. |
 | ✅ | Incluye el pago de internet el domingo 20 | Pagar Internet 2026-12-20 |
-| ❌ falta construir | La lista se ajusta al presupuesto después de la compra de $1,600 | El borrador no lee lo gastado: la lista de la semana 3 cuesta $856 con el mismo presupuesto del perfil |
+| ✅ | La lista se ajusta al presupuesto después de la compra de $1,600 | La semana pasada gastaste $1,600 en comida, $400 más que tu presupuesto de $1,200. Esta semana la lista apunta a $960 (no baja de 80 % del presupuesto), sin quitar proteína ni energía. Lista: $856 |
 | ✅ | Sin pesarte en la semana: el peso dice "Sin datos" o usa el último real y lo marca, sin inventar (P14) | Peso usado: 78.9 kg, el último que registraste (2026-12-11). No hay pesos de los 7 días anteriores: pésate para afinar el plan. |
 

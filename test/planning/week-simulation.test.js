@@ -76,5 +76,6 @@ test('las dos semanas de prueba corren sin ❌: solo queda lo que falta construi
   const { resultado, resumen } = await simular({ semanas: [1, 2], fecha: '2026-12-10' });
   const fallas = resultado.flatMap((s) => s.eventos.flatMap((e) => e.comprobaciones)).filter((c) => c.estado === 'falla');
   assert.deepEqual(fallas.map((c) => `${c.texto}: ${c.evidencia}`), []);
-  assert.equal(resumen.falta, 3, 'F-1 a F-3 siguen por llevar al guion');
+  assert.equal(resumen.falta, 0, 'F-1 a F-5 ya están construidas');
+  assert.equal(resumen.ok, resumen.total);
 });

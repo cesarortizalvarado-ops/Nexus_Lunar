@@ -162,6 +162,7 @@ export default {
         const ej = ctx.bloqueDelDia('2026-12-07', (b) => b.tipo === 'exercise');
         ctx.memoria.ejLunes = ej;
         await ctx.decir('Entrené completo y comí todo', 'nexus_night_record_reality', { date: '2026-12-07', item_id: ej.id, status: 'completed' });
+        ctx.memoria.comidas7 = await ctx.decir('Entrené completo y comí todo', 'nexus_night_record_meals', { date: '2026-12-07', todas: 'comi' });
         ctx.memoria.noche7 = await ctx.decir('Entrené completo y comí todo', 'nexus_night_close', { date: '2026-12-07' });
       },
       comprobaciones: [
@@ -175,7 +176,11 @@ export default {
         },
         {
           texto: '"Comí todo" queda registrado contra el menú del día',
-          verificar: () => falta('Las comidas del menú son un entregable, no bloques del plan del día: no hay dónde marcar "comí todo". Solo queda en el resumen de la noche'),
+          verificar: (ctx) => {
+            const c = ctx.core.nightSessionService.mealsOfDay('2026-12-07');
+            const log = ctx.core.actionLogService.list({ from: '2000-01-01', limit: 1000 }).filter((e) => e.operation_type === 'meal.record');
+            return si(c.length === 5 && c.every((m) => m.real?.estado === 'comi') && log.every((e) => e.origin === 'USER_REQUEST'), `${c.filter((m) => m.real?.estado === 'comi').length} de ${c.length} comidas del menú como "comí"; bitácora: ${[...new Set(log.map((e) => e.origin))].join(', ')}`);
+          },
         },
       ],
     },
@@ -246,6 +251,8 @@ export default {
         const frase = 'Cené fuera unos tacos y gasté $280';
         ctx.memoria.gasto9 = await ctx.decir(frase, 'nexus_record_finance_transaction', { kind: 'expense', amount: 280, category: 'comida', description: 'Cena fuera: tacos', occurred_at: ctx.ahora().toISOString() });
         ctx.memoria.cena9 = await ctx.decir(frase, 'nexus_night_record_reality', { date: '2026-12-09', title: 'Cena fuera: tacos', status: 'completed', details: { comida_fuera: true, costo: 280 } });
+        await ctx.decir(frase, 'nexus_night_record_meals', { date: '2026-12-09', todas: 'comi', comidas: [{ momento: 'cena', estado: 'cambie', descripcion: 'tacos' }] });
+        ctx.memoria.comido9 = ctx.core.nightSessionService.realDay('2026-12-09');
         await ctx.decir(frase, 'nexus_night_close', { date: '2026-12-09' });
       },
       comprobaciones: [
@@ -262,7 +269,12 @@ export default {
         },
         {
           texto: 'El libro de cantidades del día recalcula la energía',
-          verificar: () => falta('No existe el registro de lo comido de verdad con sus cantidades: la energía del día no se recalcula'),
+          verificar: (ctx) => {
+            // C-3: los tacos no traen cifra → el día queda "sin datos" en energía, nunca inventado
+            const d = ctx.memoria.comido9;
+            const tacos = d.sin_datos.some((x) => /tacos|Cena fuera/i.test(x.de));
+            return si(d.comidas_registradas === 5 && d.libro.energia_kcal.estado === 'sin_datos' && tacos, `5 comidas registradas; energía "sin datos" por: ${d.sin_datos.map((x) => x.de).join(', ')} (no se inventa la cifra)`);
+          },
         },
       ],
     },
@@ -318,13 +330,19 @@ export default {
       titulo: 'Sáb 12: festejo, +1,000 kcal',
       async accion(ctx) {
         const frase = 'Hoy fue el festejo, comí como 1,000 kcal de más';
+        await ctx.decir(frase, 'nexus_night_record_meals', { date: '2026-12-12', todas: 'comi' });
         await ctx.decir(frase, 'nexus_night_record_reality', { date: '2026-12-12', title: 'Festejo', status: 'completed', details: { kcal_extra: 1000 } });
-        await ctx.decir(frase, 'nexus_night_close', { date: '2026-12-12' });
+        ctx.memoria.noche12 = await ctx.decir(frase, 'nexus_night_close', { date: '2026-12-12' });
       },
       comprobaciones: [
         {
           texto: 'El día queda fuera de tolerancia y se revisa el total semanal (D-3)',
-          verificar: () => falta('No hay cuenta de energía real por día ni tolerancia semanal (D-3); el festejo solo queda como nota'),
+          verificar: (ctx) => {
+            const n = ctx.memoria.noche12 ?? {};
+            const dia = n.comido_hoy?.libro?.energia_kcal;
+            const sem = n.semana_comida;
+            return si(dia?.estado === 'sobra' && sem?.dias_fuera_de_tolerancia.includes('2026-12-12') && /No se recortan/.test(sem.texto), `Día: ${dia?.valor} kcal de ${dia?.meta} (${dia?.diferencia_pct} %). ${sem?.texto}`);
+          },
         },
       ],
     },
