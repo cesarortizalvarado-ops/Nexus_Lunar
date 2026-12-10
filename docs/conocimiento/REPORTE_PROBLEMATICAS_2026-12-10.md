@@ -4,7 +4,7 @@
 **Para:** equipo técnico
 **Alcance:** lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-45) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-46) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 45 |
-| Resueltos y con prueba automática | 41 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-45); H-15 descartado al revisarlo |
+| Hallazgos registrados | 46 |
+| Resueltos y con prueba automática | 42 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-46); H-15 descartado al revisarlo |
 | Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
-| Observaciones menores | 42 (sección 4; O-18, O-28 y O-35 ya resueltas) |
+| Observaciones menores | 45 (sección 4; O-18, O-28, O-35 y O-42 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **240 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **241 pruebas, 0 fallas**; semana de prueba F1.14: **48 de 48 ✅, R-01 a R-19 completos**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -30,7 +30,7 @@ Estado de la suite al cierre: **240 pruebas, 0 fallas**; `npm run check` sin err
 | ¿Se hizo commit? | **Sí.** 33 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
 | ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 44 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
 | ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
-| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (240 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (241 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
 | ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ---
@@ -138,6 +138,14 @@ Comprobado en una instalación vacía con la entrega nueva: el respaldo de Demo 
 | **H-44** | Borrar una biblioteca cuyos datos usa otra (por ejemplo, una receta propia con un alimento de la biblioteca demo) dejaba esa receta rota | El menú podía fallar o perder recetas sin aviso | No se deja borrar y se dice qué biblioteca y qué datos la usan. La biblioteca abierta muestra quién la usa | `24334d3` |
 | **H-45** | Después de restaurar se perdía la fecha del último respaldo, porque la base restaurada no la tenía | "Último respaldo" decía "nunca" justo después de restaurar uno | Al restaurar se anota ese respaldo en la base restaurada | `2f9c628` |
 
+### 2.4e Semana de prueba F1.14 (resuelto)
+
+La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se recorrió por la pantalla (rutas HTTP con el token de la interfaz) y por el chat (herramientas del asistente), revisando R-01 a R-19 uno por uno. Informe: `docs/conocimiento/informes/F1.14_SEMANA_DE_PRUEBA_2026-12-10.md`; se repite con `npm run prueba:f114`.
+
+| Id | Problema | Impacto | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-46** | `POST /api/week/draft/approve` aprobaba y **sellaba** la semana sin el token de la pantalla. La prueba lo encontró: la llamada "sin token" selló la semana | Cualquier programa de la computadora podía aprobar tu semana, aunque R-03 dice que solo tú apruebas | La ruta exige el token de la interfaz (`uiOnly`); la pantalla ya lo manda. El chat sigue necesitando tu frase de aprobación | (este) |
+
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
@@ -206,6 +214,9 @@ Comprobado en una instalación vacía con la entrega nueva: el respaldo de Demo 
 | O-41 | No hay edición de un dato desde la app: se quita y se vuelve a crear (el id cambia si ya existía) | Formulario de edición que cree una versión nueva del mismo dato |
 | O-42 | **Resuelta** (después de `2357ac3`): al importar una versión nueva que ya no trae un dato que otra biblioteca usa, la importación se rechaza y dice cuál | — |
 | O-43 | La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
+| O-44 | Con molestia de rodilla, la rutina alterna de la biblioteca demo repite la misma sesión ("Cuerpo completo C sin carga de rodilla") 3 veces en la semana | Contenido de biblioteca: que la biblioteca real traiga al menos dos sesiones alternas distintas |
+| O-45 | **Decisión de salud:** una molestia registrada en los últimos 7 días cambia **toda** la semana siguiente a la rutina sin esa zona, aunque después hayas completado una sesión que la carga (en la prueba: rodilla el martes, pierna completa el viernes) | Opciones: (a) dejarlo así, conservador; (b) que una sesión completada después que carga esa zona cuente como "ya no duele"; (c) que la noche pregunte "¿sigue la molestia?". Se recomienda (c) |
+| O-46 | Las demás rutas que cambian datos (cerrar el día, mover bloques, deshacer) no exigen el token de la pantalla; solo lo exigen aprobar, purgar, restaurar y las bibliotecas | Decidir si se exige el token a todas (la opción `requireUiToken` ya existe) revisando antes qué otros clientes locales las usan |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -255,6 +266,8 @@ Es el punto más importante para planear lo que sigue:
 | `2f9c628` | Respaldos sin copias internas: respaldar y restaurar con archivos del usuario (R-1 a R-6, H-39, H-40, H-43, H-45) |
 | `ca99943` | Catálogo único de bibliotecas: exportar, importar y borrar `.nexuslib`, etiquetas sin bloqueos (L-1, L-3 a L-6, H-37, H-38, H-41, H-42) |
 | `24334d3` | Crear bibliotecas desde cero con datos para Nexus y contenido para ti (L-2, L-3, H-44) |
-| (este) | Guía y reporte actualizados, entrega regenerada en los formatos nuevos (solo documentos) |
+| `2357ac3` | Guía y reporte actualizados, entrega regenerada en los formatos nuevos (solo documentos) |
+| `0fda00a` | Importar una versión nueva no puede quitar datos que otra biblioteca usa (O-42) |
+| (este) | Semana de prueba F1.14: R-01 a R-19 por pantalla y chat (48 de 48 ✅); aprobar exige el token de la pantalla (H-46) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

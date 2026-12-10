@@ -448,7 +448,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'PATCH', path: '/api/week/draft/remove', status: 200, operation_type: 'week.draft.remove', readBody: true },
   { method: 'PATCH', path: '/api/week/draft/add', status: 200, operation_type: 'week.draft.add', readBody: true },
   { method: 'PATCH', path: '/api/week/draft/constraint', status: 200, operation_type: 'week.draft.constraint', readBody: true },
-  { method: 'POST', path: '/api/week/draft/approve', status: 201, operation_type: 'week.draft.approve', readBody: true },
+  // R-03: solo tú apruebas; desde HTTP, solo la pantalla (con su token) puede sellar la semana
+  { method: 'POST', path: '/api/week/draft/approve', status: 201, operation_type: 'week.draft.approve', readBody: true, uiOnly: true },
   {
     method: 'GET',
     path: '/api/week/seal',
@@ -1525,6 +1526,9 @@ export function createCoreHttpServer(core, options = {}) {
           continue;
         }
 
+        if (route.uiOnly && !hasValidUiToken(req)) {
+          return sendJson(res, 403, { error: { code: 'FORBIDDEN', description: 'Esta acción solo se puede hacer desde la pantalla de Nexus.' } });
+        }
         const body = route.readBody
           ? await readJsonBody(req, { maxBytes: route.maxBodyBytes ?? 1048576 })
           : undefined;

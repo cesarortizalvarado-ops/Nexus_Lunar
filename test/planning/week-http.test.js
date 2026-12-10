@@ -52,7 +52,15 @@ test('HTTP: armar, mover, aprobar, 3 capas, cerrar el día y resumen de la maña
     // Los cambios no se aceptan por GET ni por POST en rutas de edición
     assert.equal((await call('POST', '/api/week/draft/move', { weekStart: WEEK })).status >= 400, true);
 
-    const approved = await call('POST', '/api/week/draft/approve', { weekStart: WEEK });
+    // H-46: sin el token de la pantalla, aprobar se rechaza
+    const intruso = await call('POST', '/api/week/draft/approve', { weekStart: WEEK });
+    assert.equal(intruso.status, 403);
+    const res = await fetch(`${base}/api/week/draft/approve`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-nexus-ui-token': server.uiSessionToken },
+      body: JSON.stringify({ weekStart: WEEK }),
+    });
+    const approved = { status: res.status, ...(await res.json()) };
     assert.equal(approved.status, 201);
     assert.equal(approved.data.version, 2);
     const seal = await call('GET', `/api/week/seal?weekStart=${WEEK}`);
