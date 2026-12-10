@@ -357,7 +357,11 @@ export default {
         },
         {
           texto: 'Considera el gasto de la semana',
-          verificar: () => falta('El borrador no lee los gastos reales de la semana (finanzas); el presupuesto de comida es fijo del perfil'),
+          verificar: (ctx) => {
+            const avisos = ctx.memoria.d2?.entregables?.nutricion_avisos ?? [];
+            const a = avisos.find((t) => /La semana pasada gastaste/.test(t));
+            return si(Boolean(a), a ?? '', `Avisos: ${avisos.join(' | ') || 'ninguno'}`);
+          },
         },
       ],
     },

@@ -18,6 +18,19 @@ export function createWeeklyHistoryRepository(persistenceService) {
 
     // Bloques de la versión aprobada de cada semana APPROVED o CLOSED que
     // empieza entre dos fechas, con su realidad (si la hay).
+    // F-4: lo gastado de verdad en una categoría (gastos vigentes, sin anulados)
+    sumExpenses(fromDate, toDate, categories) {
+      const marks = categories.map(() => '?').join(', ');
+      const row = db()
+        .prepare(`
+          SELECT COALESCE(SUM(amount_minor), 0) AS total, COUNT(*) AS n FROM financial_transactions
+          WHERE transaction_type = 'EXPENSE' AND status = 'POSTED'
+            AND lower(category) IN (${marks}) AND substr(occurred_at, 1, 10) BETWEEN ? AND ?
+        `)
+        .get(...categories.map((c) => c.toLowerCase()), fromDate, toDate);
+      return { total_centavos: row.total, movimientos: row.n };
+    },
+
     listPlannedWithReality(fromWeekStart, toWeekStart) {
       return db()
         .prepare(`

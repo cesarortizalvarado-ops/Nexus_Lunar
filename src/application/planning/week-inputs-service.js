@@ -23,6 +23,28 @@ export function createWeekInputsService({
   datedActionsService = null,
   weekSignalsService = null,
 }) {
+  // F-4 (C-6): gasto real de comida de la semana anterior frente al presupuesto
+  const FOOD_CATEGORIES = ['comida', 'alimentos', 'super', 'súper', 'despensa', 'restaurantes'];
+  const PISO_PRESUPUESTO = 0.8;
+  const pesos = (c) => `$${Math.round(c / 100).toLocaleString('es-MX')}`;
+  function foodSpending(weekStart, presupuesto) {
+    if (!weeklyHistoryRepository.sumExpenses || presupuesto == null) return null;
+    const { total_centavos: gastado, movimientos } = weeklyHistoryRepository.sumExpenses(addDaysIso(weekStart, -7), addDaysIso(weekStart, -1), FOOD_CATEGORIES);
+    if (movimientos === 0) return { gastado: 0, presupuesto, aviso: null };
+    if (gastado <= presupuesto) {
+      return { gastado, presupuesto, aviso: `La semana pasada gastaste ${pesos(gastado)} en comida de ${pesos(presupuesto)} de presupuesto.` };
+    }
+    const exceso = gastado - presupuesto;
+    const piso = Math.round(presupuesto * PISO_PRESUPUESTO);
+    const ajustado = Math.max(presupuesto - exceso, piso);
+    return {
+      gastado,
+      presupuesto,
+      presupuesto_ajustado: ajustado,
+      aviso: `La semana pasada gastaste ${pesos(gastado)} en comida, ${pesos(exceso)} más que tu presupuesto de ${pesos(presupuesto)}. Esta semana la lista apunta a ${pesos(ajustado)}${ajustado === piso ? ' (no baja de 80 % del presupuesto)' : ''}, sin quitar proteína ni energía.`,
+    };
+  }
+
   function readCalibration(weekStart, piezas, firstPlan, nSesiones) {
     if (!nightRepository.listRealitiesWithItems) return null;
     const desde = addDaysIso(weekStart, -28);
@@ -106,6 +128,9 @@ export function createWeekInputsService({
         faltantes.push(...(trainingPlan.sin_datos ?? []).map((x) => `Entrenamiento: ${x.dato} (${x.motivo})`));
         trainingPlan = null;
       }
+      // F-4 (C-6): si la semana pasada se gastó de más en comida, esta apunta a gastar menos
+      const gasto = foodSpending(weekStart, persona.presupuesto_comida_semana_centavos);
+      if (gasto?.presupuesto_ajustado !== undefined) persona.presupuesto_comida_semana_centavos = gasto.presupuesto_ajustado;
       const nutritionInput = {
         piezas,
         perfil,
@@ -119,6 +144,7 @@ export function createWeekInputsService({
       // H-28 (P4): calibración del gasto con la comida y los pesos reales de las 4 semanas anteriores
       const calibracion = nutritionPlan.ok ? readCalibration(weekStart, piezas, nutritionPlan, trainingPlan?.sesiones?.length ?? 0) : null;
       if (calibracion) nutritionPlan = planNutritionWeek({ ...nutritionInput, calibracion });
+      if (nutritionPlan.ok && gasto?.aviso) nutritionPlan = { ...nutritionPlan, avisos: [gasto.aviso, ...(nutritionPlan.avisos ?? [])], gasto_real: gasto };
       if (!nutritionPlan.ok) {
         faltantes.push(...(nutritionPlan.sin_datos ?? []).map((x) => `Nutrición: ${x.dato} (${x.motivo})`));
         nutritionPlan = null;

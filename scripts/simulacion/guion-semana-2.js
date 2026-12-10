@@ -157,8 +157,12 @@ export default {
         {
           texto: 'La lista se ajusta al presupuesto después de la compra de $1,600',
           verificar: (ctx) => {
-            const total = (ctx.memoria.d3?.entregables?.lista_compras ?? []).reduce((s, x) => s + (x.dinero_centavos ?? 0), 0);
-            return falta(`El borrador no lee lo gastado: la lista de la semana 3 cuesta ${pesos(total)} con el mismo presupuesto del perfil`);
+            const costo = (d) => (d?.entregables?.lista_compras ?? []).reduce((s, x) => s + (x.dinero_centavos ?? 0), 0);
+            const total = costo(ctx.memoria.d3);
+            const avisos = ctx.memoria.d3?.entregables?.nutricion_avisos ?? [];
+            const a = avisos.find((t) => /más que tu presupuesto/.test(t));
+            const meta = Number((a?.match(/apunta a \$([\d,]+)/)?.[1] ?? '0').replace(/,/g, '')) * 100;
+            return si(Boolean(a) && meta > 0 && total <= meta, `${a ?? ''} Lista: ${pesos(total)}`, `Lista ${pesos(total)}; avisos: ${avisos.join(' | ') || 'ninguno'}`);
           },
         },
         {
