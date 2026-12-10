@@ -1,0 +1,269 @@
+# Prueba de punta a punta con bibliotecas ficticias
+
+**Fecha:** 9 de diciembre de 2026
+**Corresponde a:** tarea F1.14 de `AUDITORIAFINAL02` (semana de prueba completa), ampliada a 4 meses de historia y 2 semanas de prueba.
+**Objetivo:** probar el proceso completo de Nexus con datos **100 % ficticios** antes de la auditoría 2. Si algo falla, se corrige y se vuelve a probar. Las bibliotecas cuyos formatos funcionen serán la base de las bibliotecas reales.
+
+---
+
+## 1. Qué se ha probado ya y qué no
+
+| Qué | Probado | Cómo |
+|---|---|---|
+| Formato de las bibliotecas (plantillas ficticias) | ✅ Sí | El validador las revisa sin errores; las pruebas alteran copias a propósito y cada error se detecta |
+| Fórmulas (gasto basal, kcal por sesión, totales de receta, series por músculo, meta de energía) | ✅ Sí | Los casos de prueba de las plantillas corren como pruebas automáticas |
+| Las bibliotecas **dentro del proceso semanal** (borrador, plan del día, sesión nocturna, aprendizaje) | ❌ No | Todavía no están conectadas al motor: el armado de la semana no las lee |
+| Proceso completo de punta a punta | ❌ No | Faltan piezas del ciclo (sección 6) |
+
+Hasta ahora probamos **que el formato es correcto**, no **que funciona dentro de Nexus**. Esta prueba cubre esa segunda parte.
+
+---
+
+## 2. Persona ficticia "Demo 40"
+
+Es un escenario nuevo. **No reemplaza** la base demo de 4 semanas que ya existe (`npm run seed:demo`), que tiene sus propias pruebas.
+
+| Dato | Valor ficticio |
+|---|---|
+| Sexo, nacimiento, estatura | Hombre, 20 de junio de 1986 (40 años), 175 cm |
+| Peso | 82.0 kg al inicio de la historia (9 de agosto de 2026) |
+| Trabajo | Lunes a viernes de 7:00 a 16:00 |
+| Sueño habitual | 23:00 a 6:00 |
+| Presupuesto de comida | $1,200 por semana |
+| Equipo | Mancuernas ajustables, banco y barra de dominadas, en casa |
+| Gustos | Le gustan el pollo, el huevo, los frijoles y la avena. **No le gustan** el brócoli cocido ni el atún. Sin alergias |
+| Metas | Bajar grasa conservando músculo (agosto a mediados de noviembre); desde la semana 15, ganar músculo. Además: ahorro de $500 semanales en CETES, un proyecto creativo ("Mezcla — Canción Luna") y el hábito de lectura |
+| Pagos | Renta $6,000 el día 5; internet $450 el día 20 |
+
+---
+
+## 3. Historia de 4 meses (17 semanas) con patrones sembrados
+
+La historia va del **domingo 9 de agosto al sábado 5 de diciembre de 2026**. Cada patrón es algo que "no se cumplió" o que cambió, y tiene una **reacción esperada** de Nexus. La prueba consiste en comprobar esas reacciones.
+
+| Id | Semanas | Qué pasó (ficticio) | Reacción esperada de Nexus | Requisito |
+|---|---|---|---|---|
+| **P1** | 6 y 13 | Sueño de menos de 6 h y ánimo 2/5 toda la semana | La semana siguiente es de alivio: menos carga y se explican las razones | R-09, F1.8 |
+| **P2** | 1–8 | Ejercicio de las 6:30 fallado el 75 % de las veces ("sin energía tan temprano") | Mueve el ejercicio a la tarde; en las semanas 9–17 se cumple el 85 % | R-11, F1.8 |
+| **P3** | 1–17 | "Mezcla" planeada en 60 min, real en 96 min | Aplica un multiplicador de 1.6× a esa tarea | R-11, F1.8 |
+| **P4** | 9–11 | Peso estancado en 79.5 kg aunque registró la comida dentro de su meta | La calibración del gasto baja el gasto estimado y ajusta la meta de energía | R-07, nueva fórmula |
+| **P5** | 4–7 | Proteína real 20 % por debajo de la meta (se saltaba colaciones) | Cambia recetas por otras con más proteína (D-2) y lo avisa en el resumen | R-07, F1.6 |
+| **P6** | 10–11 | Gasto en comida 25 % arriba del presupuesto | La lista de compras siguiente vuelve a quedar dentro del presupuesto, con recetas más baratas | R-08, F1.6 |
+| **P7** | 3, 5 y 8 | Rechazó la receta con brócoli cocido 3 veces en la sesión nocturna | La agrega a "no me gusta" (marcada como inferida) y deja de proponerla | R-13 |
+| **P8** | 12 | Dolor de rodilla toda la semana | La semana siguiente usa ejercicios sin carga de rodilla | R-07 |
+| **P9** | 9 (4–10 oct) | Renta pagada el día 8 en vez del 5 | El aviso de pago aparece antes de la fecha | R-08, F1.7 |
+| **P10** | 16 | Un festejo: +1,200 kcal en un día | Ese día sale de la tolerancia; se revisa el total de la semana (D-3) sin castigar el resto | R-07 |
+| **P11** | 1–17 | Lectura cumplida 90 % en fin de semana y 20 % entre semana | Prefiere colocar la lectura en fin de semana | R-11 |
+| **P12** | 9–14 | Una inferencia del tipo "se pasó en la cena" fue deshecha 5 de 6 veces | Esa inferencia pasa a "solo mencionar" | R-13, F1.13 |
+| **P13** | 15 | Cambio de meta: de bajar grasa a ganar músculo | Cambian las metas: superávit, series por músculo y rutina de 4 días | R-07 |
+| **P14** | 14 | No registró su peso en 9 días | La tendencia usa los datos que hay; si la ventana queda vacía, dice "Sin datos" | Regla 5 |
+
+**Trayectoria de peso ficticia:**
+
+- semanas 1–8: de 82.0 a 79.5 kg (−0.3 kg por semana);
+- semanas 9–11: estancado en 79.5 kg (P4);
+- semanas 12–14: baja a 78.6 kg;
+- semanas 15–17: sube a 78.8 kg, ya con la meta de ganar músculo.
+
+---
+
+## 4. Bibliotecas ficticias que hay que completar
+
+Vivirán en una carpeta versionada **`conocimiento-demo/`**, separada de la futura carpeta real `conocimiento/`. Todas usan `fuente.ficticio_demo` y estado `borrador` o `por_verificar`.
+
+### 4.1 Alimentos (~40)
+
+| Grupo | Alimentos |
+|---|---|
+| Proteína animal | huevo, pechuga de pollo, muslo de pollo, carne molida de res, bistec de res, lomo de cerdo, atún en agua, sardina, queso panela, queso Oaxaca, yogur griego natural, leche descremada |
+| Leguminosas | frijol negro cocido, lenteja cocida, garbanzo cocido |
+| Cereales | tortilla de maíz, arroz blanco, avena, pan integral, pasta, papa, camote |
+| Verduras | brócoli, calabacita, jitomate, cebolla, chile poblano, espinaca, zanahoria, nopal, lechuga |
+| Frutas | plátano, manzana, papaya, fresa, naranja |
+| Grasas | aceite de oliva, aguacate, cacahuate, nuez |
+| Otros | proteína en polvo de suero (para probar suplementos de consulta) |
+
+**Trampas a propósito,** para probar las reglas:
+
+- un alimento **sin el dato de fibra**: debe aparecer "Sin datos" en la fibra de las recetas que lo usen;
+- un alimento **sin precio**: debe aparecer "Sin datos" en el costo;
+- arroz y pollo con **factor de crudo a cocido**: debe probar la conversión de gramos.
+
+### 4.2 Recetas (~21; 5 momentos del día, al menos 3 opciones por momento)
+
+| Momento | Opciones |
+|---|---|
+| Desayuno | huevo con frijoles y tortilla · avena con plátano y yogur griego · chilaquiles horneados con pollo · omelette de espinaca con pan integral |
+| Colación de la mañana | yogur griego con fresa · manzana con cacahuate · licuado de leche, plátano y proteína |
+| Comida | pollo con arroz y calabacita · bistec con nopales y frijoles · lentejas con verduras · pasta con carne molida · **pollo con brócoli cocido** (la que rechazará, P7) |
+| Colación de la tarde | queso panela con jitomate · papaya con yogur · nuez y naranja |
+| Cena | tacos de pollo · quesadillas con champiñón y frijol · atún a la mexicana (no le gusta: debe filtrarse) · sopa de verduras con pollo |
+
+**Requisitos de la mezcla de recetas:**
+
+- al menos **3 recetas con mucha proteína por kcal**, para la reacción de P5;
+- al menos **3 recetas baratas** (menos de $20 por porción), para P6;
+- al menos **6 recetas aptas para cocinar el domingo** por lotes;
+- todas con `porcion_escalable`.
+
+### 4.3 Músculos (12) y ejercicios (~16)
+
+**Músculos:** cuádriceps, glúteo mayor, glúteo medio, isquiotibiales, pantorrillas, pectorales, dorsal, deltoides anterior, deltoides lateral, tríceps, bíceps y core.
+
+**Ejercicios:**
+
+| Patrón | Ejercicios | Carga de rodilla |
+|---|---|---|
+| Sentadilla | sentadilla goblet, sentadilla búlgara | alta |
+| Bisagra | peso muerto rumano, puente de glúteo | baja |
+| Empuje horizontal | press de banca con mancuernas, lagartijas | ninguna |
+| Empuje vertical | press militar con mancuernas | ninguna |
+| Jalón horizontal | remo con mancuerna | ninguna |
+| Jalón vertical | dominadas asistidas con banda | ninguna |
+| Complementarios | curl de bíceps, extensión de tríceps, elevaciones laterales, elevación de talones, plancha, abducción de cadera con banda | baja o ninguna |
+| Cardio | caminata, bicicleta estática | baja |
+
+**Campo nuevo que exige esta prueba:** `zonas_carga` (por ejemplo `["rodilla"]`), para que el motor pueda excluir ejercicios cuando hay dolor (P8).
+
+**Rutinas:**
+
+- cuerpo completo A y B, en semana A-B-A (para bajar grasa);
+- C sin carga de rodilla (para P8);
+- torso y pierna en 4 días (para ganar músculo, desde la semana 15).
+
+### 4.4 Tablas ficticias (11)
+
+Son las 11 de la [lista de investigación](INVESTIGACION_BIBLIOTECAS_FASE1.md), con **valores ficticios pero razonables**:
+
+- proteína por kg;
+- reparto de proteína por toma;
+- fibra por energía;
+- agua base;
+- factor de vida diaria;
+- series semanales por grupo;
+- intensidad por objetivo;
+- frecuencia y recuperación;
+- ritmo de cambio de peso;
+- balance de energía por objetivo;
+- piso de energía.
+
+La prueba **no valida esos números**: valida que el motor los lea y los use bien. Los valores reales saldrán de la investigación.
+
+### 4.5 Fórmulas (6 existentes + 3 nuevas)
+
+| Fórmula nueva | Para qué patrón |
+|---|---|
+| `formula.repeticion_maxima_estimada_v1` (Epley) | Sugerir la carga de cada sesión a partir de lo que registró |
+| `formula.tendencia_peso_v1` (promedio de 7 días) | P4 y P14 |
+| `formula.calibracion_gasto_v1` | P4: corregir el gasto estimado con el cambio real de peso |
+
+### 4.6 Perfiles de meta (3)
+
+Bajar grasa conservando músculo, mantener y ganar músculo. Se usan al menos dos, porque cambian en la semana 15 (P13).
+
+### 4.7 Datos personales de la persona (no son biblioteca)
+
+- Gustos: no le gustan el brócoli cocido ni el atún.
+- Equipo disponible.
+- Precios reales de algunos tickets ficticios, para probar que reemplazan al precio de referencia.
+
+Se siembran junto con la historia.
+
+---
+
+## 5. Guion de las dos semanas de prueba
+
+Las dos semanas se pueden correr de dos formas:
+
+- **Simulada:** un script avanza un reloj ficticio día por día. Tarda minutos y siempre da lo mismo. El núcleo ya acepta un reloj controlado.
+- **En tiempo real:** tú usas la instancia demo (`npm run start:demo`) durante la semana y le dictas los eventos del guion.
+
+**Recomendación:** primero las dos semanas simuladas. Luego, si todo pasa, una semana en tiempo real para probar la experiencia.
+
+### Semana de prueba 1 (domingo 6 al sábado 12 de diciembre)
+
+| Día | Evento ficticio | Lo que se debe comprobar |
+|---|---|---|
+| Sáb 5, 21:00 | Nexus genera el borrador | Hay 5 comidas × 7 días; rutina de torso y pierna 4 días por la tarde (P2, P13); bloques de "Mezcla" de 96 min (P3); lectura en fin de semana (P11); ahorro CETES el lunes; lista de compras ≤ $1,200; ninguna receta con brócoli cocido ni atún (P7); ninguna receta más de 3 veces |
+| Dom 6 | Revisas el borrador: "mueve la lectura del martes a las 21:00". Luego apruebas | Se crea una versión nueva del borrador; al aprobar se sella con hash; el plan aprobado ya no cambia |
+| Dom 6 | Cocina por lotes | Aparece en la agenda con sus minutos sumados desde las recetas |
+| Lun 7, noche | "Entrené completo y comí todo" | La realidad registra lo cumplido; la bitácora marca el origen `USER_REQUEST` |
+| Mar 8, noche | "No fui al gym, me dolió la rodilla" | Ejercicio marcado como no hecho, con motivo; nota de salud **inferida**; ajuste para mañana: rutina C sin rodilla |
+| Mié 9, mañana | Resumen matutino | Muestra la rutina C y el motivo. Sin Ollama, las mismas cifras en formato de plantilla |
+| Mié 9, noche | "Cené fuera unos tacos y gasté $280" | Gasto registrado; comida real registrada; el libro de cantidades del día recalcula la energía |
+| Jue 10, noche | "La mezcla me tomó 2 horas" | Realidad de 120 min; el multiplicador de "Mezcla" se actualiza |
+| Vie 11, mañana | Peso 78.9 kg; durmió 5.2 h | El resumen menciona el mal sueño y **sugiere** bajar la intensidad, sin cambiar el plan por su cuenta |
+| Sáb 12 | Festejo: +1,000 kcal | El día queda fuera de tolerancia; se revisa el total semanal (D-3) |
+| Sáb 12, 21:00 | Nexus genera el borrador de la semana 2 | Considera la rodilla (ejercicios sin rodilla o con menos carga), el multiplicador de "Mezcla" y el gasto de la semana |
+
+### Semana de prueba 2 (domingo 13 al sábado 19 de diciembre)
+
+| Día | Evento ficticio | Lo que se debe comprobar |
+|---|---|---|
+| Lun 14 | Ahorro CETES de $500 | Aparece en su fecha; queda en la realidad |
+| Mar 15, noche | "Otra vez esa receta de brócoli, no me gusta" | Si quedó alguna, se agrega a "no me gusta" como **inferido**; deshacer funciona |
+| Mié 16, noche | Deshaces una inferencia de "se pasó en la cena" (la sexta) | Ese tipo de inferencia pasa a "solo mencionar" (P12) |
+| Jue 17 | Compra de $1,600 en el súper | Sobrepasa el presupuesto; el siguiente borrador ajusta la lista |
+| Lun 14 a sáb 19 | No registra su peso en toda la semana | La tendencia dice "Sin datos" de forma clara, sin inventar |
+| Sáb 19, 21:00 | Nexus genera el borrador de la semana 3 | Incluye el pago de internet el domingo 20 y la lista ajustada al presupuesto |
+
+---
+
+## 6. Lo que falta construir antes de correr la prueba
+
+| Paso | Qué | Estado |
+|---|---|---|
+| Base | Registro de fórmulas y validador de bibliotecas | ✅ Implementado |
+| 1 | Bibliotecas ficticias en `conocimiento-demo/` (sección 4), con las 3 fórmulas nuevas y el campo `zonas_carga` | Pendiente |
+| 2 | Ajuste al validador: no contar como fuente real ninguna con `confianza: ficticio` | Pendiente |
+| 3 | Escenario de semillero de 4 meses (`seed:demo` con escenario "Demo 40"), sin romper el de 4 semanas | Pendiente |
+| 4 | F1.5: cargar las bibliotecas a SQLite | Pendiente |
+| 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | Pendiente |
+| 6 | F1.7: pagos, ahorro y fechas en su día | Pendiente |
+| 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | Pendiente |
+| 8 | F1.9: bitácora con origen y deshacer | Pendiente |
+| 9 | F1.10: sesión nocturna y ajustes del día siguiente | Pendiente |
+| 10 | F1.11: resumen matutino (determinista y redactado) | Pendiente |
+| 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | Pendiente |
+| 12 | F1.13: política de inferencias | Pendiente |
+| 13 | Script `simular-semana` con reloj ficticio e informe automático | Pendiente |
+
+Cada paso se hace en incrementos pequeños, con pruebas y un commit, como hasta ahora.
+
+---
+
+## 7. Cómo se corre y qué se entrega
+
+1. Validar `conocimiento-demo/` con `npm run conocimiento:validar -- conocimiento-demo`: debe dar **0 errores**.
+2. Sembrar los 4 meses en una carpeta demo. **Nunca** en `data/`.
+3. Correr la semana 1 simulada. El script genera un **informe de hallazgos**: cada comprobación de la sección 5 marcada como ✅ o ❌, con evidencia.
+4. Corregir cada ❌ con su prueba automática y su commit.
+5. Correr la semana 2 simulada, con su guion distinto.
+6. Si todo pasa: semana en tiempo real con la instancia demo (opcional, recomendada para la experiencia de uso).
+7. Entregar el informe final como insumo de la **auditoría 2**.
+
+---
+
+## 8. Cuándo un formato de biblioteca queda "aprobado" como base para las reales
+
+Un formato (alimento, receta, ejercicio, tabla, fórmula, perfil) se aprueba cuando cumple todo esto:
+
+- [ ] El validador lo acepta sin errores.
+- [ ] El motor lo **leyó y lo usó** en el borrador (aparece en el informe).
+- [ ] Cada cifra del resumen matutino se puede rastrear hasta el id de la pieza de donde salió.
+- [ ] Ningún "Sin datos" inesperado. Los esperados, por las trampas de la sección 4.1, sí aparecen.
+- [ ] Las reacciones de los patrones que usan ese formato (P1 a P14) pasaron.
+- [ ] No hizo falta agregar campos de último momento. Si hizo falta, se agregan al protocolo y se repite la prueba.
+
+Con eso, las bibliotecas reales se llenan con la investigación profunda **usando exactamente los formatos aprobados**.
+
+---
+
+## 9. Decisiones para ti
+
+| Id | Pregunta | Recomendación |
+|---|---|---|
+| **E-1** | ¿Persona ficticia de 40 años en un escenario nuevo, conservando el de 4 semanas? | Sí: prueba las reglas de tu edad sin romper lo que ya funciona |
+| **E-2** | ¿Simulada primero y luego una semana en tiempo real? | Sí |
+| **E-3** | ¿Bibliotecas ficticias en `conocimiento-demo/`, separadas de las reales? | Sí |
+| **E-4** | ¿Orden de construcción de la sección 6 tal como está? | Sí: primero bibliotecas y semillero; después el ciclo |
