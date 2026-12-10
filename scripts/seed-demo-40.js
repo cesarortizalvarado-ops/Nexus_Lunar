@@ -14,6 +14,7 @@ import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
 import { sumaComposicion } from '../src/domain/knowledge/formulas.js';
 import { validateActionEntry } from '../src/domain/actions/action-log-rules.js';
+import { validatePersonalProfile } from '../src/domain/personal/personal-profile-contract.js';
 import { addDaysIso, assertSafeDemoDir, createRng } from './seed-demo.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,13 +117,18 @@ export function seedDemo40Database({
     if (!libraryLoad.ok) throw new Error(`La biblioteca demo no pasó la carga: ${libraryLoad.errores[0]?.mensaje}`);
 
     // 1. Perfil y datos personales (persona ficticia)
+    // H-21: perfil con el contrato de la app (biometrics y workingHoursWindows);
+    // lo demás son campos de planeación que el contrato conserva tal cual.
     const profile = {
-      sex: 'male',
-      birthDate: '1986-06-20',
-      heightCm: 175,
-      weightKg: 82.0,
+      biometrics: { sex: 'male', birthDate: '1986-06-20', heightCm: 175, currentWeightKg: 82.0 },
       weeklyFoodBudgetMinor: DEMO40.budgetWeeklyMinor,
-      employments: [{ id: 'emp-1', name: 'Trabajo principal', days: [1, 2, 3, 4, 5], start: '07:00', end: '16:00' }],
+      employments: [{
+        id: 'emp-1',
+        type: 'fixed',
+        title: 'Trabajo principal',
+        workingHoursWindows: [1, 2, 3, 4, 5].map((dayOfWeek) => ({ dayOfWeek, startHour: 7, endHour: 16 })),
+        income: { amount: 9000, frequency: 'biweekly' },
+      }],
       sleep: { start: '23:00', end: '06:00' },
       // H-7: mismo formato que valida el perfil (name, amount en pesos, frequency, dueDayOfMonth)
       recurringCommitments: [
@@ -142,7 +148,7 @@ export function seedDemo40Database({
         { from: addDaysIso(DEMO40.historyStart, (DEMO40.goalChangeWeek - 1) * 7), profile: 'perfil.ganar_musculo' },
       ],
     };
-    const saveProfileRow = () => db.prepare(`
+    const saveProfileRow = () => validatePersonalProfile(profile) && db.prepare(`
       INSERT OR REPLACE INTO specialized_spaces_profile (id, profile_json, biometrics_updated_at, updated_at)
       VALUES ('default', ?, ?, ?)
     `).run(JSON.stringify(profile), `${DEMO40.historyStart}T12:00:00.000Z`, nowIso);

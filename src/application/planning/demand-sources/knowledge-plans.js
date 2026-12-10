@@ -45,6 +45,8 @@ export function collectTrainingDemands({ training, weekStart } = {}) {
       ].filter(Boolean).join(' '),
       details: {
         rutina: s.rutina,
+        // H-20: la sesión nocturna la necesita para cambiar la rutina por una molestia
+        rutina_semanal: training.rutina_semanal ?? null,
         dia_sugerido: s.dia_sugerido,
         met: s.met,
         ajustada_por_dolor: s.ajustada_por_dolor,

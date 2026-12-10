@@ -360,7 +360,7 @@ export async function renderDashboardView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
   const fromDate = subtractDaysIso(refDate, Math.max(1, state.habitsMoodDays - 1));
 
-  const [habitsMood, projectsGoals, calendar, readiness, inboxItems, morningReview, pendingTasks, allHabits] = await Promise.all([
+  const [habitsMood, projectsGoals, calendar, readiness, inboxItems, morningReview, pendingTasks, allHabits, todayBrief] = await Promise.all([
     apiFetch(`/api/dashboard/habits-mood?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/dashboard/calendar?year=${state.calendarYear}&month=${state.calendarMonth}`),
@@ -369,6 +369,8 @@ export async function renderDashboardView(contentEl) {
     apiFetch('/api/ai/morning-review').catch(() => []),
     apiFetch('/api/tasks?status=PENDING').catch(() => []),
     apiFetch('/api/habits').catch(() => []),
+    // V-4: resumen del día calculado por Nexus (paso 10), sin esperar a la IA
+    apiFetch(`/api/morning/brief?date=${encodeURIComponent(refDate)}`).catch(() => null),
   ]);
 
   state.dashHabitsMood = habitsMood;
@@ -420,10 +422,25 @@ export async function renderDashboardView(contentEl) {
 
     ${renderCrisisBannerIfAny()}
 
+    <article class="card notion-page today-brief" aria-labelledby="today-brief-title">
+      <div class="card-head">
+        <div>
+          <h3 id="today-brief-title">☀️ Tu día</h3>
+          <small>Calculado por Nexus con tu semana aprobada y los ajustes de anoche</small>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">Ver la semana</button>
+      </div>
+      ${
+        todayBrief?.texto
+          ? `<pre>${escapeHtml(todayBrief.texto)}</pre>`
+          : '<p class="muted">Todavía no hay una semana aprobada para hoy. Ármala y apruébala en Plan → Semana.</p>'
+      }
+    </article>
+
     <article class="card notion-page">
       <div class="card-head">
         <div>
-          <h3>🌅 Revisión de la Mañana (${state.morningReview.length})</h3>
+          <h3>🗂️ Resultados de tareas de fondo (${state.morningReview.length})</h3>
           <small>Análisis ejecutados en horarios muertos mientras no usabas tu equipo; acepta o descarta en un clic</small>
         </div>
         ${

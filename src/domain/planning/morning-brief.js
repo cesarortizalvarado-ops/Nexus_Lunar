@@ -22,8 +22,9 @@ const hhmm = (iso) => String(iso).slice(11, 16);
 
 // M-1: contenido del resumen, en orden
 export function buildMorningBrief({ date, items = [], acciones = [], carga = null, molestias = [], pendientes = {} } = {}) {
+  // El sueño no se lista como parte del plan del día
   const bloques = items
-    .filter((i) => !i.cancelado)
+    .filter((i) => !i.cancelado && i.kind !== 'sleep')
     .map((i) => ({
       id: i.id,
       inicio: hhmm(i.starts_at),

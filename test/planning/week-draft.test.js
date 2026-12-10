@@ -210,3 +210,28 @@ test('la purga total del usuario sí puede borrar semanas selladas (única excep
     assert.equal(db.prepare('SELECT count(*) AS c FROM seal_maintenance').get().c, 0);
   });
 });
+
+test('H-21: el perfil de Demo 40 cumple el contrato de la app y la planeación lo lee', async () => {
+  const { validatePersonalProfile } = await import('../../src/domain/personal/personal-profile-contract.js');
+  const { planningProfile } = await import('../../src/domain/personal/planning-profile.js');
+  // formato plano antiguo y formato de la app dan lo mismo
+  const viejo = planningProfile({ sex: 'male', heightCm: 175, employments: [{ name: 'T', days: [1, 2], start: '07:00', end: '16:00' }] });
+  const nuevo = planningProfile({
+    biometrics: { sex: 'male', heightCm: 175 },
+    employments: [{ title: 'T', workingHoursWindows: [{ dayOfWeek: 1, startHour: 7, endHour: 16 }, { dayOfWeek: 2, startHour: 7, endHour: 16 }] }],
+  });
+  assert.deepEqual(nuevo.work, viejo.work);
+  assert.equal(nuevo.sex, 'male');
+  assert.deepEqual(nuevo.workDays, [1, 2]);
+
+  await withDemoDraft(async (core) => {
+    const raw = core.nightRepository?.readProfile?.() ?? JSON.parse(core.persistenceService.getDatabase().prepare("SELECT profile_json FROM specialized_spaces_profile WHERE id = 'default'").get().profile_json);
+    assert.doesNotThrow(() => validatePersonalProfile(raw));
+    const d = await ok(core, 'week.draft.build');
+    // el trabajo del perfil queda reservado de lunes a viernes de 07:00 a 16:00
+    const lunes = d.bloques.filter((b) => b.starts_at.startsWith('2026-12-07') && b.kind === 'work');
+    assert.ok(lunes.length > 0);
+    assert.equal(lunes[0].starts_at.slice(11, 16), '07:00');
+    assert.deepEqual(d.entregables.faltantes, []);
+  });
+});

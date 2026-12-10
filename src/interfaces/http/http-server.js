@@ -5,6 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ERROR_CODES, NexusError, normalizeError } from '../../shared/errors.js';
 
+// Domingo de la semana de una fecha (la semana va de domingo a sábado)
+function sundayOf(date) {
+  const [y, m, d] = String(date).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - dt.getUTCDay());
+  return dt.toISOString().slice(0, 10);
+}
+
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -447,6 +455,51 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'spaces.commitments.unpaid',
     buildPayload: ({ url, core }) => ({ referenceDate: url.searchParams.get('referenceDate') ?? core.clock.todayDate() }),
   },
+  // === Paso 11b: borrador semanal, 3 capas, noche y mañana (F1.12, R-12, R-13) ===
+  {
+    method: 'GET',
+    path: '/api/week/draft',
+    status: 200,
+    operation_type: 'week.draft.get',
+    buildPayload: ({ url, core }) => ({ weekStart: url.searchParams.get('weekStart') ?? sundayOf(core.clock.todayDate()), version: url.searchParams.get('version') ? Number(url.searchParams.get('version')) : null }),
+  },
+  { method: 'POST', path: '/api/week/draft', status: 201, operation_type: 'week.draft.build', readBody: true },
+  { method: 'PATCH', path: '/api/week/draft/move', status: 200, operation_type: 'week.draft.move', readBody: true },
+  { method: 'PATCH', path: '/api/week/draft/resize', status: 200, operation_type: 'week.draft.resize', readBody: true },
+  { method: 'PATCH', path: '/api/week/draft/remove', status: 200, operation_type: 'week.draft.remove', readBody: true },
+  { method: 'PATCH', path: '/api/week/draft/add', status: 200, operation_type: 'week.draft.add', readBody: true },
+  { method: 'PATCH', path: '/api/week/draft/constraint', status: 200, operation_type: 'week.draft.constraint', readBody: true },
+  { method: 'POST', path: '/api/week/draft/approve', status: 201, operation_type: 'week.draft.approve', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/week/seal',
+    status: 200,
+    operation_type: 'week.seal.verify',
+    buildPayload: ({ url, core }) => ({ weekStart: url.searchParams.get('weekStart') ?? sundayOf(core.clock.todayDate()) }),
+  },
+  {
+    method: 'GET',
+    path: '/api/day/layers',
+    status: 200,
+    operation_type: 'day.layers',
+    buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
+  },
+  {
+    method: 'GET',
+    path: '/api/night/context',
+    status: 200,
+    operation_type: 'night.context',
+    buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
+  },
+  { method: 'POST', path: '/api/night/form', status: 201, operation_type: 'night.form', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/morning/brief',
+    status: 200,
+    operation_type: 'morning.brief.preview',
+    buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
+  },
+  { method: 'POST', path: '/api/morning/brief', status: 201, operation_type: 'morning.brief', readBody: true },
   { method: 'POST', path: '/api/planning/saturday/prepare', status: 200, operation_type: 'saturday.review.prepare', readBody: true },
   { method: 'POST', path: '/api/planning/saturday/approve', status: 201, operation_type: 'saturday.baseline.approve', readBody: true },
   { method: 'GET', path: '/api/planning/baselines', status: 200, operation_type: 'spaces.baselines.list' },

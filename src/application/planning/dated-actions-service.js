@@ -8,15 +8,14 @@
 //   - bienestar: fechas importantes activas.
 
 import { datedActionsForWeek } from '../../domain/planning/dated-actions.js';
+import { planningProfile } from '../../domain/personal/planning-profile.js';
 
 export function createDatedActionsService({ specializedSpacesService, financialCommitmentService = null, wellbeingService = null }) {
   function readInputs(weekStart) {
     const state = specializedSpacesService.getSnapshot() ?? {};
     const profile = state.profile ?? {};
-    const employments = Array.isArray(profile.employments) ? profile.employments : [];
-    const workDays = [...new Set(employments.flatMap((e) => (Array.isArray(e.days) ? e.days : [])))]
-      .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
-      .sort((a, b) => a - b);
+    // H-21: acepta los empleos del contrato (workingHoursWindows) y el formato plano
+    const workDays = planningProfile(profile).workDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
     return {
       semana_inicio: weekStart,
       pagos_fijos: Array.isArray(profile.recurringCommitments) ? profile.recurringCommitments : [],

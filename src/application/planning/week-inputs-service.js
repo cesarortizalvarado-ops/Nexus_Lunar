@@ -8,6 +8,7 @@ import { planNutritionWeek } from '../../domain/knowledge/nutrition-plan.js';
 import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
 import { learningPart } from '../../domain/planning/learning.js';
 import { addDaysIso, parseMolestias } from '../../domain/planning/night-rules.js';
+import { planningProfile } from '../../domain/personal/planning-profile.js';
 
 const SEX = { male: 'hombre', female: 'mujer', hombre: 'hombre', mujer: 'mujer' };
 const DONE = new Set(['completed', 'partial', 'off_schedule']);
@@ -23,14 +24,14 @@ export function createWeekInputsService({
 }) {
   function readInputs(weekStart) {
     const faltantes = [];
-    const profile = nightRepository.readProfile() ?? {};
+    // H-21: el perfil de la app (biometrics, workingHoursWindows) y el formato plano antiguo
+    const profile = planningProfile(nightRepository.readProfile() ?? {});
 
     // Horarios (anclajes)
     const anchors = {};
-    if (profile.sleep?.start && profile.sleep?.end) anchors.sleep = profile.sleep;
+    if (profile.sleep) anchors.sleep = profile.sleep;
     else faltantes.push('Horario de sueño del perfil: se usa 23:00 a 06:00.');
-    const employments = Array.isArray(profile.employments) ? profile.employments : [];
-    if (employments.length > 0) anchors.work = employments.map((e) => ({ days: e.days, start: e.start, end: e.end, title: e.name }));
+    if (profile.work.length > 0) anchors.work = profile.work;
     else faltantes.push('Horario de trabajo del perfil: no hay; la semana no reserva trabajo.');
 
     // Hábitos, metas, proyectos y tareas
@@ -43,7 +44,7 @@ export function createWeekInputsService({
     const pieceList = knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [];
     const piezas = new Map(pieceList.map((p) => [p.id, p]));
     const getKnowledgePiece = (id) => piezas.get(id) ?? null;
-    const goalHistory = (profile.bodyGoalHistory ?? []).filter((h) => h.from <= weekStart).sort((a, b) => a.from.localeCompare(b.from));
+    const goalHistory = profile.bodyGoalHistory.filter((h) => h.from <= weekStart).sort((a, b) => a.from.localeCompare(b.from));
     const perfil = goalHistory.at(-1)?.profile ?? null;
     if (pieceList.length === 0) faltantes.push('Bibliotecas de conocimiento: no hay piezas cargadas; sin menú ni rutina.');
     else if (!perfil) faltantes.push('Meta corporal del perfil: no hay; sin menú ni rutina.');
@@ -62,8 +63,8 @@ export function createWeekInputsService({
         nivel_vida_diaria: profile.dailyLifeLevel ?? null,
         nivel_entrenamiento: profile.trainingLevel ?? 'principiante',
         presupuesto_comida_semana_centavos: profile.weeklyFoodBudgetMinor ?? null,
-        alimentos_no_gustan: profile.dislikedFoods ?? [],
-        recetas_no_gustan: profile.dislikedRecipes ?? [],
+        alimentos_no_gustan: profile.dislikedFoods,
+        recetas_no_gustan: profile.dislikedRecipes,
       };
       const checkins = weeklyHistoryRepository.listCheckinsFull
         ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(weekStart, -14), addDaysIso(weekStart, -1))

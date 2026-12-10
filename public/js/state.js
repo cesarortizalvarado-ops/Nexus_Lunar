@@ -6,7 +6,12 @@ export const state = {
   habitsMoodDays: 30,
   selectedHeatmapDate: null,
   selectedCalendarDate: null,
-  planSubMode: 'active',
+  planSubMode: 'week',
+  weekViewStart: null,
+  weekDraft: null,
+  weekEditItem: null,
+  weekLayerDate: null,
+  weekNightResult: null,
   areasSubTab: 'finance',
   spaceTabs: {
     finance: 'progress',

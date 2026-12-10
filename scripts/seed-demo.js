@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createNexusCore } from '../src/core/nexus-core.js';
+import { validatePersonalProfile } from '../src/domain/personal/personal-profile-contract.js';
 
 export function createRng(seed = 42) {
   let state = (Number(seed) >>> 0) || 42;
@@ -56,19 +57,25 @@ export function seedDemoDatabase({
     const nowIso = `${referenceSunday}T12:00:00.000Z`;
 
     // 1. Perfil base (persona ficticia)
+    // H-21 y H-7: perfil con el contrato de la app (biometrics, workingHoursWindows,
+    // pagos con amount en pesos, frequency y dueDayOfMonth)
     const profilePayload = {
-      sex: 'male',
-      birthDate: '1990-03-14',
-      heightCm: 175,
-      weightKg: 78,
+      biometrics: { sex: 'male', birthDate: '1990-03-14', heightCm: 175, currentWeightKg: 78 },
       weeklyFoodBudgetMinor: 120000,
-      employments: [{ id: 'emp-1', name: 'Trabajo principal', days: [1, 2, 3, 4, 5], start: '07:00', end: '16:00' }],
+      employments: [{
+        id: 'emp-1',
+        type: 'fixed',
+        title: 'Trabajo principal',
+        workingHoursWindows: [1, 2, 3, 4, 5].map((dayOfWeek) => ({ dayOfWeek, startHour: 7, endHour: 16 })),
+        income: { amount: 9000, frequency: 'biweekly' },
+      }],
       sleep: { start: '23:00', end: '06:00' },
       recurringCommitments: [
-        { id: 'rec-renta', name: 'Renta', amountMinor: 600000, dayOfMonth: 5 },
-        { id: 'rec-internet', name: 'Internet', amountMinor: 45000, dayOfMonth: 20 },
+        { id: 'rec-renta', name: 'Renta', amount: 6000, frequency: 'monthly', dueDayOfMonth: 5 },
+        { id: 'rec-internet', name: 'Internet', amount: 450, frequency: 'monthly', dueDayOfMonth: 20 },
       ],
     };
+    validatePersonalProfile(profilePayload);
     db.prepare(`
       INSERT OR REPLACE INTO specialized_spaces_profile (id, profile_json, biometrics_updated_at, updated_at)
       VALUES ('default', ?, ?, ?)

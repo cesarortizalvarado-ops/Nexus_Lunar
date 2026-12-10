@@ -1,4 +1,4 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 11a)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 11)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
@@ -12,15 +12,15 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 19 |
-| Resueltos y con prueba automática | 14 (H-1, H-6 a H-14, H-16 a H-19); H-15 descartado al revisarlo |
+| Hallazgos registrados | 22 |
+| Resueltos y con prueba automática | 17 (H-1, H-6 a H-14, H-16 a H-22); H-15 descartado al revisarlo |
 | Abiertos, esperando decisión | 4 (H-2, H-3, H-4 y H-5) |
-| Observaciones menores | 27 (sección 4; O-18 ya resuelta) |
+| Observaciones menores | 31 (sección 4; O-18 ya resuelta) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **213 pruebas, 0 fallas**; `npm run check` sin errores.
+Estado de la suite al cierre: **215 pruebas, 0 fallas**; `npm run check` sin errores.
 
-**El problema de fondo** (sección 3): cuatro de los hallazgos más graves (H-7, H-11, H-18 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
+**El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
 ---
 
@@ -34,6 +34,8 @@ Estado de la suite al cierre: **213 pruebas, 0 fallas**; `npm run check` sin err
 | **H-7** | La semilla Demo 40 guardaba los pagos fijos como `dayOfMonth` y `amountMinor`. El contrato del perfil y `detectUnpaidCommitments` esperan `dueDayOfMonth`, `amount` y `frequency`. Los pagos se registraban solo como gastos, nunca como "pago del compromiso" | Ningún pago fijo se detectaba. No se podía saber qué renta se pagó ni con cuánto retraso (P9) | Resuelto | Formato del perfil; cada pago queda registrado en `specialized_commitment_payments` con su fecha real | `0736a43` |
 | **H-8** | El armado (`placeDemands`) trabaja en bloques de 30 min. Los minutos que no llenan un bloque se descartaban **sin aparecer en "sin espacio"** | Un pendiente de 15 min no salía nunca, y nadie se enteraba | Resuelto | Los minutos sobrantes van a `unplaced` con el motivo "Quedan N min, menos que un bloque de 30 min" | `94818dd` |
 | **H-18** | La fuente de metas, proyectos y tareas del armado esperaba `status: 'active'`/`'pending'`, `estimated_minutes` y `priority: 'high'`. La app guarda `ACTIVE`/`PLANNING`, `PENDING`, `estimated_duration_minutes` y `priority_id: 'prio_high'`; las semillas creaban tareas con campos que la app descarta | **Con proyectos y tareas reales, el armado no colocaba ninguno** (la tarea "Mezcla" de Demo 40 no salía en el borrador) | Resuelto | La fuente acepta el formato de la app y el antiguo; proyectos en `PLANNING` también cuentan; semillas con los campos de la app | (paso 11a) |
+| **H-21** | La app guarda el perfil con su contrato (`biometrics`, empleos con `workingHoursWindows`); las semillas lo guardaban plano y el borrador y los pagos leían ese formato plano | Con el perfil real de la app, el borrador no tendría sexo, estatura ni trabajo. Con Demo 40, **Inicio no cargaba** ("biometrics debe ser un objeto válido") | Resuelto | `planning-profile.js` lee los dos formatos; las semillas guardan y validan el perfil con el contrato | (paso 11b) |
+| **H-20** | Las sesiones de ejercicio del borrador no guardaban `rutina_semanal`, que la regla nocturna de la molestia necesita | **En una semana real, la noche nunca cambiaba la rutina por la rodilla**; solo funcionaba con la semana de prueba hecha a mano | Resuelto | La sesión guarda su rutina semanal; prueba HTTP de punta a punta | (paso 11b) |
 | **H-9** | Consecuencia de H-8: un hábito diario de 20 min ocupaba bloques de 30 y solo quedaba en 4 de los 7 días | La lectura diaria aparecía 4 días | Resuelto | `sessionsPerWeek` (opcional) en el contrato de demandas: N sesiones, cada una redondeada hacia arriba al bloque | `8726e99` |
 
 ### 2.2 Armado de la semana: reglas que faltaban
@@ -47,6 +49,7 @@ Estado de la suite al cierre: **213 pruebas, 0 fallas**; `npm run check` sin err
 | **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar, contra R-15 | **Descartado** | Al revisar en el paso 9: las herramientas ponen la autorización según el permiso del área en Ajustes (por defecto "captura automática con deshacer"). R-15 se cumple | (paso 8, revisado en el 9) |
 | **H-17** | Los rechazos de comida de P7 solo existían como texto libre en el motivo; ninguna regla podía contarlos | Resuelto | La realidad guarda el rechazo estructurado y la sesión nocturna lo cuenta (N-5) | (paso 9) |
 | **H-16** | La semilla guardaba las inferencias de P12 con un tipo fuera del catálogo (`exceso_cena`) | Resuelto | Tipo `exceso_comida`, validado con las reglas de la bitácora | (paso 8) |
+| **H-22** | Con una semana del borrador, la noche pedía registrar sueño, trabajo, descansos y tiempo libre (unos 10 bloques por día) | Resuelto | Solo se pide registrar lo accionable | (paso 11b) |
 | **H-19** | Al rearmar con una sesión fijada por el usuario, el armado volvía a numerar las sesiones y repetía un id; la base rechazaba la versión | Resuelto | El armado salta los ids ya ocupados | (paso 11a) |
 | — | (Encontrado en el paso 5b, sin id) Dos sesiones de entrenamiento el mismo día y días sugeridos ignorados | Resuelto | `preferredDays` y `tagGapHours` en el contrato: una sesión por día (20 h) y 48 h por músculo | `445e03e` |
 
@@ -108,6 +111,10 @@ Estado de la suite al cierre: **213 pruebas, 0 fallas**; `npm run check` sin err
 | O-25 | El borrador no aprende "no me gusta" de la historia por sí solo: los rechazos cuentan cuando corre la sesión nocturna (N-5). Con Demo 40, si no se cierra ninguna noche, el menú todavía trae el pollo con brócoli | Aceptable: así la inferencia queda en la bitácora. La simulación de semanas (paso 13) cerrará las noches |
 | O-26 | Las semillas guardan semanas cerradas de un jalón; con los disparadores de v25 ahora guardan el plan como borrador, después sus bloques, y al final lo cierran | Cualquier importador futuro de semanas cerradas debe seguir ese orden |
 | O-27 | El borrador guarda en cada versión la lista completa de bloques (unos 75 por semana); con muchas ediciones crece la tabla `week_items` | Aceptable para uso personal; si crece mucho, guardar solo las diferencias |
+| O-28 | **Retirar el motor anterior** (V-6): `saturday-review-orchestrator`, `multidomain-weekly-optimizer`, `weekly-context-assembler`, las "baselines" (`specialized_weekly_baselines`), `weekly-execution-tracker`, `productivity-learner` y sus rutas, herramientas, comandos de terminal y pruebas (unos 28 archivos). La pantalla ya no los usa | Tarea aparte, con su plan: migrar o descartar las baselines viejas y quitar las rutas `/api/planning/saturday/*` y `/api/planning/baselines*` |
+| O-29 | Sin semana aprobada, "Tu día" dice "No hay bloques en el plan de hoy" | Que invite a armar y aprobar la semana |
+| O-30 | La vista "Semana" muestra unos 10 bloques por día (relleno incluido); en pantallas angostas la cuadrícula de 7 días se desplaza a lo ancho | Ocultar o plegar el relleno y probar en ventana chica |
+| O-31 | Las preferencias del contrato (`preferences.dislikedIngredients`, nombres libres) no se cruzan con `dislikedFoods` (ids de la biblioteca) que usa el menú | Unificar al definir el modelo de gustos (ligado a H-2 a H-5) |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -116,9 +123,9 @@ Estado de la suite al cierre: **213 pruebas, 0 fallas**; `npm run check` sin err
 
 Es el punto más importante para planear lo que sigue:
 
-1. **`buildWeekDraft` ya lo usa `weekDraftService` (paso 11a), pero la app todavía no lo muestra**: no hay vista "Semana" ni ruta HTTP, y la revisión del sábado sigue con el motor anterior. La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
+1. **`buildWeekDraft` ya es el motor de la app** (pasos 11a y 11b): vista "Semana", rutas HTTP y herramientas del asistente. El motor anterior sigue en el código y en algunas rutas, sin pantalla (O-28). La revisión del sábado sigue usando el motor anterior (`multidomain-weekly-optimizer.js` vía `saturday-review-orchestrator.js`). Es el mismo problema de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Todo lo de esta prueba (hábitos corregidos, entrenamiento, cocina, pagos y ahorro) solo se verá en la app cuando el armado nuevo reemplace al anterior. Le tocan los pasos 11 y 13 de `PRUEBA_PUNTA_A_PUNTA.md`.
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
-3. **`datedActionsService`, `weekSignalsService`, `actionLogService`, `nightSessionService` y `morningBriefService` sí leen y escriben en la base**, pero no tienen pantalla. La sesión nocturna ya tiene operaciones (`night.*`) y herramientas del asistente, pero no ruta HTTP propia ni vista.
+3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. **La bitácora y la papelera** (`actionLogService`) siguen sin pantalla ni ruta HTTP.
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
 
 ---
@@ -139,6 +146,7 @@ Es el punto más importante para planear lo que sigue:
 | `ac9ad08` | Bitácora con origen, deshacer y papelera (paso 8, H-16) |
 | `0ed60dd` | Sesión nocturna y ajustes del día siguiente (paso 9, H-17; H-15 descartado) |
 | `209543b` | Resumen matutino (paso 10) |
-| (este) | Borrador semanal por versiones, aprobación y sello (paso 11a, H-18, H-19) |
+| `980c74f` | Borrador semanal por versiones, aprobación y sello (paso 11a, H-18, H-19) |
+| (este) | Vista "Semana", 3 capas, cierre del día y "Tu día" (paso 11b, H-20 a H-22) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

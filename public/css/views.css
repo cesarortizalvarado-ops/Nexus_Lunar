@@ -468,3 +468,45 @@
   color: #f9a8d4;
   border: 1px solid rgba(244, 114, 182, 0.3);
 }
+
+/* === Vista "Semana" (paso 11b) === */
+.week-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.week-grid { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; margin: 12px 0; }
+.week-day { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-width: 150px; }
+.week-day h3 { font-size: 0.95rem; margin: 0 0 8px; color: var(--accent-soft); }
+.week-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.week-block { background: var(--surface-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 6px 8px; }
+.week-block.kind-exercise { border-left-color: var(--emerald); }
+.week-block.kind-finance_action { border-left-color: var(--amber); }
+.week-block.kind-rest, .week-block.kind-leisure { border-left-color: var(--border-strong); }
+.week-block.kind-work { border-left-color: var(--text-muted); opacity: 0.85; }
+.week-block-head { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 0.88rem; }
+.week-block-time { font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.8rem; }
+.week-block-why { display: block; color: var(--text-muted); font-size: 0.75rem; margin-top: 2px; }
+.week-block-actions, .week-edit-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.week-edit-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.week-mark { font-size: 0.8rem; color: var(--amber); margin-bottom: 6px; }
+.week-notice { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.week-notice.warn { border-left-color: var(--amber); background: var(--amber-tint); }
+.week-notice.ok { border-left-color: var(--emerald); background: var(--emerald-tint); }
+.week-notice ul { margin: 6px 0 0 18px; padding: 0; }
+.week-deliverables { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 12px 0; }
+.week-deliverables summary { cursor: pointer; }
+.week-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 8px; }
+.week-menu h4 { margin: 0 0 4px; font-size: 0.85rem; color: var(--accent-soft); }
+.week-menu ul, .week-list { margin: 0; padding-left: 16px; font-size: 0.85rem; }
+.week-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 12px 0; }
+.week-approve { border-color: var(--accent); }
+.week-approve .btn { margin-top: 8px; margin-right: 6px; }
+.layers { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.layer-col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.layer-col h4 { margin: 0 0 8px; color: var(--accent-soft); }
+.layer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
+.layer-col .is-cancelled { text-decoration: line-through; color: var(--text-muted); }
+.night-row { display: grid; grid-template-columns: 1fr 200px 1fr; gap: 8px; align-items: center; }
+.today-brief pre { white-space: pre-wrap; font-family: var(--font-sans); margin: 0; }
+.muted { color: var(--text-muted); }
+@media (max-width: 900px) {
+  .layers { grid-template-columns: 1fr; }
+  .night-row { grid-template-columns: 1fr; }
+}

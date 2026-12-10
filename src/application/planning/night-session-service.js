@@ -20,6 +20,10 @@ import {
 import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
 import { WEEK_DAY_NAMES } from '../../domain/knowledge/nutrition-plan.js';
 
+// H-22: lo que no hace falta registrar (sueño, trabajo, descansos y tiempo libre del relleno)
+const NOT_TRACKED_KINDS = new Set(['sleep', 'work', 'rest', 'leisure', 'blocked']);
+const needsRecord = (i) => !NOT_TRACKED_KINDS.has(i.kind) && !i.cancelado && !i.agregado_por_ajuste;
+
 const CHECKIN_FIELDS = ['sleep_hours', 'sleep_quality', 'mood', 'energy', 'stress', 'body_weight_kg', 'night_summary'];
 
 function assertDate(date) {
@@ -99,6 +103,29 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       return dayPlan(date);
     },
 
+    // Paso 11b (V-3): las 3 capas de un día, por separado
+    dayLayers(date) {
+      assertDate(date);
+      const { plan, approved = [], items, adjustments } = dayPlan(date);
+      const realities = repo.listRealitiesForDate(date);
+      const pick = (i) => ({ id: i.id, titulo: i.title, tipo: i.kind, inicio: i.starts_at, fin: i.ends_at, prioridad: i.priority_tier });
+      return {
+        date,
+        plan_id: plan?.id ?? null,
+        semana_inicio: plan?.week_start ?? null,
+        sin_plan: !plan,
+        aprobado: approved.map(pick),
+        del_dia: items.map((i) => ({
+          ...pick(i),
+          cancelado: i.cancelado,
+          agregado: Boolean(i.agregado_por_ajuste),
+          ajustes: i.ajustes.map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason, estado: a.status })),
+        })),
+        ajustes: adjustments.map((a) => ({ id: a.id, tipo: a.change_type, bloque: a.target_item_id, motivo: a.reason, estado: a.status })),
+        real: realities.map((r) => ({ id: r.id, bloque: r.item_id, estado: r.status, inicio: r.actual_start, minutos: r.actual_minutes, motivo: r.reason })),
+      };
+    },
+
     // Lo que la sesión nocturna necesita para conversar o mostrar el formulario
     nightContext(date) {
       assertDate(date);
@@ -123,7 +150,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
           ajustes: i.ajustes.map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason, estado: a.status })),
           realidad: byItem.get(i.id) ? { status: byItem.get(i.id).status, motivo: byItem.get(i.id).reason } : null,
         })),
-        sin_registrar: items.filter((i) => !i.cancelado && !i.agregado_por_ajuste && !byItem.has(i.id)).map((i) => i.id),
+        sin_registrar: items.filter((i) => needsRecord(i) && !byItem.has(i.id)).map((i) => i.id),
         ajustes_por_confirmar: adjustments.filter((a) => a.status === 'PLANNED').map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason })),
         fuera_de_plan: realities.filter((r) => !r.item_id).map((r) => ({ id: r.id, status: r.status, detalles: r.details })),
         registro_del_dia: checkin ? { ...checkin, molestias: parseMolestias(checkin.pain_notes) } : null,
@@ -298,7 +325,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         ajustes.push({ id, tipo: adj.change_type, motivo: adj.reason, action_id });
       }
 
-      const sinRegistrar = today.items.filter((i) => !i.cancelado && !i.agregado_por_ajuste && !realities.some((x) => x.item_id === i.id));
+      const sinRegistrar = today.items.filter((i) => needsRecord(i) && !realities.some((x) => x.item_id === i.id));
       return {
         date,
         plan_id: plan.id,
@@ -309,7 +336,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         // Lo que el asistente menciona antes de despedirse (R-14)
         para_decir: [
           ...ajustes.map((a) => a.motivo),
-          ...gustos.map((g) => `Dejo de proponerte ${g.receta}: la rechazaste ${g.veces} veces.`),
+          ...gustos.map((g) => `Dejo de proponerte ${knowledgeLibraryService?.getPiece?.(g.receta)?.nombre ?? g.receta}: la rechazaste ${g.veces} veces.`),
           ...(sinRegistrar.length > 0 ? [`Quedaron sin registrar: ${sinRegistrar.map((i) => i.title).join(', ')}.`] : []),
         ],
       };

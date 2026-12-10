@@ -54,7 +54,7 @@ function deliverablesFrom(ctx, draft, faltantes) {
   const n = ctx.nutritionPlan;
   const t = ctx.trainingPlan;
   return {
-    menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
+    menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? ctx.getKnowledgePiece?.(c.receta)?.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
     lista_compras: n ? n.lista_compras : null,
     nutricion_avisos: n ? n.avisos : [],
     rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,

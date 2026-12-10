@@ -1,0 +1,474 @@
+// Vista "Semana" (paso 11b, F1.12; decisiones V-1 a V-3 y V-5).
+// Borrador editable por versiones, entregables, aprobación con sello y, en una
+// semana sellada, las 3 capas de cada día y el cierre del día sin IA.
+// La agenda la arma Nexus con reglas; aquí solo se muestra y se pide cambiar.
+
+import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { state } from '../state.js';
+
+const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const KIND_LABELS = {
+  exercise: 'Ejercicio', habit: 'Hábito', task: 'Tarea', project_work: 'Proyecto', meal_prep: 'Cocina',
+  finance_action: 'Pago o ahorro', rest: 'Descanso', leisure: 'Tiempo libre', work: 'Trabajo', sleep: 'Sueño',
+  calendar_event: 'Evento', meal: 'Comida', other: 'Otro', learning: 'Aprendizaje',
+};
+const REALITY_OPTIONS = [
+  ['completed', 'Hecho'], ['partial', 'A medias'], ['off_schedule', 'Hecho a otra hora'],
+  ['missed_with_reason', 'No se hizo (con motivo)'], ['missed', 'No se hizo'], ['postponed', 'Pospuesto'], ['cancelled', 'Cancelado'],
+];
+const MOMENTO_LABELS = { desayuno: 'Desayuno', colacion_am: 'Colación AM', comida: 'Comida', colacion_pm: 'Colación PM', cena: 'Cena' };
+
+const hhmm = (iso) => String(iso ?? '').slice(11, 16);
+const pesos = (c) => (typeof c === 'number' ? `$${(c / 100).toLocaleString('es-MX', { maximumFractionDigits: 0 })}` : 'Sin datos');
+
+function addDays(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  return dt.toISOString().slice(0, 10);
+}
+
+function sundayOf(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return addDays(date, -dt.getUTCDay());
+}
+
+function dayLabel(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${DAY_LABELS[dow]} ${d}`;
+}
+
+function today() {
+  return todayLocalIso(state.health?.timezone);
+}
+
+// Lo que se muestra como agenda: sin relleno ni sueño
+const visible = (b) => !String(b.id).startsWith('fill-') && b.kind !== 'sleep';
+
+async function loadDraft(weekStart) {
+  try {
+    return await apiFetch(`/api/week/draft?weekStart=${encodeURIComponent(weekStart)}`);
+  } catch (err) {
+    if (err.code === 'NOT_FOUND') return null;
+    throw err;
+  }
+}
+
+function renderWeekNav(weekStart) {
+  return `
+    <div class="week-nav" role="group" aria-label="Elegir semana">
+      <button type="button" class="btn btn-secondary btn-sm" data-week-shift="-7" aria-label="Semana anterior">←</button>
+      <strong>Semana del ${escapeHtml(dayLabel(weekStart))} al ${escapeHtml(dayLabel(addDays(weekStart, 6)))}</strong>
+      <button type="button" class="btn btn-secondary btn-sm" data-week-shift="7" aria-label="Semana siguiente">→</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-week-shift="today">Esta semana</button>
+    </div>
+  `;
+}
+
+function renderBlock(b, draft) {
+  const editable = draft.estado === 'DRAFT' && !String(b.id).startsWith('anchor-');
+  const editing = state.weekEditItem === b.id;
+  const fijo = b.details?.fijado_por_usuario ? '<span class="badge badge-accent" title="Lo fijaste tú">fijo</span>' : '';
+  return `
+    <li class="week-block kind-${escapeHtml(b.kind)}">
+      <div class="week-block-head">
+        <span class="week-block-time">${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}</span>
+        <strong>${escapeHtml(b.title)}</strong> ${fijo}
+      </div>
+      <small class="week-block-why">${escapeHtml(KIND_LABELS[b.kind] ?? b.kind)}${b.explanation ? ` · ${escapeHtml(b.explanation)}` : ''}</small>
+      ${
+        editable
+          ? editing
+            ? `
+        <form class="week-edit-form" data-item-id="${escapeHtml(b.id)}">
+          <label class="field"><span>Día</span>
+            <select name="date">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+              const d = addDays(draft.semana_inicio, i);
+              return `<option value="${d}" ${d === b.starts_at.slice(0, 10) ? 'selected' : ''}>${escapeHtml(dayLabel(d))}</option>`;
+            }).join('')}</select>
+          </label>
+          <label class="field"><span>Hora</span><input type="time" name="start" step="1800" value="${escapeHtml(hhmm(b.starts_at))}"></label>
+          <label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000)}"></label>
+          <div class="week-edit-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-week-cancel-edit>Cancelar</button>
+          </div>
+        </form>`
+            : `
+        <div class="week-block-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-week-edit="${escapeHtml(b.id)}" aria-label="Cambiar ${escapeHtml(b.title)}">Cambiar</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-week-remove="${escapeHtml(b.id)}" aria-label="Quitar ${escapeHtml(b.title)}">Quitar</button>
+        </div>`
+          : ''
+      }
+    </li>
+  `;
+}
+
+function renderAgenda(draft) {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(draft.semana_inicio, i));
+  const acciones = draft.entregables?.pagos_y_fechas ?? [];
+  return `
+    <div class="week-grid">
+      ${days
+        .map((d) => {
+          const blocks = draft.bloques.filter((b) => b.starts_at.startsWith(d) && visible(b));
+          const marcas = acciones.filter((a) => a.fecha === d && a.tipo !== 'pago' && a.tipo !== 'ahorro');
+          return `
+          <section class="week-day" aria-label="${escapeHtml(dayLabel(d))}">
+            <h3>${escapeHtml(dayLabel(d))}</h3>
+            ${marcas.map((a) => `<div class="week-mark" title="${escapeHtml(a.explicacion ?? '')}">🔔 ${escapeHtml(a.titulo)}</div>`).join('')}
+            <ul class="week-blocks">${blocks.map((b) => renderBlock(b, draft)).join('') || '<li class="muted">Sin bloques</li>'}</ul>
+          </section>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function renderNotices(draft) {
+  const e = draft.entregables ?? {};
+  const parts = [];
+  if (e.carga?.isRelief) {
+    parts.push(`<div class="week-notice warn"><strong>Semana de alivio (carga al ${Math.round(e.carga.factor * 100)} %).</strong> ${(e.carga.reasons ?? []).map(escapeHtml).join(' ')}</div>`);
+  }
+  if (draft.sin_espacio?.length) {
+    parts.push(`<div class="week-notice warn"><strong>Sin espacio:</strong><ul>${draft.sin_espacio.map((u) => `<li>${escapeHtml(u.title)}: ${escapeHtml(u.reason)}</li>`).join('')}</ul></div>`);
+  }
+  if (e.faltantes?.length) {
+    parts.push(`<div class="week-notice"><strong>Faltan datos:</strong><ul>${e.faltantes.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`);
+  }
+  const sug = e.aprendizaje?.suggestions ?? [];
+  if (sug.length) {
+    parts.push(`<div class="week-notice"><strong>Sugerencias (tú decides):</strong><ul>${sug.map((s) => `<li>${escapeHtml(s.sugerencia ?? s.texto ?? s.resumen ?? JSON.stringify(s))}</li>`).join('')}</ul></div>`);
+  }
+  if ((e.ajustes_por_carga ?? []).length) {
+    parts.push(`<details class="week-notice"><summary>Ajustes por lo aprendido o por alivio (${e.ajustes_por_carga.length})</summary><ul>${e.ajustes_por_carga.map((a) => `<li>${escapeHtml(a.texto ?? a.motivo ?? JSON.stringify(a))}</li>`).join('')}</ul></details>`);
+  }
+  return parts.join('');
+}
+
+function renderChanges(draft) {
+  const diff = draft.diferencias;
+  if (!diff || draft.version < 2) return '';
+  const items = [
+    ...diff.cambiados.map((c) => `Cambió <strong>${escapeHtml(c.titulo)}</strong>: ${escapeHtml(c.de.replace('T', ' '))} → ${escapeHtml(c.a.replace('T', ' '))}`),
+    ...diff.agregados.map((c) => `Se agregó <strong>${escapeHtml(c.titulo)}</strong> (${escapeHtml(c.inicio.replace('T', ' ').slice(0, 16))})`),
+    ...diff.quitados.map((c) => `Se quitó <strong>${escapeHtml(c.titulo)}</strong>`),
+  ];
+  return `<div class="week-notice"><strong>Versión ${draft.version}:</strong> ${escapeHtml(draft.cambio)}${items.length ? `<ul>${items.slice(0, 8).map((i) => `<li>${i}</li>`).join('')}</ul>` : ''}</div>`;
+}
+
+function renderDeliverables(draft) {
+  const e = draft.entregables ?? {};
+  const menu = e.menu ?? [];
+  const compras = e.lista_compras ?? [];
+  const rutina = e.rutina;
+  const costo = compras.reduce((acc, c) => acc + (c.dinero_centavos ?? 0), 0);
+  return `
+    <div class="week-deliverables">
+      <details class="card" open>
+        <summary><strong>Menú de la semana</strong></summary>
+        ${menu.length ? `<div class="week-menu">${menu.map((d) => `
+          <div><h4>${escapeHtml(dayLabel(d.fecha))}</h4><ul>${d.comidas.map((c) => `<li><small>${escapeHtml(MOMENTO_LABELS[c.momento] ?? c.momento)}:</small> ${escapeHtml(c.nombre ?? c.receta)}${c.porcion && c.porcion !== 1 ? ` ×${escapeHtml(c.porcion)}` : ''}</li>`).join('')}</ul></div>`).join('')}</div>` : '<p class="muted">Sin menú: revisa los datos que faltan.</p>'}
+      </details>
+      <details class="card">
+        <summary><strong>Lista de compras</strong> (${compras.length} alimentos, costo conocido ${pesos(costo)})</summary>
+        <ul class="week-list">${compras.map((c) => `<li>${escapeHtml(c.nombre)}: ${c.piezas ? `${c.piezas} pzas` : `${c.gramos} g crudo`}${c.rinde_cocido_g ? ` (rinde ${c.rinde_cocido_g} g cocido)` : ''} · ${pesos(c.dinero_centavos)}</li>`).join('')}</ul>
+      </details>
+      <details class="card">
+        <summary><strong>Rutina de ejercicio</strong></summary>
+        ${rutina ? `<ul class="week-list">${rutina.sesiones.map((s) => `<li>${escapeHtml(s.dia)}: ${escapeHtml(s.nombre)}${s.minutos ? ` (${s.minutos} min)` : ''}</li>`).join('')}</ul>${(rutina.avisos ?? []).map((a) => `<p class="muted">${escapeHtml(typeof a === 'string' ? a : a.texto ?? '')}</p>`).join('')}` : '<p class="muted">Sin rutina: revisa los datos que faltan.</p>'}
+      </details>
+      <details class="card" open>
+        <summary><strong>Pagos, ahorro y fechas</strong></summary>
+        <ul class="week-list">${(e.pagos_y_fechas ?? []).map((a) => `<li>${escapeHtml(dayLabel(a.fecha))}: ${escapeHtml(a.titulo)}${a.monto_centavos ? ` (${pesos(a.monto_centavos)})` : ''}</li>`).join('') || '<li class="muted">Nada esta semana.</li>'}</ul>
+      </details>
+    </div>
+  `;
+}
+
+function renderDraftTools(draft) {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(draft.semana_inicio, i));
+  const dayOptions = days.map((d) => `<option value="${d}">${escapeHtml(dayLabel(d))}</option>`).join('');
+  return `
+    <div class="week-tools">
+      <form id="week-add-form" class="card">
+        <h3>Agregar algo</h3>
+        <div class="field-row">
+          <label class="field"><span>Qué</span><input name="title" required maxlength="80"></label>
+          <label class="field"><span>Día</span><select name="date">${dayOptions}</select></label>
+          <label class="field"><span>Hora</span><input type="time" name="start" step="1800" required value="18:00"></label>
+          <label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="60" required></label>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">Agregar al borrador</button>
+      </form>
+      <form id="week-constraint-form" class="card">
+        <h3>Restricción de un día</h3>
+        <div class="field-row">
+          <label class="field"><span>Día</span><select name="date">${dayOptions}</select></label>
+          <label class="field"><span>Nada después de</span><input type="time" name="after" step="1800"></label>
+          <label class="field"><span>Nada antes de</span><input type="time" name="before" step="1800"></label>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">Aplicar y reacomodar</button>
+      </form>
+      ${draft.restricciones?.length ? `<p class="muted">Restricciones: ${draft.restricciones.map((c) => `${escapeHtml(dayLabel(c.date))} ${escapeHtml(c.reason)}`).join(' · ')}</p>` : ''}
+      <div class="card week-approve">
+        <h3>Aprobar y sellar</h3>
+        <p>Al aprobar, la versión ${draft.version} queda sellada y ya no cambia. Los cambios del día a día van al plan del día.</p>
+        <label class="checkbox-inline"><input type="checkbox" id="week-approve-check"> Revisé la semana y la apruebo</label>
+        <button type="button" class="btn btn-primary" id="week-approve-btn" disabled>Aprobar y sellar</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-week-rebuild>Volver a armar</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLayers(layers) {
+  if (!layers || layers.sin_plan) return '<p class="muted">Ese día no tiene plan aprobado.</p>';
+  const realByItem = new Map(layers.real.filter((r) => r.bloque).map((r) => [r.bloque, r]));
+  const fueraDePlan = layers.real.filter((r) => !r.bloque);
+  const col = (title, rows) => `<div class="layer-col"><h4>${title}</h4><ul>${rows.join('') || '<li class="muted">Nada</li>'}</ul></div>`;
+  return `
+    <div class="layers">
+      ${col('Plan aprobado', layers.aprobado.filter((b) => b.tipo !== 'sleep').map((b) => `<li><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</li>`))}
+      ${col('Plan del día', layers.del_dia.filter((b) => b.tipo !== 'sleep').map((b) => `<li class="${b.cancelado ? 'is-cancelled' : ''}"><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}${b.agregado ? ' <span class="badge badge-accent">agregado</span>' : ''}${b.ajustes.map((a) => `<br><small>↳ ${escapeHtml(a.motivo)} (${escapeHtml(a.estado === 'CONFIRMED' ? 'confirmado' : a.estado === 'DISCARDED' ? 'descartado' : 'por confirmar')})</small>`).join('')}</li>`))}
+      ${col('Lo que pasó', [
+        ...layers.del_dia.filter((b) => !['sleep', 'work', 'rest', 'leisure'].includes(b.tipo)).map((b) => {
+          const r = realByItem.get(b.id);
+          const label = r ? (REALITY_OPTIONS.find(([v]) => v === r.estado)?.[1] ?? r.estado) : 'Sin registrar';
+          return `<li><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}: <strong>${escapeHtml(label)}</strong>${r?.motivo ? ` — ${escapeHtml(r.motivo)}` : ''}</li>`;
+        }),
+        ...fueraDePlan.map((r) => `<li>Fuera de plan: ${escapeHtml(r.motivo ?? r.estado)}</li>`),
+      ])}
+    </div>
+  `;
+}
+
+function renderNightForm(ctx) {
+  if (!ctx || ctx.sin_plan) return '';
+  // H-22: sueño, trabajo, descansos y tiempo libre no hace falta registrarlos
+  const bloques = ctx.bloques.filter((b) => !['sleep', 'work', 'rest', 'leisure'].includes(b.tipo) && !b.cancelado);
+  const reg = ctx.registro_del_dia ?? {};
+  return `
+    <form id="night-form" class="card" data-date="${escapeHtml(ctx.date)}">
+      <h3>Cerrar el día — ${escapeHtml(dayLabel(ctx.date))}</h3>
+      <p class="muted">Sin IA: marca qué pasó. Nexus guarda todo en la bitácora y calcula los ajustes de mañana.</p>
+      <div class="list-stack">
+        ${bloques.map((b) => `
+          <div class="list-row night-row" data-item-id="${escapeHtml(b.id)}">
+            <span><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span>
+            <select class="night-status" aria-label="Qué pasó con ${escapeHtml(b.titulo)}">
+              <option value="">— sin cambio —</option>
+              ${REALITY_OPTIONS.map(([v, l]) => `<option value="${v}" ${b.realidad?.status === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            <input class="night-reason" placeholder="Motivo (opcional)" aria-label="Motivo de ${escapeHtml(b.titulo)}" value="${escapeHtml(b.realidad?.motivo ?? '')}">
+          </div>`).join('')}
+      </div>
+      ${ctx.ajustes_por_confirmar.length ? `
+        <h4>Ajustes de hoy: ¿pasaron?</h4>
+        ${ctx.ajustes_por_confirmar.map((a) => `
+          <label class="checkbox-inline"><input type="checkbox" class="night-adjust" data-adjust-id="${escapeHtml(a.id)}" checked> ${escapeHtml(a.motivo)}</label>`).join('')}` : ''}
+      <div class="field-row">
+        <label class="field"><span>Horas de sueño</span><input type="number" name="sleep_hours" min="0" max="16" step="0.5" value="${escapeHtml(reg.sleep_hours ?? '')}"></label>
+        <label class="field"><span>Ánimo (1–5)</span><input type="number" name="mood" min="1" max="5" value="${escapeHtml(reg.mood ?? '')}"></label>
+        <label class="field"><span>Energía (1–5)</span><input type="number" name="energy" min="1" max="5" value="${escapeHtml(reg.energy ?? '')}"></label>
+        <label class="field"><span>Peso (kg)</span><input type="number" name="body_weight_kg" min="20" max="300" step="0.1" value="${escapeHtml(reg.body_weight_kg ?? '')}"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Molestia (zona)</span><input name="molestia_zona" placeholder="por ejemplo, rodilla"></label>
+        <label class="field"><span>Nota de la molestia</span><input name="molestia_nota"></label>
+      </div>
+      <button type="submit" class="btn btn-primary">Cerrar el día</button>
+    </form>
+  `;
+}
+
+function renderNightResult(res) {
+  if (!res) return '';
+  return `
+    <div class="card week-notice ok" role="status">
+      <strong>Día cerrado.</strong>
+      ${(res.para_decir ?? []).length ? `<ul>${res.para_decir.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : '<p>Todo registrado. Sin ajustes para mañana.</p>'}
+    </div>
+  `;
+}
+
+export async function renderWeekSubMode() {
+  if (!state.weekViewStart) state.weekViewStart = sundayOf(today());
+  const weekStart = state.weekViewStart;
+  const draft = await loadDraft(weekStart);
+  state.weekDraft = draft;
+
+  if (!draft) {
+    return `
+      ${renderWeekNav(weekStart)}
+      <div class="empty-state">
+        <h3>Aún no hay borrador para esta semana</h3>
+        <p>Nexus lo arma con reglas a partir de tu perfil, hábitos, metas, comida, ejercicio, pagos y lo aprendido. Después lo revisas y lo apruebas.</p>
+        <button type="button" class="btn btn-primary" data-week-build>Armar borrador</button>
+      </div>
+    `;
+  }
+
+  if (draft.estado === 'DRAFT') {
+    return `
+      ${renderWeekNav(weekStart)}
+      <div class="card-head"><div><h2>Borrador — versión ${draft.version}</h2><small>Revisa, cambia lo que quieras y aprueba. Lo que muevas queda fijo.</small></div><span class="badge badge-warn">Borrador</span></div>
+      ${renderChanges(draft)}
+      ${renderNotices(draft)}
+      ${renderAgenda(draft)}
+      ${renderDeliverables(draft)}
+      ${renderDraftTools(draft)}
+    `;
+  }
+
+  // Semana sellada: 3 capas por día y cierre del día
+  const seal = await apiFetch(`/api/week/seal?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
+  const t = today();
+  const inWeek = t >= weekStart && t <= addDays(weekStart, 6);
+  if (!state.weekLayerDate || state.weekLayerDate < weekStart || state.weekLayerDate > addDays(weekStart, 6)) {
+    state.weekLayerDate = inWeek ? t : weekStart;
+  }
+  const date = state.weekLayerDate;
+  const [layers, nightCtx] = await Promise.all([
+    apiFetch(`/api/day/layers?date=${encodeURIComponent(date)}`).catch(() => null),
+    date <= t ? apiFetch(`/api/night/context?date=${encodeURIComponent(date)}`).catch(() => null) : Promise.resolve(null),
+  ]);
+  return `
+    ${renderWeekNav(weekStart)}
+    <div class="card-head">
+      <div><h2>Semana aprobada — versión ${draft.version_aprobada}</h2>
+      <small>Sello ${escapeHtml(String(draft.sello ?? '').slice(0, 12))}… ${seal?.ok ? '<span class="badge badge-ok">verificado</span>' : '<span class="badge badge-err">no coincide</span>'}</small></div>
+      <span class="badge badge-accent">Sellada</span>
+    </div>
+    <div class="subtabs" role="tablist" aria-label="Días de la semana">
+      ${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const d = addDays(weekStart, i);
+        return `<button type="button" class="subtab ${d === date ? 'active' : ''}" data-week-day="${d}" aria-pressed="${d === date}">${escapeHtml(dayLabel(d))}${d === t ? ' · hoy' : ''}</button>`;
+      }).join('')}
+    </div>
+    ${renderLayers(layers)}
+    ${state.weekNightResult?.date === date ? renderNightResult(state.weekNightResult) : ''}
+    ${date <= t ? renderNightForm(nightCtx) : '<p class="muted">El cierre del día se hace esa misma noche.</p>'}
+    <details class="card"><summary><strong>Agenda completa aprobada</strong></summary>${renderAgenda(draft)}</details>
+    ${renderDeliverables(draft)}
+  `;
+}
+
+async function patch(path, body) {
+  return apiFetch(path, { method: 'PATCH', body: JSON.stringify({ weekStart: state.weekViewStart, ...body }) });
+}
+
+export async function handleWeekClick(e, rerender) {
+  const shift = e.target.closest('[data-week-shift]');
+  if (shift) {
+    const v = shift.dataset.weekShift;
+    state.weekViewStart = v === 'today' ? sundayOf(today()) : addDays(state.weekViewStart, Number(v));
+    state.weekEditItem = null;
+    state.weekLayerDate = null;
+    await rerender();
+    return true;
+  }
+  if (e.target.closest('[data-week-build]') || e.target.closest('[data-week-rebuild]')) {
+    await apiFetch('/api/week/draft', { method: 'POST', body: JSON.stringify({ weekStart: state.weekViewStart }) });
+    showToast('Borrador armado por Nexus.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  const edit = e.target.closest('[data-week-edit]');
+  if (edit) {
+    state.weekEditItem = edit.dataset.weekEdit;
+    await rerender();
+    document.querySelector('.week-edit-form input[name="start"]')?.focus();
+    return true;
+  }
+  if (e.target.closest('[data-week-cancel-edit]')) {
+    state.weekEditItem = null;
+    await rerender();
+    return true;
+  }
+  const remove = e.target.closest('[data-week-remove]');
+  if (remove) {
+    const d = await patch('/api/week/draft/remove', { item_id: remove.dataset.weekRemove });
+    showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (e.target.id === 'week-approve-btn') {
+    const res = await apiFetch('/api/week/draft/approve', { method: 'POST', body: JSON.stringify({ weekStart: state.weekViewStart }) });
+    showToast(`Semana aprobada y sellada (versión ${res.version}).`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  const day = e.target.closest('[data-week-day]');
+  if (day) {
+    state.weekLayerDate = day.dataset.weekDay;
+    await rerender();
+    return true;
+  }
+  return false;
+}
+
+export function handleWeekChange(e) {
+  if (e.target.id === 'week-approve-check') {
+    const btn = document.getElementById('week-approve-btn');
+    if (btn) btn.disabled = !e.target.checked;
+    return true;
+  }
+  return false;
+}
+
+export async function handleWeekSubmit(form, rerender) {
+  const fd = new FormData(form);
+  if (form.classList.contains('week-edit-form')) {
+    const itemId = form.dataset.itemId;
+    const item = state.weekDraft?.bloques.find((b) => b.id === itemId);
+    if (!item) return true;
+    const minutes = Number(fd.get('minutes'));
+    const currentMinutes = Math.round((Date.parse(item.ends_at) - Date.parse(item.starts_at)) / 60000);
+    let d = null;
+    if (fd.get('date') !== item.starts_at.slice(0, 10) || fd.get('start') !== hhmm(item.starts_at)) {
+      d = await patch('/api/week/draft/move', { item_id: itemId, date: fd.get('date'), start: fd.get('start') });
+    }
+    if (minutes !== currentMinutes) d = await patch('/api/week/draft/resize', { item_id: itemId, minutes });
+    state.weekEditItem = null;
+    if (d) showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (form.id === 'week-add-form') {
+    const d = await patch('/api/week/draft/add', {
+      title: fd.get('title'), date: fd.get('date'), start: fd.get('start'), minutes: Number(fd.get('minutes')),
+    });
+    showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (form.id === 'week-constraint-form') {
+    const d = await patch('/api/week/draft/constraint', {
+      date: fd.get('date'), after: fd.get('after') || null, before: fd.get('before') || null,
+    });
+    showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (form.id === 'night-form') {
+    const date = form.dataset.date;
+    const bloques = [...form.querySelectorAll('.night-row')]
+      .map((row) => ({ item_id: row.dataset.itemId, status: row.querySelector('.night-status').value, reason: row.querySelector('.night-reason').value.trim() || null }))
+      .filter((b) => b.status);
+    const registro = {};
+    for (const f of ['sleep_hours', 'mood', 'energy', 'body_weight_kg']) if (fd.get(f)) registro[f] = Number(fd.get(f));
+    const ajustes = {};
+    form.querySelectorAll('.night-adjust').forEach((c) => { ajustes[c.dataset.adjustId] = c.checked; });
+    const molestias = fd.get('molestia_zona') ? [{ zona: String(fd.get('molestia_zona')).trim(), nota: String(fd.get('molestia_nota') ?? '').trim() || null }] : [];
+    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias } }) });
+    state.weekNightResult = { ...res, date };
+    showToast('Día cerrado.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  return false;
+}

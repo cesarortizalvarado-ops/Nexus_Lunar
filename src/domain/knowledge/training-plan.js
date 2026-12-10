@@ -171,8 +171,10 @@ export function planTrainingWeek(input) {
   if (confiables.length > 0) {
     const best = confiables[0];
     const pct = (x) => `${Math.round(x * 100)} %`;
-    const otras = confiables.slice(1).map((c) => `${c.parte} ${pct(c.tasa)}`).join(', ');
-    preferencia = { parte: best.parte, tasa: best.tasa, motivo: `Cumpliste ${pct(best.tasa)} en ${best.parte}${otras ? ` (contra ${otras})` : ''}.` };
+    // El texto va en español para el usuario; la clave interna sigue igual
+    const nombre = { morning: 'la mañana', afternoon: 'la tarde', evening: 'la noche' };
+    const otras = confiables.slice(1).map((c) => `${nombre[c.parte] ?? c.parte} ${pct(c.tasa)}`).join(', ');
+    preferencia = { parte: best.parte, tasa: best.tasa, motivo: `Cumpliste ${pct(best.tasa)} en ${nombre[best.parte] ?? best.parte}${otras ? ` (contra ${otras})` : ''}.` };
   }
 
   return {

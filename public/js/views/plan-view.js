@@ -13,6 +13,7 @@ import {
 import { state } from '../state.js';
 import { formatLocalDateTime, humanizeCategory, humanizeStatus } from '../human-labels.js';
 import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
+import { handleWeekChange, handleWeekClick, handleWeekSubmit, renderWeekSubMode } from './week-view.js';
 
 const EXERCISE_DEFAULTS = {
   'ex-walk-brisk': { days: [1, 2, 3, 4, 5], hour: 6.5 },
@@ -476,7 +477,10 @@ export async function renderPlanView(contentEl) {
   const activeGoalsCount = Array.isArray(goalsList) ? goalsList.filter((g) => g.status === 'ACTIVE').length : 0;
 
   let subContent = '';
-  if (state.planSubMode === 'saturday') subContent = renderSaturdaySubMode();
+  // V-6: "Semana Activa" y "Ritual del Sábado" (motor anterior) ya no se muestran; "Semana" los reemplaza
+  if (state.planSubMode === 'active' || state.planSubMode === 'saturday') state.planSubMode = 'week';
+  if (state.planSubMode === 'week') subContent = await renderWeekSubMode();
+  else if (state.planSubMode === 'saturday') subContent = renderSaturdaySubMode();
   else if (state.planSubMode === 'dates') subContent = renderImportantDatesCard();
   else if (state.planSubMode === 'schedules') {
     const snap = state.snapshot;
@@ -518,9 +522,8 @@ export async function renderPlanView(contentEl) {
       </div>
     </section>
     <div class="subtabs" role="tablist" aria-label="Modos de Plan Semanal">
-      <button type="button" class="subtab ${state.planSubMode === 'active' ? 'active' : ''}" data-plan-submode="active">Semana Activa</button>
-      <button type="button" class="subtab ${state.planSubMode === 'saturday' ? 'active' : ''}" data-plan-submode="saturday">
-        Ritual del Sábado ${isSat || state.saturdayReview ? '<span class="badge badge-warn">Activo</span>' : ''}
+      <button type="button" class="subtab ${state.planSubMode === 'week' ? 'active' : ''}" data-plan-submode="week">
+        Semana ${isSat ? '<span class="badge badge-warn">Revisión del sábado</span>' : ''}
       </button>
       <button type="button" class="subtab ${state.planSubMode === 'schedules' ? 'active' : ''}" data-plan-submode="schedules">Horarios Fijos y Ritual Mensual</button>
       <button type="button" class="subtab ${state.planSubMode === 'dates' ? 'active' : ''}" data-plan-submode="dates">Fechas Importantes (${state.importantDates.length})</button>
@@ -536,6 +539,8 @@ export async function handlePlanClick(e, rerender, onAfterApprove) {
     await rerender();
     return true;
   }
+
+  if (state.planSubMode === 'week' && (await handleWeekClick(e, rerender))) return true;
 
   const execSaveBtn = e.target.closest('.exec-save-btn');
   if (execSaveBtn) {
@@ -580,6 +585,7 @@ export async function handlePlanClick(e, rerender, onAfterApprove) {
 }
 
 export async function handlePlanChange(e, rerender) {
+  if (state.planSubMode === 'week' && handleWeekChange(e)) return true;
   if (e.target.id === 'baseline-selector') {
     state.selectedBaselineId = e.target.value;
     await rerender();
@@ -604,6 +610,7 @@ export async function handlePlanChange(e, rerender) {
 }
 
 export async function handlePlanSubmit(form, rerender, onDraftChange) {
+  if (state.planSubMode === 'week' && (await handleWeekSubmit(form, rerender))) return true;
   const fd = new FormData(form);
   if (form.id === 'revision-form') {
     await apiFetch(`/api/planning/baselines/${encodeURIComponent(state.selectedBaselineId)}/revisions`, {
