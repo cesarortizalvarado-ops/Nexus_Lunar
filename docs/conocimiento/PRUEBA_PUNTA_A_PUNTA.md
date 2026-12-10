@@ -275,6 +275,9 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-34** | Una ausencia por causa externa cuenta como falla en el aprendizaje | **Abierto:** falta un dato que distinga la causa (O-38) | R-10 |
 | **H-35** | El armado no reservaba eventos del calendario ni compromisos con hora | **Resuelto:** son anclajes fijos; un choque sale en "sin espacio" | R-05 |
 | **H-36** | "Abrir en Semana" del chat abría la semana actual | **Resuelto:** abre la del borrador | — |
+| **H-37** | La purga no borra las bibliotecas ficticias y no hay forma de quitarlas | **Abierto:** propuesta en el reporte (2.4c) | R-19 |
+| **H-38** | El bloqueo de bibliotecas ficticias decide por carpeta, no por el modo datos reales | **Abierto:** propuesta en el reporte (2.4c) | — |
+| **H-39** | La app importa un respaldo pero no lo restaura | **Abierto:** propuesta en el reporte (2.4c) | — |
 | **H-19** | Al rearmar con una sesión fijada por el usuario (por ejemplo, la lectura del martes #3), el armado volvía a numerar las sesiones desde #1 y repetía el id; la base lo rechazaba | **Resuelto (paso 11a):** el armado salta los ids ya ocupados | — |
 
 ## 7. Cómo se corre y qué se entrega

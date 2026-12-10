@@ -2,9 +2,9 @@
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
-**Alcance:** lo encontrado al construir los pasos 1 a 6 de `PRUEBA_PUNTA_A_PUNTA.md` (bibliotecas ficticias, escenario Demo 40, carga a SQLite, plan de nutrición, plan de entrenamiento, pagos, ahorro y fechas). Todo se probó con datos ficticios.
+**Alcance:** lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28) y la entrega de Demo 40 con sus bibliotecas. Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-12) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-39) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -12,15 +12,26 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 36 |
+| Hallazgos registrados | 39 |
 | Resueltos y con prueba automática | 32 (H-1 a H-3, H-6 a H-14, H-16 a H-33, H-35 y H-36); H-15 descartado al revisarlo |
-| Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
+| Abiertos, esperando decisión | 6 (H-4, H-5, H-34, H-37, H-38 y H-39) |
 | Observaciones menores | 39 (sección 4; O-18 y O-28 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
 Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se borraron las pruebas que solo probaban el motor anterior); `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
+
+## 1.1 Cómo se trabajó: código, commits y push
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Se modificó código? | **Sí.** Cada hallazgo resuelto cambió código y agregó o ajustó su prueba automática. La columna "Solución aplicada" de cada tabla dice qué se cambió, y la columna "Commit" dice dónde |
+| ¿Se hizo commit? | **Sí.** 29 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
+| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 40 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
+| ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (227 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ---
 
@@ -33,9 +44,9 @@ Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se 
 | **H-11** | El adaptador de hábitos para el armado de la semana leía `weekdays`, `reminder_time`, `target_minutes` y `status: 'active'`. La app guarda `frequency.weekdays`, `preferred_time_window` y `status: 'ACTIVE'`. Además, las dos semillas demo creaban hábitos con campos que `createHabit` descarta al guardar | **Con hábitos reales, el armado los descartaba todos** (el filtro de estado no coincidía). Con el formato viejo, cualquier frecuencia distinta de diaria se volvía "3 veces por semana" | Resuelto | El adaptador lee el formato de la app (DAILY, SPECIFIC_DAYS, WEEKLY, TIMES_PER_WEEK, INTERVAL; la duración sale de la ventana) y sigue aceptando el viejo. Las semillas usan `preferred_time_window` | `9ea8f02` |
 | **H-7** | La semilla Demo 40 guardaba los pagos fijos como `dayOfMonth` y `amountMinor`. El contrato del perfil y `detectUnpaidCommitments` esperan `dueDayOfMonth`, `amount` y `frequency`. Los pagos se registraban solo como gastos, nunca como "pago del compromiso" | Ningún pago fijo se detectaba. No se podía saber qué renta se pagó ni con cuánto retraso (P9) | Resuelto | Formato del perfil; cada pago queda registrado en `specialized_commitment_payments` con su fecha real | `0736a43` |
 | **H-8** | El armado (`placeDemands`) trabaja en bloques de 30 min. Los minutos que no llenan un bloque se descartaban **sin aparecer en "sin espacio"** | Un pendiente de 15 min no salía nunca, y nadie se enteraba | Resuelto | Los minutos sobrantes van a `unplaced` con el motivo "Quedan N min, menos que un bloque de 30 min" | `94818dd` |
-| **H-18** | La fuente de metas, proyectos y tareas del armado esperaba `status: 'active'`/`'pending'`, `estimated_minutes` y `priority: 'high'`. La app guarda `ACTIVE`/`PLANNING`, `PENDING`, `estimated_duration_minutes` y `priority_id: 'prio_high'`; las semillas creaban tareas con campos que la app descarta | **Con proyectos y tareas reales, el armado no colocaba ninguno** (la tarea "Mezcla" de Demo 40 no salía en el borrador) | Resuelto | La fuente acepta el formato de la app y el antiguo; proyectos en `PLANNING` también cuentan; semillas con los campos de la app | (paso 11a) |
-| **H-21** | La app guarda el perfil con su contrato (`biometrics`, empleos con `workingHoursWindows`); las semillas lo guardaban plano y el borrador y los pagos leían ese formato plano | Con el perfil real de la app, el borrador no tendría sexo, estatura ni trabajo. Con Demo 40, **Inicio no cargaba** ("biometrics debe ser un objeto válido") | Resuelto | `planning-profile.js` lee los dos formatos; las semillas guardan y validan el perfil con el contrato | (paso 11b) |
-| **H-20** | Las sesiones de ejercicio del borrador no guardaban `rutina_semanal`, que la regla nocturna de la molestia necesita | **En una semana real, la noche nunca cambiaba la rutina por la rodilla**; solo funcionaba con la semana de prueba hecha a mano | Resuelto | La sesión guarda su rutina semanal; prueba HTTP de punta a punta | (paso 11b) |
+| **H-18** | La fuente de metas, proyectos y tareas del armado esperaba `status: 'active'`/`'pending'`, `estimated_minutes` y `priority: 'high'`. La app guarda `ACTIVE`/`PLANNING`, `PENDING`, `estimated_duration_minutes` y `priority_id: 'prio_high'`; las semillas creaban tareas con campos que la app descarta | **Con proyectos y tareas reales, el armado no colocaba ninguno** (la tarea "Mezcla" de Demo 40 no salía en el borrador) | Resuelto | La fuente acepta el formato de la app y el antiguo; proyectos en `PLANNING` también cuentan; semillas con los campos de la app | `980c74f` (paso 11a) |
+| **H-21** | La app guarda el perfil con su contrato (`biometrics`, empleos con `workingHoursWindows`); las semillas lo guardaban plano y el borrador y los pagos leían ese formato plano | Con el perfil real de la app, el borrador no tendría sexo, estatura ni trabajo. Con Demo 40, **Inicio no cargaba** ("biometrics debe ser un objeto válido") | Resuelto | `planning-profile.js` lee los dos formatos; las semillas guardan y validan el perfil con el contrato | `8a0ee07` (paso 11b) |
+| **H-20** | Las sesiones de ejercicio del borrador no guardaban `rutina_semanal`, que la regla nocturna de la molestia necesita | **En una semana real, la noche nunca cambiaba la rutina por la rodilla**; solo funcionaba con la semana de prueba hecha a mano | Resuelto | La sesión guarda su rutina semanal; prueba HTTP de punta a punta | `8a0ee07` (paso 11b) |
 | **H-9** | Consecuencia de H-8: un hábito diario de 20 min ocupaba bloques de 30 y solo quedaba en 4 de los 7 días | La lectura diaria aparecía 4 días | Resuelto | `sessionsPerWeek` (opcional) en el contrato de demandas: N sesiones, cada una redondeada hacia arriba al bloque | `8726e99` |
 
 ### 2.2 Armado de la semana: reglas que faltaban
@@ -44,13 +55,13 @@ Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se 
 |---|---|---|---|---|
 | **H-10** | Un hábito con días fijos (lun-mié-vie) se colocaba en los primeros días con espacio | Resuelto | Los días van como `preferredDays`; pesan +4, más que la parte del día (+3) | `9ea8f02` |
 | **H-12** | La hora preferida solo se usaba para elegir mañana, tarde o noche; se tomaba el primer bloque libre (la lectura de las 21:30 quedaba a las 18:00) | Resuelto | `preferredStart` (opcional) en el contrato: +3 a la hora exacta, +2 a 1 h, +1 a 2 h | `9ea8f02` |
-| **H-13** | La regla de alivio por ejercicio "menos de 50 % cumplido" confundía un mal horario constante (P2) con cansancio: casi todas las semanas de agosto a octubre salían de alivio | Resuelto | Solo penaliza una caída clara frente a lo habitual (habitual ≥ 50 % y −25 puntos); sin historial no compara | (paso 7) |
-| **H-14** | La regla general "mucha energía → mañana" pesaba más que lo aprendido; el ejercicio volvía a las 06:00 | Resuelto | Con historial de ese tipo de actividad, manda lo aprendido | (paso 7) |
-| **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar, contra R-15 | **Descartado** | Al revisar en el paso 9: las herramientas ponen la autorización según el permiso del área en Ajustes (por defecto "captura automática con deshacer"). R-15 se cumple | (paso 8, revisado en el 9) |
-| **H-17** | Los rechazos de comida de P7 solo existían como texto libre en el motivo; ninguna regla podía contarlos | Resuelto | La realidad guarda el rechazo estructurado y la sesión nocturna lo cuenta (N-5) | (paso 9) |
-| **H-16** | La semilla guardaba las inferencias de P12 con un tipo fuera del catálogo (`exceso_cena`) | Resuelto | Tipo `exceso_comida`, validado con las reglas de la bitácora | (paso 8) |
-| **H-22** | Con una semana del borrador, la noche pedía registrar sueño, trabajo, descansos y tiempo libre (unos 10 bloques por día) | Resuelto | Solo se pide registrar lo accionable | (paso 11b) |
-| **H-19** | Al rearmar con una sesión fijada por el usuario, el armado volvía a numerar las sesiones y repetía un id; la base rechazaba la versión | Resuelto | El armado salta los ids ya ocupados | (paso 11a) |
+| **H-13** | La regla de alivio por ejercicio "menos de 50 % cumplido" confundía un mal horario constante (P2) con cansancio: casi todas las semanas de agosto a octubre salían de alivio | Resuelto | Solo penaliza una caída clara frente a lo habitual (habitual ≥ 50 % y −25 puntos); sin historial no compara | `7deedae`, `1ef6274` (paso 7) |
+| **H-14** | La regla general "mucha energía → mañana" pesaba más que lo aprendido; el ejercicio volvía a las 06:00 | Resuelto | Con historial de ese tipo de actividad, manda lo aprendido | `7deedae`, `1ef6274` (paso 7) |
+| **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar, contra R-15 | **Descartado** | Al revisar en el paso 9: las herramientas ponen la autorización según el permiso del área en Ajustes (por defecto "captura automática con deshacer"). R-15 se cumple | `ac9ad08`, revisado en `0ed60dd` |
+| **H-17** | Los rechazos de comida de P7 solo existían como texto libre en el motivo; ninguna regla podía contarlos | Resuelto | La realidad guarda el rechazo estructurado y la sesión nocturna lo cuenta (N-5) | `0ed60dd` (paso 9) |
+| **H-16** | La semilla guardaba las inferencias de P12 con un tipo fuera del catálogo (`exceso_cena`) | Resuelto | Tipo `exceso_comida`, validado con las reglas de la bitácora | `ac9ad08` (paso 8) |
+| **H-22** | Con una semana del borrador, la noche pedía registrar sueño, trabajo, descansos y tiempo libre (unos 10 bloques por día) | Resuelto | Solo se pide registrar lo accionable | `8a0ee07` (paso 11b) |
+| **H-19** | Al rearmar con una sesión fijada por el usuario, el armado volvía a numerar las sesiones y repetía un id; la base rechazaba la versión | Resuelto | El armado salta los ids ya ocupados | `980c74f` (paso 11a) |
 | — | (Encontrado en el paso 5b, sin id) Dos sesiones de entrenamiento el mismo día y días sugeridos ignorados | Resuelto | `preferredDays` y `tagGapHours` en el contrato: una sesión por día (20 h) y 48 h por músculo | `445e03e` |
 
 ### 2.3 Bibliotecas de conocimiento
@@ -103,6 +114,18 @@ Se quitaron el orquestador del sábado, el optimizador multidominio, el ensambla
 | **H-34** | El motor anterior no contaba como falla una ausencia por causa externa (P0-3: "emergencia médica"); el aprendizaje nuevo sí la cuenta | Una emergencia puede enseñar "evita este horario" | **Abierto** (ver O-38): hoy `missed_with_reason` mezcla causas del horario ("sin energía tan temprano", P2) con causas externas; hace falta un dato que las distinga |
 | **H-35** | El armado nuevo no reservaba los eventos del calendario ni los compromisos con hora (el anterior sí) | Podía encimar ejercicio o tareas sobre una clase o una cita | Resuelto: `fixed-anchors.js` los pasa a anclajes fijos en hora local; si chocan con el trabajo o el sueño salen en "sin espacio" con su motivo |
 | **H-36** | El botón "Abrir en Semana" del chat abría la semana actual, no la del borrador | Se veía "Aún no hay borrador" justo después de armarlo | Resuelto: abre la semana del borrador |
+
+### 2.4c Entrega de Demo 40 y bibliotecas (abiertos, esperan decisión)
+
+Al preparar la entrega (`entregas/2026-12-10_demo40/` y la guía `GUIA_DEMO40_Y_BIBLIOTECAS.md`) se probaron la importación, la restauración, la carga de bibliotecas y la purga. No se cambió código: los tres tocan la purga, la restauración o la seguridad de los datos reales, así que esperan la decisión del dueño.
+
+| Id | Problema | Impacto | Propuesta |
+|---|---|---|---|
+| **H-37** | La purga total no borra las bibliotecas (`knowledge_pieces`, `knowledge_documents`, `knowledge_libraries`) ni los productos. Tampoco hay comando ni botón para quitar una biblioteca; solo se retiran piezas recargando la misma biblioteca sin ellas | Después de probar con Demo 40 y purgar, las 140 piezas ficticias se quedan. Si las reales se cargan con otro nombre de biblioteca, se mezclan con las ficticias | En la purga, una casilla "también bibliotecas ficticias" (borra las piezas cuya fuente tiene `confianza: ficticio`). Además, un comando `npm run conocimiento:retirar -- <biblioteca>` y su botón, que dejan la bitácora |
+| **H-38** | `npm run conocimiento:cargar` bloquea las piezas ficticias según la carpeta destino (`data/`), no según el "modo datos reales" que ya existe (`productionDataStarted`) | Mientras Nexus está en construcción y `data/` solo tiene datos de prueba, no se puede recargar en `data/` una biblioteca ficticia corregida: justo el ciclo que se necesita para diseñar las reales | Bloquear solo cuando el modo datos reales esté activo; mientras no lo esté, cargar con un aviso "biblioteca ficticia" |
+| **H-39** | La app importa un respaldo `.tar.gz` (Ajustes → Respaldos), pero no tiene botón para restaurarlo. Restaurar solo se puede con `npm run db:restore -- <id> --confirm-restore` | El dueño no puede cargar un escenario de prueba sin la terminal, y el paso "importar" parece que ya cargó los datos cuando no es así | Botón "Restaurar" en la lista de respaldos, con frase de confirmación escrita, respaldo previo (ya existe en `restore-service`) y reinicio del núcleo |
+
+Comprobado en carpetas temporales: el respaldo de Demo 40 (esquema v26) se importa, se verifica y se restaura por los dos caminos (app más terminal, y solo terminal). Queda con 140 piezas y 119 registros diarios, y el borrador de la semana del 6 de diciembre se arma con menú de 7 días.
 
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
@@ -212,6 +235,7 @@ Es el punto más importante para planear lo que sigue:
 | `ef46919` | El chat usa el borrador nuevo (H-30) |
 | `5b8fd74` | Diagnóstico, calendario y contador con las semanas nuevas (H-31, H-32) |
 | `ca6ded8` | Retiro del motor anterior (O-28, H-33, H-35; H-34 anotado) |
-| (este) | Botón del chat a la semana del borrador (H-36) y documentos |
+| `1253c7e` | Botón del chat a la semana del borrador (H-36) y documentos |
+| (este) | Guía de Demo 40 y bibliotecas, H-37 a H-39 y la sección 1.1 de este reporte (solo documentos) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
