@@ -1,8 +1,8 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13, retiro del motor anterior, respaldos y bibliotecas)
+# Reporte para el equipo técnico — todo lo hecho después de la auditoría del 9 de diciembre de 2026
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
-**Alcance:** lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
+**Alcance:** todo el trabajo hecho después de `AUDITORIAFINAL01/02` (9 de diciembre de 2026): qué se construyó y por qué (sección 1.2), qué decidió el dueño y qué cambió eso en el código (sección 1.3), los problemas encontrados y cómo se resolvieron (secciones 2 a 4), y todo lo que queda pendiente (sección 7). En detalle: lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
 
 > **Ids.** Los hallazgos de este reporte (H-1 a H-46) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
@@ -27,11 +27,58 @@ Estado de la suite al cierre: **245 pruebas, 0 fallas**; semana de prueba F1.14:
 | Pregunta | Respuesta |
 |---|---|
 | ¿Se modificó código? | **Sí.** Cada hallazgo resuelto cambió código y agregó o ajustó su prueba automática. La columna "Solución aplicada" de cada tabla dice qué se cambió, y la columna "Commit" dice dónde |
-| ¿Se hizo commit? | **Sí.** 33 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
-| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 44 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
+| ¿Se hizo commit? | **Sí.** 48 commits desde la auditoría (contando el de esta versión del reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
+| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 48 commits adelante de `origin/main`. En total cambiaron unos 205 archivos (≈ 23,300 líneas agregadas y 3,700 quitadas) |
 | ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
 | ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (245 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
 | ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
+
+## 1.2 Qué se construyó y por qué
+
+Antes de este trabajo, la auditoría (`AUDITORIAFINAL01/02`) encontró que Nexus tenía **dos motores de semana**, ninguno cumplía de punta a punta lo que pide `VISION.md` (semana domingo–sábado armada por reglas, revisada conversando, aprobada y sellada, con noche y mañana) y no había forma de probarlo con datos creíbles. Todo lo de abajo responde a eso, en el orden del plan técnico (fase 0 y fase 1).
+
+| Etapa | Commits | Qué se cambió en el código | Por qué |
+|---|---|---|---|
+| **Fase 0** | `27f7426` | Purga aislada (solo con el token de la pantalla y frase), orden de documentos. *En ese momento* también respaldo diario con retención; **se quitó después** por decisión del dueño (etapa 9) | R-19: la purga es solo del usuario. Ordenar qué documentos son vigentes |
+| **Base de la agenda nueva** | `67706ac`, `25c765c` | Migración v22: tablas de 3 capas (`week_plans`, `week_items`, `day_adjustments`, `reality_entries`, `daily_checkins`) y `action_log`. Contrato de "demandas" por área y armado puro `buildWeekDraft` de domingo a sábado | R-01, R-02, R-04, R-05, R-06: una sola agenda, determinista, que parte de anclajes y llena el tiempo |
+| **Bibliotecas de conocimiento** | `12439f3` a `4339abf` | Protocolo y plantillas, registro único de fórmulas con casos de prueba, validador con mensajes en español, bibliotecas ficticias completas, migración v23 (`knowledge_pieces`) y cargador | R-21, R-07: el menú y la rutina necesitan cifras (kcal, gramos, series, MET) que el código no debe inventar. Se probaron primero con datos ficticios para fijar el formato antes de armar las reales |
+| **Persona ficticia Demo 40** | `111113b` | Semilla con 4 meses de historia y 14 patrones sembrados (mal sueño, rodilla, brócoli, presupuesto…) | Probar reacciones reales del motor sin usar datos personales |
+| **Nutrición y entrenamiento** | `72d59f0`, `445e03e`, `aea6ed6` | `planNutritionWeek` (metas, menú de 5 comidas, libro de cantidades, lista de compras, presupuesto) y `planTrainingWeek` (rutina, cambio por dolor, series por músculo) como funciones puras | R-07 y R-11: entrelazar ejercicio y comida según la meta, y entregar menú, compras y rutina |
+| **Pagos, ahorro y fechas** | `0736a43` | Acciones con fecha: pagos fijos con aviso previo, regla de ahorro, cumpleaños | R-08 |
+| **Ajustes del armado** | `94818dd`, `8726e99`, `9ea8f02` | "Sin espacio" con motivo; hábitos como una sesión por día, con sus días fijos y su hora | H-8 a H-12 (sección 2.2), decididos por el dueño (sección 1.3) |
+| **Alivio y aprendizaje** | `7deedae`, `1ef6274` | Carga de la semana (sueño, ánimo, caída del ejercicio) y aprendizaje plan contra realidad (duraciones, horarios, sugerencias) | R-09, R-10 |
+| **Bitácora** | `ac9ad08` | Migración v24: origen de cada cambio, deshacer genérico, papelera | R-15, R-16, R-18: todo reversible y lo inferido marcado |
+| **Noche** | `0ed60dd` | Sesión nocturna por chat y por formulario, reglas de ajustes para mañana | R-12, R-14 |
+| **Mañana** | `209543b` | Resumen calculado por reglas; la IA solo redacta y se rechaza si cambia una cifra | R-13 |
+| **Revisión y sello** | `980c74f`, `8a0ee07` | Migración v25: borrador por versiones, ediciones, aprobación solo con frase del usuario, sello SHA-256 y disparadores que impiden cambiar lo sellado. Vista "Semana" con 3 capas, "Cerrar el día" y "Tu día" | R-01 a R-04, R-11 |
+| **Inferencias** | `74e4a21` | Migración v26: política por tipo (aplicar, destacar, solo mencionar) y tabla en Ajustes | R-16, R-17 |
+| **Simulador y sábado automático** | `c9247a3`, `849d68e` | Reloj ficticio, guiones de 2 semanas, informe; armado automático el sábado 21:00 | F1.14, R-01. El simulador encontró H-23 a H-27 |
+| **F-1 a F-5** | `2f2253b` a `81a1721` | Comidas del día contra el menú, cuenta real del día y la semana, gasto real en el borrador, bitácora en la app | Lo pedía el guion y no existía (decisiones C-1 a C-7) |
+| **Retiro del motor anterior** | `ef46919` a `1253c7e` | Se quitaron el motor del sábado, sus rutas, herramienta, comando y archivos; chat, diagnóstico y calendario usan el nuevo | O-28: dos motores era el riesgo crítico de la auditoría |
+| **Respaldos a archivo del usuario** | `2f9c628` | Migración v27. Sin respaldos automáticos ni copias internas; "Guardar como" y restaurar desde archivo en la app; antes de borrar o restaurar se pregunta si respaldar | Decisión del dueño R-1 a R-6 (sección 1.3) |
+| **Bibliotecas unificadas** | `ca99943`, `24334d3`, `0fda00a` | Un solo catálogo; crear, exportar, importar y borrar `.nexuslib` desde cada espacio; contenido con imagen, video y texto; etiquetas que avisan sin bloquear; rechazo de archivos dañados; protección de dependencias | Decisión del dueño L-1 a L-6 (sección 1.3) |
+| **Semana de prueba F1.14** | `4ea5959` | `npm run prueba:f114`: semana completa por pantalla y chat con R-01 a R-19 (49 de 49 ✅). Aprobar por HTTP exige el token de la pantalla | Cierre de la fase 1; H-46 |
+| **"¿Sigue la molestia?"** | `b7ed5f1` | La noche pregunta por las molestias activas; "ya no" devuelve la rutina normal | Decisión del dueño sobre O-45 |
+
+## 1.3 Decisiones del dueño y qué cambiaron en el código
+
+El dueño revisó un plan corto antes de cada cambio grande y lo aprobó o lo corrigió. La tabla completa de decisiones de cada paso (E, G, K, L, N, M, S, V, I, T y C) está en `PRUEBA_PUNTA_A_PUNTA.md` §9. Estas son las que **cambiaron el diseño** o se apartan del plan técnico:
+
+| Decisión del dueño | Qué cambió en el código | Dónde |
+|---|---|---|
+| **Sin respaldos automáticos ni copias internas** (R-1 a R-6). "Si el disco falla, todo se pierde": el usuario elige dónde guardar y Nexus nunca ocupa espacio sin avisar | Se quitaron el respaldo diario, los previos a migrar, a restaurar, a purgar y a borrar. Exportar abre "Guardar como"; restaurar se hace desde Ajustes → Respaldos con el archivo; antes de borrar o reemplazar, Nexus pregunta si respaldar y dónde | `2f9c628`. **Contradice `VISION.md` §10 ("Respaldos: automático diario")**: el dueño debe corregir esa línea |
+| **Las bibliotecas no se bloquean por su origen** (ficticia, propia, sin comprobar); solo se **etiquetan**, para que quien la importe decida | Se quitó el bloqueo de bibliotecas ficticias en `data/`. Nivel de confianza nuevo `propia`. La etiqueta (Ficticia, En construcción, Datos propios, Verificada) se muestra al importar | `ca99943` (H-37, H-38) |
+| **Un archivo dañado o con formato incompatible sí se rechaza**, para que nunca parezca que funciona | El importador valida todo antes de cargar y no carga nada si hay un error, diciendo qué pieza falla | `ca99943` |
+| **Las bibliotecas se manejan desde cada espacio**, no en una pantalla aparte, y se pueden **crear desde cero** con datos para Nexus y contenido para la persona (videos, imágenes, textos) | Un catálogo único enlazado a los espacios; formularios de alimento, receta y ejercicio; contenido con archivos | `ca99943`, `24334d3` |
+| **Restaurar sin dar motivos**: importar el `.tar.gz`, restaurar, y que Nexus pregunte si respaldar lo actual | Botón de restaurar en Ajustes → Respaldos con esa pregunta | `2f9c628` |
+| **Solo datos ficticios hasta que Nexus esté terminado** | Todo se probó en carpetas temporales; nada se sembró en `data/` | Todo el trabajo |
+| **H-8: reportar como "sin espacio"** lo que no llena un bloque (en vez de redondear) | El armado anota en `unplaced` los minutos sobrantes con su motivo | `94818dd` |
+| **H-9: una sesión por día** para hábitos diarios | Opción `sessionsPerWeek` en el contrato de demandas | `8726e99` |
+| **O-45: preguntar en la noche "¿sigue la molestia?"** | `answerMolestia`, `activeMolestias`, pregunta en "Cerrar el día" y herramienta del asistente | `b7ed5f1` |
+| **Construir F-1 a F-5** (decisiones C-1 a C-7) | Comidas, cuenta real, gasto real y bitácora en la app | `2f2253b` a `81a1721` |
+| **Retirar el motor anterior** sin borrar los datos viejos | Código retirado; tablas viejas conservadas | `ef46919` a `1253c7e` |
+| **I-1: la política de inferencias decide en el 6.º caso**, no en el 5.º como dice el plan técnico 7.3 | Umbral en `tabla.reglas_inferencia` | `74e4a21` (O-32) |
+| **Cada hallazgo nuevo se corrige sin preguntar** y se anota aquí | — | Forma de trabajo |
 
 ---
 
@@ -144,7 +191,7 @@ La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se re
 
 | Id | Problema | Impacto | Solución aplicada | Commit |
 |---|---|---|---|---|
-| **H-46** | `POST /api/week/draft/approve` aprobaba y **sellaba** la semana sin el token de la pantalla. La prueba lo encontró: la llamada "sin token" selló la semana | Cualquier programa de la computadora podía aprobar tu semana, aunque R-03 dice que solo tú apruebas | La ruta exige el token de la interfaz (`uiOnly`); la pantalla ya lo manda. El chat sigue necesitando tu frase de aprobación | (este) |
+| **H-46** | `POST /api/week/draft/approve` aprobaba y **sellaba** la semana sin el token de la pantalla. La prueba lo encontró: la llamada "sin token" selló la semana | Cualquier programa de la computadora podía aprobar tu semana, aunque R-03 dice que solo tú apruebas | La ruta exige el token de la interfaz (`uiOnly`); la pantalla ya lo manda. El chat sigue necesitando la frase de aprobación del usuario | `4ea5959` |
 
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
@@ -215,7 +262,7 @@ La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se re
 | O-42 | **Resuelta** (después de `2357ac3`): al importar una versión nueva que ya no trae un dato que otra biblioteca usa, la importación se rechaza y dice cuál | — |
 | O-43 | La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
 | O-44 | Con molestia de rodilla, la rutina alterna de la biblioteca demo repite la misma sesión ("Cuerpo completo C sin carga de rodilla") 3 veces en la semana | Contenido de biblioteca: que la biblioteca real traiga al menos dos sesiones alternas distintas |
-| O-45 | ~~Una molestia registrada en los últimos 7 días cambiaba **toda** la semana siguiente a la rutina sin esa zona, aunque ya no doliera~~ **Resuelta (decisión del usuario: preguntar en la noche).** Cada noche, Nexus pregunta "¿Sigue la molestia en <zona>?" por las molestias activas de los 7 días anteriores (pantalla "Cerrar el día", ruta `PATCH /api/night/molestia` y herramienta del asistente `nexus_night_molestia_sigue`). "Sí, sigue" la mantiene; "Ya no" la cierra, descarta los cambios de rutina pendientes por esa zona y la semana siguiente vuelve a la rutina normal. Sin respuesta se mantiene (conservador) y se vuelve a preguntar. Queda en la bitácora y se puede deshacer | (este commit) |
+| O-45 | ~~Una molestia registrada en los últimos 7 días cambiaba **toda** la semana siguiente a la rutina sin esa zona, aunque ya no doliera~~ **Resuelta (decisión del usuario: preguntar en la noche).** Cada noche, Nexus pregunta "¿Sigue la molestia en <zona>?" por las molestias activas de los 7 días anteriores (pantalla "Cerrar el día", ruta `PATCH /api/night/molestia` y herramienta del asistente `nexus_night_molestia_sigue`). "Sí, sigue" la mantiene; "Ya no" la cierra, descarta los cambios de rutina pendientes por esa zona y la semana siguiente vuelve a la rutina normal. Sin respuesta se mantiene (conservador) y se vuelve a preguntar. Queda en la bitácora y se puede deshacer. Commit `b7ed5f1` |
 | O-46 | Las demás rutas que cambian datos (cerrar el día, mover bloques, deshacer) no exigen el token de la pantalla; solo lo exigen aprobar, purgar, restaurar y las bibliotecas | Decidir si se exige el token a todas (la opción `requireUiToken` ya existe) revisando antes qué otros clientes locales las usan |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
@@ -236,6 +283,14 @@ Es el punto más importante para planear lo que sigue:
 
 | Commit | Qué |
 |---|---|
+| `27f7426` | Fase 0: purga aislada con token de la pantalla, orden de documentos (y el respaldo diario que después se quitó) |
+| `67706ac` | Migración v22: 3 capas y bitácora; semilla demo de 4 semanas |
+| `25c765c` | Contrato de demandas y armado `buildWeekDraft` de domingo a sábado |
+| `12439f3`, `3b92c73`, `4964cf3`, `4824587` | Protocolo de bibliotecas, decisiones D-1 a D-5, lista de investigación y plan de la prueba (solo documentos) |
+| `94629fe` | Registro único de fórmulas con casos de prueba |
+| `9a9ea9b` | Validador de bibliotecas con mensajes en español |
+| `79f244b` | Bibliotecas ficticias y 3 fórmulas nuevas |
+| `111113b` | Escenario Demo 40 con 4 meses de historia y 14 patrones |
 | `4339abf` | Migración v23, piezas de conocimiento en SQLite, `details_json` (H-1) |
 | `72d59f0` | Plan de nutrición (paso 5a) |
 | `445e03e` | Plan de entrenamiento y demandas de sesiones y cocina (paso 5b) |
@@ -269,6 +324,37 @@ Es el punto más importante para planear lo que sigue:
 | `2357ac3` | Guía y reporte actualizados, entrega regenerada en los formatos nuevos (solo documentos) |
 | `0fda00a` | Importar una versión nueva no puede quitar datos que otra biblioteca usa (O-42) |
 | `4ea5959` | Semana de prueba F1.14: R-01 a R-19 por pantalla y chat (48 de 48 ✅); aprobar exige el token de la pantalla (H-46) |
-| (este) | La noche pregunta "¿sigue la molestia?" y el plan solo cuida las zonas que siguen (O-45) |
+| `b7ed5f1` | La noche pregunta "¿sigue la molestia?" y el plan solo cuida las zonas que siguen (O-45) |
+| (este) | Este reporte: secciones 1.2, 1.3 y 7 (solo documentos) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
+
+---
+
+## 7. Pendientes (todo junto)
+
+**Esperan una decisión del dueño:**
+
+| Id | Qué falta decidir | Propuesta |
+|---|---|---|
+| H-4 | Dónde guardar gustos, equipo e historial de metas (hoy viven en el JSON del perfil, sin validación) | Tabla propia, o validar el JSON con un esquema (sección 2.5) |
+| H-5 | Cómo unir precios de tickets con alimentos de la biblioteca | Tabla de relación alimento ↔ producto (sección 2.5) |
+| H-34 | Una ausencia por algo externo (emergencia) cuenta como falla en el aprendizaje | Dato nuevo "causa externa" al cerrar el día (O-38) |
+| O-39 | La semana real del 13 al 19 de diciembre quedó sellada por el motor anterior | Dejarla, o vaciarla (con respaldo antes) para que Nexus arme una nueva |
+| `VISION.md` §10 | Dice "Respaldos: automático diario", contra la decisión R-1 a R-6 | El dueño corrige esa línea |
+
+**Mejoras anotadas, sin empezar (amplían el alcance):**
+
+| Id | Qué |
+|---|---|
+| O-40 | Formularios para rutinas, tablas y fórmulas (hoy solo se importan en archivo) |
+| O-41 | Editar un dato de biblioteca sin quitarlo y volver a crearlo |
+| O-43 | Retirar la pantalla vieja de bibliotecas |
+| O-44 | La biblioteca demo repite la misma sesión sin rodilla; la real debe traer al menos dos distintas |
+| O-46 | Exigir el token de la pantalla también en las demás rutas que cambian datos (cerrar el día, deshacer…) |
+| O-13, O-19 | El asistente todavía escribe también en la bitácora vieja |
+| Sección 4 | Resto de observaciones menores, cada una con su propuesta |
+
+**Lo que sigue del producto** (`VISION.md` §10): fase 1 terminada y comprobada (F1.14). Faltan la fase 2 (espacios personalizados que generan pendientes para la agenda), la fase 3 (captura guiada de los datos reales) y la fase 4 (ecosistema, sincronización y Android). Antes de usar datos reales conviene una semana en tiempo real con Demo 40.
+
+**Entrega para probar** (carpeta no versionada `entregas/2026-12-10_demo40/`): respaldo `.tar.gz` de Demo 40, la biblioteca ficticia en `.nexuslib` y en `.json` sueltos, plantillas para las reales y la guía. Se comprobó con el código de este cierre: el respaldo se restaura en una instalación vacía (17 semanas, 827 bloques, 828 registros de realidad, 119 días, 140 piezas) y la biblioteca aparece como "Ficticia".
