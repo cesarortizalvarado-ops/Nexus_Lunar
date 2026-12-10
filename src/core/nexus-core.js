@@ -78,6 +78,7 @@ import { createNexusMcpServer } from '../integration/mcp/nexus-mcp-server.js';
 import { createCIOContractBridge } from '../integration/cio/cio-contract.js';
 import { markdownAdapter, csvAdapter, jsonAdapter } from '../integration/importers/text-adapters.js';
 import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
+import { createDatedActionsService } from '../application/planning/dated-actions-service.js';
 
 const MODULE_DEFS = Object.freeze([
   { id: 'persistence', name: 'Persistencia y Seguridad', dependencies: [], capabilities: ['sqlite', 'migrations', 'backups', 'audit', 'security_policy'] },
@@ -325,6 +326,11 @@ export function createNexusCore(configOverrides = {}) {
     auditService,
     clock,
   });
+  const datedActionsService = createDatedActionsService({
+    specializedSpacesService,
+    financialCommitmentService,
+    wellbeingService,
+  });
   const dashboardAggregatorService = createDashboardAggregatorService({
     habitService,
     wellbeingService,
@@ -504,6 +510,7 @@ export function createNexusCore(configOverrides = {}) {
     replenishmentService,
     libraryService,
     knowledgeLibraryService,
+    datedActionsService,
     knowledgeDocumentService,
     importService,
     exportService,

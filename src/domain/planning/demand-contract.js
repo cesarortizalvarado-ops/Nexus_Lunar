@@ -44,6 +44,7 @@ export function makeDemand({
   session = { min: 30, ideal: 60, max: 90 },
   fixedAt = null,
   dueDate = null,
+  notBefore = null,
   preferredParts = [],
   preferredDays = [],
   energy = 'medium',
@@ -100,6 +101,8 @@ export function makeDemand({
     session: Object.freeze({ min: minS, ideal: idealS, max: maxS }),
     fixedAt,
     dueDate: dueDate || null,
+    // Primer día en que se puede colocar (YYYY-MM-DD); opcional
+    notBefore: notBefore || null,
     preferredParts: Object.freeze(Array.isArray(preferredParts) ? preferredParts.filter((p) => DAY_PARTS.includes(p)) : []),
     energy,
     priorityTier,

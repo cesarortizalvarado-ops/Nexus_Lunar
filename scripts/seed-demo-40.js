@@ -123,9 +123,10 @@ export function seedDemo40Database({
       weeklyFoodBudgetMinor: DEMO40.budgetWeeklyMinor,
       employments: [{ id: 'emp-1', name: 'Trabajo principal', days: [1, 2, 3, 4, 5], start: '07:00', end: '16:00' }],
       sleep: { start: '23:00', end: '06:00' },
+      // H-7: mismo formato que valida el perfil (name, amount en pesos, frequency, dueDayOfMonth)
       recurringCommitments: [
-        { id: 'rec-renta', name: 'Renta', amountMinor: 600000, dayOfMonth: 5 },
-        { id: 'rec-internet', name: 'Internet', amountMinor: 45000, dayOfMonth: 20 },
+        { name: 'Renta', amount: 6000, frequency: 'monthly', dueDayOfMonth: 5 },
+        { name: 'Internet', amount: 450, frequency: 'monthly', dueDayOfMonth: 20 },
       ],
       dailyLifeLevel: 'sedentario',
       trainingLevel: 'principiante',
@@ -140,10 +141,11 @@ export function seedDemo40Database({
         { from: addDaysIso(DEMO40.historyStart, (DEMO40.goalChangeWeek - 1) * 7), profile: 'perfil.ganar_musculo' },
       ],
     };
-    db.prepare(`
+    const saveProfileRow = () => db.prepare(`
       INSERT OR REPLACE INTO specialized_spaces_profile (id, profile_json, biometrics_updated_at, updated_at)
       VALUES ('default', ?, ?, ?)
     `).run(JSON.stringify(profile), `${DEMO40.historyStart}T12:00:00.000Z`, nowIso);
+    saveProfileRow();
 
     // 2. Metas, proyecto, hábito y cuentas
     const goalCut = core.goalService.createGoal({
@@ -161,6 +163,20 @@ export function seedDemo40Database({
       name: 'Fondo de ahorro CETES',
       description: 'Ahorro semanal de $500 en CETES',
       target_date: addDaysIso(historyEnd, 180),
+    });
+    // G-2: la regla de ahorro vive en el perfil, ligada a su meta
+    profile.savingsRules = [
+      { id: 'ahorro-cetes', name: 'Ahorro CETES', amount: 500, frequency: 'weekly', on: 'first_workday', goalId: goalSavings.id },
+    ];
+    saveProfileRow();
+    // Fecha importante ficticia (G-5)
+    const birthday = core.wellbeingService.createImportantDate({
+      title: 'Cumpleaños de Sofía',
+      category: 'birthday',
+      month: 1,
+      day: 12,
+      year: 1990,
+      related_person: 'amiga ficticia',
     });
     const project = core.projectService.createProject({
       name: 'Canción "Luna"',
@@ -227,6 +243,7 @@ export function seedDemo40Database({
     `);
 
     const finance = []; // se registran al final con los servicios de la app
+    const commitmentPayments = []; // pagos de compromisos fijos (H-7), se registran al final
     const stats = {
       sleepBad: [], moodBad: [],
       morningTotal: 0, morningMissed: 0, eveningTotal: 0, eveningDone: 0,
@@ -399,6 +416,8 @@ export function seedDemo40Database({
             if (late) addReality(item, paidOn, 'off_schedule', { start: time(paidOn, '21:10'), minutes: 10, reason: 'Se me olvidó el día 5' });
             else addReality(item, date, 'completed', { start: item.starts_at, minutes: 10 });
             finance.push({ kind: 'expense', amount, date: paidOn, category: title === 'Pagar renta' ? 'renta' : 'servicios', description: title });
+            // H-7: además del gasto, el pago queda registrado como pago del compromiso, con su fecha real
+            commitmentPayments.push({ commitmentName: title === 'Pagar renta' ? 'Renta' : 'Internet', amount, paidAt: `${paidOn}T21:10:00.000Z`, periodKey: date.slice(0, 7) });
           }
 
           // P10: festejo fuera de plan
@@ -461,6 +480,7 @@ export function seedDemo40Database({
     }
 
     // 4. Movimientos de dinero con los servicios de la app
+    for (const p of commitmentPayments) core.specializedSpacesService.recordCommitmentPayment(p);
     for (const f of finance) {
       const occurred_at = `${f.date}T21:00:00.000Z`;
       if (f.kind === 'transfer') {
@@ -491,7 +511,8 @@ export function seedDemo40Database({
       historyEnd,
       weeksCreated: DEMO40.weeks,
       knowledgePiecesLoaded: libraryLoad.nuevas,
-      ids: { goalCut: goalCut.id, goalBulk: goalBulk.id, goalSavings: goalSavings.id, project: project.id, habit: habit.id },
+      ids: { goalCut: goalCut.id, goalBulk: goalBulk.id, goalSavings: goalSavings.id, project: project.id, habit: habit.id, birthday: birthday.id },
+      commitmentPaymentsRecorded: commitmentPayments.length,
       patterns: {
         P1_badSleepAvgHours: r2(avg(stats.sleepBad)),
         P1_badSleepAvgMood: r2(avg(stats.moodBad)),

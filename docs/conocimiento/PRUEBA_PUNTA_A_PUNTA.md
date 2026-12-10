@@ -221,7 +221,7 @@ Las dos semanas se pueden correr de dos formas:
 | 3 | Escenario de semillero de 4 meses (`npm run seed:demo40`), sin romper el de 4 semanas | ✅ Implementado (`test/planning/demo40-seed.test.js`) |
 | 4 | F1.5: cargar las bibliotecas a SQLite (migración v23, `npm run conocimiento:cargar`) | ✅ Implementado (`test/knowledge-library-loader.test.js`). Una sola tabla de piezas versionadas, aprobada en lugar de las tablas separadas de AUDITORIAFINAL02 §6 |
 | 5 | F1.6: libro de cantidades, ajustes del motor y demandas de cocina y ejercicio para el armado de la semana | ✅ Implementado como funciones puras. **5a** menú, libro de cantidades y lista de compras (`test/knowledge-nutrition-plan.test.js`); **5b** entrenamiento (rutina del perfil, dolor → rutina sin rodilla o cambio por ejercicio, series contra la tabla, descanso 48 h, horario aprendido de P2) y demandas de sesiones y cocina del domingo para el armado de la semana (`test/knowledge-training-plan.test.js`). Falta conectarlo a la base de datos (leer perfil, pesos, molestias e historial reales), que se hará con la simulación de semanas |
-| 6 | F1.7: pagos, ahorro y fechas en su día | Pendiente |
+| 6 | F1.7: pagos, ahorro y fechas en su día | ✅ Implementado (`test/planning/dated-actions.test.js`). Función pura `src/domain/planning/dated-actions.js` con las decisiones G-1 a G-5 (§9); pagos y ahorro como pendientes esenciales de 30 min entre el aviso y el vencimiento (`notBefore` nuevo en el contrato de demandas); fechas importantes y avisos en la lista de acciones del día sin ocupar horario; lectura desde la base con `datedActionsService`. Nexus solo recuerda: nunca paga |
 | 7 | F1.8: semana de alivio y aprendizaje (multiplicadores, horarios con mejor cumplimiento) | Pendiente |
 | 8 | F1.9: bitácora con origen y deshacer | Pendiente |
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | Pendiente |
@@ -245,6 +245,8 @@ Sembrar los 4 meses ya sirvió para encontrar huecos del modelo de datos. Se res
 | **H-3** | Una comida fuera de plan (festejo) no tiene receta, así que su energía no se puede calcular | Realidad sin bloque, estado `off_schedule` y `energia_kcal_estimada` en `notes`, marcada como estimada | Aceptar estimaciones solo para comidas fuera de plan, siempre marcadas |
 | **H-4** | Los gustos, el equipo y el historial de perfil de meta no tienen tabla propia | Campos nuevos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`…) | Decidir si merecen tabla propia en F1.5 |
 | **H-6** | El plan de entrenamiento (paso 5b) detecta que la rutina demo "sin rodilla" se queda corta: pantorrillas 0 de 4 series, deltoides lateral 0 de 4, pectorales y dorsal 9 de 10, aunque hay ejercicios en la biblioteca que no cargan la rodilla (elevación de talones, elevaciones laterales). Cuádriceps queda como *pausado por dolor* porque ningún ejercicio lo trabaja sin rodilla | **Resuelto:** `rutina.cuerpo_completo_c_sin_rodilla` versión 2 (press y remo a 4 series, más elevaciones laterales y elevación de talones, 60 min). La prueba de la biblioteca demo ahora revisa también la rutina alterna contra la tabla, y el plan avisa qué músculos quedan en pausa por la molestia | Al armar las bibliotecas reales, revisar siempre las rutinas alternas contra la tabla |
+| **H-7** | La semilla de Demo 40 guardaba los pagos fijos con otros nombres de campo (`dayOfMonth`, `amountMinor`) que el servicio de compromisos no lee, y los pagos solo como gastos, sin saber qué renta se pagó ni con cuántos días de retraso | **Resuelto (G-1):** formato del perfil (`name`, `amount`, `frequency`, `dueDayOfMonth`) y cada pago registrado como pago del compromiso con su fecha real; regla de ahorro en el perfil (G-2) y un cumpleaños ficticio | Volver a sembrar `data-demo40` con `npm run seed:demo40` |
+| **H-8** | El armado de la semana trabaja en bloques de 30 min y descarta **sin avisar** una demanda de menos de 30 min a la semana: no queda colocada ni en "sin espacio" | Los pagos y el ahorro se piden de 30 min | Decidir si el armado redondea hacia arriba al bloque o lo reporta en "sin espacio" |
 | **H-5** | Los precios reales de tickets (§4.7) necesitan unir los alimentos de la biblioteca con los productos del inventario, y esa unión aún no existe | **No se sembraron** | Hacerlo junto con el cargador de bibliotecas a SQLite (paso 4) |
 
 ## 7. Cómo se corre y qué se entrega
@@ -288,3 +290,13 @@ Con eso, las bibliotecas reales se llenan con la investigación profunda **usand
 | **E-2** | Primero las dos semanas simuladas; después una semana en tiempo real |
 | **E-3** | Bibliotecas ficticias en `conocimiento-demo/`, separadas de las reales. Usan los mismos ids que tendrán las reales, para que el formato aprobado pase tal cual |
 | **E-4** | Se construye en el orden de la sección 6 |
+
+Decisiones del paso 6 (10 de diciembre de 2026):
+
+| Id | Decisión |
+|---|---|
+| **G-1** | Los pagos fijos usan el formato del perfil (`name`, `amount`, `frequency`, `dueDayOfMonth`) y cada pago se registra como pago del compromiso, con su fecha real |
+| **G-2** | La regla de ahorro vive en el perfil (`savingsRules`): nombre, monto, frecuencia semanal, "primer día hábil" y la meta a la que pertenece |
+| **G-3** | El aviso de pago sale 2 días antes del vencimiento; si ese mismo pago ya se pagó tarde, se adelanta esos días de retraso. Lo ya pagado no aparece |
+| **G-4** | Un día de pago que no existe en el mes pasa al último día del mes; si cae en fin de semana, se queda en su día |
+| **G-5** | Las fechas importantes aparecen en su día como marca de día completo, sin ocupar horario, con aviso 7 días antes |

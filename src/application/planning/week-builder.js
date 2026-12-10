@@ -221,6 +221,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
       let best = null;
       for (const day of grid.days) {
         if (demand.dueDate && day.date > demand.dueDate) continue;
+        if (demand.notBefore && day.date < demand.notBefore) continue;
         for (let s = 0; s <= grid.slotsPerDay - slotCount; s += 1) {
           const startMin = s * slotMin;
           const endMin = startMin + slotCount * slotMin;
@@ -242,7 +243,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
           kind: demand.kind,
           missingMinutes: remaining,
           reason: demand.dueDate
-            ? `Sin espacio disponible antes de ${demand.dueDate}`
+            ? `Sin espacio disponible${demand.notBefore ? ` entre ${demand.notBefore} y` : ' antes de'} ${demand.dueDate}`
             : 'Sin espacio disponible respetando anclajes y separación mínima',
         });
         break;
@@ -367,10 +368,12 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   fillRemaining(grid, mergedRules);
 
   const items = [...grid.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const datedActions = Array.isArray(ctx.datedActions?.acciones) ? ctx.datedActions.acciones : [];
   const scheduleByDay = grid.days.map((d) => ({
     dayIndex: d.dayIndex,
     date: d.date,
     items: items.filter((it) => it.startsAt.startsWith(d.date)),
+    actions: datedActions.filter((a) => a.fecha === d.date),
   }));
 
   return {
@@ -380,6 +383,8 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
     load: ctx.load || { factor: 1, isRelief: false, reasons: [] },
     items,
     unplaced,
+    // R-08: pagos, ahorro y fechas importantes del día (las fechas no ocupan horario)
+    actions: datedActions,
     deliverables: {
       scheduleByDay,
     },
