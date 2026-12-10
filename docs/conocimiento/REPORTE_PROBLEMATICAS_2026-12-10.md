@@ -1,10 +1,10 @@
-# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13 y retiro del motor anterior)
+# Reporte de problemáticas — prueba de punta a punta (pasos 1 a 13, retiro del motor anterior, respaldos y bibliotecas)
 
 **Fecha:** 10 de diciembre de 2026
 **Para:** equipo técnico
-**Alcance:** lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28) y la entrega de Demo 40 con sus bibliotecas. Todo se probó con datos ficticios.
+**Alcance:** lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-39) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-45) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 39 |
-| Resueltos y con prueba automática | 32 (H-1 a H-3, H-6 a H-14, H-16 a H-33, H-35 y H-36); H-15 descartado al revisarlo |
-| Abiertos, esperando decisión | 6 (H-4, H-5, H-34, H-37, H-38 y H-39) |
-| Observaciones menores | 39 (sección 4; O-18 y O-28 ya resueltas) |
+| Hallazgos registrados | 45 |
+| Resueltos y con prueba automática | 41 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-45); H-15 descartado al revisarlo |
+| Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
+| Observaciones menores | 42 (sección 4; O-18, O-28 y O-35 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se borraron las pruebas que solo probaban el motor anterior); `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **239 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -27,10 +27,10 @@ Estado de la suite al cierre: **227 pruebas, 0 fallas** (bajó de 229 porque se 
 | Pregunta | Respuesta |
 |---|---|
 | ¿Se modificó código? | **Sí.** Cada hallazgo resuelto cambió código y agregó o ajustó su prueba automática. La columna "Solución aplicada" de cada tabla dice qué se cambió, y la columna "Commit" dice dónde |
-| ¿Se hizo commit? | **Sí.** 29 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
-| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 40 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
-| ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía |
-| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (227 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Se hizo commit? | **Sí.** 33 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
+| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 44 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
+| ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (239 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
 | ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ---
@@ -115,17 +115,28 @@ Se quitaron el orquestador del sábado, el optimizador multidominio, el ensambla
 | **H-35** | El armado nuevo no reservaba los eventos del calendario ni los compromisos con hora (el anterior sí) | Podía encimar ejercicio o tareas sobre una clase o una cita | Resuelto: `fixed-anchors.js` los pasa a anclajes fijos en hora local; si chocan con el trabajo o el sueño salen en "sin espacio" con su motivo |
 | **H-36** | El botón "Abrir en Semana" del chat abría la semana actual, no la del borrador | Se veía "Aún no hay borrador" justo después de armarlo | Resuelto: abre la semana del borrador |
 
-### 2.4c Entrega de Demo 40 y bibliotecas (abiertos, esperan decisión)
+### 2.4c Entrega de Demo 40 y bibliotecas (resueltos)
 
-Al preparar la entrega (`entregas/2026-12-10_demo40/` y la guía `GUIA_DEMO40_Y_BIBLIOTECAS.md`) se probaron la importación, la restauración, la carga de bibliotecas y la purga. No se cambió código: los tres tocan la purga, la restauración o la seguridad de los datos reales, así que esperan la decisión del dueño.
+Al preparar la entrega se encontraron tres problemas. El dueño decidió cómo resolverlos (plan R-1 a R-6 y L-1 a L-6) y quedaron resueltos con prueba automática.
 
-| Id | Problema | Impacto | Propuesta |
-|---|---|---|---|
-| **H-37** | La purga total no borra las bibliotecas (`knowledge_pieces`, `knowledge_documents`, `knowledge_libraries`) ni los productos. Tampoco hay comando ni botón para quitar una biblioteca; solo se retiran piezas recargando la misma biblioteca sin ellas | Después de probar con Demo 40 y purgar, las 140 piezas ficticias se quedan. Si las reales se cargan con otro nombre de biblioteca, se mezclan con las ficticias | En la purga, una casilla "también bibliotecas ficticias" (borra las piezas cuya fuente tiene `confianza: ficticio`). Además, un comando `npm run conocimiento:retirar -- <biblioteca>` y su botón, que dejan la bitácora |
-| **H-38** | `npm run conocimiento:cargar` bloquea las piezas ficticias según la carpeta destino (`data/`), no según el "modo datos reales" que ya existe (`productionDataStarted`) | Mientras Nexus está en construcción y `data/` solo tiene datos de prueba, no se puede recargar en `data/` una biblioteca ficticia corregida: justo el ciclo que se necesita para diseñar las reales | Bloquear solo cuando el modo datos reales esté activo; mientras no lo esté, cargar con un aviso "biblioteca ficticia" |
-| **H-39** | La app importa un respaldo `.tar.gz` (Ajustes → Respaldos), pero no tiene botón para restaurarlo. Restaurar solo se puede con `npm run db:restore -- <id> --confirm-restore` | El dueño no puede cargar un escenario de prueba sin la terminal, y el paso "importar" parece que ya cargó los datos cuando no es así | Botón "Restaurar" en la lista de respaldos, con frase de confirmación escrita, respaldo previo (ya existe en `restore-service`) y reinicio del núcleo |
+| Id | Problema | Impacto | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-37** | La purga no borraba las bibliotecas y no había forma de quitar una | Las piezas ficticias se quedaban y se podían mezclar con las reales | **Borrar biblioteca** en el apartado Bibliotecas de cada espacio (y `npm run biblioteca -- borrar`): pregunta si respaldar antes, pide escribir el nombre, borra datos, contenido, imágenes y videos, y queda en la auditoría. La purga sigue sin tocar bibliotecas: se borran aparte | `ca99943` |
+| **H-38** | La carga bloqueaba las bibliotecas ficticias según la carpeta | No se podía probar con bibliotecas ficticias; tampoco cabían datos propios que no se pueden comprobar (por ejemplo, de un trabajo) | El origen **ya no bloquea nada**: se calcula una **etiqueta** (Ficticia, Datos propios, En construcción, Verificada) que se muestra en la biblioteca y al importarla. Nuevo nivel de confianza `propia`. Faltar fuente o no tener dos fuentes pasa de error a aviso | `ca99943` |
+| **H-39** | La app importaba un respaldo pero no lo restauraba | No se podía recuperar un respaldo sin la terminal | **Restaurar desde archivo** en Ajustes → Respaldos: elegir el `.tar.gz`, revisión, pregunta "¿Respaldar lo actual antes?" (con "Guardar como"), escribir `RESTAURAR` y recarga | `2f9c628` |
 
-Comprobado en carpetas temporales: el respaldo de Demo 40 (esquema v26) se importa, se verifica y se restaura por los dos caminos (app más terminal, y solo terminal). Queda con 140 piezas y 119 registros diarios, y el borrador de la semana del 6 de diciembre se arma con menú de 7 días.
+Comprobado en una instalación vacía con la entrega nueva: el respaldo de Demo 40 (esquema v27) se verifica y se restaura, y `conocimiento-demo.nexuslib` se importa sola con su etiqueta "Ficticia".
+
+### 2.4d Respaldos y bibliotecas (resueltos)
+
+| Id | Problema | Impacto | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-40** | Nexus hacía **respaldos automáticos ocultos** en `backups/`, dentro de la carpeta de la app: uno diario y otros antes de actualizar la base, restaurar, purgar y borrar. El de la purga nunca se borraba | Ocupaban espacio sin que el usuario lo supiera, en el mismo disco que los datos (si el disco falla, se pierden juntos), y había que buscarlos a mano | Sin respaldos automáticos (R-1). **Respaldar ahora** arma el `.tar.gz` y abre "Guardar como" (R-2). Antes de restaurar, purgar o borrar una biblioteca, Nexus **pregunta** si respaldar y dónde (R-3, R-4). La actualización de la base usa una copia temporal que se borra si sale bien (R-5). Los respaldos viejos se listan para guardarlos donde el usuario quiera o borrarlos (R-6). Terminal: `npm run db:backup -- <carpeta>` | `2f9c628` |
+| **H-41** | Había **dos sistemas de bibliotecas**: el viejo (documentos en `knowledge_libraries`, por espacio) y el nuevo (piezas en `knowledge_pieces`, solo por terminal). La pantalla mostraba el viejo; el motor usaba el nuevo | Lo que se veía en Bibliotecas no era lo que usaba la agenda | **Catálogo único** (esquema v27): cada biblioteca tiene datos para Nexus y contenido para ti, y dice en qué espacios se muestra. Formato de un solo archivo `.nexuslib` con huella SHA-256 por archivo | `ca99943` |
+| **H-42** | `apiFetch` (interfaz) perdía el token de la sesión y el tipo de contenido cuando una llamada mandaba cabeceras propias | Cualquier llamada con cabeceras propias fallaba con 403 | Primero se copian las opciones y después se combinan las cabeceras | `ca99943` |
+| **H-43** | La prueba del respaldo portátil creaba una meta con `title` en vez de `name`; fallaba sin avisar y la prueba **no comprobaba nada** | Un respaldo roto habría pasado la prueba | Se corrigió el campo y ahora comprueba que la meta vuelve | `2f9c628` |
+| **H-44** | Borrar una biblioteca cuyos datos usa otra (por ejemplo, una receta propia con un alimento de la biblioteca demo) dejaba esa receta rota | El menú podía fallar o perder recetas sin aviso | No se deja borrar y se dice qué biblioteca y qué datos la usan. La biblioteca abierta muestra quién la usa | `24334d3` |
+| **H-45** | Después de restaurar se perdía la fecha del último respaldo, porque la base restaurada no la tenía | "Último respaldo" decía "nunca" justo después de restaurar uno | Al restaurar se anota ese respaldo en la base restaurada | `2f9c628` |
 
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
@@ -186,11 +197,15 @@ Comprobado en carpetas temporales: el respaldo de Demo 40 (esquema v26) se impor
 | O-33 | `renderPermissionsAndAiQueueCards` en `system-view.js` no se usa (la pantalla usa `renderPermissionsAndAuditCards`); duplica la tarjeta de permisos | Borrarla en una limpieza de interfaz |
 | O-34 | Una mención de "no me gusta" no se repite cada noche, pero un ajuste para mañana en "solo mencionar" se vuelve a calcular cada noche que se cumpla la regla (una mención por noche) | Aceptable por ahora; revisar en la semana de prueba si molesta |
 | O-31 | Las preferencias del contrato (`preferences.dislikedIngredients`, nombres libres) no se cruzan con `dislikedFoods` (ids de la biblioteca) que usa el menú | Unificar al definir el modelo de gustos (ligado a H-2 a H-5) |
-| O-35 | La semilla base (`knowledge.seedStarter`, 15 recetas como documentos) ya no alimenta el menú: el motor nuevo usa las piezas de `knowledge_pieces`. Cargar piezas solo se puede por terminal (`npm run conocimiento:cargar`) | Un botón en la app para cargar la biblioteca de piezas, o convertir la semilla base a piezas |
+| O-35 | **Resuelta en parte** (`ca99943`, `24334d3`): las bibliotecas de piezas ya se importan, exportan, crean y borran desde la app. Queda que la semilla base (`knowledge.seedStarter`, 15 recetas como documentos) no alimenta el menú | Convertir la semilla base a piezas, o retirarla |
 | O-36 | Quedan dos aprendizajes: el de la agenda (`week-signals-service`, paso 7) y el de la tarjeta "Aprendizaje de horarios productivos" en Crecimiento (`productivity-learner`, con ejecuciones genéricas y señales de otras apps). Al de Crecimiento solo se le quitó la lectura de baselines | Unificarlos: que la tarjeta muestre el aprendizaje de la agenda y sume las señales de otras apps |
 | O-37 | Sin uso tras el retiro, pero con pruebas propias: `clinical-nutrition-filter.js`, `recipe-nutrition-service.js` y `pantry-planner-service.js`. También `planning-engine.js` (la "preagenda" diaria) es otro planificador anterior que sigue activo | Decidir si se borran o se integran; revisar si la preagenda contradice el plan del día |
 | O-38 | Detalle de H-34: `missed_with_reason` no distingue "el horario no me funciona" de "pasó algo externo" | Agregar un campo de causa (horario / externa) en "Cerrar el día" y excluir las externas del aprendizaje |
 | O-39 | **Dato real:** la base real tiene una semana sellada con el motor anterior (13 al 19 de diciembre de 2026). Al abrir la app, la migración la copia como semana **aprobada**: el armado del sábado no hará borrador para esa semana y se verá el plan viejo | Que el dueño decida si se conserva como está o si, con respaldo, se deja esa semana sin plan para que Nexus arme una nueva |
+| O-40 | Desde la app se crean alimentos, recetas y ejercicios; rutinas, tablas, fórmulas y perfiles de meta solo se agregan importando un archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
+| O-41 | No hay edición de un dato desde la app: se quita y se vuelve a crear (el id cambia si ya existía) | Formulario de edición que cree una versión nueva del mismo dato |
+| O-42 | Al **importar** una versión nueva de una biblioteca, los datos que ya no trae se retiran sin revisar si otra biblioteca los usa (al borrar sí se revisa, H-44) | Aplicar la misma revisión de dependencias antes de reemplazar |
+| O-43 | La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 
 ---
@@ -236,6 +251,10 @@ Es el punto más importante para planear lo que sigue:
 | `5b8fd74` | Diagnóstico, calendario y contador con las semanas nuevas (H-31, H-32) |
 | `ca6ded8` | Retiro del motor anterior (O-28, H-33, H-35; H-34 anotado) |
 | `1253c7e` | Botón del chat a la semana del borrador (H-36) y documentos |
-| (este) | Guía de Demo 40 y bibliotecas, H-37 a H-39 y la sección 1.1 de este reporte (solo documentos) |
+| `55e12f3` | Guía de Demo 40 y bibliotecas, H-37 a H-39 y la sección 1.1 de este reporte (solo documentos) |
+| `2f9c628` | Respaldos sin copias internas: respaldar y restaurar con archivos del usuario (R-1 a R-6, H-39, H-40, H-43, H-45) |
+| `ca99943` | Catálogo único de bibliotecas: exportar, importar y borrar `.nexuslib`, etiquetas sin bloqueos (L-1, L-3 a L-6, H-37, H-38, H-41, H-42) |
+| `24334d3` | Crear bibliotecas desde cero con datos para Nexus y contenido para ti (L-2, L-3, H-44) |
+| (este) | Guía y reporte actualizados, entrega regenerada en los formatos nuevos (solo documentos) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.

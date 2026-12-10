@@ -1,8 +1,8 @@
-# Guía: importar Demo 40 y cargar las bibliotecas
+# Guía: Demo 40, respaldos y bibliotecas
 
-**Fecha:** 10 de diciembre de 2026
+**Fecha:** 10 de diciembre de 2026 (actualizada con respaldos a archivo y bibliotecas `.nexuslib`)
 **Para:** el dueño de Nexus y el equipo técnico
-**Todo lo de esta entrega es ficticio.** La persona de prueba "Demo 40", sus datos y las bibliotecas son inventados. Sirven para probar que Nexus funciona con bibliotecas antes de armar las reales, no para planear la vida real.
+**Todo lo de esta entrega es ficticio.** La persona de prueba "Demo 40", sus datos y las bibliotecas son inventados. Sirven para probar Nexus y diseñar las bibliotecas reales, no para planear la vida real.
 
 ---
 
@@ -12,10 +12,13 @@ Carpeta `entregas/2026-12-10_demo40/` (no se sube a Git; está en `.gitignore`):
 
 | Archivo o carpeta | Qué es | Para qué sirve |
 |---|---|---|
-| `respaldo/bkp_2026-12-10T18-07-37-504Z_3d93f6c8.tar.gz` | Respaldo completo de Nexus con Demo 40 ya cargado (esquema v26, 188 KB) | Importarlo y restaurarlo: Nexus queda con toda la historia de Demo 40 **y las bibliotecas ya cargadas** |
-| `respaldo/SHA256.txt` | Huella del archivo | Comprobar que el archivo no se dañó al copiarlo |
-| `bibliotecas-ficticias/` y `.zip` | Las 7 bibliotecas ficticias en el formato que Nexus carga solo (140 piezas) | Cargarlas, modificarlas y volver a cargarlas para probar |
+| `respaldo/bkp_2026-12-10T19-25-30-900Z_d1021377.tar.gz` | Respaldo completo de Nexus con Demo 40 y su biblioteca ya cargados (esquema v27, 186 KB) | Restaurarlo desde **Ajustes → Respaldos → Restaurar desde archivo** |
+| `respaldo/SHA256.txt` | Huellas del respaldo y de la biblioteca | Comprobar que los archivos no se dañaron al copiarlos |
+| `bibliotecas-ficticias/conocimiento-demo.nexuslib` | La biblioteca ficticia completa en **un solo archivo** (140 datos) | Importarla en cualquier espacio con **📚 Bibliotecas → ⬆ Importar biblioteca** |
+| `bibliotecas-ficticias/*.json` y `.zip` | La misma biblioteca en archivos sueltos | Leerla, copiarla y modificarla para armar otras; también se importa eligiendo los `.json` juntos |
 | `plantillas-bibliotecas-reales/` y `.zip` | Plantillas vacías y el protocolo de bibliotecas | Armar las bibliotecas reales con el mismo formato |
+
+Las dos cosas se probaron en una instalación vacía: el respaldo se verificó y restauró, y la biblioteca se importó sola, con su etiqueta "Ficticia".
 
 ---
 
@@ -43,123 +46,127 @@ Al abrir Nexus después del 5 de diciembre, la semana del 6 al 12 todavía no ti
 
 ---
 
-## 3. Importar el respaldo
+## 3. Respaldos: tú decides dónde se guardan
 
-> **Ojo:** restaurar **reemplaza todo** lo que hay en la carpeta de datos de esa instalación (`data/`). Antes de reemplazar, Nexus saca solo un respaldo de lo que había ("pre-restore"), así que se puede volver atrás.
+Nexus **ya no guarda respaldos por su cuenta** ni en carpetas que no conoces (decisiones R-1 a R-6):
 
-### Opción A: desde la app y la terminal
+- **Respaldar ahora** (Ajustes → Respaldos, o el botón de respaldo arriba): Nexus arma un archivo `.tar.gz` y te abre "Guardar como". Lo guardas donde quieras: otro disco, tu Drive, una memoria USB. Nexus no se queda con copia.
+- **Restaurar desde archivo** (Ajustes → Respaldos): eliges el `.tar.gz`, Nexus lo revisa y te pregunta **"¿Respaldar lo actual antes?"**. Si dices que sí, te abre "Guardar como"; si dices que no, sigue. Luego escribes `RESTAURAR` y la app se recarga con los datos del archivo.
+- Lo mismo se pregunta antes de la **purga** y antes de **borrar una biblioteca**.
+- La única copia temporal que queda es la de una actualización de la base que falle; si sale bien, se borra sola.
+- Si tenías respaldos viejos dentro de Nexus, aparecen en "Respaldos antiguos dentro de Nexus" para que los guardes donde quieras o los borres.
+
+### Restaurar Demo 40
+
+> **Ojo:** restaurar **reemplaza todo** lo que hay en esa instalación. Para no tocar tu instalación, usa una aparte (ver abajo).
 
 1. Abre Nexus y entra a **Ajustes → Respaldos**.
-2. En "Importar respaldo", elige el archivo `.tar.gz` y pulsa importar. Nexus lo revisa (SHA-256) y lo agrega a la lista de respaldos. **Esto todavía no cambia tus datos.**
-3. Cierra Nexus.
-4. En la terminal, dentro de la carpeta del proyecto, restaura el respaldo:
-   ```bash
-   npm run db:restore -- bkp_2026-12-10T18-07-37-504Z_3d93f6c8 --confirm-restore
-   ```
-5. Abre Nexus otra vez.
+2. Pulsa **Elegir archivo y restaurar** y elige `bkp_2026-12-10T19-25-30-900Z_d1021377.tar.gz`.
+3. Responde si quieres respaldar lo actual antes.
+4. Escribe `RESTAURAR`. La app se recarga con Demo 40.
 
-La app no tiene botón para restaurar: importar solo agrega el respaldo a la lista (hallazgo H-39). Por eso el paso 4 es por terminal.
-
-### Opción B: solo por terminal
-
-1. Cierra Nexus.
-2. Copia el respaldo a la carpeta de respaldos. Este comando lo descomprime en `backups/` y no toca tus datos:
-   ```bash
-   tar -xzf entregas/2026-12-10_demo40/respaldo/bkp_2026-12-10T18-07-37-504Z_3d93f6c8.tar.gz -C backups/
-   ```
-3. Revisa que el respaldo esté sano:
-   ```bash
-   npm run db:verify -- bkp_2026-12-10T18-07-37-504Z_3d93f6c8
-   ```
-4. Restaura:
-   ```bash
-   npm run db:restore -- bkp_2026-12-10T18-07-37-504Z_3d93f6c8 --confirm-restore
-   ```
-5. Abre Nexus.
-
-Las dos opciones se probaron en carpetas temporales. Después de restaurar quedaron las 140 piezas y los 119 días, y el borrador de la semana se armó con menú de 7 días.
-
-### Opción C: en una instalación aparte (sin tocar `data/`)
-
-Para probar sin reemplazar nada, se usa otra carpeta de datos y otro puerto:
+Por terminal es igual (sirve si la app no abre):
 ```bash
-NEXUS_LUNAR_DATA_DIR=data-demo40 NEXUS_LUNAR_BACKUP_DIR=backups-demo40 NEXUS_LUNAR_PORT=4399 npm start
+npm run db:restore -- entregas/2026-12-10_demo40/respaldo/bkp_2026-12-10T19-25-30-900Z_d1021377.tar.gz --confirm-restore
 ```
-Luego se abre `http://127.0.0.1:4399` y se siguen los pasos de la opción A o B, poniendo esas mismas variables antes de cada comando `npm run db:…`.
+
+### Instalación aparte (sin tocar tus datos)
+
+Usa otra carpeta de datos y otro puerto:
+```bash
+NEXUS_LUNAR_DATA_DIR=data-demo40 NEXUS_LUNAR_PORT=4399 npm start
+```
+Luego abre `http://127.0.0.1:4399` y restaura desde la app.
 
 ---
 
 ## 4. Las bibliotecas
 
-### Formato que Nexus carga solo
+### Dónde están
 
-Una **carpeta con archivos JSON**, uno por tema: `magnitudes`, `fuentes`, `nutricion`, `ejercicio`, `tablas`, `formulas` y `perfiles-meta`. Cada archivo trae una lista de piezas. Cada pieza tiene su `id`, su `tipo`, su `version` y su `fuente`. El formato completo está en `PROTOCOLO_BIBLIOTECAS.md`.
+En cada espacio (Nutrición, Salud Física, Finanzas…) está la pestaña **📚 Bibliotecas**. Por dentro, Nexus guarda **un solo catálogo** y cada biblioteca dice en qué espacios se muestra. Una biblioteca de comida y ejercicio aparece en Nutrición y en Salud Física sin duplicarse.
 
-### ¿Manual o automático?
+Cada biblioteca tiene dos partes:
+- **Datos para Nexus:** alimentos, recetas, ejercicios, rutinas, tablas y fórmulas, con sus unidades (kcal, gramos, pesos, minutos). El motor los usa para armar la semana.
+- **Contenido para ti:** textos, listas, enlaces, imágenes, videos o archivos que explican o enseñan, por ejemplo el video de cómo hacer un ejercicio. Se pueden ligar a un dato.
 
-**Automático**, con dos comandos:
+### Qué puedes hacer en cada biblioteca
+
+| Acción | Dónde | Qué pasa |
+|---|---|---|
+| **Crear biblioteca** | 📚 Bibliotecas → ＋ Crear biblioteca | Pones nombre y de dónde salen sus datos. Luego agregas datos con formularios (alimento, receta, ejercicio) y contenido para ti |
+| **Importar** | ⬆ Importar biblioteca | Eliges un `.nexuslib`, o varios `.json` de la misma biblioteca. Nexus la revisa y te muestra su etiqueta antes de importar |
+| **Exportar** | Abrir biblioteca → ⬇ Exportar | Te abre "Guardar como" con un archivo `.nexuslib` que incluye datos, contenido, imágenes y videos. Sirve como respaldo de esa biblioteca o para compartirla |
+| **Borrar** | Abrir biblioteca → Borrar biblioteca | Pregunta si quieres respaldar antes y pide escribir su nombre. No deja borrar una biblioteca cuyos datos usa otra (por ejemplo, una receta tuya con un ingrediente de ella) y dice cuál |
+
+Las reglas de qué puede tener una biblioteca se ven en la app, al final de cada biblioteca abierta: **"¿Qué puede tener una biblioteca? (reglas)"**.
+
+También hay comandos de terminal:
 ```bash
-npm run conocimiento:validar -- entregas/2026-12-10_demo40/bibliotecas-ficticias
+npm run biblioteca -- lista
 ```
 ```bash
-npm run conocimiento:cargar -- entregas/2026-12-10_demo40/bibliotecas-ficticias
+npm run biblioteca -- exportar conocimiento-demo /ruta/de/tu/carpeta
 ```
-- `validar` revisa todo sin cargar nada: unidades, fuentes, que cada receta use alimentos que existen, que las fórmulas den lo esperado, etc.
-- `cargar` vuelve a validar y, **si hay un solo error, no carga nada**. Si todo está bien, carga todas las piezas de una vez.
-- Al volver a cargar una carpeta modificada, Nexus crea una versión nueva de cada pieza que cambió, deja igual las que no cambiaron y retira las que ya no están. Así se puede corregir una biblioteca y recargarla las veces que haga falta.
+```bash
+npm run biblioteca -- importar entregas/2026-12-10_demo40/bibliotecas-ficticias/conocimiento-demo.nexuslib
+```
 
-**En la app todavía no hay dónde cargarlas.** La pantalla "Bibliotecas" existe, pero es para documentos en el formato anterior (recetas en texto, PDF, Excel), que el motor nuevo no usa (observación O-35).
+### Etiquetas: informan, nunca bloquean
 
-**Con el respaldo de Demo 40 no hace falta cargarlas:** ya vienen dentro.
+Cada biblioteca muestra una etiqueta según lo que declaran sus datos:
 
-### ¿Cómo sabe Nexus que una biblioteca es ficticia?
+| Etiqueta | Significa |
+|---|---|
+| **Ficticia** | Tiene datos inventados para probar |
+| **Datos propios** | Son tuyos o de tu trabajo y no se pueden comprobar con fuentes públicas (nivel de confianza `propia`) |
+| **En construcción** | Le faltan datos por verificar con dos fuentes |
+| **Verificada** | Todos sus datos están verificados con al menos dos fuentes con fecha |
 
-Por su **fuente**. Cada pieza dice de dónde salieron sus cifras (`"fuente": "fuente.ficticio_demo"`), y esa fuente está marcada con `"confianza": "ficticio"` en `fuentes.json`. Una pieza es ficticia si su fuente lo es.
+Al importar, Nexus avisa, por ejemplo: "Vas a importar una biblioteca **ficticia**". Tú decides si la usas. Nexus no puede comprobar que una fuente sea cierta, así que la etiqueta dice lo que el archivo declara.
 
-### ¿Por qué bloquea cargarlas?
+### Lo que sí se rechaza
 
-`npm run conocimiento:cargar` se niega a cargar piezas ficticias si el destino es la carpeta `data/`. Se diseñó así en este trabajo para que nunca se planee la vida real con cifras inventadas.
+Un archivo dañado o con formato incompatible **no se carga, ni en parte**, y Nexus dice qué archivo o dato falla y por qué. Por ejemplo: un `.nexuslib` modificado a mano (su huella no coincide), archivos de más, una versión de formato más nueva, JSON roto, una receta con un alimento que no existe o una unidad que Nexus no conoce. Así nunca parece que una biblioteca funciona cuando no.
 
-Pero el bloqueo decide por **la carpeta**, no por si ya se usan datos reales. Hoy, mientras Nexus se sigue construyendo y `data/` solo tiene datos de prueba, el bloqueo estorba: no deja recargar en `data/` una biblioteca ficticia corregida (hallazgo H-38). Nexus ya tiene un "modo datos reales" que se activa a mano; el bloqueo debería depender de ese modo.
+### El formato `.nexuslib`
 
-Mientras se corrige:
-- se puede usar el respaldo, que ya trae las bibliotecas;
-- o se puede cargar en una instalación aparte (opción C):
-  ```bash
-  NEXUS_LUNAR_DATA_DIR=data-demo40 npm run conocimiento:cargar -- entregas/2026-12-10_demo40/bibliotecas-ficticias
-  ```
+Es un archivo comprimido con:
+- `biblioteca.json`: la ficha (nombre, espacios, etiqueta, versión del formato y la huella SHA-256 de cada archivo);
+- `datos/*.json`: los datos para Nexus, en el formato de `PROTOCOLO_BIBLIOTECAS.md`;
+- `contenido/documentos.json`: el contenido para ti;
+- `medios/`: imágenes, videos y archivos.
 
 ---
 
 ## 5. Terminar las pruebas: la purga
 
-La purga total está en **Ajustes → Respaldos → "Vaciar Datos de Prueba"**. Es solo para el usuario: pide escribir `BORRAR TODO` y antes saca un respaldo que nunca se borra.
+La purga total está en **Ajustes → Respaldos → "Vaciar Datos de Prueba"**. Es solo para el usuario: primero pregunta si quieres respaldar lo actual y dónde guardarlo, y luego pide escribir `BORRAR TODO`.
 
 | La purga **sí borra** | La purga **no borra** |
 |---|---|
-| Perfil, semanas, bloques, lo que pasó, ajustes del día, registros diarios, ánimo, hábitos, metas, proyectos, tareas, finanzas, fechas, memoria, conversaciones con la IA, bitácora y papelera | Las **bibliotecas** (piezas nuevas y documentos viejos), los productos, la configuración de la IA y sus permisos, y los respaldos |
+| Perfil, semanas, bloques, lo que pasó, ajustes del día, registros diarios, ánimo, hábitos, metas, proyectos, tareas, finanzas, fechas, memoria, conversaciones con la IA, bitácora y papelera | Las **bibliotecas**, los productos y la configuración de la IA |
 
-Las bibliotecas ficticias **se quedan después de purgar** (hallazgo H-37), y hoy no hay botón ni comando para quitarlas. La única forma es recargar la misma biblioteca, con el mismo nombre, sin esas piezas. Antes de cargar las bibliotecas reales hay que resolver esto, para que no se mezclen con las ficticias.
+Las bibliotecas se borran aparte, una por una, con **Borrar biblioteca** (o `npm run biblioteca -- borrar <nombre> --confirmar <nombre>`). Si quieres conservar una, expórtala antes.
 
 ---
 
 ## 6. Armar las bibliotecas reales
 
-1. Partir de las plantillas (`plantillas-bibliotecas-reales/`) y seguir `PROTOCOLO_BIBLIOTECAS.md`.
-2. Usar **los mismos ids** que las ficticias (decisión E-3), así el código no cambia.
-3. Poner fuentes reales, con `confianza` distinta de `ficticio`.
-4. Validar con `npm run conocimiento:validar -- carpeta`, y cargar primero en una instalación aparte.
-5. Cuando se active el modo datos reales: purgar, quitar las bibliotecas ficticias (H-37) y cargar las reales.
+1. Crea la biblioteca desde la app (＋ Crear biblioteca) o parte de las plantillas (`plantillas-bibliotecas-reales/`) y de `PROTOCOLO_BIBLIOTECAS.md`.
+2. Puedes usar los datos de otra biblioteca: por ejemplo, una receta tuya con alimentos de una biblioteca importada.
+3. Declara de dónde salen los datos. Si son tuyos o de tu trabajo y no se pueden comprobar, usa "Datos propios".
+4. Prueba en una instalación aparte y exporta la biblioteca a `.nexuslib` para guardarla o compartirla.
+5. Cuando vayas a usar tus datos reales: purga, borra las bibliotecas ficticias e importa las tuyas.
 
 ---
 
 ## 7. Pendientes para el equipo técnico
 
-Detalle completo en `REPORTE_PROBLEMATICAS_2026-12-10.md`, sección 2.4c.
+Detalle completo en `REPORTE_PROBLEMATICAS_2026-12-10.md`, secciones 2.4c y 2.4d. H-37, H-38 y H-39 quedaron resueltos.
 
-| Id | Problema | Propuesta |
+| Id | Pendiente | Propuesta |
 |---|---|---|
-| H-37 | La purga no borra las bibliotecas y no hay forma de quitarlas | Agregar a la purga la opción "también bibliotecas ficticias", y un comando o botón "retirar biblioteca" |
-| H-38 | El bloqueo de bibliotecas ficticias decide por carpeta (`data/`), no por el modo datos reales | Bloquear solo cuando el modo datos reales esté activo |
-| H-39 | La app importa un respaldo pero no lo restaura; restaurar solo se puede por terminal | Botón "Restaurar" en Ajustes → Respaldos, con confirmación escrita |
-| O-35 | No hay pantalla para cargar las bibliotecas nuevas | Botón "Cargar biblioteca" (carpeta o .zip) que valide y muestre el reporte antes de cargar |
+| O-40 | Los formularios de la app crean alimentos, recetas y ejercicios; rutinas, tablas y fórmulas solo se importan en archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
+| O-41 | Editar un dato desde la app todavía no existe: se quita y se vuelve a crear | Formulario de edición que cree una versión nueva del dato |
+| O-42 | Reemplazar una biblioteca al importarla no revisa si otra usaba un dato que la versión nueva ya no trae | Aplicar la misma revisión que al borrar |

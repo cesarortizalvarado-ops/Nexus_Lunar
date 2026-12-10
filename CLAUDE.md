@@ -28,14 +28,14 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 
 ## 3. Estado técnico
 
-- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v21), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
+- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v27), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
 - **Cómo instalar:** `cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && npm install`
 - **Cómo ejecutar:**
   - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`).
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
-- **Cómo correr pruebas:** `npm test` (102 pruebas, ~13 s, usan carpetas temporales) y `npm run check` (revisa sintaxis).
+- **Cómo correr pruebas:** `npm test` (239 pruebas, usan carpetas temporales) y `npm run check` (revisa sintaxis).
 - **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.
