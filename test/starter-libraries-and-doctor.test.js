@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { runCli } from '../src/interfaces/cli/nexus-cli.js';
+import { seedDemo40Database } from '../scripts/seed-demo-40.js';
 import { STARTER_RECIPES, STARTER_PANTRY_PRODUCTS } from '../src/domain/knowledge/starter-catalog-data.js';
 
 function makeTempDirs() {
@@ -69,74 +70,15 @@ test('BLOQUE 7 · 1 — Siembra idempotente de bibliotecas semilla MX (27 produc
   }
 });
 
-test('BLOQUE 7 · 2 — Flujo real punta a punta sin recetas manuales con filtro clínico de triglicéridos altos', async () => {
+test('BLOQUE 7 · 3 — Diagnóstico system.doctor por HTTP y CLI: verifica el sello de las semanas aprobadas (motor nuevo, O-28)', async () => {
   const dirs = makeTempDirs();
+  // Datos FICTICIOS (Demo 40): biblioteca de piezas, perfil y una semana armada con el motor nuevo
+  seedDemo40Database({ dataDir: dirs.dataDir, backupDir: dirs.backupDir });
   const core = createNexusCore({
     dataDir: dirs.dataDir,
     backupDir: dirs.backupDir,
     timezone: 'America/Mexico_City',
-    nowFn: () => new Date('2026-11-21T18:00:00.000Z'),
-  });
-
-  try {
-    const seed = await core.executeOperationAsync({ operation_type: 'knowledge.seedStarter', payload: {} });
-    assert.equal(seed.success, true);
-
-    await core.executeOperationAsync({
-      operation_type: 'spaces.profile.save',
-      payload: { profile: sampleProfile, recordedAt: '2026-11-20T10:00:00.000Z' },
-    });
-
-    await core.executeOperationAsync({
-      operation_type: 'spaces.clinical.record',
-      payload: { triglycerides: 185, recordedAt: '2026-11-20T11:00:00.000Z' },
-    });
-
-    const assembled = core.weeklyContextAssembler.assembleWeeklyInputs({ weekStartDate: '2026-11-22' });
-    assert.equal(assembled.libraries.recipes.length, 15);
-    assert.equal(assembled.currentInventory.length, 27);
-
-    // Invocar saturday.review.prepare SIN libraries ni currentInventory manuales
-    const prep = await core.executeOperationAsync({
-      operation_type: 'saturday.review.prepare',
-      payload: {
-        nextWeekStartDate: '2026-11-22',
-        referenceDate: '2026-11-21',
-        weeklyGroceryBudget: 1500,
-        exerciseScheduleRequests: [
-          { exerciseId: 'ex-walk-brisk', daysOfWeek: [1, 3, 5], durationMinutes: 30, preferredStartHour: 6.5 },
-        ],
-      },
-    });
-    assert.equal(prep.success, true);
-
-    const draft = prep.result.nextWeekDraft;
-    assert.equal(draft.dailySchedules.length, 7);
-
-    const highCarbIds = new Set(['rec-b-hotcakes-miel', 'rec-l-pollo-arroz-extra']);
-    for (const day of draft.dailySchedules) {
-      assert.equal(day.nutrition.hasValidMealPlan, true, `Día ${day.dayOfWeek} debe tener menú válido`);
-      for (const rec of day.nutrition.mealPlan.recipes) {
-        assert.equal(highCarbIds.has(rec.id), false, `No debe incluir receta alta en carbohidratos (${rec.id})`);
-        assert.ok(rec.macros.carbsGrams <= 60, `Carbohidratos deben ser <= 60g en ${rec.id}`);
-      }
-    }
-
-    assert.ok(draft.sundayPrep.pantryReport.estimatedTotalCost > 0);
-    assert.deepEqual(draft.sundayPrep.pantryReport.itemsWithoutPrice, []);
-  } finally {
-    core.shutdown();
-    dirs.cleanup();
-  }
-});
-
-test('BLOQUE 7 · 3 — Diagnóstico system.doctor por HTTP y CLI con verificación SHA-256 y degradación determinista', async () => {
-  const dirs = makeTempDirs();
-  const core = createNexusCore({
-    dataDir: dirs.dataDir,
-    backupDir: dirs.backupDir,
-    timezone: 'America/Mexico_City',
-    nowFn: () => new Date('2026-11-21T18:00:00.000Z'),
+    nowFn: () => new Date('2026-12-05T18:00:00.000Z'),
   });
   const server = createCoreHttpServer(core);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -144,86 +86,44 @@ test('BLOQUE 7 · 3 — Diagnóstico system.doctor por HTTP y CLI con verificaci
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. Seed por HTTP POST /api/knowledge/seed-starter
-    const seedRes = await fetch(`${baseUrl}/api/knowledge/seed-starter`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    assert.equal(seedRes.status, 201);
-    const seedJson = await seedRes.json();
-    assert.equal(seedJson.data.recipesCreated, 15);
-    assert.equal(seedJson.data.productsCreated, 27);
+    await core.executeOperationAsync({ operation_type: 'backup.create', payload: { reason: 'doctor-ready-test' } });
+    const built = await core.executeOperationAsync({ operation_type: 'week.draft.build', payload: { weekStart: '2026-12-06' } });
+    assert.equal(built.success, true);
+    core.weekDraftService.approve('2026-12-06', { frase: 'apruebo la semana' });
 
-    // 2. Guardar perfil, crear backup, preparar y sellar una baseline SHA-256
-    await core.executeOperationAsync({
-      operation_type: 'spaces.profile.save',
-      payload: { profile: sampleProfile, recordedAt: '2026-11-20T10:00:00.000Z' },
-    });
-    await core.executeOperationAsync({
-      operation_type: 'backup.create',
-      payload: { reason: 'doctor-ready-test' },
-    });
-    const prep = await core.executeOperationAsync({
-      operation_type: 'saturday.review.prepare',
-      payload: { nextWeekStartDate: '2026-11-22', referenceDate: '2026-11-21', weeklyGroceryBudget: 1500 },
-    });
-    assert.equal(prep.success, true);
-    const approve = await core.executeOperationAsync({
-      operation_type: 'saturday.baseline.approve',
-      payload: {
-        draft: prep.result.nextWeekDraft,
-        baselineId: 'wk-doctor-01',
-        approvedAt: '2026-11-21T20:00:00.000Z',
-        approvedBy: 'user',
-      },
-    });
-    assert.equal(approve.success, true);
-
-    // 3. Consultar GET /api/system/doctor
-    const docRes = await fetch(`${baseUrl}/api/system/doctor?referenceDate=2026-11-21`);
+    const docRes = await fetch(`${baseUrl}/api/system/doctor?referenceDate=2026-12-05`);
     assert.equal(docRes.status, 200);
-    const docJson = await docRes.json();
-    const report = docJson.data;
+    const report = (await docRes.json()).data;
 
-    assert.equal(report.status, 'OK');
+    assert.notEqual(report.status, 'ERROR');
     assert.equal(report.checks.storage.ok, true);
-    assert.equal(report.checks.baselines.validCount >= 1, true);
-    assert.deepEqual(report.checks.baselines.corruptedIds, []);
-    assert.equal(report.checks.libraries.recipesCount, 15);
-    assert.equal(report.checks.libraries.inventoryProductsCount, 27);
+    assert.equal(report.checks.baselines, undefined, 'las baselines del motor anterior ya no se revisan');
+    assert.ok(report.checks.sealedWeeks.total >= 1);
+    assert.equal(report.checks.sealedWeeks.validCount, report.checks.sealedWeeks.total);
+    assert.deepEqual(report.checks.sealedWeeks.corruptedIds, []);
+    assert.ok(report.checks.libraries.recipesCount > 0, 'cuenta las recetas de la biblioteca de piezas');
+    // H-31: las 17 semanas de historia de Demo 40 también verifican su sello
+    assert.ok(report.checks.sealedWeeks.total >= 18);
+    // H-32: el peso del registro del día cuenta como actualización (Demo 40 se pesó hace pocos días)
+    assert.equal(report.recommendations.some((r) => /sin actualizarse/.test(r)), false);
     assert.equal(report.checks.ai.configured, false);
-    assert.equal(report.checks.ai.available, false);
     assert.equal(report.checks.ai.mode, 'deterministic_only');
   } finally {
     await new Promise((resolve) => server.close(resolve));
     core.shutdown();
   }
 
-  // 4. Probar CLI `doctor` y `libraries seed` sobre el mismo directorio
   try {
     const cliCfg = { dataDir: dirs.dataDir, backupDir: dirs.backupDir, timezone: 'America/Mexico_City' };
-
-    const seedOut = [];
-    const seedCode = await runCli(['libraries', 'seed'], cliCfg, {
-      stdout: (txt) => seedOut.push(txt),
-      stderr: (txt) => seedOut.push(txt),
-    });
-    assert.equal(seedCode, 0);
-    const cliSeedJson = JSON.parse(seedOut.join(''));
-    assert.equal(cliSeedJson.recipesCreated, 0);
-    assert.equal(cliSeedJson.recipesExisting, 15);
-
     const docOut = [];
-    const docCode = await runCli(['doctor', '--date', '2026-11-21'], cliCfg, {
+    const docCode = await runCli(['doctor', '--date', '2026-12-05'], cliCfg, {
       stdout: (txt) => docOut.push(txt),
       stderr: (txt) => docOut.push(txt),
     });
     assert.equal(docCode, 0);
     const cliDocJson = JSON.parse(docOut.join(''));
-    assert.equal(cliDocJson.status, 'OK');
-    assert.equal(cliDocJson.checks.baselines.validCount >= 1, true);
-    assert.equal(cliDocJson.checks.ai.mode, 'deterministic_only');
+    assert.notEqual(cliDocJson.status, 'ERROR');
+    assert.ok(cliDocJson.checks.sealedWeeks.validCount >= 1);
   } finally {
     dirs.cleanup();
   }

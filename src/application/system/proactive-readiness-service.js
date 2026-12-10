@@ -12,7 +12,7 @@ function round2(value) {
 
 export function createProactiveReadinessService({
   specializedSpacesService,
-  weeklyContextAssembler,
+  libraryStats = () => ({ recipesCount: 0 }),
   goalService,
   financialAccountService,
   financialTransactionService,
@@ -331,7 +331,7 @@ export function createProactiveReadinessService({
     const refDate = referenceDate || todayDate();
     const snapshot = specializedSpacesService.getSnapshot();
     const profile = snapshot?.profile ?? null;
-    const assembled = weeklyContextAssembler.assembleWeeklyInputs({ weekStartDate: refDate });
+    const libs = libraryStats();
     const activeGoals = goalService.listGoals({ status: 'ACTIVE' }) || [];
     const accounts = financialAccountService.listAccounts({ status: 'ACTIVE' }) || [];
     const importantDates = wellbeingService.listImportantDates({ status: 'ACTIVE' }) || [];
@@ -371,15 +371,16 @@ export function createProactiveReadinessService({
       });
     }
 
-    if ((assembled.libraries?.recipes?.length ?? 0) === 0) {
+    if ((libs.recipesCount ?? 0) === 0) {
       requiredMissing.push({
         id: 'recipes_library',
         area: 'Nutrición y Despensa',
         label: 'Biblioteca de recetas e ingredientes *',
         required: true,
         targetView: 'nutrition',
-        quickAction: 'seed_starter',
-        message: 'No hay recetas cargadas para generar el menú semanal y la lista de compras. Carga la semilla base o importa tu recetario.',
+        quickAction: null,
+        // O-28/O-35: el menú del motor nuevo usa las piezas de la biblioteca de conocimiento, no los documentos de la semilla base
+        message: 'No hay recetas en la biblioteca de conocimiento para armar el menú y la lista de compras. Cárgala con el comando npm run conocimiento:cargar.',
       });
     }
 

@@ -75,7 +75,7 @@ function daysBetweenIsoDates(olderIso, newerIso) {
   return Math.floor((msB - msA) / (1000 * 60 * 60 * 24));
 }
 
-export function createSpecializedSpacesService({ repository }) {
+export function createSpecializedSpacesService({ repository, latestWeightDate = () => null }) {
   if (!repository || typeof repository.loadState !== 'function' || typeof repository.saveState !== 'function') {
     throw new Error('INVALID_REPOSITORY: Se requiere un repositorio con loadState y saveState.');
   }
@@ -247,19 +247,23 @@ export function createSpecializedSpacesService({ repository }) {
 
   function checkBiometricFreshness(referenceDate, maxStaleDays = 14) {
     const state = repository.loadState();
-    if (!state.biometricsUpdatedAt) {
+    // H-32: también cuenta el último peso del registro del día (hasta la fecha de referencia)
+    const fromCheckin = latestWeightDate(referenceDate);
+    const candidates = [state.biometricsUpdatedAt ? String(state.biometricsUpdatedAt).slice(0, 10) : null, fromCheckin].filter(Boolean);
+    const lastDate = candidates.length ? candidates.sort().at(-1) : null;
+    if (!lastDate) {
       return {
         isStale: true,
         daysSinceUpdate: null,
         message: 'No hay fecha de actualización biométrica registrada.',
       };
     }
-    const daysSinceUpdate = daysBetweenIsoDates(state.biometricsUpdatedAt, referenceDate);
+    const daysSinceUpdate = daysBetweenIsoDates(lastDate, referenceDate);
     const isStale = daysSinceUpdate > maxStaleDays;
     return {
       isStale,
       daysSinceUpdate,
-      lastUpdatedAt: state.biometricsUpdatedAt,
+      lastUpdatedAt: lastDate === fromCheckin ? lastDate : state.biometricsUpdatedAt,
       message: isStale
         ? `Tu peso y datos biométricos llevan ${daysSinceUpdate} días sin actualizarse (límite recomendado: ${maxStaleDays} días).`
         : null,

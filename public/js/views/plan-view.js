@@ -461,14 +461,14 @@ function renderSaturdaySubMode() {
 
 export async function renderPlanView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
-  const [baselines, readiness, _snap, finSummary, goalsList] = await Promise.all([
-    apiFetch('/api/planning/baselines'),
+  const [approvedWeeks, readiness, _snap, finSummary, goalsList] = await Promise.all([
+    apiFetch('/api/week/approved').catch(() => []),
     apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => null),
     loadSpacesData().catch(() => null),
     apiFetch('/api/finance/summary').catch(() => null),
     apiFetch('/api/goals').catch(() => []),
   ]);
-  state.baselines = baselines;
+  state.approvedWeeks = Array.isArray(approvedWeeks) ? approvedWeeks : [];
   state.readiness = readiness;
   state.planValidationBlocked = false;
   const isSat = isTodaySaturday(state.health);
@@ -494,13 +494,13 @@ export async function renderPlanView(contentEl) {
             <h3>🗓 Ritual Mensual y Revisión de Rumbo</h3>
             <small>Cifras deterministas reales acumuladas para tu evaluación mensual</small>
           </div>
-          <span class="badge">${state.baselines.length} semana(s) sellada(s)</span>
+          <span class="badge">${state.approvedWeeks.length} semana(s) sellada(s)</span>
         </div>
         <div class="stats-grid" style="margin-bottom:12px;">
           <div class="stat-box"><span>INGRESOS / GASTOS</span><strong>$${escapeHtml(primaryFin.total_income)} / $${escapeHtml(primaryFin.total_expense)}</strong><small>Flujo neto: ${netFlow >= 0 ? '+' : ''}$${escapeHtml(netFlow)}</small></div>
           <div class="stat-box"><span>PESO ACTUAL</span><strong>${bio ? `${escapeHtml(bio.currentWeightKg)} kg` : 'Sin datos'}</strong><small>${snap?.biometricFreshness?.daysSinceUpdate !== undefined && snap?.biometricFreshness?.daysSinceUpdate !== null ? `Actualizado hace ${snap.biometricFreshness.daysSinceUpdate} d` : 'Sin actualización reciente'}</small></div>
           <div class="stat-box"><span>METAS ACTIVAS</span><strong>${activeGoalsCount}</strong><small>En seguimiento</small></div>
-          <div class="stat-box"><span>SEMANAS SELLADAS</span><strong>${state.baselines.length}</strong><small>Histórico inmutable</small></div>
+          <div class="stat-box"><span>SEMANAS SELLADAS</span><strong>${state.approvedWeeks.length}</strong><small>Histórico inmutable</small></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" data-jump-view="finance">💳 Revisar Finanzas del mes</button>

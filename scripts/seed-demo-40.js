@@ -8,7 +8,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { sealSnapshot } from '../src/domain/planning/draft-edits.js';
 import { fileURLToPath } from 'node:url';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
@@ -459,8 +459,16 @@ export function seedDemo40Database({
         }
 
         // Plan semanal cerrado con sus bloques y su realidad
-        const snapshot = JSON.stringify({ semana: w, weekStart, items: items.map((i) => [i.id, i.kind, i.starts_at, i.ends_at]) });
-        const hash = createHash('sha256').update(snapshot).digest('hex');
+        // H-31: el sello usa el mismo formato que la app (sealSnapshot), así el diagnóstico lo puede verificar
+        const { json: snapshot, hash } = sealSnapshot({
+          weekStart,
+          version: 1,
+          items: items.map((i) => ({
+            id: i.id, kind: i.kind, title: i.title, starts_at: i.starts_at, ends_at: i.ends_at,
+            priority_tier: i.priority, flexibility: i.flexibility, details: i.details ?? {},
+          })),
+          deliverables: {},
+        });
         insertWeekPlan.run(planId, weekStart, approvedAt, hash, snapshot, approvedAt, `${addDaysIso(weekStart, 6)}T23:00:00`);
         for (const i of items) {
           insertItem.run(i.id, planId, i.kind, i.title, i.starts_at, i.ends_at, i.priority, i.flexibility,

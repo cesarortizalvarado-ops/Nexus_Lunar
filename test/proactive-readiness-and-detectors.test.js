@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createNexusCore } from '../src/core/nexus-core.js';
+import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { captureDatabaseSnapshot, assertDatabaseSnapshotsEqual } from './http-method-integrity.test.js';
 
@@ -56,7 +57,10 @@ test('PROACTIVE READINESS · 1 — Núcleo vacío sin IA ni apps externas detect
         },
       },
     });
-    await core.executeOperationAsync({ operation_type: 'knowledge.seedStarter', payload: {} });
+    // O-28: el menú del motor nuevo usa las piezas de la biblioteca de conocimiento (ficticia)
+    const demoDir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'conocimiento-demo');
+    const load = core.knowledgeLibraryService.loadLibrary({ library: 'conocimiento-demo', archivos: readKnowledgeFolder(demoDir).archivos });
+    assert.equal(load.ok, true);
 
     const r1 = core.proactiveReadinessService.evaluateReadiness({ referenceDate: '2026-12-07' });
     assert.equal(r1.canGenerateBasicWeeklyAgenda, true);

@@ -463,6 +463,7 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'week.draft.get',
     buildPayload: ({ url, core }) => ({ weekStart: url.searchParams.get('weekStart') ?? sundayOf(core.clock.todayDate()), version: url.searchParams.get('version') ? Number(url.searchParams.get('version')) : null }),
   },
+  { method: 'GET', path: '/api/week/approved', status: 200, operation_type: 'week.approved.list' },
   { method: 'POST', path: '/api/week/draft', status: 201, operation_type: 'week.draft.build', readBody: true },
   { method: 'PATCH', path: '/api/week/draft/move', status: 200, operation_type: 'week.draft.move', readBody: true },
   { method: 'PATCH', path: '/api/week/draft/resize', status: 200, operation_type: 'week.draft.resize', readBody: true },

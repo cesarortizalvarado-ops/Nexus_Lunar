@@ -291,7 +291,20 @@ export function createNexusCore(configOverrides = {}) {
   });
   const agendaService = createAgendaService({ planningService, planningProposalService, planningRepository: planningRepo, clock });
   const dailyReviewService = createDailyReviewService({ planningRepository: planningRepo, executionService, habitService, routineService, clock });
-  const specializedSpacesService = createSpecializedSpacesService({ repository: specializedSpacesRepo });
+  const specializedSpacesService = createSpecializedSpacesService({
+    repository: specializedSpacesRepo,
+    // H-32: el peso del registro del día también cuenta como actualización
+    latestWeightDate: (referenceDate) => {
+      try {
+        const row = persistenceService.getDatabase()
+          .prepare('SELECT MAX(date) AS d FROM daily_checkins WHERE body_weight_kg IS NOT NULL AND date <= ?')
+          .get(String(referenceDate).slice(0, 10));
+        return row?.d ?? null;
+      } catch {
+        return null;
+      }
+    },
+  });
   const weeklyContextAssembler = createWeeklyContextAssembler({
     goalService,
     calendarService,
@@ -430,6 +443,7 @@ export function createNexusCore(configOverrides = {}) {
     calendarService,
     commitmentService,
     specializedSpacesService,
+    listApprovedWeeks: () => weekPlanRepository.listApproved(),
     clock,
   });
   let mcpServer = null;
@@ -452,17 +466,28 @@ export function createNexusCore(configOverrides = {}) {
     executeOperationAsync: (req) => core.executeOperationAsync(req),
     getMcpServer: () => mcpServer,
   });
+  // O-28: conteos de la biblioteca que usa el motor nuevo (piezas de conocimiento)
+  const libraryStats = () => {
+    const pieces = knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [];
+    return {
+      recipesCount: pieces.filter((p) => p.tipo === 'receta').length,
+      inventoryProductsCount: (productService.listProducts({}) ?? []).length,
+      activeGoalsCount: (goalService.listGoals({ status: 'ACTIVE' }) ?? []).length,
+    };
+  };
   const doctorService = createDoctorService({
     storageHealthService,
     backupService,
     specializedSpacesService,
-    weeklyContextAssembler,
+    listApprovedWeeks: () => weekPlanRepository.listApproved(),
+    verifyWeekSeal: (weekStart) => weekDraftService.verifySeal(weekStart),
+    libraryStats,
     clock,
     ollamaProbe: () => ollamaRuntimeService.probeConfigured(),
   });
   const proactiveReadinessService = createProactiveReadinessService({
     specializedSpacesService,
-    weeklyContextAssembler,
+    libraryStats,
     goalService,
     financialAccountService,
     financialTransactionService,
@@ -586,6 +611,7 @@ export function createNexusCore(configOverrides = {}) {
     nightSessionService,
     morningBriefService,
     weekDraftService,
+    weekPlanRepository,
     weekAutoBuildService,
     weekInputsService,
     knowledgeDocumentService,

@@ -357,6 +357,7 @@ export function createOperationRegistry(core) {
   // === BORRADOR SEMANAL: armar, editar, aprobar y sellar (paso 11a, F1.12; R-01 a R-04) ===
   q('week.draft.get', 'planning', req => core.weekDraftService.getDraft(req.payload.weekStart, { version: req.payload.version ?? null }), { sensitivity: 'SENSITIVE', description: 'Borrador de la semana: bloques, entregables, sin espacio, versiones y diferencias.' });
   q('day.layers', 'planning', req => core.nightSessionService.dayLayers(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Plan aprobado, plan del día y lo real de una fecha (3 capas).' });
+  q('week.approved.list', 'planning', () => core.weekPlanRepository.listApproved().map((w) => ({ week_start: w.week_start, status: w.status, approved_version: w.approved_version, approved_at: w.approved_at, sealed_hash: w.sealed_hash })), { sensitivity: 'INTERNAL', description: 'Semanas aprobadas y selladas (reemplaza a las baselines del motor anterior, O-28).' });
   q('week.seal.verify', 'planning', req => core.weekDraftService.verifySeal(req.payload.weekStart), { sensitivity: 'INTERNAL' });
   m('week.draft.build', 'planning', 'CREATE', req => core.weekDraftService.buildDraft(req.payload.weekStart));
   m('week.draft.move', 'planning', 'UPDATE', req => core.weekDraftService.moveItem(req.payload.weekStart, req.payload));

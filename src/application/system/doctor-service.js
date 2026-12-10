@@ -1,10 +1,11 @@
-import { verifyBaselineIntegrity } from '../../domain/planning/weekly-baseline-contract.js';
-
 export function createDoctorService({
   storageHealthService,
   backupService,
   specializedSpacesService,
-  weeklyContextAssembler,
+  // O-28: verifica las semanas aprobadas del motor nuevo y cuenta la biblioteca sin el ensamblador anterior
+  listApprovedWeeks = () => [],
+  verifyWeekSeal = () => ({ ok: true }),
+  libraryStats = () => ({ recipesCount: 0, inventoryProductsCount: 0, activeGoalsCount: 0 }),
   clock,
   ollamaProbe = null,
 }) {
@@ -41,29 +42,26 @@ export function createDoctorService({
       unpaidCommitments,
     };
 
-    const baselineList = Object.values(snapshot.baselines || {});
+    const weeks = listApprovedWeeks();
     let validCount = 0;
     const corruptedIds = [];
-    for (const b of baselineList) {
-      const check = verifyBaselineIntegrity(b);
-      if (check.valid) {
-        validCount += 1;
-      } else {
-        corruptedIds.push(b?.baselineId || 'UNKNOWN');
+    for (const w of weeks) {
+      let ok = false;
+      try {
+        ok = verifyWeekSeal(w.week_start).ok === true;
+      } catch {
+        ok = false;
       }
+      if (ok) validCount += 1;
+      else corruptedIds.push(w.week_start);
     }
-    const baselines = {
-      total: baselineList.length,
+    const sealedWeeks = {
+      total: weeks.length,
       validCount,
       corruptedIds,
     };
 
-    const assembled = weeklyContextAssembler.assembleWeeklyInputs({ weekStartDate: refDate });
-    const libraries = {
-      recipesCount: assembled.libraries?.recipes?.length ?? 0,
-      inventoryProductsCount: assembled.currentInventory?.length ?? 0,
-      activeGoalsCount: assembled.activeGoals?.length ?? 0,
-    };
+    const libraries = libraryStats();
 
     const ai = ollamaProbe
       ? await ollamaProbe()
@@ -74,13 +72,13 @@ export function createDoctorService({
       recommendations.push('El almacenamiento SQLite reporta problemas de integridad; inspecciona storageHealthService y restaura un respaldo.');
     }
     if (corruptedIds.length > 0) {
-      recommendations.push(`Se detectaron baselines con firma SHA-256 inválida: ${corruptedIds.join(', ')}.`);
+      recommendations.push(`Se detectaron semanas aprobadas con sello SHA-256 inválido: ${corruptedIds.join(', ')}.`);
     }
     if (!profileInitialized) {
       recommendations.push('Inicializa tu Perfil Personal en Espacios Especializados para habilitar el planificador semanal.');
     }
     if (libraries.recipesCount === 0) {
-      recommendations.push('Carga la biblioteca semilla inicial (knowledge.seedStarter) para contar con recetas e ingredientes.');
+      recommendations.push('Carga la biblioteca de conocimiento (npm run conocimiento:cargar) para contar con recetas e ingredientes en el menú semanal.');
     }
     if (backups.count === 0) {
       recommendations.push('Crea un primer respaldo local (backup.create) antes de iniciar tu semana.');
@@ -113,7 +111,7 @@ export function createDoctorService({
         storage,
         backups,
         spaces,
-        baselines,
+        sealedWeeks,
         libraries,
         ai,
       },

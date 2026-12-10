@@ -32,7 +32,7 @@ function formatModelSize(bytes) {
 
 function renderDoctorCard(report) {
   const badgeClass = report.status === 'OK' ? 'badge-ok' : report.status === 'WARN' ? 'badge-warn' : 'badge-err';
-  const { storage, backups, baselines, libraries, ai } = report.checks;
+  const { storage, backups, sealedWeeks, libraries, ai } = report.checks;
   return `
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div class="list-row">
@@ -41,7 +41,7 @@ function renderDoctorCard(report) {
       </div>
       <div class="stats-grid">
         <div class="stat-box"><span>SQLITE</span><strong>v${escapeHtml(storage.schema_version)}</strong><small>${storage.ok ? 'Íntegro' : 'Error'}</small></div>
-        <div class="stat-box"><span>BASELINES SHA-256</span><strong>${baselines.validCount}/${baselines.total}</strong><small>Corruptas: ${baselines.corruptedIds.length}</small></div>
+        <div class="stat-box"><span>SEMANAS SELLADAS</span><strong>${sealedWeeks.validCount}/${sealedWeeks.total}</strong><small>Sello inválido: ${sealedWeeks.corruptedIds.length}</small></div>
         <div class="stat-box"><span>RECETAS / INSUMOS</span><strong>${libraries.recipesCount} / ${libraries.inventoryProductsCount}</strong><small>Respaldos: ${backups.count}</small></div>
         <div class="stat-box"><span>IA / OLLAMA</span><strong>${escapeHtml(ai.mode)}</strong><small>${ai.available ? `${ai.models.length} modelos` : 'Modo determinista activo'}</small></div>
       </div>

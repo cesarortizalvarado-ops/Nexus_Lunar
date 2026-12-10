@@ -47,6 +47,11 @@ export function createWeekPlanRepository(persistenceService) {
       return hydratePlan(db().prepare('SELECT * FROM week_plans WHERE week_start = ?').get(weekStart));
     },
 
+    // O-28: semanas aprobadas (las que reemplazan a las "baselines" del motor anterior)
+    listApproved() {
+      return db().prepare("SELECT * FROM week_plans WHERE status IN ('APPROVED', 'CLOSED') ORDER BY week_start DESC").all().map(hydratePlan);
+    },
+
     findById(id) {
       return hydratePlan(db().prepare('SELECT * FROM week_plans WHERE id = ?').get(id));
     },

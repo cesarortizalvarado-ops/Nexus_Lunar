@@ -168,7 +168,7 @@ function renderCalendarInspectorHtml(calendar, selectedDate) {
               } else if (item.type === 'calendar_event' && item.metadata?.startTime) {
                 detail = `${item.metadata.startTime}–${item.metadata.endTime || ''}`;
               } else if (item.type === 'weekly_baseline') {
-                detail = `Ejecuciones: ${item.metadata.executionsCount} · Revisiones: ${item.metadata.revisionsCount}`;
+                detail = item.metadata.approvedAt ? `Aprobada el ${String(item.metadata.approvedAt).slice(0, 10)}` : 'Aprobada';
               }
               return `
                 <div class="list-row">

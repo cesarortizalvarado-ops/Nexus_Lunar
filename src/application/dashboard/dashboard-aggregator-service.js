@@ -63,6 +63,7 @@ export function createDashboardAggregatorService({
   calendarService,
   commitmentService,
   specializedSpacesService,
+  listApprovedWeeks = () => [],
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
@@ -481,18 +482,18 @@ export function createDashboardAggregatorService({
       }
     }
 
-    // 5. Baselines semanales selladas
-    for (const b of specializedSpacesService.listBaselines()) {
-      if (b.weekStartDate && b.weekStartDate >= fromDate && b.weekStartDate <= toDate) {
+    // 5. Semanas aprobadas y selladas (motor nuevo; O-28 retiró las "baselines")
+    for (const w of listApprovedWeeks()) {
+      if (w.week_start >= fromDate && w.week_start <= toDate) {
         items.push({
-          id: `base-${b.baselineId}`,
+          id: `week-${w.week_start}`,
           type: 'weekly_baseline',
-          date: b.weekStartDate,
-          title: `Semana sellada (${b.baselineId})`,
+          date: w.week_start,
+          title: `Semana aprobada (versión ${w.approved_version})`,
           metadata: {
-            baselineId: b.baselineId,
-            executionsCount: b.executionsCount,
-            revisionsCount: b.revisionsCount,
+            weekStart: w.week_start,
+            approvedVersion: w.approved_version,
+            approvedAt: w.approved_at ?? null,
           },
         });
       }
