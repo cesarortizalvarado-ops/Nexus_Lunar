@@ -54,6 +54,10 @@ export function computeLibraryLabel(pieces = [], { documentos = 0 } = {}) {
     return { ...LIBRARY_LABELS.propia, motivo: `${own.length} de ${data.length} datos vienen de una fuente propia.` };
   }
   if (data.length === 0) {
+    // Biblioteca recién creada: manda el origen que declaró su autor
+    const declared = pieces.filter((p) => p.tipo === 'fuente').map((p) => p.confianza);
+    if (declared.includes('ficticio')) return { ...LIBRARY_LABELS.ficticia, motivo: 'Su fuente declarada es ficticia.' };
+    if (declared.includes('propia')) return { ...LIBRARY_LABELS.propia, motivo: 'Su fuente declarada es propia.' };
     return documentos > 0
       ? { ...LIBRARY_LABELS.propia, motivo: 'Solo tiene contenido escrito por su autor, sin fuentes declaradas.' }
       : { ...LIBRARY_LABELS.en_construccion, motivo: 'Todavía está vacía.' };
@@ -97,4 +101,20 @@ export function countPieceTypes(pieces = []) {
   const out = {};
   for (const p of pieces) out[p.tipo] = (out[p.tipo] ?? 0) + 1;
   return out;
+}
+
+// Contenido para ti: tipos y límites (L-2)
+export const MEDIA_RULES = Object.freeze({
+  imagen: { exts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'], maxMb: 25 },
+  video: { exts: ['.mp4', '.webm'], maxMb: 500 },
+  archivo: { exts: ['.pdf', '.txt', '.md', '.csv'], maxMb: 50 },
+});
+export const MIME_BY_EXT = Object.freeze({
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf', '.txt': 'text/plain', '.md': 'text/markdown', '.csv': 'text/csv',
+});
+
+export function mediaKindForName(name) {
+  const ext = (String(name).match(/\.[^.]+$/)?.[0] ?? '').toLowerCase();
+  return Object.entries(MEDIA_RULES).find(([, r]) => r.exts.includes(ext))?.[0] ?? null;
 }

@@ -89,8 +89,16 @@ export async function loadSpaceLibraries(spaceId) {
     category: c.categoria,
   }));
   state.openedLibraryDetail = null;
+  if (!state.libraryRules) state.libraryRules = await apiFetch('/api/knowledge/authoring/rules').catch(() => null);
   if (state.openedSpaceLibraryId && state.libraries.some((l) => l.id === state.openedSpaceLibraryId)) {
-    state.openedLibraryDetail = await apiFetch(`/api/knowledge/catalog/${encodeURIComponent(state.openedSpaceLibraryId)}`).catch(() => null);
+    const id = encodeURIComponent(state.openedSpaceLibraryId);
+    const [detail, alimentos, musculos] = await Promise.all([
+      apiFetch(`/api/knowledge/catalog/${id}`).catch(() => null),
+      apiFetch('/api/knowledge/authoring/choices?tipo=alimento').catch(() => []),
+      apiFetch('/api/knowledge/authoring/choices?tipo=musculo').catch(() => []),
+    ]);
+    state.openedLibraryDetail = detail;
+    state.libraryChoices = { alimento: alimentos ?? [], musculo: musculos ?? [] };
   }
   state.libraryDocuments = Array.isArray(documents) ? documents : [];
   state.knowledgeFormats = Array.isArray(formats) ? formats : ['MARKDOWN', 'JSON', 'CSV', 'XLSX'];
@@ -157,82 +165,10 @@ export function renderSpaceLibrariesSection(
             ? `<div class="alert-banner ${openedLib.etiqueta.codigo === 'ficticia' ? 'warn' : ''}" style="margin-bottom:12px;"><span><strong>${escapeHtml(openedLib.etiqueta.texto)}:</strong> ${escapeHtml(openedLib.etiqueta.aviso)} ${escapeHtml(openedLib.etiqueta.motivo ?? '')}</span></div>`
             : ''
         }
-        ${renderPiecesBlock(state.openedLibraryDetail)}
-
-        <div class="grid-2" style="margin-bottom:14px;">
-          <form id="space-doc-create-form" class="list-stack">
-            <input type="hidden" name="library_id" value="${escapeHtml(openedLib.id)}" />
-            <div class="eyebrow">Agregar entrada o guía manual</div>
-            <label class="field"><span>Título *</span><input type="text" name="title" required placeholder="Ej. Recomendación o ficha"></label>
-            <label class="field"><span>Contenido / Referencia</span><textarea name="content" rows="3" placeholder="Detalle, reglas o notas útiles..."></textarea></label>
-            <button type="submit" class="btn btn-primary btn-sm">Guardar en Biblioteca</button>
-          </form>
-
-          <form id="space-lib-import-form" class="list-stack">
-            <input type="hidden" name="library_id" value="${escapeHtml(openedLib.id)}" />
-            <div class="eyebrow">Importar archivo externo</div>
-            <label class="field"><span>Formato de archivo</span><select name="source_format" required>${formatOpts}</select></label>
-            <label class="field"><span>Archivo (.md, .csv, .json, .xlsx)</span><input type="file" name="file" accept=".md,.markdown,.txt,.csv,.json,.xlsx" required></label>
-            <button type="submit" class="btn btn-secondary btn-sm">Importar en esta biblioteca</button>
-          </form>
-        </div>
-
-        ${
-          allowFoodForm
-            ? `
-          <details class="collapsible" style="margin-bottom:14px;">
-            <summary>+ Registro estructurado de alimento (peso promedio, calorías, nutrientes y minerales)</summary>
-            <form id="space-lib-food-form" style="margin-top:10px;">
-              <input type="hidden" name="library_id" value="${escapeHtml(openedLib.id)}" />
-              <div class="field-row">
-                <label class="field"><span>Nombre *</span><input type="text" name="food_name" required placeholder="Ej. Pechuga de pollo"></label>
-                <label class="field"><span>Grupo</span>
-                  <select name="food_group">
-                    <option value="carnes">Carne / Pollo / Pescado</option>
-                    <option value="frutas">Frutas</option>
-                    <option value="verduras">Verduras</option>
-                    <option value="lacteos">Lácteos y Huevos</option>
-                    <option value="cereales">Cereales / Legumbres</option>
-                  </select>
-                </label>
-                <label class="field"><span>Peso promedio (g)</span><input type="number" name="avg_weight_g" min="1" value="100" required></label>
-                <label class="field"><span>Precio aprox. (MXN)</span><input type="number" name="avg_price" min="0" step="0.5" placeholder="28"></label>
-              </div>
-              <div class="field-row" style="margin-top:8px;align-items:end;">
-                <label class="field"><span>Calorías (kcal)</span><input type="number" name="calories" min="0" step="1" placeholder="165"></label>
-                <label class="field"><span>Proteína (g)</span><input type="number" name="protein_g" min="0" step="0.1" placeholder="31"></label>
-                <label class="field"><span>Carbs (g)</span><input type="number" name="carbs_g" min="0" step="0.1" placeholder="0"></label>
-                <label class="field"><span>Grasas (g)</span><input type="number" name="fat_g" min="0" step="0.1" placeholder="3.6"></label>
-                <label class="field"><span>Minerales y vitaminas</span><input type="text" name="minerals" placeholder="Potasio 256mg, Hierro..."></label>
-                <button type="submit" class="btn btn-primary btn-sm">Guardar alimento</button>
-              </div>
-            </form>
-          </details>
-        `
-            : ''
-        }
-
-        <div class="list-stack">
-          ${
-            libDocs.length > 0
-              ? libDocs
-                  .slice(0, 40)
-                  .map(
-                    (d) => `
-                <div class="list-row" style="align-items:flex-start;">
-                  <div>
-                    <strong>${escapeHtml(d.title)}</strong>
-                    ${d.description ? `<div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(d.description)}</div>` : ''}
-                    ${d.content ? `<small style="color:var(--text-muted);">${escapeHtml(String(d.content).slice(0, 180))}</small>` : ''}
-                  </div>
-                  <span class="badge">${escapeHtml(d.document_type || 'TEXT')}</span>
-                </div>
-              `
-                  )
-                  .join('')
-              : '<small style="color:var(--text-secondary);">Esta biblioteca aún no tiene elementos.</small>'
-          }
-        </div>
+        ${renderPiecesBlock(state.openedLibraryDetail, openedLib.id)}
+        ${renderAddDataBlock(openedLib.id)}
+        ${renderContentBlock(state.openedLibraryDetail, openedLib.id)}
+        ${renderRulesBlock()}
       </article>
     `;
   }
@@ -278,25 +214,198 @@ export function renderSpaceLibrariesSection(
       }
 
       <details class="collapsible">
-        <summary>+ Nueva biblioteca en ${escapeHtml(spaceTitle)}</summary>
-        <form id="space-lib-create-form" class="field-row" style="margin-top:10px;align-items:end;">
+        <summary>＋ Crear biblioteca en ${escapeHtml(spaceTitle)}</summary>
+        <form id="space-lib-create-form" class="list-stack" style="margin-top:10px;">
           <input type="hidden" name="space_id" value="${escapeHtml(spaceId)}" />
-          <label class="field"><span>Nombre *</span><input type="text" name="name" required placeholder="Ej. Guía o catálogo del área"></label>
-          <label class="field"><span>Descripción corta</span><input type="text" name="description" placeholder="Para qué sirve esta biblioteca"></label>
-          <label class="field"><span>Tipo</span>
-            <select name="library_kind">
-              <option value="guide_short">Guía corta (reglas / tips)</option>
-              <option value="catalog_large">Catálogo grande (registros estructurados)</option>
-            </select>
-          </label>
-          <button type="submit" class="btn btn-primary btn-sm">Crear Biblioteca</button>
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="name" required maxlength="80" placeholder="Ej. Recetas de mi casa"></label>
+            <label class="field"><span>Descripción corta</span><input type="text" name="description" maxlength="300" placeholder="Para qué sirve"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>¿De dónde salen sus datos?</span>
+              <select name="confianza">
+                <option value="">Aún no lo sé (En construcción)</option>
+                ${(state.libraryRules?.origen ?? []).map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.texto)} — ${escapeHtml(o.explica)}</option>`).join('')}
+              </select>
+            </label>
+            <label class="field"><span>Nombre de la fuente</span><input type="text" name="fuente_nombre" maxlength="160" placeholder="Ej. Comedor del trabajo"></label>
+            <label class="field"><span>Enlace de la fuente</span><input type="url" name="fuente_enlace" placeholder="https://…"></label>
+          </div>
+          <small style="color:var(--text-muted);">${escapeHtml(state.libraryRules?.no_bloquea ?? '')}</small>
+          <div><button type="submit" class="btn btn-primary btn-sm">Crear biblioteca</button></div>
         </form>
       </details>
     </article>
   `;
 }
 
-function renderPiecesBlock(detail) {
+const MOMENT_LABELS = { desayuno: 'Desayuno', colacion_am: 'Colación mañana', comida: 'Comida', colacion_pm: 'Colación tarde', cena: 'Cena' };
+const ZONE_LABELS = { rodilla: 'Rodilla', cadera: 'Cadera', espalda_baja: 'Espalda baja', hombro: 'Hombro', codo: 'Codo', muneca: 'Muñeca', tobillo: 'Tobillo' };
+
+function optionList(items, { empty = null } = {}) {
+  return `${empty !== null ? `<option value="">${escapeHtml(empty)}</option>` : ''}${items
+    .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}${c.biblioteca ? ` · ${escapeHtml(c.biblioteca)}` : ''}</option>`)
+    .join('')}`;
+}
+
+function renderAddDataBlock(libId) {
+  const alimentos = state.libraryChoices?.alimento ?? [];
+  const musculos = state.libraryChoices?.musculo ?? [];
+  const estado = `<label class="field"><span>Estado</span><select name="estado"><option value="borrador">Borrador</option><option value="por_verificar">Por verificar</option><option value="verificado">Verificado</option></select></label>`;
+  const ingredientRows = Array.from({ length: 6 }, (_, i) => `
+    <div class="field-row">
+      <label class="field"><span>Ingrediente ${i + 1}${i === 0 ? ' *' : ''}</span><select name="ing_${i}">${optionList(alimentos, { empty: '—' })}</select></label>
+      <label class="field"><span>Gramos</span><input type="number" name="g_${i}" min="0.1" step="0.1"></label>
+    </div>`).join('');
+  return `
+    <div class="eyebrow" style="margin:4px 0 6px;">Agregar datos para Nexus</div>
+    <div class="list-stack" style="margin-bottom:14px;">
+      <details class="collapsible">
+        <summary>＋ Alimento (cifras por 100 g o 100 ml)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="alimento" style="margin-top:10px;">
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="nombre" required maxlength="120"></label>
+            <label class="field"><span>Por cada</span><select name="por"><option value="100_g">100 g</option><option value="100_ml">100 ml</option></select></label>
+            ${estado}
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Energía (kcal) *</span><input type="number" name="energia_kcal" min="0" step="0.1" required></label>
+            <label class="field"><span>Proteína (g) *</span><input type="number" name="proteina_g" min="0" step="0.1" required></label>
+            <label class="field"><span>Carbohidratos (g) *</span><input type="number" name="carbohidratos_g" min="0" step="0.1" required></label>
+            <label class="field"><span>Grasa (g) *</span><input type="number" name="grasa_g" min="0" step="0.1" required></label>
+            <label class="field"><span>Fibra (g)</span><input type="number" name="fibra_g" min="0" step="0.1"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Precio por kg o litro ($)</span><input type="number" name="precio_por_kg" min="0" step="0.5"></label>
+            <label class="field"><span>Gramos por pieza</span><input type="number" name="gramos_por_pieza" min="1" step="1" placeholder="Ej. huevo 50"></label>
+            <label class="field"><span>Días en refrigerador</span><input type="number" name="dias_refrigerador" min="0" step="1"></label>
+          </div>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar alimento</button></div>
+        </form>
+      </details>
+      <details class="collapsible">
+        <summary>＋ Receta (sus kcal se calculan de sus ingredientes)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="receta" style="margin-top:10px;">
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="nombre" required maxlength="120"></label>
+            ${estado}
+          </div>
+          <fieldset class="field"><span>Momento del día *</span>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">${Object.entries(MOMENT_LABELS).map(([k, v]) => `<label><input type="checkbox" name="momento" value="${k}"> ${v}</label>`).join('')}</div>
+          </fieldset>
+          ${alimentos.length ? ingredientRows : '<small style="color:var(--text-muted);">Primero agrega alimentos (aquí o en otra biblioteca) para poder usarlos como ingredientes.</small>'}
+          <div class="field-row">
+            <label class="field"><span>Porciones</span><input type="number" name="porciones" min="1" step="1" value="1"></label>
+            <label class="field"><span>Minutos de preparación</span><input type="number" name="tiempo_activo" min="0" step="1" value="10"></label>
+            <label class="field"><span>Minutos de espera</span><input type="number" name="tiempo_pasivo" min="0" step="1" value="0"></label>
+            <label class="field"><span>Días en refrigerador</span><input type="number" name="dias_refrigerador" min="0" step="1" value="0"></label>
+          </div>
+          <label><input type="checkbox" name="apta_preparar_domingo" value="1"> Se puede preparar el domingo</label>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar receta</button></div>
+        </form>
+      </details>
+      <details class="collapsible">
+        <summary>＋ Ejercicio (intensidad y músculos que trabaja)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="ejercicio" style="margin-top:10px;">
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="nombre" required maxlength="120"></label>
+            <label class="field"><span>MET (intensidad) *</span><input type="number" name="met" min="1" step="0.1" required placeholder="3 caminar · 5 pesas · 8 correr"></label>
+            <label class="field"><span>Nivel</span><select name="nivel"><option value="principiante">Principiante</option><option value="intermedio">Intermedio</option><option value="avanzado">Avanzado</option></select></label>
+            ${estado}
+          </div>
+          ${
+            musculos.length
+              ? `<div class="field-row">
+            <label class="field"><span>Músculos principales * (Ctrl+clic para varios)</span><select name="musculos_principales" multiple size="5">${optionList(musculos)}</select></label>
+            <label class="field"><span>Músculos complementarios</span><select name="musculos_complementarios" multiple size="5">${optionList(musculos)}</select></label>
+          </div>`
+              : '<small style="color:var(--text-muted);">Para crear ejercicios hace falta una biblioteca con músculos (por ejemplo, importa una de ejercicio).</small>'
+          }
+          <div class="field-row">
+            <label class="field"><span>Patrón</span><input type="text" name="patron" maxlength="40" placeholder="Ej. empuje, sentadilla"></label>
+            <label class="field"><span>Equipo (separado por comas)</span><input type="text" name="equipo" placeholder="mancuerna, liga"></label>
+          </div>
+          <fieldset class="field"><span>Carga en articulaciones (si te duele, Nexus lo cambia)</span>
+            <div class="field-row">${Object.entries(ZONE_LABELS).map(([k, v]) => `<label class="field"><span>${v}</span><select name="zona_${k}"><option value="">—</option><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option></select></label>`).join('')}</div>
+          </fieldset>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar ejercicio</button></div>
+        </form>
+      </details>
+    </div>`;
+}
+
+function renderContentItem(c) {
+  const media = `/api/knowledge/content/${encodeURIComponent(c.id)}/media`;
+  let body = '';
+  if (c.tipo === 'LINK') body = `<a href="${escapeHtml(c.contenido)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.contenido)}</a>`;
+  else if (c.tipo === 'LIST') body = `<ul style="margin:4px 0 0;padding-left:18px;">${String(c.contenido || '').split('\n').filter((x) => x.trim()).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+  else if (c.tipo === 'MEDIA' && c.medio === 'imagen') body = `<img src="${media}" alt="${escapeHtml(c.titulo)}" loading="lazy" style="max-width:100%;max-height:320px;border-radius:8px;margin-top:6px;">`;
+  else if (c.tipo === 'MEDIA' && c.medio === 'video') body = `<video src="${media}" controls preload="metadata" style="max-width:100%;max-height:360px;border-radius:8px;margin-top:6px;"></video>`;
+  else if (c.tipo === 'MEDIA') body = `<a href="${media}" target="_blank" rel="noopener">Abrir ${escapeHtml(c.nombre_archivo ?? 'archivo')}</a>`;
+  else body = `<div style="white-space:pre-wrap;font-size:13px;color:var(--text-secondary);">${escapeHtml(String(c.contenido || '').slice(0, 2000))}</div>`;
+  const nota = c.tipo === 'MEDIA' && c.contenido ? `<div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(c.contenido)}</div>` : '';
+  const pieza = c.pieza ? (state.openedLibraryDetail?.piezas ?? []).find((p) => p.id === c.pieza)?.nombre ?? c.pieza : null;
+  return `
+    <div class="list-row" style="align-items:flex-start;">
+      <div style="flex:1;min-width:0;">
+        <strong>${escapeHtml(c.titulo)}</strong>${pieza ? ` <small style="color:var(--text-muted);">· sobre ${escapeHtml(pieza)}</small>` : ''}
+        ${nota}${body}
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" data-content-remove="${escapeHtml(c.id)}" aria-label="Quitar ${escapeHtml(c.titulo)}">Quitar</button>
+    </div>`;
+}
+
+function renderContentBlock(detail, libId) {
+  const contenido = detail?.contenido ?? [];
+  const piezas = (detail?.piezas ?? []).filter((p) => !['fuente', 'diccionario', 'tabla', 'formula'].includes(p.tipo));
+  const medios = (state.libraryRules?.contenido ?? []).filter((c) => c.tipo === 'MEDIA').map((c) => `${c.texto}: ${c.explica}`).join(' · ');
+  return `
+    <div class="eyebrow" style="margin:4px 0 6px;">Contenido para ti</div>
+    <details class="collapsible" style="margin-bottom:10px;">
+      <summary>＋ Agregar texto, lista, enlace, imagen o video</summary>
+      <form id="lib-content-form" class="list-stack" data-lib-id="${escapeHtml(libId)}" style="margin-top:10px;">
+        <div class="field-row">
+          <label class="field"><span>Tipo</span>
+            <select name="tipo">
+              <option value="TEXT">Texto (explicar un proceso)</option>
+              <option value="LIST">Lista (un elemento por renglón)</option>
+              <option value="LINK">Enlace (https://…)</option>
+              <option value="MEDIA">Imagen, video o archivo</option>
+            </select>
+          </label>
+          <label class="field"><span>Título *</span><input type="text" name="titulo" required maxlength="160"></label>
+          <label class="field"><span>Sobre este dato (opcional)</span><select name="pieza">${optionList(piezas, { empty: '— Toda la biblioteca —' })}</select></label>
+        </div>
+        <label class="field"><span>Texto, lista, enlace o nota del archivo</span><textarea name="contenido" rows="3"></textarea></label>
+        <label class="field"><span>Archivo (solo para imagen, video o archivo)</span><input type="file" name="archivo" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.pdf,.txt,.md,.csv"></label>
+        <small style="color:var(--text-muted);">${escapeHtml(medios)}</small>
+        <div><button type="submit" class="btn btn-primary btn-sm">Agregar contenido</button></div>
+      </form>
+    </details>
+    <div class="list-stack" style="margin-bottom:14px;">
+      ${contenido.length ? contenido.map(renderContentItem).join('') : '<small style="color:var(--text-secondary);">Todavía no hay contenido para ti en esta biblioteca.</small>'}
+    </div>`;
+}
+
+function renderRulesBlock() {
+  const r = state.libraryRules;
+  if (!r) return '';
+  return `
+    <details class="collapsible">
+      <summary>¿Qué puede tener una biblioteca? (reglas)</summary>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);" class="list-stack">
+        ${r.datos.map((d) => `<div><strong>${escapeHtml(TYPE_NAMES[d.tipo] ?? d.tipo)}:</strong> ${escapeHtml(d.para_que)} Pide: ${escapeHtml(d.pide)}</div>`).join('')}
+        <div><strong>Unidades que entiende Nexus:</strong> ${r.unidades.map((u) => `${escapeHtml(u.nombre)} (${escapeHtml(u.unidad)})`).join(', ')}.</div>
+        <div><strong>Estados:</strong> ${Object.entries(r.estados).map(([k, v]) => `${escapeHtml(k.replace('_', ' '))}: ${escapeHtml(v)}`).join(' ')}</div>
+        <div><strong>Contenido para ti:</strong> ${r.contenido.map((c) => `${escapeHtml(c.texto)} (${escapeHtml(c.explica)})`).join('; ')}.</div>
+        <div>${escapeHtml(r.no_bloquea)}</div>
+        <div>${escapeHtml(r.se_rechaza)}</div>
+        <div>Otros tipos de datos (rutinas, tablas, fórmulas) se agregan importando un archivo .json o .nexuslib.</div>
+      </div>
+    </details>`;
+}
+
+function renderPiecesBlock(detail, libId = null) {
   const piezas = (detail?.piezas ?? []).filter((p) => p.tipo !== 'fuente');
   if (piezas.length === 0) return '';
   const groups = new Map();
@@ -313,7 +422,7 @@ function renderPiecesBlock(detail) {
         <details class="collapsible">
           <summary>${escapeHtml(TYPE_NAMES[tipo] ?? tipo)} (${list.length})</summary>
           <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-secondary);">
-            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}</li>`).join('')}
+            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}${libId && ['alimento', 'receta', 'ejercicio'].includes(p.tipo) ? ` <button type="button" class="btn-link" data-piece-remove="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Quitar ${escapeHtml(p.nombre)}">quitar</button>` : ''}</li>`).join('')}
             ${list.length > 80 ? `<li><small>… y ${list.length - 80} más</small></li>` : ''}
           </ul>
         </details>`
@@ -395,6 +504,30 @@ async function importLibraryFlow(spaceId, rerender) {
 }
 
 export async function handleSpaceLibrariesClick(e, rerender) {
+  const pieceRm = e.target.closest('[data-piece-remove]');
+  if (pieceRm) {
+    const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(pieceRm.dataset.libId)}/pieces/${encodeURIComponent(pieceRm.dataset.pieceRemove)}`, {
+      method: 'DELETE',
+      headers: { 'x-nexus-ui-token': uiToken() },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) {
+      showToast('Dato quitado.', { type: 'ok' });
+      await rerender();
+    } else showToast(`No se quitó: ${body?.data?.errores?.[0]?.mensaje ?? body?.error?.description ?? res.status}`, { type: 'err' });
+    return true;
+  }
+
+  const contentRm = e.target.closest('[data-content-remove]');
+  if (contentRm) {
+    const res = await fetch(`/api/knowledge/content/${encodeURIComponent(contentRm.dataset.contentRemove)}`, { method: 'DELETE', headers: { 'x-nexus-ui-token': uiToken() } });
+    if (res.ok) {
+      showToast('Contenido quitado.', { type: 'ok' });
+      await rerender();
+    } else showToast('No se pudo quitar.', { type: 'err' });
+    return true;
+  }
+
   const importBtn = e.target.closest('[data-lib-import]');
   if (importBtn) {
     await importLibraryFlow(importBtn.dataset.libImport, rerender);
@@ -418,6 +551,17 @@ export async function handleSpaceLibrariesClick(e, rerender) {
   if (deleteBtn) {
     const lib = (state.libraries || []).find((l) => l.id === deleteBtn.dataset.libDelete);
     if (!lib) return true;
+    const deps = state.openedLibraryDetail?.id === lib.id ? state.openedLibraryDetail.usada_por ?? [] : [];
+    if (deps.length) {
+      await askChoice({
+        title: 'Esta biblioteca la usan otras',
+        message: `<p>No se puede borrar porque estas bibliotecas usan sus datos y dejarían de funcionar:</p><ul>${deps
+          .map((d) => `<li><strong>${escapeHtml(d.biblioteca)}</strong>: ${escapeHtml(d.usos.slice(0, 3).join('; '))}</li>`)
+          .join('')}</ul><p>Quita o cambia esos datos primero.</p>`,
+        buttons: [{ label: 'Entendido', value: 'ok', kind: 'primary' }],
+      });
+      return true;
+    }
     if (!(await offerBackupBefore(`borrar la biblioteca "${lib.name}"`))) return true;
     const ok = await askTypedConfirm({
       title: 'Borrar biblioteca',
@@ -475,19 +619,81 @@ export async function handleSpaceLibrariesClick(e, rerender) {
 export async function handleSpaceLibrariesSubmit(form, rerender) {
   const fd = new FormData(form);
   if (form.id === 'space-lib-create-form') {
-    const kind = fd.get('library_kind') || 'guide_short';
-    const spaceId = fd.get('space_id') || 'general';
-    const created = await apiFetch('/api/libraries', {
+    const created = await apiFetch('/api/knowledge/catalog', {
       method: 'POST',
       body: JSON.stringify({
-        name: fd.get('name'),
-        description: String(fd.get('description') || '').trim(),
-        category: `${kind}:${spaceId}`,
+        nombre: fd.get('name'),
+        descripcion: String(fd.get('description') || '').trim(),
+        espacios: [fd.get('space_id')],
+        confianza: fd.get('confianza') || null,
+        fuenteNombre: fd.get('fuente_nombre') || '',
+        fuenteEnlace: fd.get('fuente_enlace') || '',
       }),
     });
     state.openedSpaceLibraryId = created?.id || null;
-    showToast('Biblioteca creada en este espacio.', { type: 'ok' });
+    showToast(`Biblioteca "${created?.nombre}" creada (${created?.etiqueta?.texto}).`, { type: 'ok' });
     await rerender();
+    return true;
+  }
+
+  if (form.classList.contains('lib-piece-form')) {
+    const tipo = form.dataset.tipo;
+    const datos = {};
+    for (const [k, v] of fd.entries()) {
+      if (v === '' || k.startsWith('ing_') || k.startsWith('g_') || k.startsWith('zona_')) continue;
+      if (['momento', 'musculos_principales', 'musculos_complementarios'].includes(k)) (datos[k] ??= []).push(v);
+      else datos[k] = v;
+    }
+    if (tipo === 'receta') {
+      datos.ingredientes = Array.from({ length: 6 }, (_, i) => ({ alimento: fd.get(`ing_${i}`), g: fd.get(`g_${i}`) })).filter((x) => x.alimento && x.g);
+      datos.apta_preparar_domingo = fd.get('apta_preparar_domingo') === '1';
+    }
+    if (tipo === 'ejercicio') {
+      datos.zonas_carga = {};
+      for (const [k, v] of fd.entries()) if (k.startsWith('zona_') && v) datos.zonas_carga[k.slice(5)] = v;
+    }
+    const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(form.dataset.libId)}/pieces`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-nexus-ui-token': uiToken() },
+      body: JSON.stringify({ tipo, datos }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 201) {
+      showToast(`Guardado: ${body.data.pieza.nombre}.`, { type: 'ok' });
+      await rerender();
+    } else {
+      const msg = body?.data?.errores?.map((e) => e.mensaje).join(' · ') || body?.error?.description || `Error HTTP ${res.status}`;
+      showToast(`No se guardó: ${msg}`, { type: 'err' });
+    }
+    return true;
+  }
+
+  if (form.id === 'lib-content-form') {
+    const libId = form.dataset.libId;
+    const tipo = fd.get('tipo');
+    const file = fd.get('archivo');
+    let res;
+    if (tipo === 'MEDIA') {
+      if (!file || !file.size) {
+        showToast('Elige el archivo de imagen, video o documento.', { type: 'err' });
+        return true;
+      }
+      const headers = { 'content-type': 'application/octet-stream', 'x-nexus-ui-token': uiToken(), 'x-nexus-title': encodeURIComponent(fd.get('titulo')), 'x-nexus-filename': encodeURIComponent(file.name) };
+      if (fd.get('contenido')) headers['x-nexus-description'] = encodeURIComponent(fd.get('contenido'));
+      if (fd.get('pieza')) headers['x-nexus-piece'] = encodeURIComponent(fd.get('pieza'));
+      res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(libId)}/content`, { method: 'POST', headers, body: file });
+    } else {
+      res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(libId)}/content`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-nexus-ui-token': uiToken() },
+        body: JSON.stringify({ tipo, titulo: fd.get('titulo'), contenido: fd.get('contenido'), pieza: fd.get('pieza') || null }),
+      });
+    }
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 201) {
+      showToast('Contenido agregado.', { type: 'ok' });
+      await rerender();
+    } else showToast(`No se agregó: ${body?.error?.description ?? `Error HTTP ${res.status}`}`, { type: 'err' });
     return true;
   }
 

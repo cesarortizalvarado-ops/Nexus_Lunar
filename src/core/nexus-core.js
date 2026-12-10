@@ -52,6 +52,7 @@ import { createLibraryService, createKnowledgeDocumentService, createImportServi
 import { createKnowledgeLibraryService } from '../application/knowledge/knowledge-library-service.js';
 import { createLibraryCatalogService } from '../application/knowledge/library-catalog-service.js';
 import * as nexuslibFiles from '../infrastructure/knowledge/nexuslib-files.js';
+import { createLibraryAuthoringService } from '../application/knowledge/library-authoring-service.js';
 import { createKnowledgePiecesRepository } from '../infrastructure/repositories/knowledge-pieces-repository.js';
 import { createStarterLibrarySeeder } from '../application/knowledge/starter-library-seeder.js';
 import { createDoctorService } from '../application/system/doctor-service.js';
@@ -249,6 +250,18 @@ export function createNexusCore(configOverrides = {}) {
     clock,
     config: cfg,
     nexuslibFiles,
+    fileStorageService,
+    auditService,
+  });
+  const libraryAuthoringService = createLibraryAuthoringService({
+    persistenceService,
+    libraryCatalogService,
+    knowledgeLibraryService,
+    knowledgePiecesRepository,
+    transactionService,
+    fileStorageService,
+    clock,
+    baseDictionary: nexuslibFiles.BASE_MAGNITUDES,
     auditService,
   });
   const knowledgeDocumentService = createKnowledgeDocumentService({ knowledgeRepository: knowledgeRepo, clock });
@@ -623,6 +636,7 @@ export function createNexusCore(configOverrides = {}) {
     libraryService,
     knowledgeLibraryService,
     libraryCatalogService,
+    libraryAuthoringService,
     datedActionsService,
     weekSignalsService,
     actionLogService,

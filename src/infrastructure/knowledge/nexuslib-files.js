@@ -161,3 +161,9 @@ export function openNexuslib({ filePath, workDir }) {
   }
   return { ok: errores.length === 0, errores, ficha, archivos, documentos, medios };
 }
+
+// Diccionario de cantidades base (kcal, gramos, pesos, minutos…): lo usan las bibliotecas
+// creadas desde la app cuando no hay otro diccionario cargado.
+export const BASE_MAGNITUDES = Object.freeze(
+  JSON.parse(fs.readFileSync(new URL('./magnitudes-base.json', import.meta.url), 'utf8'))
+);

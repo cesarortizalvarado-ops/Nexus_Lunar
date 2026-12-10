@@ -31,7 +31,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Se crea una versión nueva del borrador | Versión 2: Lectura: 2026-12-08 21:30 → 2026-12-08 21:00 |
-| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 8a903934ebb3…, verificación: {"sellado":true,"ok":true,"sello":"8a903934ebb324effb20827f8dda7dc7d40b82ffe808e |
+| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 92995d03c5d2…, verificación: {"sellado":true,"ok":true,"sello":"92995d03c5d2e86795dd7af3af6870feef85c8047326b |
 | ✅ | El plan aprobado ya no cambia | Editar después del sello: rechazado (Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).) |
 
 ### Dom 6: cocina por lotes
@@ -67,7 +67,7 @@ Generado el 2026-12-10 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Gasto registrado | EXPENSE comida: Cena fuera: tacos (2026-12-10T03:30) |
-| ✅ | Comida real registrada | Fuera de plan: a9016d75-be97-4e1f-abc0-cea0b61728bb |
+| ✅ | Comida real registrada | Fuera de plan: 3e7cae5c-6271-4ec1-8085-539a3906729a |
 | ✅ | El libro de cantidades del día recalcula la energía | 5 comidas registradas; energía "sin datos" por: Cena fuera: tacos, tacos (no se inventa la cifra) |
 
 ### Jue 10, noche: "La mezcla me tomó 2 horas"

@@ -283,6 +283,15 @@ export function createOperationRegistry(core) {
   m('knowledge.catalog.import', 'knowledge', 'CREATE', req => core.libraryCatalogService.importLibrary(req.payload.source, req.payload.overrides ?? {}), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.catalog.export', 'knowledge', 'EXPORT', req => core.libraryCatalogService.exportLibrary(req.payload.id), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.catalog.discardExport', 'knowledge', 'EXECUTE', req => core.libraryCatalogService.discardExport(req.payload.workId), { atomic: false, sensitivity: 'INTERNAL' });
+  // Crear bibliotecas y su contenido desde la app (L-2, L-3)
+  q('knowledge.authoring.rules', 'knowledge', () => core.libraryAuthoringService.rules(), { sensitivity: 'INTERNAL' });
+  q('knowledge.authoring.choices', 'knowledge', req => core.libraryAuthoringService.choices(req.payload.tipo), { sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.create', 'knowledge', 'CREATE', req => core.libraryAuthoringService.createLibrary(req.payload), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.addPiece', 'knowledge', 'CREATE', req => core.libraryAuthoringService.addPiece(req.payload.id, req.payload), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.removePiece', 'knowledge', 'DELETE', req => core.libraryAuthoringService.removePiece(req.payload.id, req.payload.pieceId), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.addContent', 'knowledge', 'CREATE', req => core.libraryAuthoringService.addContent(req.payload.id, req.payload), { atomic: false, sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.removeContent', 'knowledge', 'DELETE', req => core.libraryAuthoringService.removeContent(req.payload.docId), { atomic: false, sensitivity: 'INTERNAL' });
+  q('knowledge.authoring.media', 'knowledge', req => core.libraryAuthoringService.media(req.payload.docId), { sensitivity: 'INTERNAL' });
   m('knowledge.catalog.delete', 'knowledge', 'DELETE', req => core.libraryCatalogService.deleteLibrary(req.payload.id, { confirmName: req.payload.confirmName }), { sensitiveOperation: true, atomic: false, sensitivity: 'INTERNAL' });
   q('knowledge.formats', 'knowledge', () => core.importService.listSupportedFormats(), { sensitivity: 'PUBLIC' });
   m('knowledge.import', 'knowledge', 'CREATE', async req => {

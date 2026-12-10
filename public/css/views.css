@@ -529,3 +529,18 @@
 .nl-dialog .field { margin-bottom: 12px; }
 .nl-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .nl-dialog .btn:focus-visible, .nl-dialog input:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+
+/* Bibliotecas: enlace de acción discreto (quitar un dato) */
+.btn-link {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  color: var(--accent, #a78bfa);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.btn-link:hover,
+.btn-link:focus-visible {
+  color: var(--text-primary, #fff);
+}

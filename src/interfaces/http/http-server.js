@@ -1229,6 +1229,90 @@ export function createCoreHttpServer(core, options = {}) {
       if (!v) return null;
       try { return decodeURIComponent(String(v)); } catch { return String(v); }
     };
+    // Crear bibliotecas y su contenido (L-2, L-3): solo desde la interfaz del usuario
+    if (m === 'GET' && p === '/api/knowledge/authoring/rules') {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.authoring.rules', payload: {}, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    if (m === 'GET' && p === '/api/knowledge/authoring/choices') {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.authoring.choices', payload: { tipo: url.searchParams.get('tipo') }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    const media = p.match(/^\/api\/knowledge\/content\/([^/]+)\/media$/);
+    if (m === 'GET' && media) {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.authoring.media', payload: { docId: decodeURIComponent(media[1]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': resp.result.mime, 'content-length': resp.result.buffer.length, 'cache-control': 'no-store' });
+      res.end(resp.result.buffer);
+      return true;
+    }
+    const contentOne = p.match(/^\/api\/knowledge\/content\/([^/]+)$/);
+    if (m === 'DELETE' && contentOne) {
+      if (forbiddenWithoutUiToken(req, res, 'quitar contenido')) return true;
+      const resp = await executeHttpOperation('DELETE', { operation_type: 'knowledge.authoring.removeContent', payload: { docId: decodeURIComponent(contentOne[1]) }, authorization: { approved: true, authorized_by: 'USER_UI', scope: 'knowledge.authoring.removeContent' }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    if (m === 'POST' && p === '/api/knowledge/catalog') {
+      if (forbiddenWithoutUiToken(req, res, 'crear una biblioteca')) return true;
+      const body = await readJsonBody(req);
+      const resp = await executeHttpOperation('POST', { operation_type: 'knowledge.authoring.create', payload: body ?? {}, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 201, { data: resp.result });
+      return true;
+    }
+    const pieceAdd = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/pieces$/);
+    if (m === 'POST' && pieceAdd) {
+      if (forbiddenWithoutUiToken(req, res, 'agregar datos')) return true;
+      const body = await readJsonBody(req);
+      const resp = await executeHttpOperation('POST', { operation_type: 'knowledge.authoring.addPiece', payload: { ...(body ?? {}), id: decodeURIComponent(pieceAdd[1]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, resp.result.guardado ? 201 : 422, { data: resp.result });
+      return true;
+    }
+    const pieceDel = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/pieces\/([^/]+)$/);
+    if (m === 'DELETE' && pieceDel) {
+      if (forbiddenWithoutUiToken(req, res, 'quitar datos')) return true;
+      const resp = await executeHttpOperation('DELETE', { operation_type: 'knowledge.authoring.removePiece', payload: { id: decodeURIComponent(pieceDel[1]), pieceId: decodeURIComponent(pieceDel[2]) }, authorization: { approved: true, authorized_by: 'USER_UI', scope: 'knowledge.authoring.removePiece' }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, resp.result.quitado ? 200 : 422, { data: resp.result });
+      return true;
+    }
+    // Contenido para ti: JSON (texto, lista, enlace) o archivo binario (imagen, video, pdf)
+    const contentAdd = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/content$/);
+    if (m === 'POST' && contentAdd) {
+      if (forbiddenWithoutUiToken(req, res, 'agregar contenido')) return true;
+      const id = decodeURIComponent(contentAdd[1]);
+      const isJson = String(req.headers['content-type'] || '').startsWith('application/json');
+      let upload = null;
+      try {
+        let payload;
+        if (isJson) {
+          payload = { ...((await readJsonBody(req)) ?? {}), id };
+        } else {
+          upload = await saveUploadToTemp(req, 600 * 1024 * 1024);
+          payload = {
+            id,
+            tipo: 'MEDIA',
+            titulo: decodeHeader('x-nexus-title'),
+            contenido: decodeHeader('x-nexus-description') ?? '',
+            pieza: decodeHeader('x-nexus-piece'),
+            archivo: { filePath: upload.file, nombre: decodeHeader('x-nexus-filename') ?? 'archivo' },
+          };
+        }
+        const resp = await executeHttpOperation('POST', { operation_type: 'knowledge.authoring.addContent', payload, source: src });
+        if (!resp.success) { sendOpError(resp); return true; }
+        sendJson(res, 201, { data: resp.result });
+        return true;
+      } finally {
+        if (upload) fs.rmSync(upload.dir, { recursive: true, force: true });
+      }
+    }
     if (m === 'GET' && p === '/api/knowledge/catalog') {
       const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.list', payload: { space: url.searchParams.get('space') || null }, source: src });
       if (!resp.success) { sendOpError(resp); return true; }
@@ -1326,7 +1410,7 @@ export function createCoreHttpServer(core, options = {}) {
 
       // 1c. Respaldos (R-1 a R-6): el archivo se entrega a la ventana para que el usuario
       //     elija dónde guardarlo; restaurar lee el archivo que el usuario eligió.
-      if (p.startsWith('/api/knowledge/catalog')) {
+      if (p.startsWith('/api/knowledge/catalog') || p.startsWith('/api/knowledge/authoring') || p.startsWith('/api/knowledge/content/')) {
         const handled = await handleLibraryRoute(req, res, m, p, url);
         if (handled) return;
       }

@@ -12,16 +12,19 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
-import { collectLibraryPieces, validateKnowledgeLibraries } from '../../domain/knowledge/library-validator.js';
+import { collectLibraryPieces, referencedIds, validateKnowledgeLibraries } from '../../domain/knowledge/library-validator.js';
 import {
   computeLibraryLabel,
   countPieceTypes,
   inferLibrarySpaces,
+  MEDIA_RULES,
+  MIME_BY_EXT,
+  mediaKindForName,
   normalizeSpaces,
   slugify,
 } from '../../domain/knowledge/library-catalog.js';
 
-const DOC_TYPES = new Set(['MARKDOWN', 'TEXT', 'JSON', 'CSV', 'LIST', 'LINK', 'MEDIA']);
+export const DOC_TYPES = new Set(['MARKDOWN', 'TEXT', 'JSON', 'CSV', 'LIST', 'LINK', 'MEDIA']);
 
 function parseSpaces(row) {
   try {
@@ -39,7 +42,7 @@ function pieceName(p) {
 }
 
 // Reconstruye los archivos de una biblioteca a partir de sus piezas guardadas.
-function piecesToFiles(rows) {
+export function piecesToFiles(rows) {
   const byFile = new Map();
   const nestedIds = new Set();
   // Una pieza que vive dentro de otra se exporta solo dentro de su contenedora
@@ -97,6 +100,7 @@ export function createLibraryCatalogService({
   clock,
   config,
   nexuslibFiles, // { NEXUSLIB_EXTENSION, openNexuslib, packNexuslib } (infraestructura, inyectada)
+  fileStorageService = null,
   auditService = null,
 }) {
   const { NEXUSLIB_EXTENSION, openNexuslib, packNexuslib } = nexuslibFiles;
@@ -209,6 +213,21 @@ export function createLibraryCatalogService({
         errores.push({ archivo: 'biblioteca.json', pieza: null, regla: 'formato', mensaje: 'El nombre corto (slug) debe usar minúsculas, números, "-" o "_".' });
       }
       errores.push(...validateDocuments(read.documentos));
+      // Contenido multimedia: cada documento MEDIA apunta a un archivo de medios/ que sí viene en el paquete
+      const usados = new Set();
+      read.documentos.forEach((d, i) => {
+        if (d?.tipo !== 'MEDIA') return;
+        const ruta = d.metadata?.archivo;
+        const where = `contenido/documentos.json #${i + 1}`;
+        const medio = read.medios.find((m) => m.ruta === ruta);
+        if (!ruta || !medio) errores.push({ archivo: where, pieza: null, regla: 'formato', mensaje: `El archivo multimedia "${ruta ?? '(sin ruta)'}" no viene en la biblioteca.` });
+        else if (!mediaKindForName(ruta)) errores.push({ archivo: ruta, pieza: null, regla: 'formato', mensaje: 'Tipo de archivo multimedia no permitido.' });
+        else if (medio.bytes > MEDIA_RULES[mediaKindForName(ruta)].maxMb * 1024 * 1024) errores.push({ archivo: ruta, pieza: null, regla: 'formato', mensaje: `Pasa de ${MEDIA_RULES[mediaKindForName(ruta)].maxMb} MB.` });
+        else usados.add(ruta);
+      });
+      for (const m of read.medios) {
+        if (!usados.has(m.ruta) && errores.length === 0) avisos.push({ archivo: m.ruta, pieza: null, regla: 'medios', mensaje: 'Este archivo no está ligado a ningún contenido; no se importará.' });
+      }
       let pieces = [];
       if (read.archivos.length > 0 && errores.length === 0) {
         const v = validateKnowledgeLibraries(read.archivos, { contexto: contextFor(slug) });
@@ -241,17 +260,18 @@ export function createLibraryCatalogService({
         errores,
         avisos,
         _read: read,
+        _workDir: workDir,
       };
     } catch (err) {
       fs.rmSync(workDir, { recursive: true, force: true });
       throw err;
     } finally {
-      // _read guarda archivos ya leídos en memoria; los medios se copian en la fase 3
+      // _read guarda los datos en memoria; los medios siguen en workDir solo si se va a importar
       if (!overrides.keepWork) fs.rmSync(workDir, { recursive: true, force: true });
     }
   }
 
-  const publicPreview = ({ _read, ...rest }) => rest;
+  const publicPreview = ({ _read, _workDir, ...rest }) => rest;
 
   return {
     catalog({ space = null } = {}) {
@@ -267,14 +287,21 @@ export function createLibraryCatalogService({
       const base = summarize(row);
       const pieces = row.slug ? piecesRepo.listCurrent({ library: row.slug }).map((r) => r.content) : [];
       const docs = db()
-        .prepare("SELECT id, title, description, document_type, content FROM knowledge_documents WHERE library_id = ? AND status = 'ACTIVE' ORDER BY title COLLATE NOCASE")
+        .prepare("SELECT id, title, description, document_type, content, metadata_json FROM knowledge_documents WHERE library_id = ? AND status = 'ACTIVE' ORDER BY title COLLATE NOCASE")
         .all(row.id);
       return {
         ...base,
+        usada_por: dependentsOf(row.slug),
         piezas: pieces
           .filter((p) => !['diccionario'].includes(p.tipo))
           .map((p) => ({ id: p.id, tipo: p.tipo, nombre: pieceName(p), estado: p.estado ?? null, confianza: p.confianza ?? null })),
-        contenido: docs.map((d) => ({ id: d.id, titulo: d.title, descripcion: d.description, tipo: d.document_type, contenido: d.content })),
+        contenido: docs.map((d) => {
+          const meta = JSON.parse(d.metadata_json || '{}');
+          return {
+            id: d.id, titulo: d.title, descripcion: d.description, tipo: d.document_type, contenido: d.content,
+            pieza: meta.pieza ?? null, medio: meta.medio ?? null, mime: meta.mime ?? null, nombre_archivo: meta.nombre_archivo ?? null, bytes: meta.bytes ?? null,
+          };
+        }),
       };
     },
 
@@ -286,13 +313,24 @@ export function createLibraryCatalogService({
       const docs = db()
         .prepare("SELECT title, description, document_type, content, metadata_json FROM knowledge_documents WHERE library_id = ? AND status = 'ACTIVE' ORDER BY created_at")
         .all(row.id)
-        .map((d) => ({
-          titulo: d.title,
-          descripcion: d.description,
-          tipo: DOC_TYPES.has(d.document_type) ? d.document_type : 'TEXT',
-          contenido: d.content ?? '',
-          metadata: JSON.parse(d.metadata_json || '{}'),
-        }));
+        .map((d, i) => {
+          const metadata = JSON.parse(d.metadata_json || '{}');
+          if (d.document_type === 'MEDIA' && metadata.file_id && fileStorageService) {
+            const { content } = fileStorageService.readFileContent(metadata.file_id);
+            const safe = String(metadata.nombre_archivo ?? 'archivo').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(-80);
+            const ruta = `medios/${String(i + 1).padStart(3, '0')}-${safe}`;
+            files.push({ ruta, contenido: content });
+            delete metadata.file_id;
+            metadata.archivo = ruta;
+          }
+          return {
+            titulo: d.title,
+            descripcion: d.description,
+            tipo: DOC_TYPES.has(d.document_type) ? d.document_type : 'TEXT',
+            contenido: d.content ?? '',
+            metadata,
+          };
+        });
       if (docs.length) files.push({ ruta: 'contenido/documentos.json', contenido: JSON.stringify(docs, null, 2) });
       const workDir = newWorkDir();
       const slug = row.slug ?? slugify(row.name);
@@ -326,12 +364,59 @@ export function createLibraryCatalogService({
     },
 
     importLibrary(source, overrides = {}) {
-      const p = preview(source, overrides);
+      const p = preview(source, { ...overrides, keepWork: true });
+      try {
+        return importPreviewed(p);
+      } finally {
+        fs.rmSync(p._workDir, { recursive: true, force: true });
+      }
+    },
+
+    // Borrar exige escribir el nombre exacto de la biblioteca (L-3, H-37).
+    deleteLibrary(id, { confirmName } = {}) {
+      return deleteRow(getRow(id), confirmName);
+    },
+
+    // Para la carga por carpeta (terminal y semillas): registra la ficha
+    registerFolderLibrary(slug, { nombre = null, descripcion = '', origen = 'carpeta' } = {}) {
+      ensureCatalogRows();
+      const row = db().prepare('SELECT id FROM knowledge_libraries WHERE slug = ?').get(slug);
+      if (row && nombre) {
+        db().prepare('UPDATE knowledge_libraries SET name = ?, description = ?, origin = ?, updated_at = ? WHERE id = ?').run(nombre, descripcion, origen, clock.nowIso(), row.id);
+      }
+      return row?.id ?? null;
+    },
+  };
+
+  function storedFilesOf(libId) {
+    return db()
+      .prepare("SELECT metadata_json FROM knowledge_documents WHERE library_id = ? AND document_type = 'MEDIA'")
+      .all(libId)
+      .map((d) => JSON.parse(d.metadata_json || '{}').file_id)
+      .filter(Boolean);
+  }
+
+  // Quita los registros dentro de la transacción; los archivos físicos se borran después de confirmar.
+  function dropStoredFiles(ids, pendingRemoval) {
+    for (const fid of ids) {
+      const f = db().prepare('SELECT location FROM stored_files WHERE id = ?').get(fid);
+      if (f?.location) pendingRemoval.push(f.location);
+      db().prepare('DELETE FROM stored_files WHERE id = ?').run(fid);
+    }
+  }
+  function removeFiles(list) {
+    for (const loc of list) fs.rmSync(loc, { force: true });
+  }
+
+  function importPreviewed(p) {
       const result = publicPreview(p);
       if (!p.ok) return { ...result, importada: false };
       const now = clock.nowIso();
       let libId = p.reemplaza?.id ?? null;
       let report = null;
+      const toRemove = [];
+      const created = [];
+      try {
       transactionService.executeAtomicOperation(() => {
         if (p._read.archivos.length > 0) {
           report = knowledgeLibraryService.loadLibrary({ library: p.slug, archivos: p._read.archivos, contexto: contextFor(p.slug) });
@@ -349,8 +434,19 @@ export function createLibraryCatalogService({
           `).run(libId, p.nombre, p.descripcion, now, now, p.slug, JSON.stringify(p.espacios));
         }
         if (p._read.documentos.length > 0) {
+          const viejos = storedFilesOf(libId);
           db().prepare('DELETE FROM knowledge_documents WHERE library_id = ?').run(libId);
+          dropStoredFiles(viejos, toRemove);
           for (const d of p._read.documentos) {
+            if (d.tipo === 'MEDIA') {
+              const medio = p._read.medios.find((m) => m.ruta === d.metadata?.archivo);
+              if (!fileStorageService) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'No se pueden guardar archivos multimedia.');
+              const nombre = d.metadata?.nombre_archivo ?? path.basename(medio.ruta);
+              const stored = fileStorageService.storeFile({ originalName: nombre, subDir: `bibliotecas/${p.slug}`, content: fs.readFileSync(medio.filePath), mimeType: MIME_BY_EXT[path.extname(medio.ruta).toLowerCase()] });
+              created.push(stored.location);
+              const { archivo: _ruta, ...meta } = d.metadata ?? {};
+              d.metadata = { ...meta, file_id: stored.id, nombre_archivo: nombre, medio: mediaKindForName(medio.ruta), mime: stored.mime_type, bytes: stored.size_bytes };
+            }
             db().prepare(`
               INSERT INTO knowledge_documents (id, library_id, category_id, title, description, document_type, content, content_reference, source_id, metadata_json, version, status, created_at, updated_at)
               VALUES (?, ?, NULL, ?, ?, ?, ?, NULL, NULL, ?, 1, 'ACTIVE', ?, ?)
@@ -358,21 +454,49 @@ export function createLibraryCatalogService({
           }
         }
       });
+      } catch (err) {
+        removeFiles(created);
+        throw err;
+      }
+      removeFiles(toRemove);
       auditService?.recordOperation?.({
         operation_type: 'knowledge.library.import', entity_type: 'KnowledgeLibrary', entity_id: libId,
         source_id: 'USER_UI', outcome: 'SUCCESS', reason: `Biblioteca importada: ${p.nombre} (${p.etiqueta.texto})`,
       });
       return { ...result, importada: true, id: libId, carga: report ? { nuevas: report.nuevas, nuevas_versiones: report.nuevas_versiones, actualizadas: report.actualizadas, sin_cambios: report.sin_cambios, retiradas: report.retiradas } : null };
-    },
+  }
 
-    // Borrar exige escribir el nombre exacto de la biblioteca (L-3, H-37).
-    deleteLibrary(id, { confirmName } = {}) {
-      const row = getRow(id);
+  // Otras bibliotecas que usan datos de esta (por ejemplo, una receta con un ingrediente de aquí)
+  function dependentsOf(slug) {
+    if (!slug) return [];
+    const own = new Set(piecesRepo.listCurrent({ library: slug }).map((r) => r.piece_id));
+    const deps = new Map();
+    for (const r of piecesRepo.listCurrent({})) {
+      if (r.library === slug) continue;
+      const used = referencedIds(r.content).filter((ref) => own.has(ref));
+      if (used.length) {
+        const name = db().prepare('SELECT name FROM knowledge_libraries WHERE slug = ?').get(r.library)?.name ?? r.library;
+        if (!deps.has(name)) deps.set(name, []);
+        deps.get(name).push(`${r.content.nombre ?? r.piece_id} usa ${used.join(', ')}`);
+      }
+    }
+    return [...deps].map(([biblioteca, usos]) => ({ biblioteca, usos }));
+  }
+
+  function deleteRow(row, confirmName) {
       if (String(confirmName ?? '').trim() !== row.name.trim()) {
         throw new NexusError(ERROR_CODES.PERMISSION_DENIED, `Para borrar escribe el nombre exacto de la biblioteca: ${row.name}`, { field: 'confirmName' });
       }
+      const deps = dependentsOf(row.slug);
+      if (deps.length) {
+        const detalle = deps.map((d) => `${d.biblioteca} (${d.usos.slice(0, 3).join('; ')}${d.usos.length > 3 ? '…' : ''})`).join(' · ');
+        throw new NexusError(ERROR_CODES.CONFLICT ?? ERROR_CODES.VALIDATION_ERROR, `No se puede borrar: otras bibliotecas usan sus datos y dejarían de funcionar. ${detalle}. Quita o cambia esos datos primero.`, { details: deps });
+      }
       const counts = { datos: 0, documentos: 0 };
+      const archivos = storedFilesOf(row.id);
+      const toRemove = [];
       transactionService.executeAtomicOperation(() => {
+        dropStoredFiles(archivos, toRemove);
         if (row.slug) counts.datos = db().prepare('DELETE FROM knowledge_pieces WHERE library = ?').run(row.slug).changes;
         const docIds = db().prepare('SELECT id FROM knowledge_documents WHERE library_id = ?').all(row.id).map((d) => d.id);
         for (const docId of docIds) {
@@ -385,22 +509,12 @@ export function createLibraryCatalogService({
         db().prepare('DELETE FROM knowledge_categories WHERE library_id = ?').run(row.id);
         db().prepare('DELETE FROM knowledge_libraries WHERE id = ?').run(row.id);
       });
+      removeFiles(toRemove);
       auditService?.recordOperation?.({
         operation_type: 'knowledge.library.delete', entity_type: 'KnowledgeLibrary', entity_id: row.id,
         source_id: 'USER_UI', outcome: 'SUCCESS', reason: `Biblioteca borrada por el usuario: ${row.name} (${counts.datos} datos, ${counts.documentos} documentos)`,
         is_security_event: true,
       });
-      return { borrada: true, id: row.id, nombre: row.name, ...counts };
-    },
-
-    // Para la carga por carpeta (terminal y semillas): registra la ficha
-    registerFolderLibrary(slug, { nombre = null, descripcion = '', origen = 'carpeta' } = {}) {
-      ensureCatalogRows();
-      const row = db().prepare('SELECT id FROM knowledge_libraries WHERE slug = ?').get(slug);
-      if (row && nombre) {
-        db().prepare('UPDATE knowledge_libraries SET name = ?, description = ?, origin = ?, updated_at = ? WHERE id = ?').run(nombre, descripcion, origen, clock.nowIso(), row.id);
-      }
-      return row?.id ?? null;
-    },
-  };
+      return { borrada: true, id: row.id, nombre: row.name, ...counts, archivos: archivos.length };
+  }
 }

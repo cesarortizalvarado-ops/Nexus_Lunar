@@ -108,6 +108,13 @@ function closeEnough(actual, expected, tolerance) {
 // Lista todas las piezas de los archivos ya leídos (las fuentes reciben tipo
 // "fuente" y el diccionario de cantidades tipo "diccionario"). La usan el
 // validador y el cargador a la base de datos.
+/** Ids de otras piezas que nombra una pieza (ingredientes, músculos, fuentes…). */
+export function referencedIds(piece) {
+  const out = [];
+  collectReferences(piece, '', out);
+  return [...new Set(out.map((r) => r.ref))];
+}
+
 export function collectLibraryPieces(files = []) {
   const pieces = [];
   const dictionaries = [];
