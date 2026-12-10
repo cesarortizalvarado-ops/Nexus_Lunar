@@ -18,7 +18,7 @@
 | Observaciones menores | 42 (sección 4; O-18, O-28 y O-35 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **239 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **240 pruebas, 0 fallas**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -30,7 +30,7 @@ Estado de la suite al cierre: **239 pruebas, 0 fallas**; `npm run check` sin err
 | ¿Se hizo commit? | **Sí.** 33 commits de este trabajo (contando el de este reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
 | ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 44 commits adelante de `origin/main` (incluye 11 commits anteriores a este trabajo) |
 | ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
-| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (239 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (240 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
 | ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ---
@@ -204,7 +204,7 @@ Comprobado en una instalación vacía con la entrega nueva: el respaldo de Demo 
 | O-39 | **Dato real:** la base real tiene una semana sellada con el motor anterior (13 al 19 de diciembre de 2026). Al abrir la app, la migración la copia como semana **aprobada**: el armado del sábado no hará borrador para esa semana y se verá el plan viejo | Que el dueño decida si se conserva como está o si, con respaldo, se deja esa semana sin plan para que Nexus arme una nueva |
 | O-40 | Desde la app se crean alimentos, recetas y ejercicios; rutinas, tablas, fórmulas y perfiles de meta solo se agregan importando un archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
 | O-41 | No hay edición de un dato desde la app: se quita y se vuelve a crear (el id cambia si ya existía) | Formulario de edición que cree una versión nueva del mismo dato |
-| O-42 | Al **importar** una versión nueva de una biblioteca, los datos que ya no trae se retiran sin revisar si otra biblioteca los usa (al borrar sí se revisa, H-44) | Aplicar la misma revisión de dependencias antes de reemplazar |
+| O-42 | **Resuelta** (después de `2357ac3`): al importar una versión nueva que ya no trae un dato que otra biblioteca usa, la importación se rechaza y dice cuál | — |
 | O-43 | La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
 

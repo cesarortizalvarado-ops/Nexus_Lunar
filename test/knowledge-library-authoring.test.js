@@ -154,3 +154,29 @@ test('L-3: no se borra una biblioteca cuyos datos usa otra (la receta quedaría 
     core.libraryCatalogService.deleteLibrary(mia.id, { confirmName: 'Mis recetas ficticias' });
     assert.equal(core.libraryCatalogService.deleteLibrary(base.id, { confirmName: 'Base ficticia' }).borrada, true);
   }));
+
+test('O-42: importar una versión nueva que quita un dato usado por otra biblioteca se rechaza', () =>
+  withCore((core, root) => {
+    const a = core.libraryAuthoringService;
+    const cat = core.libraryCatalogService;
+    const base = a.createLibrary({ nombre: 'Base ficticia', confianza: 'ficticio' });
+    const arroz = a.addPiece(base.id, { tipo: 'alimento', datos: { nombre: 'Arroz ficticio', energia_kcal: 130, proteina_g: 2.7, carbohidratos_g: 28, grasa_g: 0.3 } });
+    a.addPiece(base.id, { tipo: 'alimento', datos: { nombre: 'Frijol ficticio', energia_kcal: 120, proteina_g: 8, carbohidratos_g: 20, grasa_g: 0.5 } });
+    const exp = cat.exportLibrary(base.id);
+    const file = path.join(root, 'base.nexuslib');
+    fs.copyFileSync(exp.filePath, file);
+    cat.discardExport(exp.workId);
+    const mia = a.createLibrary({ nombre: 'Mis recetas ficticias', confianza: 'propia' });
+    a.addPiece(mia.id, { tipo: 'receta', datos: { nombre: 'Arroz solo', momento: ['comida'], ingredientes: [{ alimento: arroz.pieza.id, g: 150 }] } });
+
+    // Versión nueva sin el arroz: como .json suelto con el mismo nombre corto
+    const sinArroz = { fuentes: [], piezas: [{ id: 'alimento.frijol_ficticio', tipo: 'alimento', nombre: 'Frijol ficticio', version: 1, estado: 'borrador', por: '100_g', aporta: { energia_kcal: 120, proteina_g: 8, carbohidratos_g: 20, grasa_g: 0.5 }, fuente: 'fuente.base_ficticia' }] };
+    const fuente = core.knowledgeLibraryService.listPieces({ library: 'base-ficticia' }).find((p) => p.tipo === 'fuente');
+    sinArroz.fuentes.push(fuente);
+    const magnitudes = fs.readFileSync(path.resolve('docs/conocimiento/plantillas/magnitudes.json'), 'utf8');
+    const r = cat.importLibrary({ jsonFiles: [{ nombre: 'magnitudes.json', contenido: magnitudes }, { nombre: 'datos.json', contenido: JSON.stringify(sinArroz) }] }, { nombre: 'Base ficticia', slug: 'base-ficticia' });
+    assert.equal(r.importada, false);
+    assert.match(r.errores.map((e) => e.mensaje).join(' '), /Mis recetas ficticias/);
+    // El archivo completo (con arroz) sí se puede volver a importar
+    assert.equal(cat.importLibrary({ filePath: file }).importada, true);
+  }));

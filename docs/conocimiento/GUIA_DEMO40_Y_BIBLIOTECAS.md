@@ -169,4 +169,3 @@ Detalle completo en `REPORTE_PROBLEMATICAS_2026-12-10.md`, secciones 2.4c y 2.4d
 |---|---|---|
 | O-40 | Los formularios de la app crean alimentos, recetas y ejercicios; rutinas, tablas y fórmulas solo se importan en archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
 | O-41 | Editar un dato desde la app todavía no existe: se quita y se vuelve a crear | Formulario de edición que cree una versión nueva del dato |
-| O-42 | Reemplazar una biblioteca al importarla no revisa si otra usaba un dato que la versión nueva ya no trae | Aplicar la misma revisión que al borrar |

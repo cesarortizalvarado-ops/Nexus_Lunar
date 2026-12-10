@@ -239,6 +239,13 @@ export function createLibraryCatalogService({
         errores.push({ archivo: null, pieza: null, regla: 'formato', mensaje: 'La biblioteca está vacía: no trae datos ni contenido.' });
       }
       const existing = db().prepare('SELECT id, name FROM knowledge_libraries WHERE slug = ?').get(slug) ?? null;
+      // O-42: la versión nueva no puede quitar datos que otra biblioteca usa
+      if (piecesRepo.listCurrent({ library: slug }).length > 0 && errores.length === 0) {
+        const keeps = new Set(pieces.map((x) => x.id));
+        for (const dep of dependentsOf(slug, keeps)) {
+          errores.push({ archivo: null, pieza: null, regla: 'dependencia', mensaje: `La biblioteca "${dep.biblioteca}" usa datos que esta versión ya no trae: ${dep.usos.slice(0, 3).join('; ')}. Agrégalos de nuevo o cambia esa biblioteca primero.` });
+        }
+      }
       const etiqueta = computeLibraryLabel(pieces, { documentos: read.documentos.length });
       const declarada = read.ficha.etiqueta?.codigo ?? null;
       if (declarada && declarada !== etiqueta.codigo) {
@@ -467,9 +474,9 @@ export function createLibraryCatalogService({
   }
 
   // Otras bibliotecas que usan datos de esta (por ejemplo, una receta con un ingrediente de aquí)
-  function dependentsOf(slug) {
+  function dependentsOf(slug, stillPresent = new Set()) {
     if (!slug) return [];
-    const own = new Set(piecesRepo.listCurrent({ library: slug }).map((r) => r.piece_id));
+    const own = new Set(piecesRepo.listCurrent({ library: slug }).map((r) => r.piece_id).filter((id) => !stillPresent.has(id)));
     const deps = new Map();
     for (const r of piecesRepo.listCurrent({})) {
       if (r.library === slug) continue;
