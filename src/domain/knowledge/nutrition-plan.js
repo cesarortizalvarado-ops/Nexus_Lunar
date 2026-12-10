@@ -125,7 +125,7 @@ export function planNutritionWeek(input) {
     const kcal = kcalSesionMet({ met, peso_kg: peso, minutos: rutina.consume.tiempo_min, modo: 'neto' });
     return { dia: s.dia, rutina: rutina.id, minutos: rutina.consume.tiempo_min, met, kcal };
   });
-  const kcalSesiones = sesiones.reduce((sum, s) => sum + s.kcal, 0);
+  let kcalSesiones = sesiones.reduce((sum, s) => sum + s.kcal, 0);
   metas.kcal_sesiones_semana = {
     valor: kcalSesiones,
     origen: origen({ formula: ['formula.met_sesion_v1', 'formula.kcal_sesion_met_v1'], rutina_semanal: rutinaSemanalId, modo: 'neto' }),
@@ -142,6 +142,19 @@ export function planNutritionWeek(input) {
     if (!row) return missing('balance_energia', `La tabla ${objEnergia.tabla} no tiene fila para "${objEnergia.objetivo_tabla}".`);
     balance = row[objEnergia.usa ?? 'ideal'];
     balanceOrigen = { tabla: objEnergia.tabla, fila: row };
+  }
+  // K-3: en semana de alivio no hay déficit (mantenimiento); el superávit no cambia
+  const carga = input.carga ?? null;
+  if (carga?.isRelief) {
+    if (balance < 0) {
+      ajustes.push({ tipo: 'alivio', texto: `Semana de alivio: sin déficit esta semana (balance ${balance} → 0 kcal/día).` });
+      balance = 0;
+      balanceOrigen = { ...balanceOrigen, alivio: true };
+    }
+    // Las sesiones de entrenamiento bajan de volumen en la misma proporción
+    const antes = kcalSesiones;
+    kcalSesiones *= carga.factor;
+    metas.kcal_sesiones_semana = { ...metas.kcal_sesiones_semana, valor: kcalSesiones, sin_alivio: antes, factor_alivio: carga.factor };
   }
   let metaEnergia = metaEnergiaDiaria({ gasto_base_kcal: gastoBase, kcal_sesiones_semana: kcalSesiones, balance_diario: balance });
   const pisoRow = lookupTableRow(tabla('tabla.piso_energia'), { sexo: persona.sexo });

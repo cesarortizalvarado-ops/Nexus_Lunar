@@ -41,6 +41,7 @@ export function collectTrainingDemands({ training, weekStart } = {}) {
         training.descanso_minimo_h ? `Al menos ${training.descanso_minimo_h} h entre sesiones del mismo músculo.` : '',
         training.preferencia_horario?.parte ? training.preferencia_horario.motivo : '',
         s.ajustada_por_dolor ? 'Ajustada por molestia.' : '',
+        s.ajustada_por_alivio ? 'Menos series por semana de alivio.' : '',
       ].filter(Boolean).join(' '),
       details: {
         rutina: s.rutina,

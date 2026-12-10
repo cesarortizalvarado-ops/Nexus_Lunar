@@ -1,3 +1,4 @@
+import { scaleDemands } from '../../domain/planning/demand-scaling.js';
 import { collectAllDemands } from './demand-sources/index.js';
 import {
   addDaysIso,
@@ -389,8 +390,13 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const grid = buildWeekGrid(ctx.weekStart, ctx.timezone || 'America/Mexico_City', mergedRules.slotMinutes);
   expandProfileAnchors(grid, ctx.anchors || {});
 
-  const demands = collectAllDemands(ctx, mergedRules);
-  const unplaced = placeDemands(grid, demands, mergedRules, ctx.learned || null);
+  const collected = collectAllDemands(ctx, mergedRules);
+  // Etapa 3 (paso 7): duración aprendida y semana de alivio (R-09, R-10)
+  const load = ctx.load || { factor: 1, isRelief: false, reasons: [] };
+  const learning = ctx.learning || null;
+  const scaled = scaleDemands(collected, { load, learning, slotMinutes: mergedRules.slotMinutes });
+  const learned = ctx.learned || (learning ? { slotSuccess: (kind, part) => learning.slotSuccess(kind, part) } : null);
+  const unplaced = placeDemands(grid, scaled.demands, mergedRules, learned);
   fillRemaining(grid, mergedRules);
 
   const items = [...grid.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -406,7 +412,12 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
     weekStart: grid.weekStart,
     weekEnd: addDaysIso(grid.weekStart, 6),
     timezone: grid.timezone,
-    load: ctx.load || { factor: 1, isRelief: false, reasons: [] },
+    load,
+    // Lo que cambió por alivio o por lo aprendido, y lo que se sugiere al usuario (K-5)
+    adjustments: scaled.cambios,
+    learning: learning
+      ? { summary: learning.resumen, suggestions: learning.cronicos.map((c) => ({ ...c })), samples: learning.muestras }
+      : null,
     items,
     unplaced,
     // R-08: pagos, ahorro y fechas importantes del día (las fechas no ocupan horario)

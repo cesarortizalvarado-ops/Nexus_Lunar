@@ -75,6 +75,21 @@ export function planTrainingWeek(input) {
     }
   }
 
+  // K-3: semana de alivio → mismos días, menos series (mínimo 1 por ejercicio)
+  const carga = input.carga ?? null;
+  if (carga?.isRelief) {
+    sesionesRutinas = sesionesRutinas.map(({ dia, rutina }) => {
+      const bloques = rutina.bloques.map((b) => ({ ...b, series: Math.max(1, Math.round(b.series * carga.factor)) }));
+      const antes = rutina.bloques.reduce((s, b) => s + b.series, 0);
+      const despues = bloques.reduce((s, b) => s + b.series, 0);
+      const minutos = typeof rutina.consume?.tiempo_min === 'number'
+        ? Math.max(15, Math.ceil((rutina.consume.tiempo_min * despues) / antes / 5) * 5)
+        : rutina.consume?.tiempo_min;
+      return { dia, rutina: { ...rutina, bloques, consume: { ...rutina.consume, tiempo_min: minutos }, ajustada_por_alivio: true } };
+    });
+    ajustes.push({ tipo: 'alivio', factor: carga.factor, texto: `Semana de alivio: mismos días, series al ${Math.round(carga.factor * 100)} %.` });
+  }
+
   // 2. Sesiones con su MET y sus músculos
   const ejerciciosMap = new Map([...piezas.values()].filter((p) => p.tipo === 'ejercicio').map((e) => [e.id, e]));
   const sesiones = sesionesRutinas.map(({ dia, rutina }) => {
@@ -90,6 +105,7 @@ export function planTrainingWeek(input) {
       bloques: rutina.bloques,
       musculos_principales: [...principales].sort(),
       ajustada_por_dolor: Boolean(rutina.ajustada_por_dolor),
+      ajustada_por_alivio: Boolean(rutina.ajustada_por_alivio),
     };
   });
 
@@ -109,7 +125,11 @@ export function planTrainingWeek(input) {
     seriesPorMusculo[m.id] = { valor, min: fila?.min ?? null, max: fila?.max ?? null, estado };
   }
   const faltan = Object.entries(seriesPorMusculo).filter(([, v]) => v.estado === 'falta').map(([id, v]) => `${id} (${v.valor} de ${v.min})`);
-  if (faltan.length > 0) avisos.push(`La rutina se queda corta de series en: ${faltan.join(', ')}.`);
+  if (faltan.length > 0) {
+    avisos.push(carga?.isRelief
+      ? `Semana de alivio: series por debajo de la tabla a propósito en ${faltan.join(', ')}.`
+      : `La rutina se queda corta de series en: ${faltan.join(', ')}.`);
+  }
   const enPausa = Object.entries(seriesPorMusculo).filter(([, v]) => v.estado === 'pausado_por_dolor').map(([id]) => id);
   if (enPausa.length > 0) avisos.push(`En pausa mientras dure la molestia en ${zonas.join(', ')}: ${enPausa.join(', ')}.`);
 

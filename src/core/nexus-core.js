@@ -79,6 +79,8 @@ import { createCIOContractBridge } from '../integration/cio/cio-contract.js';
 import { markdownAdapter, csvAdapter, jsonAdapter } from '../integration/importers/text-adapters.js';
 import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
 import { createDatedActionsService } from '../application/planning/dated-actions-service.js';
+import { createWeekSignalsService } from '../application/planning/week-signals-service.js';
+import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
 
 const MODULE_DEFS = Object.freeze([
   { id: 'persistence', name: 'Persistencia y Seguridad', dependencies: [], capabilities: ['sqlite', 'migrations', 'backups', 'audit', 'security_policy'] },
@@ -326,6 +328,10 @@ export function createNexusCore(configOverrides = {}) {
     auditService,
     clock,
   });
+  const weekSignalsService = createWeekSignalsService({
+    weeklyHistoryRepository: createWeeklyHistoryRepository(persistenceService),
+    knowledgeLibraryService,
+  });
   const datedActionsService = createDatedActionsService({
     specializedSpacesService,
     financialCommitmentService,
@@ -511,6 +517,7 @@ export function createNexusCore(configOverrides = {}) {
     libraryService,
     knowledgeLibraryService,
     datedActionsService,
+    weekSignalsService,
     knowledgeDocumentService,
     importService,
     exportService,
