@@ -6,6 +6,7 @@
 
 import { planNutritionWeek } from '../../domain/knowledge/nutrition-plan.js';
 import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
+import { calibrationInput, dayIntake, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { learningPart } from '../../domain/planning/learning.js';
 import { addDaysIso, parseMolestias } from '../../domain/planning/night-rules.js';
 import { planningProfile } from '../../domain/personal/planning-profile.js';
@@ -22,6 +23,27 @@ export function createWeekInputsService({
   datedActionsService = null,
   weekSignalsService = null,
 }) {
+  function readCalibration(weekStart, piezas, firstPlan, nSesiones) {
+    if (!nightRepository.listRealitiesWithItems) return null;
+    const desde = addDaysIso(weekStart, -28);
+    const hasta = addDaysIso(weekStart, -1);
+    const realidades = nightRepository.listRealitiesWithItems(desde, hasta);
+    const totalsOf = recipeTotalsFrom(piezas);
+    const porDia = new Map();
+    for (const r of realidades) porDia.set(r.occurred_on, [...(porDia.get(r.occurred_on) ?? []), r]);
+    const intakes = [...porDia.values()].map((rs) => dayIntake(rs, totalsOf));
+    const pesos = (weeklyHistoryRepository.listCheckinsFull ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(desde, -7), hasta) : [])
+      .filter((c) => typeof c.body_weight_kg === 'number')
+      .map((c) => ({ fecha: c.date, peso_kg: c.body_weight_kg }));
+    const sesiones = realidades.filter((r) => r.item_kind === 'exercise' && DONE.has(r.status)).length;
+    const base = calibrationInput({ intakes, pesos, desde, hasta, sesionesCompletadas: sesiones });
+    if (!base) return null;
+    // Gasto del ejercicio hecho de verdad, con las kcal por sesión del plan
+    const kcalSemana = firstPlan.metas?.kcal_sesiones_semana?.valor ?? 0;
+    const kcalPorSesion = nSesiones > 0 ? kcalSemana / nSesiones : 0;
+    return { ...base, kcal_ejercicio_promedio_dia: Math.round((sesiones * kcalPorSesion) / 28) };
+  }
+
   function readInputs(weekStart) {
     const faltantes = [];
     // H-21: el perfil de la app (biometrics, workingHoursWindows) y el formato plano antiguo
@@ -84,7 +106,7 @@ export function createWeekInputsService({
         faltantes.push(...(trainingPlan.sin_datos ?? []).map((x) => `Entrenamiento: ${x.dato} (${x.motivo})`));
         trainingPlan = null;
       }
-      nutritionPlan = planNutritionWeek({
+      const nutritionInput = {
         piezas,
         perfil,
         semana_inicio: weekStart,
@@ -92,7 +114,11 @@ export function createWeekInputsService({
         registros_peso,
         rutina_semanal: trainingPlan?.rutina_semanal,
         carga: load,
-      });
+      };
+      nutritionPlan = planNutritionWeek(nutritionInput);
+      // H-28 (P4): calibración del gasto con la comida y los pesos reales de las 4 semanas anteriores
+      const calibracion = nutritionPlan.ok ? readCalibration(weekStart, piezas, nutritionPlan, trainingPlan?.sesiones?.length ?? 0) : null;
+      if (calibracion) nutritionPlan = planNutritionWeek({ ...nutritionInput, calibracion });
       if (!nutritionPlan.ok) {
         faltantes.push(...(nutritionPlan.sin_datos ?? []).map((x) => `Nutrición: ${x.dato} (${x.motivo})`));
         nutritionPlan = null;

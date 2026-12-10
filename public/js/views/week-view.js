@@ -229,7 +229,7 @@ function renderDraftTools(draft) {
 function renderLayers(layers) {
   if (!layers || layers.sin_plan) return '<p class="muted">Ese día no tiene plan aprobado.</p>';
   const realByItem = new Map(layers.real.filter((r) => r.bloque).map((r) => [r.bloque, r]));
-  const fueraDePlan = layers.real.filter((r) => !r.bloque);
+  const fueraDePlan = layers.real.filter((r) => !r.bloque && !r.comida);
   const col = (title, rows) => `<div class="layer-col"><h4>${title}</h4><ul>${rows.join('') || '<li class="muted">Nada</li>'}</ul></div>`;
   return `
     <div class="layers">
@@ -241,10 +241,24 @@ function renderLayers(layers) {
           const label = r ? (REALITY_OPTIONS.find(([v]) => v === r.estado)?.[1] ?? r.estado) : 'Sin registrar';
           return `<li><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}: <strong>${escapeHtml(label)}</strong>${r?.motivo ? ` — ${escapeHtml(r.motivo)}` : ''}</li>`;
         }),
-        ...fueraDePlan.map((r) => `<li>Fuera de plan: ${escapeHtml(r.motivo ?? r.estado)}</li>`),
+        ...fueraDePlan.map((r) => `<li>Fuera de plan: ${escapeHtml(r.titulo ?? r.motivo ?? r.estado)}</li>`),
+        ...renderEatenLine(layers.comido),
       ])}
     </div>
   `;
+}
+
+// F-2 (C-4): lo comido de verdad, con su estado frente a la meta (±5 %)
+const LEDGER_LABEL = { ok: 'dentro de la meta', falta: 'por debajo', sobra: 'por encima', sin_datos: 'sin datos' };
+function eatenText(comido) {
+  if (!comido || comido.comidas_registradas === 0) return null;
+  const e = comido.libro.energia_kcal;
+  if (e.valor === null) return `Comidas: ${comido.comidas_registradas} registrada(s); energía sin datos.`;
+  return `Comidas: ${comido.comidas_registradas} registrada(s) · ${Math.round(e.valor).toLocaleString('es-MX')} kcal${e.meta ? ` de ${e.meta.toLocaleString('es-MX')} (${LEDGER_LABEL[e.estado]})` : ''}${comido.estimada ? ' · una parte estimada' : ''} · proteína ${comido.proteina_g ?? '—'} g`;
+}
+function renderEatenLine(comido) {
+  const t = eatenText(comido);
+  return t ? [`<li><strong>${escapeHtml(t)}</strong></li>`] : [];
 }
 
 function renderNightForm(ctx) {

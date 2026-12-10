@@ -69,8 +69,18 @@ function deliverablesFrom(ctx, draft, faltantes) {
     menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? ctx.getKnowledgePiece?.(c.receta)?.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
     lista_compras: n ? n.lista_compras : null,
     // H-26: siempre se dice con qué peso se calculó y de cuándo es
-    nutricion_avisos: n ? [...pesoUsado(n), ...(n.avisos ?? [])] : [],
+    nutricion_avisos: n ? [...pesoUsado(n), ...(n.ajustes ?? []).filter((x) => x.tipo === 'calibracion_gasto').map((x) => x.texto), ...(n.avisos ?? [])] : [],
     nutricion_sin_datos: n?.sin_datos ?? [],
+    // F-2: metas con las que se compara lo comido de verdad
+    nutricion_metas: n
+      ? {
+          energia_kcal_dia: n.metas.energia_kcal_dia?.valor ?? null,
+          proteina_g_dia: n.metas.proteina_g_dia?.valor ?? null,
+          fibra_g_dia: n.metas.fibra_g_dia?.valor ?? null,
+          tolerancia_pct: n.metas.energia_kcal_dia?.tolerancia_pct ?? 5,
+          presupuesto_centavos_semana: n.metas.dinero_centavos_semana?.valor ?? null,
+        }
+      : null,
     rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,
     pagos_y_fechas: draft.actions ?? [],
     carga: draft.load,

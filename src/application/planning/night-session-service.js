@@ -5,6 +5,7 @@
 // la bitácora con su origen y se puede deshacer. El plan aprobado nunca se
 // toca: lo real va a reality_entries y los cambios a day_adjustments.
 
+import { dayIntake, realDayLedger, realWeekLedger, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { MEAL_STATE_LABELS, mealRealityFields, mealsOfDay } from '../../domain/planning/meals.js';
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
@@ -105,6 +106,14 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     }
     return { from: `${date}T00:00:00`, to: `${date}T23:59:59.999Z` };
   };
+  let totalsCache = null;
+  const totalsOf = () => {
+    if (!totalsCache) {
+      const pieces = knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [];
+      totalsCache = recipeTotalsFrom(new Map(pieces.map((p) => [p.id, p])));
+    }
+    return totalsCache;
+  };
   const MEAL_LABEL = { desayuno: 'Desayuno', colacion_manana: 'Colación de la mañana', comida: 'Comida', colacion_tarde: 'Colación de la tarde', cena: 'Cena' };
   const recipeOptions = () =>
     (knowledgeLibraryService?.listPieces ? knowledgeLibraryService.listPieces() : [])
@@ -148,7 +157,9 @@ export function createNightSessionService({ nightRepository, actionLogService, k
           ajustes: i.ajustes.map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason, estado: a.status })),
         })),
         ajustes: adjustments.map((a) => ({ id: a.id, tipo: a.change_type, bloque: a.target_item_id, motivo: a.reason, estado: a.status })),
-        real: realities.map((r) => ({ id: r.id, bloque: r.item_id, estado: r.status, inicio: r.actual_start, minutos: r.actual_minutes, motivo: r.reason })),
+        real: realities.map((r) => ({ id: r.id, bloque: r.item_id, estado: r.status, inicio: r.actual_start, minutos: r.actual_minutes, motivo: r.reason, titulo: r.details?.titulo ?? null, comida: r.details?.comida ?? null })),
+        // F-2: lo comido de verdad contra la meta del día
+        comido: service.realDay(date),
       };
     },
 
@@ -367,6 +378,12 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       }
 
       const sinRegistrar = today.items.filter((i) => needsRecord(i) && !realities.some((x) => x.item_id === i.id));
+      // F-2, F-3: cuenta real del día y de la semana (solo informa; no recorta nada)
+      const comido = service.realDay(date);
+      const semana = service.realWeek(date);
+      const textoComido = comido.comidas_registradas > 0 && comido.libro.energia_kcal.valor !== null
+        ? `Hoy comiste ${Math.round(comido.libro.energia_kcal.valor).toLocaleString('es-MX')} kcal${comido.libro.energia_kcal.meta ? ` de ${comido.libro.energia_kcal.meta.toLocaleString('es-MX')}` : ''}${comido.estimada ? ' (una parte estimada)' : ''}.`
+        : null;
       return {
         date,
         plan_id: plan.id,
@@ -375,14 +392,38 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         ajustes_para_manana: ajustes,
         menciones,
         sin_registrar: sinRegistrar.map((i) => ({ id: i.id, titulo: i.title })),
+        comido_hoy: comido,
+        semana_comida: semana,
         // Lo que el asistente menciona antes de despedirse (R-14)
         para_decir: [
           ...ajustes.map((a) => a.motivo),
           ...gustos.map((g) => `Dejo de proponerte ${recipeName(g.receta)}: la rechazaste ${g.veces} veces.`),
           ...menciones.map((m) => m.texto),
           ...(sinRegistrar.length > 0 ? [`Quedaron sin registrar: ${sinRegistrar.map((i) => i.title).join(', ')}.`] : []),
+          ...(textoComido ? [textoComido] : []),
+          ...(semana && semana.dias_fuera_de_tolerancia.length > 0 ? [semana.texto] : []),
         ],
       };
+    },
+
+    // F-2 (C-4): lo comido de verdad en un día, contra las metas del plan sellado
+    realDay(date) {
+      assertDate(date);
+      const plan = repo.findApprovedPlanForDate(date);
+      const metas = repo.findApprovedDeliverables(plan)?.nutricion_metas ?? null;
+      const intake = dayIntake(repo.listRealitiesWithItems(date, date), totalsOf());
+      return { fecha: date, ...intake, libro: realDayLedger(intake, metas ?? {}), metas };
+    },
+
+    // F-3 (C-5, D-3): la semana aprobada que contiene la fecha, hasta ese día
+    realWeek(date) {
+      assertDate(date);
+      const plan = repo.findApprovedPlanForDate(date);
+      if (!plan) return null;
+      const dias = [];
+      for (let d = plan.week_start; d <= date && dias.length < 7; d = addDaysIso(d, 1)) dias.push(service.realDay(d));
+      const metas = dias[0]?.metas ?? {};
+      return { semana: plan.week_start, dias: dias.map((d) => ({ fecha: d.fecha, energia_kcal: d.energia_kcal, estado: d.libro.energia_kcal.estado, estimada: d.estimada })), ...realWeekLedger(dias, metas ?? {}) };
     },
 
     // F-1 (C-1): comidas del día según el menú sellado

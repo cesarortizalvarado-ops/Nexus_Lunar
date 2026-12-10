@@ -87,6 +87,28 @@ export function createNightRepository(persistenceService) {
       return db().prepare('SELECT * FROM reality_entries WHERE occurred_on = ? ORDER BY recorded_at, rowid').all(date).map(hydrateReality);
     },
 
+    // F-2: realidades de varios días con el tipo y detalles del bloque (si tenían)
+    listRealitiesWithItems(from, to) {
+      return db()
+        .prepare(`
+          SELECT re.*, wi.kind AS item_kind, wi.details_json AS item_details_json
+          FROM reality_entries re LEFT JOIN week_items wi ON wi.id = re.item_id
+          WHERE re.occurred_on BETWEEN ? AND ?
+          ORDER BY re.occurred_on, re.recorded_at, re.rowid
+        `)
+        .all(from, to)
+        .map((row) => ({ ...hydrateReality(row), item_details: parse(row.item_details_json, {}) }));
+    },
+
+    // F-2: metas de comida guardadas en la versión aprobada
+    findApprovedDeliverables(plan) {
+      if (!plan) return null;
+      const row = db()
+        .prepare('SELECT deliverables_json FROM week_plan_versions WHERE week_plan_id = ? AND version = ?')
+        .get(plan.id, plan.approved_version ?? plan.current_version);
+      return parse(row?.deliverables_json, null);
+    },
+
     findRealityForItem(itemId) {
       const row = db().prepare('SELECT * FROM reality_entries WHERE item_id = ? ORDER BY recorded_at DESC, rowid DESC LIMIT 1').get(itemId);
       return row ? hydrateReality(row) : null;

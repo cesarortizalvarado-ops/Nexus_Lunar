@@ -323,6 +323,8 @@ export function createOperationRegistry(core) {
   m('night.recordReality', 'planning', 'UPDATE', req => core.nightSessionService.recordReality(req.payload.date, req.payload));
   m('night.recordCheckin', 'planning', 'UPDATE', req => core.nightSessionService.recordCheckin(req.payload.date, req.payload));
   q('night.meals', 'planning', req => core.nightSessionService.mealsOfDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Las 5 comidas del menú sellado y lo que se registró' });
+  q('night.realDay', 'planning', req => core.nightSessionService.realDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Lo comido de verdad en un día contra su meta (F-2).' });
+  q('night.realWeek', 'planning', req => core.nightSessionService.realWeek(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Total real de la semana y días fuera de tolerancia (F-3, D-3).' });
   m('night.recordMeals', 'planning', 'UPDATE', req => core.nightSessionService.recordMeals(req.payload.date, { todas: req.payload.todas ?? null, comidas: req.payload.comidas ?? [] }));
   m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));
   m('night.confirmAdjustment', 'planning', 'UPDATE', req => core.nightSessionService.confirmAdjustment(req.payload.id, Boolean(req.payload.happened)));

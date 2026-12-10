@@ -381,17 +381,18 @@ export function createNexusCore(configOverrides = {}) {
     wellbeingService,
   });
   const weekPlanRepository = createWeekPlanRepository(persistenceService);
+  const weekInputsService = createWeekInputsService({
+    nightRepository,
+    weeklyHistoryRepository,
+    personalRepository: personalRepo,
+    habitRoutineRepository: habitRoutineRepo,
+    knowledgeLibraryService,
+    datedActionsService,
+    weekSignalsService,
+  });
   const weekDraftService = createWeekDraftService({
     weekPlanRepository,
-    weekInputsService: createWeekInputsService({
-      nightRepository,
-      weeklyHistoryRepository,
-      personalRepository: personalRepo,
-      habitRoutineRepository: habitRoutineRepo,
-      knowledgeLibraryService,
-      datedActionsService,
-      weekSignalsService,
-    }),
+    weekInputsService,
     nightRepository,
     actionLogService,
     clock,
@@ -604,6 +605,7 @@ export function createNexusCore(configOverrides = {}) {
     morningBriefService,
     weekDraftService,
     weekAutoBuildService,
+    weekInputsService,
     knowledgeDocumentService,
     importService,
     exportService,

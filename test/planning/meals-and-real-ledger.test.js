@@ -80,3 +80,61 @@ test('F-1: "comí todo" registra las 5 comidas del menú sellado; luego se corri
     assert.ok(ctx.recetas.length > 10);
   });
 });
+
+test('F-2, F-3: lo comido de verdad, el festejo fuera de tolerancia y el total de la semana sin recortar (C-3 a C-5)', async () => {
+  await withSealedWeek(async (core, run) => {
+    // Lunes: comió todo el menú → dentro de la meta
+    await run('night.recordMeals', { date: MON, todas: 'comi' });
+    const lunes = await run('night.realDay', { date: MON });
+    assert.equal(lunes.comidas_registradas, 5);
+    assert.ok(lunes.metas.energia_kcal_dia > 1000, 'el plan sellado guarda sus metas');
+    assert.equal(lunes.libro.energia_kcal.estado, 'ok');
+    assert.equal(lunes.estimada, false);
+
+    // Martes: comió todo y además un festejo de +1,000 kcal (estimadas, fuera del menú)
+    const TUE = '2026-12-08';
+    await run('night.recordMeals', { date: TUE, todas: 'comi' });
+    const mcp = createNexusMcpServer({ core });
+    await mcp.callTool('nexus_night_record_reality', { date: TUE, status: 'off_schedule', reason: 'Festejo', details: { titulo: 'Festejo', comida_fuera: true, energia_kcal_estimada: 1000 } }, { userMessage: 'fui a un festejo, como 1000 kcal extra' });
+    const martes = await run('night.realDay', { date: TUE });
+    assert.equal(martes.libro.energia_kcal.estado, 'sobra');
+    assert.equal(martes.estimada, true);
+
+    const semana = await run('night.realWeek', { date: TUE });
+    assert.deepEqual(semana.dias_fuera_de_tolerancia, [TUE]);
+    assert.equal(semana.dias_con_registro, 2);
+    assert.match(semana.texto, /te pasaste/);
+    assert.match(semana.texto, /No se recortan los días siguientes/);
+
+    // Comida fuera del menú sin cifra → "sin datos", nunca inventada (C-3)
+    const WED = '2026-12-09';
+    await run('night.recordMeals', { date: WED, comidas: [{ momento: 'cena', estado: 'cambie', descripcion: 'tacos' }] });
+    const mier = await run('night.realDay', { date: WED });
+    assert.equal(mier.energia_kcal, null);
+    assert.equal(mier.libro.energia_kcal.estado, 'sin_datos');
+
+    // El plan aprobado no cambió (R-04) y la columna "Lo que pasó" trae lo comido
+    const capas = await run('day.layers', { date: TUE });
+    assert.equal(capas.comido.libro.energia_kcal.estado, 'sobra');
+  });
+});
+
+test('H-28 (P4): la calibración del gasto usa la comida y los pesos reales de la base', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-calib-'));
+  try {
+    seedDemo40Database({ dataDir: dir, backupDir: path.join(dir, 'b') });
+    const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: TZ, nowFn: () => new Date('2026-12-06T03:00:00Z') });
+    try {
+      // Semana después del estancamiento de las semanas 9 a 11
+      const n = core.weekInputsService.readInputs('2026-10-25').ctx.nutritionPlan;
+      const cal = n.ajustes.find((a) => a.tipo === 'calibracion_gasto');
+      assert.ok(cal, 'aplica la calibración');
+      assert.equal(n.metas.gasto_base_kcal.origen.formula, 'formula.calibracion_gasto_v1');
+      assert.ok(n.metas.gasto_base_kcal.valor < n.metas.gasto_base_kcal.estimado_sin_calibrar, 'baja el gasto estimado');
+    } finally {
+      core.shutdown();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
