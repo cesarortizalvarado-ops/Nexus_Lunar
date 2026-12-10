@@ -158,12 +158,17 @@ function dayAllocatedMinutes(day) {
 }
 
 function violatesMinGap(grid, demand, candidateDayIndex, candidateStartMin, placedByKey) {
-  if (!demand.minGapHours || demand.minGapHours <= 0) return false;
+  const tagGaps = demand.tagGapHours || {};
+  if ((!demand.minGapHours || demand.minGapHours <= 0) && Object.keys(tagGaps).length === 0) return false;
   const candidateAbsMin = candidateDayIndex * 1440 + candidateStartMin;
-  const gapMin = demand.minGapHours * 60;
-  const keys = [demand.id, ...(demand.tags || []).map((t) => `tag:${t}`)];
+  const keys = [
+    { k: demand.id, hours: demand.minGapHours || 0 },
+    ...(demand.tags || []).map((t) => ({ k: `tag:${t}`, hours: tagGaps[t] ?? demand.minGapHours ?? 0 })),
+  ];
 
-  for (const k of keys) {
+  for (const { k, hours } of keys) {
+    if (!hours || hours <= 0) continue;
+    const gapMin = hours * 60;
     const list = placedByKey.get(k) || [];
     for (const prevAbsMin of list) {
       if (Math.abs(candidateAbsMin - prevAbsMin) < gapMin) return true;
@@ -176,6 +181,7 @@ function scoreSlot(day, startMin, demand, rules, learned) {
   let score = 0;
   const part = getDayPart(startMin);
   if (demand.preferredParts?.includes(part)) score += 3;
+  if (demand.preferredDays?.includes(day.dayIndex)) score += 2;
   if (demand.energy === 'high' && part === 'morning') score += 2;
   if (learned && typeof learned.slotSuccess === 'function') {
     score += Number(learned.slotSuccess(demand.kind, part, day.dayIndex) || 0) * 4;

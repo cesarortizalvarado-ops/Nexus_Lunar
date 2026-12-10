@@ -45,11 +45,13 @@ export function makeDemand({
   fixedAt = null,
   dueDate = null,
   preferredParts = [],
+  preferredDays = [],
   energy = 'medium',
   priorityTier = 'IMPORTANT',
   flexibility = 'FLEXIBLE',
   minGapHours = 0,
   tags = [],
+  tagGapHours = {},
   explanation = '',
   details = {},
 } = {}) {
@@ -102,8 +104,15 @@ export function makeDemand({
     energy,
     priorityTier,
     flexibility: flexibility === 'FIXED' ? 'FIXED' : 'FLEXIBLE',
+    // Días de la semana preferidos (0 = domingo … 6 = sábado)
+    preferredDays: Object.freeze(Array.isArray(preferredDays) ? preferredDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : []),
     minGapHours: Math.max(0, Number(minGapHours || 0)),
     tags: Object.freeze(Array.isArray(tags) ? tags.map(String) : []),
+    // Separación propia de una etiqueta; si no está, usa minGapHours
+    tagGapHours: Object.freeze(Object.fromEntries(
+      Object.entries(tagGapHours && typeof tagGapHours === 'object' ? tagGapHours : {})
+        .map(([tag, h]) => [String(tag), Math.max(0, Number(h) || 0)])
+    )),
     explanation: String(explanation || ''),
     details: Object.freeze({ ...(details || {}) }),
   });

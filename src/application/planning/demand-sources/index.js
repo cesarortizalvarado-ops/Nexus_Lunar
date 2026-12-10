@@ -2,6 +2,7 @@ import { collectGoalProjectDemands } from './goals-projects.js';
 import { collectHabitDemands } from './habits.js';
 import { collectSpaceDemands } from './spaces.js';
 import { collectRestDemands } from './rest.js';
+import { collectMealPrepDemands, collectTrainingDemands } from './knowledge-plans.js';
 
 export function collectAllDemands(ctx = {}, rules = {}) {
   const fromGoalsProjects = collectGoalProjectDemands({
@@ -13,6 +14,11 @@ export function collectAllDemands(ctx = {}, rules = {}) {
   const fromSpaces = collectSpaceDemands({ spaceItems: ctx.spaceItems || [] });
   const fromRest = ctx.includeDefaultRest === false ? [] : collectRestDemands({ rules: rules.rest || {} });
   const explicit = Array.isArray(ctx.demands) ? ctx.demands : [];
+  // Planes deterministas desde las bibliotecas de conocimiento (paso 5b)
+  const fromTraining = ctx.trainingPlan ? collectTrainingDemands({ training: ctx.trainingPlan, weekStart: ctx.weekStart }) : [];
+  const fromMealPrep = ctx.nutritionPlan && typeof ctx.getKnowledgePiece === 'function'
+    ? collectMealPrepDemands({ nutrition: ctx.nutritionPlan, getPiece: ctx.getKnowledgePiece, weekStart: ctx.weekStart })
+    : [];
 
   const fromExtra = [];
   if (Array.isArray(ctx.extraAdapters)) {
@@ -24,5 +30,5 @@ export function collectAllDemands(ctx = {}, rules = {}) {
     }
   }
 
-  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromExtra];
+  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromTraining, ...fromMealPrep, ...fromExtra];
 }
