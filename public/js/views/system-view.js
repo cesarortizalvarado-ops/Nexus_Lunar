@@ -1,26 +1,9 @@
 import { apiFetch, escapeHtml, showToast } from '../api.js';
+import { askTypedConfirm, pickFile } from '../dialogs.js';
+import { backupNow, offerBackupBefore, restoreFromFile, saveFromServer } from '../user-files.js';
 import { formatLocalDateTime, humanizeDomain, humanizeScheduleWindow } from '../human-labels.js';
 import { state } from '../state.js';
 
-function arrayBufferToBase64(buffer) {
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-
-function base64ToBlob(base64, mimeType = 'application/gzip') {
-  const binary = atob(base64);
-  const len = binary.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new Blob([bytes], { type: mimeType });
-}
 
 function formatModelSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -605,7 +588,7 @@ export async function renderSystemView(contentEl) {
   const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, modelRouter, aiActionsLog, purgePreview, productionMode] = await Promise.all([
     apiFetch('/api/health/storage'),
     apiFetch('/api/modules'),
-    apiFetch('/api/backups'),
+    activeSysTab === 'backups' ? apiFetch('/api/backups/legacy').catch(() => []) : Promise.resolve([]),
     apiFetch('/api/ai/config').catch(() => null),
     apiFetch('/api/ai/ollama/models').catch(() => null),
     apiFetch('/api/ai/ollama/loaded').catch(() => ({ available: false, loadedModels: [] })),
@@ -625,7 +608,7 @@ export async function renderSystemView(contentEl) {
   state.productionMode = productionMode || { enabled: false };
   state.storageHealth = storageHealth;
   state.modules = modules || [];
-  state.backups = backups || [];
+  state.legacyBackups = backups || [];
   state.aiConfig = aiConfig;
   state.ollamaModels = ollamaModels;
   state.ollamaLoaded = ollamaLoaded || { available: false, loadedModels: [] };
@@ -667,57 +650,76 @@ export async function renderSystemView(contentEl) {
   } else if (activeSysTab === 'permissions') {
     sysBody = renderPermissionsAndAuditCards();
   } else if (activeSysTab === 'backups') {
+    const lastBackup = state.storageHealth?.last_backup ?? null;
+    const legacy = state.legacyBackups || [];
     sysBody = `
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>Respaldos Locales y Portátiles Cifrables (${state.backups.length})</h3>
-            <small>Exporta en <span class="mono">.tar.gz</span> (o cifrado <span class="mono">.tar.gz.enc</span> si escribes contraseña) con horario local</small>
+            <h3>💾 Respaldar tus datos</h3>
+            <small>Nexus arma un solo archivo <span class="mono">.tar.gz</span> y te pregunta dónde guardarlo (tu Drive, otro disco, una USB). <strong>Nexus no guarda copias por su cuenta</strong> ni hace respaldos automáticos.</small>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="system-create-backup-btn">Crear Respaldo Local</button>
+          <button type="button" class="btn btn-primary btn-sm" id="backup-now-btn">Respaldar ahora</button>
         </div>
-        <div class="field-row" style="margin-bottom:12px;">
+        <p style="margin:0 0 10px;color:var(--text-secondary);font-size:13px;">${
+          lastBackup ? `Último respaldo: <strong>${escapeHtml(formatLocalDateTime(lastBackup.created_at, tz))}</strong>` : 'Todavía no has respaldado tus datos.'
+        }</p>
+        <div class="field-row">
           <label class="field">
-            <span>Contraseña opcional para cifrar exportación / descifrar importación</span>
-            <input type="password" id="backup-passphrase-input" placeholder="Dejar vacío para respaldo estándar .tar.gz" autocomplete="off">
+            <span>Contraseña opcional (cifra el respaldo; también sirve para abrir uno cifrado)</span>
+            <input type="password" id="backup-passphrase-input" placeholder="Vacío = respaldo sin cifrar" autocomplete="off">
           </label>
         </div>
-        <form id="backup-import-form" class="form-row" style="margin-bottom:12px;align-items:flex-end;">
-          <label class="field" style="flex:1;">
-            <span>Importar respaldo (.tar.gz o .tar.gz.enc)</span>
-            <input type="file" id="backup-import-file" accept=".tar.gz,.tgz,.enc,application/gzip,application/octet-stream" required />
-          </label>
-          <button type="submit" class="btn btn-secondary btn-sm">⬆ Importar Respaldo</button>
-        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>⤴ Restaurar desde un archivo</h3>
+            <small>Para una instalación nueva, para empezar de cero o para volver a un momento anterior. Eliges tu archivo, Nexus revisa que esté sano, te pregunta si quieres respaldar lo actual y confirmas escribiendo RESTAURAR.</small>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="restore-from-file-btn">Elegir archivo y restaurar</button>
+        </div>
+      </article>
+      ${
+        legacy.length
+          ? `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Respaldos antiguos dentro de Nexus (${legacy.length})</h3>
+            <small>Se hicieron solos antes de este cambio y ocupan espacio en la carpeta de Nexus. Guárdalos donde quieras y, si ya no los necesitas aquí, bórralos. Nexus no los borra por su cuenta.</small>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ID</th><th>Motivo</th><th>Fecha local</th><th>Exportar</th></tr></thead>
+            <thead><tr><th>Fecha local</th><th>Motivo</th><th></th></tr></thead>
             <tbody>
-              ${
-                state.backups
-                  .slice(0, 12)
-                  .map(
-                    (b) => `
+              ${legacy
+                .map(
+                  (b) => `
                 <tr>
-                  <td class="mono">${escapeHtml(b.id)}</td>
-                  <td>${escapeHtml(b.reason)}</td>
                   <td>${escapeHtml(formatLocalDateTime(b.created_at, tz))}</td>
-                  <td><button type="button" class="btn btn-secondary btn-sm" data-export-backup-id="${escapeHtml(b.id)}">⬇ Descargar</button></td>
-                </tr>
-              `
-                  )
-                  .join('') || '<tr><td colspan="4">Sin respaldos registrados.</td></tr>'
-              }
+                  <td>${escapeHtml(b.reason)}</td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-legacy-save="${escapeHtml(b.id)}">Guardar en…</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-legacy-delete="${escapeHtml(b.id)}">Borrar de Nexus</button>
+                  </td>
+                </tr>`
+                )
+                .join('')}
             </tbody>
           </table>
         </div>
-      </article>
+      </article>`
+          : ''
+      }
 
       <article class="card" style="border-color: rgba(239, 68, 68, 0.35);">
         <div class="card-head">
           <div>
             <h3>🧹 Borrar Datos de Prueba antes de Carga Real</h3>
-            <small>Crea un respaldo previo automático y vacía tus registros de prueba conservando tus modelos y bibliotecas base</small>
+            <small>Antes te pregunta si quieres respaldar y dónde guardarlo. Vacía tus registros conservando modelos, permisos y bibliotecas.</small>
           </div>
           <span class="badge badge-warn">${state.purgePreview ? `${state.purgePreview.totalRows} registro(s) actuales` : 'Acción protegida'}</span>
         </div>
@@ -730,7 +732,7 @@ export async function renderSystemView(contentEl) {
             <div class="stat-box"><span>HÁBITOS</span><strong>${escapeHtml(state.purgePreview.byCategory?.habitos_y_rutinas ?? 0)}</strong></div>
             <div class="stat-box"><span>BIENESTAR / ESPACIOS</span><strong>${escapeHtml((state.purgePreview.byCategory?.bienestar_y_memoria ?? 0) + (state.purgePreview.byCategory?.agenda_y_perfil ?? 0) + (state.purgePreview.byCategory?.espacios_adicionales ?? 0))}</strong></div>
           </div>
-          <small style="display:block;margin-bottom:10px;color:var(--text-secondary);">Se conservarán intactos: modelos Ollama, permisos IA, bibliotecas de conocimiento, productos y respaldos.</small>
+          <small style="display:block;margin-bottom:10px;color:var(--text-secondary);">Se conservan: modelos Ollama, permisos de la IA, bibliotecas de conocimiento y productos. Las bibliotecas se borran aparte, desde cada espacio.</small>
         `
             : ''
         }
@@ -746,7 +748,7 @@ export async function renderSystemView(contentEl) {
         <form id="purge-testdata-form" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <label class="checkbox-inline">
             <input type="checkbox" name="confirmPurge" required>
-            <span>Confirmo que deseo vaciar los datos de prueba (se creará un respaldo automático previo)</span>
+            <span>Confirmo que deseo vaciar los datos de prueba</span>
           </label>
           <label class="field" style="min-width:240px;">
             <span>${state.productionMode?.enabled ? 'Modo datos reales activo · Escribe <strong>BORRAR DATOS REALES</strong>' : 'Escribe <strong>BORRAR TODO</strong> para confirmar'}</span>
@@ -978,24 +980,42 @@ export async function handleSystemClick(e, rerender) {
     return true;
   }
 
-  const exportBtn = e.target.closest('[data-export-backup-id]');
-  if (exportBtn) {
-    const backupId = exportBtn.dataset.exportBackupId;
+  if (e.target.id === 'backup-now-btn') {
     const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
-    const archive = await apiFetch('/api/backups/export-archive', {
-      method: 'POST',
-      body: JSON.stringify({ id: backupId, ...(passphrase ? { passphrase } : {}) }),
+    await backupNow({ passphrase });
+    await rerender();
+    return true;
+  }
+
+  if (e.target.id === 'restore-from-file-btn') {
+    const file = await pickFile({ accept: '.gz,.tgz,.enc,application/gzip,application/octet-stream' });
+    if (!file) return true;
+    const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
+    await restoreFromFile(file, { passphrase });
+    return true;
+  }
+
+  const legacySave = e.target.closest('[data-legacy-save]');
+  if (legacySave) {
+    const id = legacySave.dataset.legacySave;
+    const r = await saveFromServer({ url: `/api/backups/legacy/${encodeURIComponent(id)}/archive`, suggestedName: `${id}.tar.gz` });
+    if (!r.cancelled) showToast(`Respaldo antiguo guardado como ${r.filename}.`, { type: 'ok' });
+    return true;
+  }
+
+  const legacyDelete = e.target.closest('[data-legacy-delete]');
+  if (legacyDelete) {
+    const id = legacyDelete.dataset.legacyDelete;
+    const ok = await askTypedConfirm({
+      title: 'Borrar respaldo antiguo de Nexus',
+      message: '<p>Se borra de la carpeta de Nexus. Si no lo guardaste antes en otro lugar, no se podrá recuperar.</p>',
+      phrase: 'BORRAR',
+      confirmLabel: 'Borrar',
     });
-    const blob = base64ToBlob(archive.base64, archive.mimeType || 'application/gzip');
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = archive.filename || `${backupId}.tar.gz`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`Respaldo portátil ${archive.filename} exportado${archive.encrypted ? ' (cifrado AES-256)' : ''}.`, { type: 'ok' });
+    if (!ok) return true;
+    await apiFetch(`/api/backups/legacy/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('Respaldo antiguo borrado de la carpeta de Nexus.', { type: 'ok' });
+    await rerender();
     return true;
   }
 
@@ -1007,13 +1027,6 @@ export async function handleSystemClick(e, rerender) {
     state.aiConfig = saved;
     state.copilotMode = 'deterministic_local';
     showToast('Modo determinista puro activado (sin IA).', { type: 'info' });
-    await rerender();
-    return true;
-  }
-
-  if (e.target.id === 'system-create-backup-btn') {
-    const bkp = await apiFetch('/api/backups', { method: 'POST', body: JSON.stringify({ reason: 'web-system' }) });
-    showToast(`Respaldo ${bkp.id} creado.`, { type: 'ok' });
     await rerender();
     return true;
   }
@@ -1109,6 +1122,8 @@ export async function handleSystemSubmit(form, rerender) {
       showToast('Marca la casilla de confirmación antes de vaciar.', { type: 'err' });
       return true;
     }
+    // R-4: antes de vaciar, preguntar si respaldar y dónde guardarlo
+    if (!(await offerBackupBefore('vaciar tus datos de prueba'))) return true;
     const res = await apiFetch('/api/system/purge', {
       method: 'POST',
       body: JSON.stringify({
@@ -1116,7 +1131,7 @@ export async function handleSystemSubmit(form, rerender) {
         phrase: fd.get('confirmPhrase') ? String(fd.get('confirmPhrase')).trim() : '',
       }),
     });
-    showToast(`Datos de prueba vaciados (${res.clearedRows} filas). Respaldo previo: ${res.backupCreated?.id || 'creado'}.`, { type: 'ok' });
+    showToast(`Datos de prueba vaciados (${res.clearedRows} filas).`, { type: 'ok' });
     await rerender();
     return true;
   }
@@ -1166,21 +1181,5 @@ export async function handleSystemSubmit(form, rerender) {
     return true;
   }
 
-  if (form.id !== 'backup-import-form') return false;
-  const fileInput = document.getElementById('backup-import-file');
-  const file = fileInput?.files?.[0];
-  if (!file) {
-    showToast('Selecciona un archivo .tar.gz para importar.', { type: 'err' });
-    return true;
-  }
-  const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
-  const buffer = await file.arrayBuffer();
-  const base64Content = arrayBufferToBase64(buffer);
-  const res = await apiFetch('/api/backups/import-archive', {
-    method: 'POST',
-    body: JSON.stringify({ filename: file.name, base64Content, ...(passphrase ? { passphrase } : {}) }),
-  });
-  showToast(`Respaldo ${res.backup?.id || ''} importado y verificado (SHA-256 OK).`, { type: 'ok' });
-  await rerender();
-  return true;
+  return false;
 }

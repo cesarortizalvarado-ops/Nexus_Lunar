@@ -66,18 +66,30 @@ export function createOperationRegistry(core) {
   q('migrations.history', 'persistence', () => core.migrationService.getMigrationHistory(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('migrations.legacyReports', 'persistence', () => core.migrationService.getLegacyMigrationReports(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   m('migrations.execute', 'persistence', 'EXECUTE', req => core.migrationService.executeMigration(req.payload), { atomic: false, bypassModuleCheck: true });
+  // Respaldos (R-1 a R-6): Nexus no guarda copias; arma un archivo y lo entrega al usuario
+  m('backup.archive.create', 'persistence', 'EXPORT', req => core.backupService.createArchive({ reason: req.payload?.reason ?? 'manual', passphrase: req.payload?.passphrase ?? null }), { atomic: false, bypassModuleCheck: true });
+  m('backup.archive.discard', 'persistence', 'EXECUTE', req => core.backupService.discardArchive(req.payload.workId), { atomic: false, bypassModuleCheck: true });
+  q('backup.archive.inspect', 'persistence', req => {
+    const opened = core.backupService.openArchive(req.payload ?? {});
+    core.backupService.discardArchive(opened.workId);
+    return { backup: { id: opened.backup.id, created_at: opened.backup.created_at, schema_version: opened.backup.schema_version, app_version: opened.backup.app_version, files: (opened.backup.files ?? []).length }, verification: opened.verification };
+  }, { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  // Respaldos antiguos que quedaron en la carpeta interna antes de R-1: llevarlos a donde decida el usuario o borrarlos
   q('backup.list', 'persistence', () => core.backupService.listBackups(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('backup.get', 'persistence', req => core.backupService.getBackup(req.payload.id), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('backup.verify', 'persistence', req => core.backupService.verifyBackup(req.payload.id), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
-  m('backup.create', 'persistence', 'CREATE', req => core.backupService.createBackup(req.payload), { atomic: false, bypassModuleCheck: true });
-  m('backup.exportArchive', 'persistence', 'EXPORT', req => core.backupService.exportPortableArchive(req.payload?.id ?? req.payload?.backupId, { passphrase: req.payload?.passphrase ?? null }), { atomic: false, bypassModuleCheck: true });
-  m('backup.importArchive', 'persistence', 'CREATE', req => core.backupService.importPortableArchive(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  m('backup.legacy.archive', 'persistence', 'EXPORT', req => core.backupService.archiveLegacyBackup(req.payload.id, { passphrase: req.payload?.passphrase ?? null }), { atomic: false, bypassModuleCheck: true });
   m('backup.delete', 'persistence', 'DELETE', req => core.backupService.deleteBackup(req.payload.id), { sensitiveOperation: true, atomic: false, bypassModuleCheck: true });
   q('restore.inspect', 'persistence', req => core.restoreService.inspectBackup(req.payload.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('restore.validate', 'persistence', req => core.restoreService.validateRestore(req.payload.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('restore.history', 'persistence', () => core.restoreService.getRestoreHistory(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('restore.authorize', 'persistence', 'APPROVE', req => core.restoreService.requestRestoreAuthorization(req.payload.id, req.payload), { bypassModuleCheck: true });
   m('restore.execute', 'persistence', 'RESTORE', req => core.restoreService.restoreBackup(req.payload.id, { authorization: req.authorization ?? req.payload.authorization }), {
+    sensitiveOperation: true,
+    atomic: false,
+    bypassModuleCheck: true,
+  });
+  m('restore.fromArchive', 'persistence', 'RESTORE', req => core.restoreService.restoreFromArchive({ ...req.payload, authorization: req.authorization ?? req.payload?.authorization }), {
     sensitiveOperation: true,
     atomic: false,
     bypassModuleCheck: true,

@@ -36,9 +36,10 @@ function rawHttpRequest(port, { method = 'GET', reqPath = '/health', headers = {
   });
 }
 
-test('B03.1 — Archivos anidados, verificación SHA-256 recursiva, restauración sin huérfanos y preservación en pre-restore', () => {
+test('B03.1 — Respaldo entregado como archivo (R-1, R-2, R-3): archivos anidados, SHA-256, restaurar sin huérfanos y sin copias internas', () => {
   const dirs = makeTempDirs();
   const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir });
+  const userFolder = path.join(dirs.root, 'mi-drive');
   try {
     // Rechazo de path traversal en subDir
     assert.throws(
@@ -58,45 +59,60 @@ test('B03.1 — Archivos anidados, verificación SHA-256 recursiva, restauració
     assert.equal(healthBefore.files_integrity.ok, true);
     assert.equal(healthBefore.files_integrity.tracked_active_count, 1);
 
-    // Crear respaldo con archivo anidado A
-    const bkp1 = core.backupService.createBackup({ reason: 'milestone-a' });
-    const ver1 = core.backupService.verifyBackup(bkp1.id);
-    assert.equal(ver1.ok, true);
-    assert.equal(ver1.files_verified, 1);
-    assert.ok(bkp1.files[0].name.startsWith('documentos/2026/contratos/'));
+    // Respaldar: un solo archivo que el usuario guarda donde quiere; luego se borra la copia temporal
+    const archive = core.backupService.createArchive({ reason: 'milestone-a' });
+    fs.mkdirSync(userFolder, { recursive: true });
+    const saved = path.join(userFolder, archive.filename);
+    fs.copyFileSync(archive.filePath, saved);
+    core.backupService.discardArchive(archive.workId);
+    assert.equal(fs.existsSync(archive.filePath), false, 'la copia temporal se borra al entregarse');
+    assert.equal(fs.existsSync(dirs.backupDir), false, 'Nexus no crea carpeta de respaldos (R-1)');
+    assert.ok(core.backupService.lastUserBackup(), 'Nexus recuerda cuándo respaldó el usuario');
 
-    // Crear archivo B posterior al respaldo
+    // Archivo B posterior al respaldo
     const fileB = core.fileStorageService.storeFile({
       originalName: 'posterior.txt',
       subDir: 'notas/posteriores',
-      content: 'Archivo creado después del backup bkp1',
+      content: 'Archivo creado después del respaldo',
     });
     assert.equal(core.fileStorageService.listFiles().length, 2);
 
-    // DB-007: sin autorización debe rechazarse
+    // Sin confirmación explícita se rechaza
     assert.throws(
-      () => core.restoreService.restoreBackup(bkp1.id, {}),
+      () => core.restoreService.restoreFromArchive({ filePath: saved }),
       err => err.code === 'PERMISSION_DENIED'
     );
 
-    // Autorizar y restaurar bkp1
-    const auth = core.restoreService.requestRestoreAuthorization(bkp1.id, { requestedBy: 'dante' });
-    const restoreRes = core.restoreService.restoreBackup(bkp1.id, { authorizationToken: auth.token });
-    assert.equal(restoreRes.verified.ok, true);
-    assert.ok(restoreRes.pre_restore_backup_id);
+    // Revisar el archivo antes de restaurar
+    const opened = core.backupService.openArchive({ filePath: saved });
+    assert.equal(opened.verification.ok, true);
+    assert.equal(opened.verification.files_verified, 1);
+    core.backupService.discardArchive(opened.workId);
 
-    // A sigue íntegro; B ya no queda huérfano en filesDir, pero sí quedó resguardado en el respaldo pre-restore
+    const restoreRes = core.restoreService.restoreFromArchive({
+      filePath: saved,
+      authorization: { approved: true, authorized_by: 'dante' },
+    });
+    assert.equal(restoreRes.verified.ok, true);
+    assert.equal(restoreRes.pre_restore_backup_id, null, 'restaurar no guarda copia automática (R-3)');
+
+    // A sigue íntegro; B no queda huérfano
     const readA = core.fileStorageService.readFileContent(fileA.id);
     assert.equal(readA.content.toString('utf8'), '# Contrato A íntegro\n');
     assert.equal(fs.existsSync(fileB.location), false, 'El archivo posterior no debe quedar como huérfano en filesDir');
-
     const healthAfter = core.storageHealthService.inspectStorage();
     assert.equal(healthAfter.files_integrity.ok, true);
     assert.equal(healthAfter.files_integrity.orphan_files.length, 0);
 
-    const preRestoreMeta = core.backupService.getBackup(restoreRes.pre_restore_backup_id);
-    assert.equal(preRestoreMeta.files.length, 2, 'El respaldo pre-restore conserva tanto A como B');
-    assert.equal(core.backupService.verifyBackup(restoreRes.pre_restore_backup_id).ok, true);
+    // No quedó nada temporal ocupando espacio
+    const work = path.join(core.config.tempDir, 'respaldos');
+    assert.deepEqual(fs.existsSync(work) ? fs.readdirSync(work) : [], []);
+    assert.equal(fs.existsSync(dirs.backupDir), false);
+
+    // Un archivo alterado se rechaza
+    const broken = path.join(userFolder, 'roto.tar.gz');
+    fs.writeFileSync(broken, 'esto no es un respaldo');
+    assert.throws(() => core.backupService.openArchive({ filePath: broken }), err => err.code === 'VALIDATION_ERROR');
   } finally {
     core.shutdown();
     dirs.cleanup();
@@ -107,7 +123,8 @@ test('B03.2 — RestoreService rechaza respaldos con schema_version futura incom
   const dirs = makeTempDirs();
   const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir });
   try {
-    const bkp = core.backupService.createBackup({ reason: 'future-test' });
+    // Respaldo antiguo dentro de la carpeta interna (anterior a R-1)
+    const bkp = core.backupService.createBackup({ reason: 'future-test', root: dirs.backupDir });
     const manifestPath = path.join(dirs.backupDir, bkp.id, 'manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     manifest.schema_version = 999;

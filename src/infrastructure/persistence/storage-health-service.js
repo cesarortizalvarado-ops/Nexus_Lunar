@@ -101,13 +101,12 @@ export function createStorageHealthService({ config, persistenceService, migrati
       return {
         recovery_mode: storage.recovery_mode,
         last_error: storage.last_error,
-        backups_available: backupService ? backupService.listBackups().length : 0,
+        last_user_backup: backupService?.lastUserBackup?.() ?? null,
       };
     },
 
     inspectStorage() {
       const storage = persistenceService.getStorageStatus();
-      const backups = backupService ? backupService.listBackups() : [];
       return {
         storage,
         metadata: persistenceService.getStorageMetadata(),
@@ -115,7 +114,7 @@ export function createStorageHealthService({ config, persistenceService, migrati
         files_integrity: this.inspectStoredFilesIntegrity(),
         space: this.getAvailableSpace(),
         migrations: migrationService ? migrationService.getMigrationStatus() : null,
-        last_backup: backups[0] ?? null,
+        last_backup: backupService?.lastUserBackup?.() ?? null,
         temporary_files: this.inspectTemporaryFiles(),
         recovery: this.getRecoveryStatus(),
       };

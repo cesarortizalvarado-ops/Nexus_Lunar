@@ -8,16 +8,8 @@ const runtimeTimezone =
 const core = createNexusCore({ timezone: runtimeTimezone });
 const server = createCoreHttpServer(core);
 
-function runDailyBackup() {
-  try {
-    const res = core.backupService.ensureDaily();
-    if (res.created) console.log(`Respaldo diario automático creado: ${res.backup.id}`);
-  } catch (err) {
-    console.error(`No se pudo crear el respaldo diario automático: ${err.message}`);
-  }
-}
-const dailyBackupTimer = setInterval(runDailyBackup, 24 * 60 * 60 * 1000);
-dailyBackupTimer.unref();
+// R-1: Nexus ya no hace respaldos automáticos. El usuario respalda desde
+// Ajustes → Respaldos y guarda el archivo donde quiera.
 
 // Paso 13 (T-6): el sábado por la noche Nexus arma solo el borrador de la semana siguiente
 async function runAutoBuild() {
@@ -33,7 +25,6 @@ const autoBuildTimer = setInterval(runAutoBuild, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
-  runDailyBackup();
   runAutoBuild();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);

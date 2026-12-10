@@ -1,6 +1,7 @@
 import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
+import { backupNow } from './js/user-files.js';
 import { handleDashboardChange, handleDashboardClick, handleDashboardSubmit, renderDashboardView } from './js/views/dashboard-view.js';
 import { handleFinanceClick, handleFinanceSubmit, renderFinanceView } from './js/views/finance-view.js';
 import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/views/health-view.js';
@@ -501,12 +502,9 @@ document.getElementById('refresh-btn').addEventListener('click', async () => {
 
 document.getElementById('quick-backup-btn').addEventListener('click', async () => {
   try {
-    const bkp = await apiFetch('/api/backups', {
-      method: 'POST',
-      body: JSON.stringify({ reason: 'web-topbar' }),
-    });
-    showToast(`Respaldo ${bkp.id} creado.`, { type: 'ok' });
-    if (state.currentView === 'system') await renderCurrentView();
+    // R-2: el respaldo se guarda donde el usuario elija; Nexus no guarda copias
+    const r = await backupNow();
+    if (!r.cancelled && state.currentView === 'system') await renderCurrentView();
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }

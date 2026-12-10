@@ -11,7 +11,7 @@ function createTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test('Fase 0 (F0.2 y F0.3): respaldo diario no rota pre-*, purga aislada con token UI y sin purge en /api/operations ni MCP', async () => {
+test('Fase 0 y R-1 a R-4: respaldar y restaurar por la app sin copias internas, purga aislada con token UI y sin purge en /api/operations ni MCP', async () => {
   const dataDir = createTempDir('nexus-f0-data-');
   const backupDir = createTempDir('nexus-f0-bkp-');
   const core = createNexusCore({ dataDir, backupDir });
@@ -22,25 +22,35 @@ test('Fase 0 (F0.2 y F0.3): respaldo diario no rota pre-*, purga aislada con tok
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. F0.2: ensureDaily crea respaldo diario y pruneBackups nunca rota pre-* ni retention === Infinity
-    const daily1 = core.backupService.ensureDaily();
-    assert.equal(daily1.created, true);
-    assert.ok(daily1.backup?.id);
+    // 1. R-1/R-2: respaldar entrega el archivo a la ventana; Nexus no guarda copias
+    const tokenHeaders = { 'content-type': 'application/json', 'x-nexus-ui-token': server.uiSessionToken };
+    const noToken = await fetch(`${baseUrl}/api/backups/archive`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(noToken.status, 403, 'respaldar exige el token de la ventana');
+    const archRes = await fetch(`${baseUrl}/api/backups/archive`, { method: 'POST', headers: tokenHeaders, body: '{}' });
+    assert.equal(archRes.status, 200);
+    assert.equal(archRes.headers.get('content-type'), 'application/gzip');
+    assert.match(archRes.headers.get('content-disposition'), /attachment; filename="bkp_.*\.tar\.gz"/);
+    const archiveBytes = Buffer.from(await archRes.arrayBuffer());
+    assert.ok(archiveBytes.length > 1000);
+    await new Promise((r) => setTimeout(r, 150)); // la copia temporal se borra al cerrar la entrega
+    const work = path.join(core.config.tempDir, 'respaldos');
+    assert.deepEqual(fs.existsSync(work) ? fs.readdirSync(work) : [], [], 'no queda copia temporal');
+    assert.deepEqual(fs.readdirSync(backupDir), [], 'nada en la carpeta de respaldos (R-1)');
 
-    const daily2 = core.backupService.ensureDaily();
-    assert.equal(daily2.created, false);
-
-    const preSnap = core.backupService.createBackup({
-      reason: 'pre-reorientation-real-snapshot',
-      retention: Infinity,
-    });
-
-    // Crear 10 respaldos diarios para activar rotación interna y verificar que pre-* sobrevive
-    for (let i = 0; i < 10; i += 1) {
-      core.backupService.createBackup({ reason: `auto-daily-sim-${i}` });
-    }
-    const remainingIds = core.backupService.listBackups().map((b) => b.id);
-    assert.ok(remainingIds.includes(preSnap.id), 'El respaldo pre-* con retention Infinity nunca debe rotarse');
+    // R-3: revisar y restaurar desde el archivo que eligió el usuario
+    const binHeaders = { 'content-type': 'application/octet-stream', 'x-nexus-ui-token': server.uiSessionToken };
+    const inspect = await fetch(`${baseUrl}/api/backups/inspect`, { method: 'POST', headers: binHeaders, body: archiveBytes });
+    assert.equal(inspect.status, 200);
+    assert.equal((await inspect.json()).data.verification.ok, true);
+    const noPhrase = await fetch(`${baseUrl}/api/backups/restore`, { method: 'POST', headers: binHeaders, body: archiveBytes });
+    assert.equal(noPhrase.status, 403, 'restaurar exige escribir RESTAURAR');
+    const restored = await fetch(`${baseUrl}/api/backups/restore`, { method: 'POST', headers: { ...binHeaders, 'x-nexus-confirm': 'RESTAURAR' }, body: archiveBytes });
+    assert.equal(restored.status, 200);
+    assert.equal((await restored.json()).data.verified.ok, true);
+    const garbage = await fetch(`${baseUrl}/api/backups/inspect`, { method: 'POST', headers: binHeaders, body: Buffer.from('no soy un respaldo') });
+    assert.equal(garbage.status, 400, 'un archivo que no es respaldo se rechaza');
+    assert.deepEqual(fs.existsSync(work) ? fs.readdirSync(work) : [], []);
+    assert.deepEqual(fs.readdirSync(core.config.tempDir).filter((n) => n.startsWith('subida-')), [], 'la subida temporal se borra');
 
     // 2. F0.3: GET / inyecta <meta name="nexus-ui-token">
     const htmlRes = await fetch(`${baseUrl}/`);
@@ -99,7 +109,8 @@ test('Fase 0 (F0.2 y F0.3): respaldo diario no rota pre-*, purga aislada con tok
     assert.equal(okPurgeRes.status, 200);
     const okPurgeJson = await okPurgeRes.json();
     assert.equal(okPurgeJson.data.purged, true);
-    assert.ok(okPurgeJson.data.backupCreated?.id);
+    assert.equal(okPurgeJson.data.backupCreated, null, 'la purga no respalda por su cuenta (R-4)');
+    assert.deepEqual(fs.readdirSync(backupDir), []);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     core.shutdown();

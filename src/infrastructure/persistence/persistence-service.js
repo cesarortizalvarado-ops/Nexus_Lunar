@@ -12,7 +12,8 @@ export function createPersistenceService(config) {
   const dbPath = path.join(config.dbDir, DB_FILENAME);
 
   function ensureDirectories() {
-    for (const dir of [config.dbDir, config.filesDir, config.tempDir, config.logsDir, config.backupDir]) {
+    // R-1: no se crea carpeta de respaldos; Nexus no guarda copias por su cuenta
+    for (const dir of [config.dbDir, config.filesDir, config.tempDir, config.logsDir]) {
       fs.mkdirSync(dir, { recursive: true });
     }
   }

@@ -209,11 +209,10 @@ test('B02.3 (DP-02) — Migración v6 -> v17 íntegra, no destructiva, con respa
     const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir });
     assert.equal(core.persistenceService.getSchemaVersion(), 26);
 
-    // Verificar respaldo previo automático íntegro
-    const backups = core.backupService.listBackups();
-    assert.ok(backups.length >= 1, 'Debe haberse creado respaldo pre-migration automáticamente');
-    const verifyRes = core.backupService.verifyBackup(backups[0].id);
-    assert.equal(verifyRes.ok, true);
+    // R-5: la copia de seguridad de la actualización fue temporal y se borró al salir bien
+    assert.deepEqual(core.backupService.listBackups(), [], 'Nexus no deja respaldos en su carpeta');
+    const work = path.join(core.config.tempDir, 'respaldos');
+    assert.deepEqual(fs.readdirSync(work).filter((n) => n.startsWith('migracion-')), []);
 
     // Verificar reporte de evidencia de migración v17
     const reports = core.migrationService.getLegacyMigrationReports();
@@ -291,6 +290,9 @@ test('B02.4 (DP-02) — Migración v16 -> v17: detección explícita de conflict
       () => migFull.executeMigration(),
       err => err.code === 'CONFLICT'
     );
+    // R-5: si la actualización falla, la copia de antes se conserva para poder volver
+    const work = path.join(cfg.tempDir, 'respaldos');
+    assert.equal(fs.readdirSync(work).filter((n) => n.startsWith('migracion-')).length, 1);
 
     assert.equal(persistence.getSchemaVersion(), 16, 'La versión permanece en 16 al abortar v17');
     assert.equal(persistence.isRecoveryMode(), false, 'No bloquea la base v16 completa (Salvaguarda 7)');
@@ -309,6 +311,7 @@ test('B02.4 (DP-02) — Migración v16 -> v17: detección explícita de conflict
     db.prepare('UPDATE tasks SET title = ? WHERE id = ?').run('Título Nuevo En v16', 'task_conflict');
     const retryRes = migFull.executeMigration({ retryResolvedConflict: true });
     assert.equal(retryRes.current_version, 26);
+    assert.equal(fs.readdirSync(work).filter((n) => n.startsWith('migracion-')).length, 0, 'al salir bien ya no queda ninguna copia');
 
     const reportsAfterFix = migFull.getLegacyMigrationReports();
     assert.equal(reportsAfterFix.length, 2);

@@ -115,13 +115,16 @@ test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espaci
     });
     assert.equal(payRes.success, true);
 
-    // Crear respaldo v18
+    // Respaldar: archivo que el usuario guarda donde quiere (R-2)
     const bkpRes = await core.executeOperationAsync({
-      operation_type: 'backup.create',
+      operation_type: 'backup.archive.create',
       payload: { reason: 'pre-corruption-v18' },
     });
     assert.equal(bkpRes.success, true);
-
+    const savedArchive = path.join(dirs.root, 'mi-usb', bkpRes.result.filename);
+    fs.mkdirSync(path.dirname(savedArchive), { recursive: true });
+    fs.copyFileSync(bkpRes.result.filePath, savedArchive);
+    await core.executeOperationAsync({ operation_type: 'backup.archive.discard', payload: { workId: bkpRes.result.workId } });
     // Mutación posterior que queremos revertir al restaurar
     const corruptWeight = await core.executeOperationAsync({
       operation_type: 'spaces.biometrics.update',
@@ -130,17 +133,11 @@ test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espaci
     assert.equal(corruptWeight.success, true);
     assert.equal(core.specializedSpacesService.getSnapshot().profile.biometrics.currentWeightKg, 99.9);
 
-    // Autorizar y restaurar respaldo
-    const authRes = await core.executeOperationAsync({
-      operation_type: 'restore.authorize',
-      payload: { id: bkpRes.result.id, requestedBy: 'dante' },
-    });
-    assert.equal(authRes.success, true);
-
+    // Restaurar desde el archivo con confirmación explícita (R-3)
     const restoreRes = await core.executeOperationAsync({
-      operation_type: 'restore.execute',
-      payload: { id: bkpRes.result.id },
-      authorization: { approved: true, authorized_by: 'dante', scope: 'restore.execute' },
+      operation_type: 'restore.fromArchive',
+      payload: { filePath: savedArchive },
+      authorization: { approved: true, authorized_by: 'dante', scope: 'restore.fromArchive' },
     });
     assert.equal(restoreRes.success, true);
 

@@ -1,4 +1,5 @@
 import http from 'node:http';
+import fs from 'node:fs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -402,31 +403,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   },
   { method: 'GET', path: '/api/adaptation/suggestions', status: 200, operation_type: 'adaptation.suggestions.list' },
 
-  // Respaldos
-  { method: 'GET', path: '/api/backups', status: 200, operation_type: 'backup.list' },
-  {
-    method: 'POST',
-    path: '/api/backups',
-    status: 201,
-    operation_type: 'backup.create',
-    readBody: true,
-    buildPayload: ({ body }) => ({ reason: body?.reason ?? 'web-manual' }),
-  },
-  {
-    method: 'POST',
-    path: '/api/backups/export-archive',
-    status: 200,
-    operation_type: 'backup.exportArchive',
-    readBody: true,
-  },
-  {
-    method: 'POST',
-    path: '/api/backups/import-archive',
-    status: 201,
-    operation_type: 'backup.importArchive',
-    readBody: true,
-    maxBodyBytes: 25 * 1024 * 1024,
-  },
+  // Respaldos antiguos de la carpeta interna (R-6). Respaldar y restaurar van en rutas propias (abajo).
+  { method: 'GET', path: '/api/backups/legacy', status: 200, operation_type: 'backup.list' },
 
   // Espacios Especializados, Revisión del Sábado y Copiloto
   {
@@ -1131,6 +1109,117 @@ export function createCoreHttpServer(core, options = {}) {
     });
   }
 
+  function forbiddenWithoutUiToken(req, res, what) {
+    if (hasValidUiToken(req)) return false;
+    sendJson(res, 403, { error: { code: ERROR_CODES.FORBIDDEN || 'FORBIDDEN', description: `Token de sesión UI requerido para ${what}.` } });
+    return true;
+  }
+
+  function streamArchive(res, archive) {
+    const filePath = archive.filePath;
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      'content-type': archive.mimeType ?? 'application/gzip',
+      'content-length': String(archive.size_bytes),
+      'content-disposition': `attachment; filename="${archive.filename}"`,
+      'x-nexus-filename': archive.filename,
+      'x-nexus-sha256': archive.sha256,
+      'cache-control': 'no-store',
+    });
+    // En cuanto se entrega (o se corta), se borra la copia temporal: Nexus no guarda respaldos
+    const done = () => {
+      executeHttpOperation('POST', { operation_type: 'backup.archive.discard', payload: { workId: archive.workId }, source: { actor_type: 'SYSTEM', actor_id: 'http-local' } }).catch(() => {});
+    };
+    res.on('close', done);
+    fs.createReadStream(filePath).pipe(res);
+  }
+
+  async function saveUploadToTemp(req, maxBytes) {
+    const dir = fs.mkdtempSync(path.join(core.config.tempDir, 'subida-'));
+    const file = path.join(dir, 'archivo');
+    let total = 0;
+    const out = fs.createWriteStream(file);
+    try {
+      for await (const chunk of req) {
+        total += chunk.length;
+        if (total > maxBytes) {
+          const e = new Error(`El archivo pasa de ${Math.round(maxBytes / 1048576)} MB.`);
+          e.statusCode = 413;
+          throw e;
+        }
+        if (!out.write(chunk)) await new Promise((r) => out.once('drain', r));
+      }
+      await new Promise((r, j) => out.end((err) => (err ? j(err) : r())));
+      return { dir, file, size: total };
+    } catch (err) {
+      out.destroy();
+      fs.rmSync(dir, { recursive: true, force: true });
+      throw err;
+    }
+  }
+
+  async function handleBackupRoute(req, res, m, p) {
+    const sendOpError = (resp) => sendJson(res, resp.metadata?.status_code ?? 400, { error: resp.errors?.[0] });
+    const decodeHeader = (name) => {
+      const v = req.headers[name];
+      if (!v) return null;
+      try { return decodeURIComponent(String(v)); } catch { return String(v); }
+    };
+    // Respaldar ahora: arma el archivo y lo manda a la ventana
+    if (m === 'POST' && p === '/api/backups/archive') {
+      if (forbiddenWithoutUiToken(req, res, 'respaldar')) return true;
+      const body = await readJsonBody(req);
+      const resp = await executeHttpOperation('POST', { operation_type: 'backup.archive.create', payload: { reason: 'manual', passphrase: body?.passphrase ?? null }, source: { actor_type: 'USER', actor_id: 'http-local' } });
+      if (!resp.success) { sendOpError(resp); return true; }
+      streamArchive(res, resp.result);
+      return true;
+    }
+    // Llevar un respaldo antiguo de la carpeta interna a donde el usuario quiera
+    const legacyArchive = p.match(/^\/api\/backups\/legacy\/([^/]+)\/archive$/);
+    if (m === 'POST' && legacyArchive) {
+      if (forbiddenWithoutUiToken(req, res, 'guardar un respaldo antiguo')) return true;
+      const resp = await executeHttpOperation('POST', { operation_type: 'backup.legacy.archive', payload: { id: decodeURIComponent(legacyArchive[1]) }, source: { actor_type: 'USER', actor_id: 'http-local' } });
+      if (!resp.success) { sendOpError(resp); return true; }
+      streamArchive(res, resp.result);
+      return true;
+    }
+    const legacyDelete = p.match(/^\/api\/backups\/legacy\/([^/]+)$/);
+    if (m === 'DELETE' && legacyDelete) {
+      if (forbiddenWithoutUiToken(req, res, 'borrar un respaldo antiguo')) return true;
+      const resp = await executeHttpOperation('DELETE', {
+        operation_type: 'backup.delete',
+        payload: { id: decodeURIComponent(legacyDelete[1]) },
+        authorization: { approved: true, authorized_by: 'USER_UI', scope: 'backup.delete' },
+        source: { actor_type: 'USER', actor_id: 'http-local' },
+      });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    // Revisar o restaurar un archivo elegido por el usuario (se recibe tal cual, sin base64)
+    if (m === 'POST' && (p === '/api/backups/inspect' || p === '/api/backups/restore')) {
+      const restoring = p === '/api/backups/restore';
+      if (forbiddenWithoutUiToken(req, res, restoring ? 'restaurar' : 'revisar un respaldo')) return true;
+      if (restoring && decodeHeader('x-nexus-confirm') !== 'RESTAURAR') {
+        sendJson(res, 403, { error: { code: 'PERMISSION_DENIED', description: 'Para restaurar escribe exactamente RESTAURAR.' } });
+        return true;
+      }
+      const upload = await saveUploadToTemp(req, 4 * 1024 * 1024 * 1024);
+      try {
+        const payload = { filePath: upload.file, passphrase: decodeHeader('x-nexus-passphrase') };
+        const resp = await executeHttpOperation('POST', restoring
+          ? { operation_type: 'restore.fromArchive', payload, authorization: { approved: true, authorized_by: 'USER_UI', scope: 'restore.fromArchive' }, source: { actor_type: 'USER', actor_id: 'http-local' } }
+          : { operation_type: 'backup.archive.inspect', payload, source: { actor_type: 'USER', actor_id: 'http-local' } }, { rpcEnvelope: !restoring });
+        if (!resp.success) { sendOpError(resp); return true; }
+        sendJson(res, 200, { data: resp.result });
+        return true;
+      } finally {
+        fs.rmSync(upload.dir, { recursive: true, force: true });
+      }
+    }
+    return false;
+  }
+
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const p = url.pathname;
@@ -1157,6 +1246,13 @@ export function createCoreHttpServer(core, options = {}) {
           phrase: body?.phrase ?? body?.confirmPhrase ?? '',
         });
         return sendJson(res, 200, { data: result });
+      }
+
+      // 1c. Respaldos (R-1 a R-6): el archivo se entrega a la ventana para que el usuario
+      //     elija dónde guardarlo; restaurar lee el archivo que el usuario eligió.
+      if (p.startsWith('/api/backups/')) {
+        const handled = await handleBackupRoute(req, res, m, p);
+        if (handled) return;
       }
 
       if (

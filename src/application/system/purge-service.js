@@ -84,10 +84,8 @@ export function createPurgeService({
       );
     }
 
-    // Respaldo previo inmutable (nunca rota): contiene incluso la bitácora que se va a limpiar
-    const preBackup = backupService?.createBackup
-      ? backupService.createBackup({ reason: 'pre-purge', retention: Infinity })
-      : null;
+    // R-4: sin respaldo automático. Antes de la purga la ventana pregunta si respaldar
+    // y, si el usuario dice que sí, le entrega el archivo para que lo guarde donde quiera.
 
     const db = persistenceService?.getDatabase?.();
     if (!db) {
@@ -140,7 +138,7 @@ export function createPurgeService({
       purged: true,
       clearedRows,
       deletedVaultFiles,
-      backupCreated: preBackup ? { id: preBackup.id, created_at: preBackup.created_at } : null,
+      backupCreated: null,
       preserved: ['ollama_config', 'ai_permissions', 'model_router', 'knowledge_libraries', 'products', 'backups'],
     };
   }

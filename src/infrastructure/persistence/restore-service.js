@@ -28,8 +28,15 @@ export function createRestoreService({ config, persistenceService, backupService
       };
     },
 
-    validateRestore(backupId) {
-      const inspection = this.inspectBackup(backupId);
+    validateRestore(backupId, { openedPackage = null } = {}) {
+      const inspection = openedPackage
+        ? {
+            backup: openedPackage.backup,
+            verification: openedPackage.verification,
+            current_schema_version: persistenceService.getSchemaVersion(),
+            max_supported_schema_version: maxSupportedSchema(),
+          }
+        : this.inspectBackup(backupId);
       const errors = [...inspection.verification.errors];
       if (!inspection.verification.ok) {
         errors.push('El respaldo no superó la verificación de integridad.');
@@ -66,7 +73,26 @@ export function createRestoreService({ config, persistenceService, backupService
       return auth;
     },
 
-    restoreBackup(backupId, { authorizationToken = null, confirmed = false, authorizedBy = null, authorization = null } = {}) {
+    /**
+     * R-3: restaura desde un archivo que eligió el usuario (instalación nueva o
+     * empezar de cero). Si el usuario quiso respaldar lo actual, la interfaz ya lo
+     * entregó antes; aquí no se guarda ninguna copia en carpetas de Nexus.
+     */
+    restoreFromArchive({ filePath = null, buffer = null, base64Content = null, passphrase = null, authorization = null } = {}) {
+      if (!(authorization && authorization.approved === true && authorization.authorized_by)) {
+        throw new NexusError(ERROR_CODES.PERMISSION_DENIED, 'Restaurar necesita tu confirmación explícita.', {
+          remediation: 'Confirma escribiendo RESTAURAR.',
+        });
+      }
+      const opened = backupService.openArchive({ filePath, buffer, base64Content, passphrase });
+      try {
+        return this.restoreBackup(opened.backup.id, { authorization, openedPackage: opened });
+      } finally {
+        backupService.discardArchive(opened.workId);
+      }
+    },
+
+    restoreBackup(backupId, { authorizationToken = null, confirmed = false, authorizedBy = null, authorization = null, openedPackage = null } = {}) {
       // DB-007: La restauración siempre requiere autorización explícita
       let authValid = false;
       let resolvedAuthorizer = authorizedBy || 'USER';
@@ -94,14 +120,14 @@ export function createRestoreService({ config, persistenceService, backupService
         );
       }
 
-      const validation = this.validateRestore(backupId);
+      const validation = this.validateRestore(backupId, { openedPackage });
       if (!validation.valid) {
         throw new NexusError(ERROR_CODES.INTEGRITY_ERROR, 'Restauración cancelada: el respaldo es inválido o incompatible.', {
           details: validation.errors,
         });
       }
 
-      const backup = backupService.getBackup(backupId);
+      const backup = openedPackage ? openedPackage.backup : backupService.getBackup(backupId);
       const sourceDbPath = path.join(backup.location, backup.database.file);
       const targetDbPath = persistenceService.getDbPath();
       const tempDbPath = `${targetDbPath}.restore-tmp`;
@@ -109,11 +135,10 @@ export function createRestoreService({ config, persistenceService, backupService
       const stagingFilesDir = `${config.filesDir}.restore-tmp`;
       const prevFilesDir = `${config.filesDir}.prev-tmp`;
 
-      // 1. Generar respaldo automático pre-restore ANTES de tocar archivos o DB (resguarda cualquier archivo posterior al backup)
-      let preRestoreBackup = null;
-      if (fs.existsSync(targetDbPath)) {
-        preRestoreBackup = backupService.createBackup({ reason: 'pre-restore' });
-      }
+      // 1. Sin respaldo automático previo (R-1/R-3): si el usuario quiso respaldar lo
+      //    actual, la interfaz se lo entregó antes. La base anterior se conserva solo
+      //    como copia de intercambio (.prev-tmp) hasta confirmar que todo salió bien.
+      const preRestoreBackup = null;
 
       // 2. Preparar staging completo de archivos asociados verificando SHA-256 antes de cerrar o reemplazar
       fs.rmSync(stagingFilesDir, { recursive: true, force: true });
@@ -206,6 +231,16 @@ export function createRestoreService({ config, persistenceService, backupService
         } catch {
           // Respaldo sin tabla restore_history cuando no hay migrationService
         }
+        try {
+          // La copia se tomó justo antes de anotarse; se anota en la base restaurada para recordar
+          // la fecha del último respaldo del usuario.
+          persistenceService.getDatabase().prepare(`
+            INSERT OR IGNORE INTO backup_history (id, file_name, location, reason, app_version, schema_version, size_bytes, sha256, verified, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+          `).run(backupId, backup.database.file, 'archivo del usuario', backup.reason ?? 'manual', backup.app_version ?? null, backup.schema_version, backup.database.size_bytes ?? 0, backup.database.sha256 ?? '', backup.created_at);
+        } catch {
+          // Esquemas antiguos sin backup_history
+        }
 
         auditService?.recordOperation({
           operation_type: 'restore.backup',
@@ -213,7 +248,7 @@ export function createRestoreService({ config, persistenceService, backupService
           entity_id: backupId,
           source_id: resolvedAuthorizer,
           outcome: 'SUCCESS',
-          reason: `Restauración desde ${backupId} (pre-restore: ${preRestoreBackup?.id ?? 'none'})`,
+          reason: `Restauración desde ${openedPackage ? 'archivo elegido por el usuario' : 'respaldo antiguo'} ${backupId}`,
           is_security_event: true,
         });
 

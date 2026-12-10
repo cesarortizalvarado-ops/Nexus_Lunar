@@ -140,52 +140,39 @@ test('Respaldo portátil .tar.gz: exportar, importar en limpio con verificación
     fs.rmSync(dirsB.root, { recursive: true, force: true });
   });
 
-  // 1. Sembrar un dato en A y crear respaldo
-  await apiJson(srvA.baseUrl, '/api/goals', {
+  // 1. Sembrar un dato en A y respaldar: A entrega un solo archivo y no guarda copia (R-1, R-2)
+  const g0 = await apiJson(srvA.baseUrl, '/api/goals', {
     method: 'POST',
-    body: { title: 'Meta Portable Test', area: 'FINANCE', target_date: '2027-01-01' },
+    body: { name: 'Meta Portable Test', area: 'FINANCE', target_date: '2027-01-01' },
   });
-  const bkpRes = await apiJson(srvA.baseUrl, '/api/backups', {
+  assert.ok(g0.status < 300, `la meta de prueba se crea en A (${g0.status})`);
+  const archRes = await fetch(`${srvA.baseUrl}/api/backups/archive`, {
     method: 'POST',
-    body: { reason: 'portable-test' },
+    headers: { 'content-type': 'application/json', 'x-nexus-ui-token': srvA.server.uiSessionToken },
+    body: '{}',
   });
-  assert.equal(bkpRes.status, 201);
-  const backupId = bkpRes.json.data.id;
+  assert.equal(archRes.status, 200);
+  assert.ok(archRes.headers.get('x-nexus-filename').endsWith('.tar.gz'));
+  const bytes = Buffer.from(await archRes.arrayBuffer());
+  assert.ok(bytes.length > 100);
+  assert.equal(fs.existsSync(dirsA.backupDir), false, 'A no guarda respaldos en su carpeta');
 
-  // 2. Exportar .tar.gz desde A
-  const exportRes = await apiJson(srvA.baseUrl, '/api/backups/export-archive', {
+  // 2. Restaurar en B (instalación nueva) desde el archivo
+  const binHeaders = { 'content-type': 'application/octet-stream', 'x-nexus-ui-token': srvB.server.uiSessionToken };
+  const restoreRes = await fetch(`${srvB.baseUrl}/api/backups/restore`, {
     method: 'POST',
-    body: { id: backupId },
+    headers: { ...binHeaders, 'x-nexus-confirm': 'RESTAURAR' },
+    body: bytes,
   });
-  assert.equal(exportRes.status, 200);
-  assert.equal(exportRes.json.data.backupId, backupId);
-  assert.ok(exportRes.json.data.filename.endsWith('.tar.gz'));
-  assert.ok(exportRes.json.data.base64.length > 100);
+  assert.equal(restoreRes.status, 200);
+  const goalsB = await apiJson(srvB.baseUrl, '/api/goals');
+  assert.ok(goalsB.json.data.some((g) => (g.name ?? g.title) === 'Meta Portable Test'), 'la meta de A aparece en B');
 
-  // 3. Importar .tar.gz en B
-  const importRes = await apiJson(srvB.baseUrl, '/api/backups/import-archive', {
+  // 3. Rechazar archivo corrupto
+  const badRes = await fetch(`${srvB.baseUrl}/api/backups/inspect`, {
     method: 'POST',
-    body: {
-      filename: exportRes.json.data.filename,
-      base64Content: exportRes.json.data.base64,
-    },
-  });
-  assert.equal(importRes.status, 201);
-  assert.equal(importRes.json.data.imported, true);
-  assert.equal(importRes.json.data.verification.ok, true);
-
-  // 4. Verificar que B lista el respaldo importado
-  const listB = await apiJson(srvB.baseUrl, '/api/backups');
-  assert.equal(listB.status, 200);
-  assert.ok(listB.json.data.some((b) => b.id === importRes.json.data.backup.id));
-
-  // 5. Rechazar archivo corrupto
-  const badRes = await apiJson(srvB.baseUrl, '/api/backups/import-archive', {
-    method: 'POST',
-    body: {
-      filename: 'corrupto.tar.gz',
-      base64Content: Buffer.from('not-a-valid-tar-gz').toString('base64'),
-    },
+    headers: binHeaders,
+    body: Buffer.from('not-a-valid-tar-gz'),
   });
   assert.ok(badRes.status >= 400);
 });

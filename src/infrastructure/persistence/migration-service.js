@@ -105,9 +105,10 @@ export function createMigrationService({ persistenceService, backupService = nul
         return { executed: [], current_version: persistenceService.getSchemaVersion(), backup: null };
       }
 
+      // R-5: copia de seguridad TEMPORAL antes de actualizar; se borra sola si todo sale bien
       let preBackup = null;
-      if (!skipPreBackup && applied.size > 0 && backupService) {
-        preBackup = backupService.createBackup({ reason: 'pre-migration' });
+      if (!skipPreBackup && applied.size > 0 && backupService?.createMigrationSafetyCopy) {
+        preBackup = backupService.createMigrationSafetyCopy();
       }
 
       const db = persistenceService.getDatabase();
@@ -170,15 +171,20 @@ export function createMigrationService({ persistenceService, backupService = nul
           } catch { /* ignore */ }
           persistenceService.enterRecoveryMode(`Migración v${m.version} (${m.name}) fallida: ${err.message}`);
           throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `Fallo en migración v${m.version} (${m.name}): ${err.message}`, {
-            remediation: 'No reintentes ciegamente; inspecciona migration_records o restaura el respaldo pre-migration.',
+            remediation: preBackup
+              ? `Tu base de antes de actualizar quedó guardada en ${preBackup.location}. No reintentes a ciegas.`
+              : 'No reintentes ciegamente; inspecciona migration_records.',
+            details: preBackup ? { copia_antes_de_actualizar: preBackup.location } : undefined,
           });
         }
       }
 
+      // Todo salió bien: la copia temporal ya no hace falta y no debe ocupar espacio
+      if (preBackup) backupService.discardMigrationCopies();
       return {
         executed,
         current_version: persistenceService.getSchemaVersion(),
-        backup: preBackup,
+        backup: preBackup ? { ...preBackup, discarded: true } : null,
       };
     },
 

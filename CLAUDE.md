@@ -33,10 +33,10 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 - **Cómo ejecutar:**
   - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`).
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
-  - Datos: `data/db/nexus-lunar.sqlite`. Respaldos: `backups/`.
+  - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
 - **Cómo correr pruebas:** `npm test` (102 pruebas, ~13 s, usan carpetas temporales) y `npm run check` (revisa sintaxis).
-- **Respaldos por terminal:** `npm run db:backup`, `npm run db:list`, `npm run db:verify`, `npm run db:restore`.
+- **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.
   - `src/application/` casos de uso por área (planificación, metas, finanzas, comida…).
@@ -46,7 +46,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - `src/core/` arranque del núcleo, registro de operaciones, auditoría.
   - `public/` interfaz web (vistas en `public/js/views/`).
   - `test/` pruebas. `scripts/` utilidades (benchmark, exportar auditoría).
-  - `data/` datos personales (no se versiona). `backups/` respaldos (no se versiona).
+  - `data/` datos personales (no se versiona). `backups/` respaldos antiguos de antes de R-1 (no se versiona; Nexus ya no escribe ahí).
 - **Hardware:** Kubuntu, RTX 3060 de 12 GB, unos 24 GB de RAM, Ollama instalado.
 
 ## 4. Reglas de trabajo
@@ -59,7 +59,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 - Ejecuta las pruebas antes y después de cambiar código.
 - Haz commit al terminar cada cambio que funcione, con un mensaje claro en español. Si el cambio cumple un requisito del plan técnico, cítalo (por ejemplo, `R-09`).
 - **Trabaja y prueba solo con datos ficticios.** No uses mis datos personales reales en pruebas ni en ejemplos.
-- **Nunca borres ni modifiques datos personales** sin respaldo y sin mi autorización.
+- **Nunca borres ni modifiques datos personales** sin mi autorización. Antes de borrar o reemplazar datos, Nexus pregunta si quiero respaldar y dónde guardar el archivo; nunca respalda en automático ni guarda copias internas.
 - **La agenda la arma la inteligencia determinista** (código con reglas, sin IA). El modelo de IA conversa, interpreta, registra y traduce a lenguaje humano; nunca arma el plan por su cuenta.
 - **Permisos de la IA dentro de Nexus:**
   - Lo que yo le pido se registra directo, sin confirmación, con bitácora y deshacer.

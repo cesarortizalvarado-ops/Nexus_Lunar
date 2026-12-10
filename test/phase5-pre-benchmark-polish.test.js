@@ -201,29 +201,33 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   assert.equal(resolveMorning.status, 200);
   assert.equal(resolveMorning.json.data.reviewStatus, 'ACCEPTED');
 
-  // 4. P0-7: Respaldo portátil cifrado .tar.gz.enc (AES-256-GCM)
-  const bkp = await apiJson(baseUrl, '/api/backups', { method: 'POST', body: { reason: 'phase5-enc' } });
-  assert.equal(bkp.status, 201);
-  const encExp = await apiJson(baseUrl, '/api/backups/export-archive', {
+  // 4. P0-7 y R-2: respaldo cifrado .tar.gz.enc (AES-256-GCM) entregado como archivo
+  const tasksBefore = (await apiJson(baseUrl, '/api/tasks')).json.data.length;
+  assert.ok(tasksBefore > 0);
+  const encRes = await fetch(`${baseUrl}/api/backups/archive`, {
     method: 'POST',
-    body: { id: bkp.json.data.id, passphrase: 'lunar-secret-key' },
+    headers: { 'content-type': 'application/json', 'x-nexus-ui-token': server.uiSessionToken },
+    body: JSON.stringify({ passphrase: 'lunar-secret-key' }),
   });
-  assert.equal(encExp.status, 200);
-  assert.equal(encExp.json.data.encrypted, true);
-  assert.match(encExp.json.data.filename, /\.tar\.gz\.enc$/);
+  assert.equal(encRes.status, 200);
+  assert.match(encRes.headers.get('x-nexus-filename'), /\.tar\.gz\.enc$/);
+  const encBytes = Buffer.from(await encRes.arrayBuffer());
+  assert.equal(encBytes.subarray(0, 6).toString('utf8'), 'NLENC1');
 
-  const wrongPassImp = await apiJson(baseUrl, '/api/backups/import-archive', {
+  const binHeaders = { 'content-type': 'application/octet-stream', 'x-nexus-ui-token': server.uiSessionToken };
+  const wrongPass = await fetch(`${baseUrl}/api/backups/inspect`, {
     method: 'POST',
-    body: { filename: encExp.json.data.filename, base64Content: encExp.json.data.base64, passphrase: 'wrong' },
+    headers: { ...binHeaders, 'x-nexus-passphrase': 'wrong' },
+    body: encBytes,
   });
-  assert.equal(wrongPassImp.status, 403);
-
-  const okPassImp = await apiJson(baseUrl, '/api/backups/import-archive', {
+  assert.equal(wrongPass.status, 403);
+  const okPass = await fetch(`${baseUrl}/api/backups/inspect`, {
     method: 'POST',
-    body: { filename: encExp.json.data.filename, base64Content: encExp.json.data.base64, passphrase: 'lunar-secret-key' },
+    headers: { ...binHeaders, 'x-nexus-passphrase': encodeURIComponent('lunar-secret-key') },
+    body: encBytes,
   });
-  assert.equal(okPassImp.status, 201);
-  assert.equal(okPassImp.json.data.imported, true);
+  assert.equal(okPass.status, 200);
+  assert.equal((await okPass.json()).data.verification.ok, true);
 
   // 5. P0-1: Purga segura de datos de prueba con respaldo automático previo (endpoint aislado + token UI + frase)
   const purgeDenied = await apiJson(baseUrl, '/api/system/purge', {
@@ -240,12 +244,23 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   });
   assert.equal(purgeOk.status, 200);
   assert.equal(purgeOk.json.data.purged, true);
-  assert.ok(purgeOk.json.data.backupCreated?.id);
+  assert.equal(purgeOk.json.data.backupCreated, null, 'la purga no respalda por su cuenta (R-4)');
   const tasksAfterPurge = await apiJson(baseUrl, '/api/tasks');
   assert.equal(tasksAfterPurge.json.data.length, 0);
 
-  // Confirmar esquema v22 / 108 tablas intacto
-  const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
+  // R-3: empezar de nuevo y luego volver al respaldo cifrado: los datos regresan
+  const restored = await fetch(`${baseUrl}/api/backups/restore`, {
+    method: 'POST',
+    headers: { ...binHeaders, 'x-nexus-confirm': 'RESTAURAR', 'x-nexus-passphrase': encodeURIComponent('lunar-secret-key') },
+    body: encBytes,
+  });
+  assert.equal(restored.status, 200);
+  const tasksBack = await apiJson(baseUrl, '/api/tasks');
+  assert.equal(tasksBack.json.data.length, tasksBefore, 'las tareas vuelven tras restaurar');
+  assert.equal(fs.existsSync(dirs.backupDir), false, 'Nexus no guardó respaldos en su carpeta');
+
+  // Confirmar esquema intacto (la base se reabrió al restaurar)
+  const tblRow = core.persistenceService.getReadDatabase().prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
   assert.equal(tblRow.cnt, 112);
 });
 

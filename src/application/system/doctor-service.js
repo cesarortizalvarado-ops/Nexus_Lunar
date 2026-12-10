@@ -23,11 +23,14 @@ export function createDoctorService({
       ok: storageOk,
       schema_version: rawStorage?.metadata?.schema_version ?? rawStorage?.migrations?.current_version ?? null,
     };
-    const backupsList = backupService.listBackups() || [];
+    // R-1: Nexus no guarda respaldos; solo recuerda cuándo respaldó el usuario por última vez
+    const last = backupService.lastUserBackup?.() ?? null;
+    const refMs = Date.parse(`${refDate}T12:00:00Z`);
+    const daysSince = last ? Math.max(0, Math.floor((refMs - Date.parse(last.created_at)) / 86400000)) : null;
     const backups = {
-      count: backupsList.length,
-      latestBackupId: backupsList[0]?.id ?? null,
-      latestBackupAt: backupsList[0]?.created_at ?? null,
+      lastBackupAt: last?.created_at ?? null,
+      daysSinceLastBackup: daysSince,
+      legacyInsideNexus: (backupService.listBackups?.() || []).length,
     };
 
     const snapshot = specializedSpacesService.getSnapshot();
@@ -80,8 +83,13 @@ export function createDoctorService({
     if (libraries.recipesCount === 0) {
       recommendations.push('Carga la biblioteca de conocimiento (npm run conocimiento:cargar) para contar con recetas e ingredientes en el menú semanal.');
     }
-    if (backups.count === 0) {
-      recommendations.push('Crea un primer respaldo local (backup.create) antes de iniciar tu semana.');
+    if (backups.lastBackupAt === null) {
+      recommendations.push('Todavía no has respaldado tus datos: ve a Ajustes → Respaldos → "Respaldar ahora" y guarda el archivo fuera de esta computadora.');
+    } else if (daysSince > 7) {
+      recommendations.push(`Tu último respaldo fue hace ${daysSince} días: respalda desde Ajustes → Respaldos.`);
+    }
+    if (backups.legacyInsideNexus > 0) {
+      recommendations.push(`Quedan ${backups.legacyInsideNexus} respaldo(s) antiguos dentro de la carpeta de Nexus: en Ajustes → Respaldos puedes guardarlos donde quieras o borrarlos.`);
     }
     if (profileInitialized && biometricFreshness.isStale) {
       recommendations.push(biometricFreshness.message || 'Actualiza tu peso biométrico.');
@@ -96,7 +104,7 @@ export function createDoctorService({
     } else if (
       !profileInitialized ||
       libraries.recipesCount === 0 ||
-      backups.count === 0 ||
+      backups.lastBackupAt === null ||
       unpaidCommitments.length > 0 ||
       biometricFreshness.isStale
     ) {

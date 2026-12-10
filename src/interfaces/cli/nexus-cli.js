@@ -33,7 +33,7 @@ Dominios y acciones principales:
   adaptation patterns|suggestions|accept|apply [<id> | --id <id>] [--authorized-by <usuario>]
   audit list [--limit 20]
   health inspect
-  backup create|list|verify [<backup_id> | --id <backup_id>] [--reason manual]
+  backup list|verify [<backup_id>]   (respaldos antiguos; respaldar: npm run db:backup -- <carpeta>)
   restore inspect|validate|execute [<backup_id> | --id <backup_id>] [--confirm-restore] [--authorized-by <usuario>]`);
 }
 
@@ -334,7 +334,11 @@ export async function runCli(argv = process.argv.slice(2), configOverrides = {},
       return await execOp('persistence.health');
     }
     if (domain === 'backup') {
-      if (action === 'create') return await execOp('backup.create', { reason: values.reason ?? 'cli-manual' });
+      // R-1: respaldar deja el archivo en la carpeta que indiques (npm run db:backup -- <carpeta>)
+      if (action === 'create') {
+        errOut(JSON.stringify({ error: 'VALIDATION_ERROR', message: 'Nexus ya no guarda respaldos por su cuenta.', remediation: 'Usa `npm run db:backup -- <carpeta destino>` o Ajustes → Respaldos → Respaldar ahora.' }, null, 2));
+        return 2;
+      }
       if (action === 'list') return await execOp('backup.list');
       if (action === 'verify') {
         if (!targetId) {

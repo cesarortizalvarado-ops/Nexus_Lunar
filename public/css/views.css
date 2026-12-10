@@ -510,3 +510,22 @@
   .layers { grid-template-columns: 1fr; }
   .night-row { grid-template-columns: 1fr; }
 }
+
+/* Cuadros de diálogo propios (respaldos, restaurar, borrar) */
+.nl-dialog {
+  max-width: 520px;
+  width: calc(100% - 32px);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  color: var(--text);
+  padding: 20px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.nl-dialog::backdrop { background: rgba(8, 6, 17, 0.72); backdrop-filter: blur(2px); }
+.nl-dialog h3 { margin: 0 0 10px; font-size: 17px; }
+.nl-dialog-body { color: var(--text-secondary); font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+.nl-dialog-body p { margin: 0 0 8px; }
+.nl-dialog .field { margin-bottom: 12px; }
+.nl-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.nl-dialog .btn:focus-visible, .nl-dialog input:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }

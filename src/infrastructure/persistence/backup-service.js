@@ -125,90 +125,131 @@ export function createBackupService({ config, persistenceService }) {
     });
   }
 
-  function readBackupManifests() {
-    if (!fs.existsSync(backupDir)) return [];
-    return fs.readdirSync(backupDir, { withFileTypes: true })
-      .filter(d => d.isDirectory() && fs.existsSync(path.join(backupDir, d.name, 'manifest.json')))
-      .map(d => {
-        try {
-          const m = JSON.parse(fs.readFileSync(path.join(backupDir, d.name, 'manifest.json'), 'utf8'));
-          return { dirName: d.name, reason: String(m.reason ?? ''), createdAt: String(m.created_at ?? '') };
-        } catch {
-          return { dirName: d.name, reason: '', createdAt: '' };
-        }
-      })
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.dirName.localeCompare(a.dirName));
+  // Nexus no guarda respaldos por su cuenta (decisión R-1): todo paquete se arma
+  // en una carpeta de trabajo temporal y se borra en cuanto se entrega al usuario.
+  const tempRoot = () => {
+    const root = path.join(config.tempDir || path.join(path.dirname(backupDir), 'tmp'), 'respaldos');
+    fs.mkdirSync(root, { recursive: true });
+    return root;
+  };
+  const WORK_PREFIXES = ['armar-', 'abrir-', 'migracion-'];
+  function makeWorkDir(prefix) {
+    return fs.mkdtempSync(path.join(tempRoot(), prefix));
+  }
+  function workDirFromId(workId) {
+    const name = path.basename(String(workId || ''));
+    if (!name || name !== workId || !WORK_PREFIXES.some((pre) => name.startsWith(pre))) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Identificador de trabajo temporal inválido.', { field: 'workId' });
+    }
+    return path.join(tempRoot(), name);
+  }
+  // Limpia trabajos temporales que quedaron de una sesión que se cerró a medias
+  function sweepStaleWork({ maxAgeMs = 60 * 60 * 1000 } = {}) {
+    const root = tempRoot();
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !WORK_PREFIXES.some((pre) => entry.name.startsWith(pre))) continue;
+      if (entry.name.startsWith('migracion-')) continue; // solo queda si una actualización falló: se conserva
+      const full = path.join(root, entry.name);
+      if (Date.now() - fs.statSync(full).mtimeMs > maxAgeMs) fs.rmSync(full, { recursive: true, force: true });
+    }
   }
 
-  function isoWeekKey(isoDate) {
-    const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
-    const day = (d.getUTCDay() + 6) % 7;
-    d.setUTCDate(d.getUTCDate() - day + 3);
-    const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
-    const week = 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
-    return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
-  }
+  function verifyPackageDir(dirPath) {
+    const manifestPath = path.join(dirPath, 'manifest.json');
+    if (!fs.existsSync(manifestPath)) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Falta manifest.json dentro del respaldo.');
+    }
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const dbPath = path.join(dirPath, path.basename(manifest.database?.file ?? 'nexus-lunar.sqlite'));
+    const errors = [];
 
-  /**
-   * Retención escalonada: 7 diarios, 4 semanales, 6 mensuales (el más reciente de cada periodo).
-   * Los respaldos `pre-*` y los creados con retention = Infinity nunca se rotan.
-   */
-  function pruneBackups(retention) {
-    if (retention === Infinity) return;
-    const all = readBackupManifests();
-    const protectedNames = new Set(all.filter(b => b.reason.startsWith('pre-')).map(b => b.dirName));
-    const candidates = all.filter(b => !protectedNames.has(b.dirName));
-
-    const keep = new Set();
-    if (Number.isInteger(retention) && retention > 0) {
-      for (const b of candidates.slice(0, retention)) keep.add(b.dirName);
+    if (!fs.existsSync(dbPath)) {
+      errors.push('Archivo de base de datos ausente en el paquete.');
     } else {
-      const dayKeys = new Set();
-      const weekKeys = new Set();
-      const monthKeys = new Set();
-      for (const b of candidates) {
-        const day = b.createdAt.slice(0, 10);
-        const week = isoWeekKey(day || '1970-01-01');
-        const month = day.slice(0, 7);
-        if (dayKeys.size < 7 && !dayKeys.has(day)) {
-          dayKeys.add(day);
-          keep.add(b.dirName);
-        }
-        if (weekKeys.size < 4 && !weekKeys.has(week)) {
-          weekKeys.add(week);
-          keep.add(b.dirName);
-        }
-        if (monthKeys.size < 6 && !monthKeys.has(month)) {
-          monthKeys.add(month);
-          keep.add(b.dirName);
-        }
+      const actualHash = sha256File(dbPath);
+      if (actualHash !== manifest.database?.sha256) {
+        errors.push('Hash SHA-256 de la base de datos no coincide con el manifiesto.');
+      }
+      const integrity = checkSqliteFileIntegrity(dbPath);
+      if (!integrity.ok) {
+        errors.push(`PRAGMA integrity_check/foreign_key_check fallido: ${JSON.stringify(integrity)}`);
       }
     }
-    if (candidates[0]) keep.add(candidates[0].dirName);
 
-    for (const b of candidates) {
-      if (!keep.has(b.dirName)) {
-        fs.rmSync(path.join(backupDir, b.dirName), { recursive: true, force: true });
+    const filesRoot = path.join(dirPath, 'files');
+    const manifestNames = new Set();
+    for (const fileInfo of manifest.files ?? []) {
+      try {
+        const fPath = resolveInsideRoot(filesRoot, fileInfo.name);
+        manifestNames.add(fileInfo.name);
+        if (!fs.existsSync(fPath)) {
+          errors.push(`Archivo asociado faltante: ${fileInfo.name}`);
+        } else {
+          const actualSize = fs.statSync(fPath).size;
+          if (fileInfo.size_bytes !== undefined && actualSize !== fileInfo.size_bytes) {
+            errors.push(`Tamaño alterado en archivo asociado: ${fileInfo.name}`);
+          }
+          if (sha256File(fPath) !== fileInfo.sha256) {
+            errors.push(`Hash SHA-256 alterado en archivo asociado: ${fileInfo.name}`);
+          }
+        }
+      } catch (err) {
+        errors.push(`Ruta inválida en manifiesto (${fileInfo.name}): ${err.message}`);
       }
     }
+
+    if (fs.existsSync(filesRoot)) {
+      for (const df of listFilesRecursiveRelative(filesRoot)) {
+        if (!manifestNames.has(df.relativePath)) {
+          errors.push(`Archivo no declarado en manifiesto dentro del respaldo: ${df.relativePath}`);
+        }
+      }
+    }
+
+    return {
+      id: manifest.id,
+      ok: errors.length === 0,
+      schema_version: manifest.schema_version,
+      app_version: manifest.app_version,
+      files_verified: (manifest.files ?? []).length,
+      errors,
+    };
+  }
+
+  function tarPackage(workDir, packageName, passphrase) {
+    const rawArchive = path.join(workDir, `${packageName}.tar.gz`);
+    execFileSync('tar', ['-czf', rawArchive, '-C', workDir, packageName], { stdio: 'pipe' });
+    const useEncryption = typeof passphrase === 'string' && passphrase.length > 0;
+    let filePath = rawArchive;
+    if (useEncryption) {
+      filePath = `${rawArchive}.enc`;
+      fs.writeFileSync(filePath, encryptArchiveBuffer(fs.readFileSync(rawArchive), passphrase));
+      fs.rmSync(rawArchive, { force: true });
+    }
+    fs.rmSync(path.join(workDir, packageName), { recursive: true, force: true });
+    return {
+      filePath,
+      filename: path.basename(filePath),
+      mimeType: useEncryption ? 'application/octet-stream' : 'application/gzip',
+      encrypted: useEncryption,
+      size_bytes: fs.statSync(filePath).size,
+      sha256: sha256File(filePath),
+    };
   }
 
   return {
-    ensureDaily({ maxAgeHours = 24, nowMs = Date.now() } = {}) {
-      const latest = this.listBackups()[0] ?? null;
-      const ageHours = latest ? (nowMs - Date.parse(latest.created_at)) / 3600000 : Infinity;
-      if (latest && Number.isFinite(ageHours) && ageHours < maxAgeHours) {
-        return { created: false, latestBackup: latest };
+    /**
+     * Arma el paquete de respaldo dentro de `root` (carpeta que decide quien llama).
+     * Nexus ya no tiene carpeta propia de respaldos: el archivo se entrega al usuario.
+     */
+    createBackup({ reason = 'manual', root = null, includeFiles = true } = {}) {
+      if (!root) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'createBackup necesita la carpeta donde armar el paquete (root).', { field: 'root' });
       }
-      const backup = this.createBackup({ reason: 'daily-auto', retention: null });
-      return { created: true, backup };
-    },
-
-    createBackup({ reason = 'manual', retention = 10, includeFiles = true } = {}) {
-      fs.mkdirSync(backupDir, { recursive: true });
+      fs.mkdirSync(root, { recursive: true });
       const db = persistenceService.getReadDatabase();
       const id = `bkp_${new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')}_${randomUUID().slice(0, 8)}`;
-      const packageDir = path.join(backupDir, id);
+      const packageDir = path.join(root, id);
       fs.mkdirSync(packageDir, { recursive: true });
       const dbDest = path.join(packageDir, 'nexus-lunar.sqlite');
 
@@ -270,8 +311,7 @@ export function createBackupService({ config, persistenceService }) {
           // Antes de v7 la tabla backup_history puede no existir aún
         }
 
-        pruneBackups(retention);
-        return manifest;
+        return { ...manifest, location: packageDir };
       } catch (err) {
         fs.rmSync(packageDir, { recursive: true, force: true });
         if (err instanceof NexusError) throw err;
@@ -301,135 +341,129 @@ export function createBackupService({ config, persistenceService }) {
       return this.getBackup(id);
     },
 
-    verifyBackup(id) {
-      const { dirPath, manifestPath } = resolveManifestPath(id);
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      const dbPath = path.join(dirPath, manifest.database?.file ?? 'nexus-lunar.sqlite');
-      const errors = [];
-
-      if (!fs.existsSync(dbPath)) {
-        errors.push('Archivo de base de datos ausente en el paquete.');
-      } else {
-        const actualHash = sha256File(dbPath);
-        if (actualHash !== manifest.database?.sha256) {
-          errors.push('Hash SHA-256 de la base de datos no coincide con el manifiesto.');
-        }
-        const integrity = checkSqliteFileIntegrity(dbPath);
-        if (!integrity.ok) {
-          errors.push(`PRAGMA integrity_check/foreign_key_check fallido: ${JSON.stringify(integrity)}`);
-        }
+    // Última vez que el usuario respaldó (las copias temporales de actualización no cuentan)
+    lastUserBackup() {
+      try {
+        const row = persistenceService.getReadDatabase()
+          .prepare("SELECT id, created_at FROM backup_history WHERE reason NOT LIKE 'pre-%' ORDER BY created_at DESC LIMIT 1")
+          .get();
+        return row ? { id: row.id, created_at: row.created_at } : null;
+      } catch {
+        return null;
       }
-
-      const filesRoot = path.join(dirPath, 'files');
-      const manifestNames = new Set();
-      for (const fileInfo of manifest.files ?? []) {
-        try {
-          const fPath = resolveInsideRoot(filesRoot, fileInfo.name);
-          manifestNames.add(fileInfo.name);
-          if (!fs.existsSync(fPath)) {
-            errors.push(`Archivo asociado faltante: ${fileInfo.name}`);
-          } else {
-            const actualSize = fs.statSync(fPath).size;
-            if (fileInfo.size_bytes !== undefined && actualSize !== fileInfo.size_bytes) {
-              errors.push(`Tamaño alterado en archivo asociado: ${fileInfo.name}`);
-            }
-            if (sha256File(fPath) !== fileInfo.sha256) {
-              errors.push(`Hash SHA-256 alterado en archivo asociado: ${fileInfo.name}`);
-            }
-          }
-        } catch (err) {
-          errors.push(`Ruta inválida en manifiesto (${fileInfo.name}): ${err.message}`);
-        }
-      }
-
-      if (fs.existsSync(filesRoot)) {
-        const diskFiles = listFilesRecursiveRelative(filesRoot);
-        for (const df of diskFiles) {
-          if (!manifestNames.has(df.relativePath)) {
-            errors.push(`Archivo no declarado en manifiesto dentro del respaldo: ${df.relativePath}`);
-          }
-        }
-      }
-
-      return {
-        id: manifest.id,
-        ok: errors.length === 0,
-        schema_version: manifest.schema_version,
-        app_version: manifest.app_version,
-        files_verified: (manifest.files ?? []).length,
-        errors,
-      };
     },
 
-    deleteBackup(id, { allowDeleteLast = false } = {}) {
+    // Respaldos antiguos que quedaron en la carpeta interna (antes de la decisión R-1)
+    verifyBackup(id) {
       const { dirPath } = resolveManifestPath(id);
-      const all = this.listBackups();
-      if (all.length <= 1 && !allowDeleteLast) {
-        throw new NexusError(
-          ERROR_CODES.CONFLICT,
-          'No se puede eliminar la última copia de respaldo recuperable sin decisión explícita.',
-          { remediation: 'Crea un respaldo nuevo o confirma allowDeleteLast: true.' }
-        );
-      }
+      return verifyPackageDir(dirPath);
+    },
+
+    verifyPackageDir,
+
+    // Borra un respaldo antiguo de la carpeta interna; solo lo pide el usuario (R-6)
+    deleteBackup(id) {
+      const { dirPath } = resolveManifestPath(id);
       fs.rmSync(dirPath, { recursive: true, force: true });
       return { id, deleted: true };
     },
 
-    exportPortableArchive(backupId, { passphrase = null } = {}) {
-      const { manifestPath } = resolveManifestPath(backupId);
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      const tempRoot = config.tempDir || path.join(path.dirname(backupDir), 'tmp');
-      fs.mkdirSync(tempRoot, { recursive: true });
-      const tmpArchive = path.join(tempRoot, `${backupId}-${randomUUID().slice(0, 8)}.tar.gz`);
+    /**
+     * R-2: respaldo de los datos actuales como un solo archivo para que el usuario
+     * lo guarde donde quiera. Queda en una carpeta temporal hasta que se entrega
+     * (discardArchive); nunca en una carpeta de respaldos de Nexus.
+     */
+    createArchive({ reason = 'manual', passphrase = null } = {}) {
+      sweepStaleWork();
+      const workDir = makeWorkDir('armar-');
       try {
-        execFileSync('tar', ['-czf', tmpArchive, '-C', backupDir, backupId], { stdio: 'pipe' });
-        const rawBuf = fs.readFileSync(tmpArchive);
-        const useEncryption = typeof passphrase === 'string' && passphrase.length > 0;
-        const outBuf = useEncryption ? encryptArchiveBuffer(rawBuf, passphrase) : rawBuf;
-        const archiveHash = createHash('sha256').update(outBuf).digest('hex');
+        const manifest = this.createBackup({ reason, root: workDir });
+        const archive = tarPackage(workDir, manifest.id, passphrase);
         return {
-          backupId,
-          filename: useEncryption ? `${backupId}.tar.gz.enc` : `${backupId}.tar.gz`,
-          mimeType: useEncryption ? 'application/octet-stream' : 'application/gzip',
-          encrypted: useEncryption,
-          size_bytes: outBuf.length,
-          sha256: archiveHash,
+          workId: path.basename(workDir),
+          backupId: manifest.id,
+          created_at: manifest.created_at,
           schema_version: manifest.schema_version,
-          base64: outBuf.toString('base64'),
+          ...archive,
         };
       } catch (err) {
-        if (err instanceof NexusError) throw err;
-        throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `Error exportando respaldo portátil: ${err.message}`);
-      } finally {
-        fs.rmSync(tmpArchive, { force: true });
+        fs.rmSync(workDir, { recursive: true, force: true });
+        throw err;
       }
     },
 
-    importPortableArchive({ filename = 'backup.tar.gz', base64Content, passphrase = null } = {}) {
-      if (typeof base64Content !== 'string' || !base64Content.trim()) {
-        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'base64Content es obligatorio para importar un respaldo.', {
-          field: 'base64Content',
-        });
+    // R-6: lleva un respaldo antiguo de la carpeta interna a un archivo para el usuario
+    archiveLegacyBackup(backupId, { passphrase = null } = {}) {
+      const { dirPath } = resolveManifestPath(backupId);
+      sweepStaleWork();
+      const workDir = makeWorkDir('armar-');
+      try {
+        fs.cpSync(dirPath, path.join(workDir, backupId), { recursive: true });
+        const archive = tarPackage(workDir, backupId, passphrase);
+        return { workId: path.basename(workDir), backupId, ...archive };
+      } catch (err) {
+        fs.rmSync(workDir, { recursive: true, force: true });
+        throw err;
       }
-      const cleaned = base64Content.trim().replace(/^data:[^;]+;base64,/i, '');
-      const rawBuf = Buffer.from(cleaned, 'base64');
-      if (rawBuf.length === 0) {
-        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El archivo de respaldo está vacío o no es base64 válido.', {
-          field: 'base64Content',
-        });
+    },
+
+    // Borra la carpeta de trabajo temporal en cuanto el archivo se entregó
+    discardArchive(workId) {
+      fs.rmSync(workDirFromId(workId), { recursive: true, force: true });
+      return { discarded: true };
+    },
+
+    // Para pruebas y para la ventana: ruta del archivo listo para entregar
+    archivePath(workId, filename) {
+      const dir = workDirFromId(workId);
+      const full = path.join(dir, path.basename(String(filename || '')));
+      if (!fs.existsSync(full)) throw new NexusError(ERROR_CODES.NOT_FOUND, 'El archivo de respaldo ya no está disponible; vuelve a respaldar.');
+      return full;
+    },
+
+    // Tras una actualización exitosa ya no hace falta ninguna copia de actualizaciones anteriores
+    discardMigrationCopies() {
+      const root = tempRoot();
+      let n = 0;
+      for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+        if (entry.isDirectory() && entry.name.startsWith('migracion-')) {
+          fs.rmSync(path.join(root, entry.name), { recursive: true, force: true });
+          n += 1;
+        }
+      }
+      return { discarded: n };
+    },
+
+    // Copia de seguridad temporal antes de actualizar la base (R-5): se borra sola si todo sale bien
+    createMigrationSafetyCopy() {
+      const workDir = makeWorkDir('migracion-');
+      const manifest = this.createBackup({ reason: 'pre-migration', root: workDir });
+      return { workId: path.basename(workDir), id: manifest.id, location: manifest.location, created_at: manifest.created_at };
+    },
+
+    /**
+     * R-3: abre un archivo de respaldo que eligió el usuario, en una carpeta temporal,
+     * y lo verifica. No lo copia a ninguna carpeta de Nexus. Quien llama debe usar
+     * discardArchive(workId) al terminar.
+     */
+    openArchive({ filePath = null, buffer = null, base64Content = null, filename = 'respaldo.tar.gz', passphrase = null } = {}) {
+      let rawBuf = buffer;
+      if (!rawBuf && filePath) rawBuf = fs.readFileSync(filePath);
+      if (!rawBuf && typeof base64Content === 'string') {
+        rawBuf = Buffer.from(base64Content.trim().replace(/^data:[^;]+;base64,/i, ''), 'base64');
+      }
+      if (!rawBuf || rawBuf.length === 0) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El archivo de respaldo está vacío.', { field: 'archivo' });
       }
       const isEncrypted =
         rawBuf.length > ENCRYPTED_ARCHIVE_MAGIC.length &&
         rawBuf.subarray(0, ENCRYPTED_ARCHIVE_MAGIC.length).equals(ENCRYPTED_ARCHIVE_MAGIC);
       const archiveBuf = isEncrypted ? decryptArchiveBuffer(rawBuf, passphrase) : rawBuf;
 
-      const tempRootBase = config.tempDir || path.join(path.dirname(backupDir), 'tmp');
-      fs.mkdirSync(tempRootBase, { recursive: true });
-      fs.mkdirSync(backupDir, { recursive: true });
-      const workDir = fs.mkdtempSync(path.join(tempRootBase, 'bkp-import-'));
-      const tmpArchive = path.join(workDir, path.basename(String(filename || 'backup.tar.gz')));
+      sweepStaleWork();
+      const workDir = makeWorkDir('abrir-');
+      const tmpArchive = path.join(workDir, 'archivo.tar.gz');
       const extractDir = path.join(workDir, 'extract');
-      let destDir = null;
 
       try {
         fs.writeFileSync(tmpArchive, archiveBuf);
@@ -477,44 +511,23 @@ export function createBackupService({ config, persistenceService }) {
           throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Falta manifest.json dentro del archivo de respaldo.');
         }
 
-        const rawManifest = JSON.parse(fs.readFileSync(srcManifestPath, 'utf8'));
-        const baseId = typeof rawManifest?.id === 'string' && rawManifest.id.trim()
-          ? path.basename(rawManifest.id.trim())
-          : `bkp_imp_${randomUUID().slice(0, 8)}`;
-        ensureSafeName(baseId);
-
-        let finalId = baseId;
-        if (fs.existsSync(path.join(backupDir, finalId))) {
-          finalId = `${baseId}_imp_${randomUUID().slice(0, 6)}`;
-        }
-        destDir = path.join(backupDir, finalId);
-        fs.cpSync(pkgSourceDir, destDir, { recursive: true });
-
-        if (rawManifest.id !== finalId) {
-          rawManifest.id = finalId;
-          fs.writeFileSync(path.join(destDir, 'manifest.json'), `${JSON.stringify(rawManifest, null, 2)}\n`, 'utf8');
-        }
-
-        const verification = this.verifyBackup(finalId);
+        const manifest = JSON.parse(fs.readFileSync(srcManifestPath, 'utf8'));
+        const verification = verifyPackageDir(pkgSourceDir);
         if (!verification.ok) {
-          throw new NexusError(ERROR_CODES.INTEGRITY_ERROR, 'El respaldo importado no superó la verificación de integridad.', {
+          throw new NexusError(ERROR_CODES.INTEGRITY_ERROR, 'El respaldo está dañado o fue alterado: no se puede usar.', {
             details: verification.errors,
           });
         }
-
+        fs.rmSync(tmpArchive, { force: true });
         return {
-          imported: true,
-          backup: this.getBackup(finalId),
+          workId: path.basename(workDir),
+          backup: { ...manifest, location: pkgSourceDir },
           verification,
         };
       } catch (err) {
-        if (destDir && fs.existsSync(destDir)) {
-          fs.rmSync(destDir, { recursive: true, force: true });
-        }
-        if (err instanceof NexusError) throw err;
-        throw new NexusError(ERROR_CODES.PERSISTENCE_ERROR, `No se pudo importar el respaldo portátil: ${err.message}`);
-      } finally {
         fs.rmSync(workDir, { recursive: true, force: true });
+        if (err instanceof NexusError) throw err;
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `El archivo no es un respaldo de Nexus válido: ${err.message}`);
       }
     },
   };

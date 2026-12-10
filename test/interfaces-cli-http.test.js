@@ -41,10 +41,15 @@ test('B06.1 — CLI unificada sobre OperationDispatcher: backup verify posiciona
   const cfg = { dataDir: dirs.dataDir, backupDir: dirs.backupDir, timezone: 'America/Mexico_City' };
 
   try {
-    // 1. Crear respaldo y verificar tanto con argumento posicional como con --id (resolución del caso Kubuntu)
-    const created = await execCli(['backup', 'create', '--reason', 'cli-verify-test'], cfg);
-    assert.equal(created.code, 0);
-    const backupId = created.json.id;
+    // 1. R-1: la terminal ya no guarda respaldos dentro de Nexus; los antiguos se siguen
+    //    pudiendo verificar con argumento posicional y con --id (caso Kubuntu)
+    const refused = await execCli(['backup', 'create', '--reason', 'cli-verify-test'], cfg);
+    assert.equal(refused.code, 2);
+    assert.match(refused.errJson.remediation, /db:backup -- <carpeta destino>/);
+
+    const legacyCore = createNexusCore({ ...cfg });
+    const backupId = legacyCore.backupService.createBackup({ reason: 'antiguo', root: dirs.backupDir }).id;
+    legacyCore.shutdown();
     assert.ok(backupId.startsWith('bkp_'));
 
     const missingId = await execCli(['backup', 'verify'], cfg);
