@@ -326,6 +326,17 @@ export function createOperationRegistry(core) {
   m('night.close', 'planning', 'EXECUTE', req => core.nightSessionService.closeNight(req.payload.date, { answers: req.payload.answers ?? {} }));
   m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
 
+  // === BORRADOR SEMANAL: armar, editar, aprobar y sellar (paso 11a, F1.12; R-01 a R-04) ===
+  q('week.draft.get', 'planning', req => core.weekDraftService.getDraft(req.payload.weekStart, { version: req.payload.version ?? null }), { sensitivity: 'SENSITIVE', description: 'Borrador de la semana: bloques, entregables, sin espacio, versiones y diferencias.' });
+  q('week.seal.verify', 'planning', req => core.weekDraftService.verifySeal(req.payload.weekStart), { sensitivity: 'INTERNAL' });
+  m('week.draft.build', 'planning', 'CREATE', req => core.weekDraftService.buildDraft(req.payload.weekStart));
+  m('week.draft.move', 'planning', 'UPDATE', req => core.weekDraftService.moveItem(req.payload.weekStart, req.payload));
+  m('week.draft.resize', 'planning', 'UPDATE', req => core.weekDraftService.resizeItem(req.payload.weekStart, req.payload));
+  m('week.draft.remove', 'planning', 'UPDATE', req => core.weekDraftService.removeItem(req.payload.weekStart, req.payload));
+  m('week.draft.add', 'planning', 'UPDATE', req => core.weekDraftService.addItem(req.payload.weekStart, req.payload));
+  m('week.draft.constraint', 'planning', 'UPDATE', req => core.weekDraftService.setConstraint(req.payload.weekStart, req.payload));
+  m('week.draft.approve', 'planning', 'APPROVE', req => core.weekDraftService.approve(req.payload.weekStart, { frase: req.payload.frase ?? null }));
+
   // === RESUMEN MATUTINO (paso 10, F1.11; R-13) ===
   q('morning.brief.preview', 'planning', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi === true, store: false }), { async: true, sensitivity: 'SENSITIVE', description: 'Resumen matutino calculado por reglas, sin guardar (con useAi: true lo redacta la IA).' });
   m('morning.brief', 'planning', 'EXECUTE', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi !== false, store: true }), { async: true, atomic: false });

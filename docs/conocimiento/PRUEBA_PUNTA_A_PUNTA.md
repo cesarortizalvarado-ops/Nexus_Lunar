@@ -226,7 +226,7 @@ Las dos semanas se pueden correr de dos formas:
 | 8 | F1.9: bitácora con origen y deshacer | ✅ Implementado (`test/action-log-undo-and-trash.test.js`). Migración v24 (fotos antes y después en `action_log`, tabla `trash_items`), `actionLogService` (registrar, deshacer en orden, revisar, papelera), contexto de origen en el despachador y observador de la auditoría. Se deshacen realidades, registros del día, perfil, hábitos, tareas y fechas importantes; lo demás queda anotado como "aún no disponible" |
 | 9 | F1.10: sesión nocturna y ajustes del día siguiente | ✅ Implementado (`test/planning/night-session.test.js`). `night-rules.js` (plan del día con ajustes, ajustes para mañana, rechazos), `nightSessionService` (contexto, registrar realidad, registro del día, molestias, confirmar ajustes, cerrar la noche, formulario sin IA), operaciones `night.*` y herramientas del asistente (`nexus_night_*`, `nexus_infer`). "No fui al gym, me dolía la rodilla" → realidad pedida, molestia inferida y ajuste PLANNED para mañana sin carga de rodilla |
 | 10 | F1.11: resumen matutino (determinista y redactado) | ✅ Implementado (`test/planning/morning-brief.test.js`). `morning-brief.js` (contenido, plantilla y revisión de cifras), `morningBriefService` (plan del día ajustado, pagos y fechas, alivio, molestias, pendientes de anoche; redacción opcional de la IA revisada; guardado en el registro del día), operaciones `morning.brief` y `morning.brief.preview`, herramienta `nexus_morning_brief`. Con IA simulada salen las mismas cifras; si inventa una hora se usa la plantilla |
-| 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | Pendiente |
+| 11 | F1.12: revisión conversacional del borrador, aprobación con sello y vista "Semana" | 🟡 **11a implementado** (`test/planning/week-draft.test.js`): lector de datos desde la base (`week-inputs-service.js`), borrador por versiones con ediciones y restricciones (`week-draft-service.js`, `draft-edits.js`, `week-plan-repository.js`), aprobación solo del usuario (en el chat, con su frase real) y sello SHA-256 protegido por disparadores (migración v25). Operaciones `week.draft.*` y `week.seal.verify`; herramientas `nexus_week_draft`, `nexus_week_draft_edit`, `nexus_week_draft_constraint`, `nexus_week_approve`. **11b pendiente:** vista "Semana" con 3 capas, pantallas de mañana y noche, y cambiar la revisión del sábado al armado nuevo |
 | 12 | F1.13: política de inferencias | Pendiente |
 | 13 | Script `simular-semana` con reloj ficticio e informe automático | Pendiente |
 
@@ -257,6 +257,8 @@ Sembrar los 4 meses y construir los pasos 5 y 6 sirvió para encontrar huecos. Q
 | **H-15** | Parecía que el asistente necesitaba autorización explícita para registrar (regla SEC-006 / INV-011), contra R-15 | **Descartado al revisar (paso 9):** las herramientas del asistente ya ponen la autorización según el permiso del área en Ajustes, y por defecto todas las áreas están en "captura automática con deshacer". R-15 se cumple | — |
 | **H-16** | La semilla de Demo 40 guardaba las inferencias de P12 con el tipo `exceso_cena`, que no está en el catálogo cerrado de inferencias (L-4) | **Resuelto:** pasa a `exceso_comida` y cada entrada se valida con las reglas de la bitácora | — |
 | **H-17** | Los rechazos de comida de la historia (P7) solo estaban como texto en el motivo ("No me gusta el brócoli cocido"); ninguna regla podía contarlos | **Resuelto:** la realidad guarda el rechazo estructurado (`details.rechazo = {receta, motivo: "no_le_gusta"}`) y la sesión nocturna lo cuenta (N-5) | — |
+| **H-18** | La fuente de metas, proyectos y tareas del armado esperaba estados en minúscula (`active`, `pending`), `estimated_minutes` y `priority: 'high'`. La app guarda `ACTIVE`/`PLANNING`, `PENDING`, `estimated_duration_minutes` y `priority_id: 'prio_high'`. Las semillas creaban la tarea "Mezcla" con campos que la app descarta | **Resuelto (paso 11a):** la fuente acepta el formato de la app y el antiguo; los proyectos en `PLANNING` también cuentan; las semillas usan los campos de la app. Mismo patrón que H-7 y H-11 | — |
+| **H-19** | Al rearmar con una sesión fijada por el usuario (por ejemplo, la lectura del martes #3), el armado volvía a numerar las sesiones desde #1 y repetía el id; la base lo rechazaba | **Resuelto (paso 11a):** el armado salta los ids ya ocupados | — |
 
 ## 7. Cómo se corre y qué se entrega
 
@@ -350,3 +352,15 @@ Decisiones del paso 10 (10 de diciembre de 2026):
 | **M-3** | Se guarda en el registro del día (origen "motor"); solo se recalcula si cambiaron los datos |
 | **M-4** | El "resumen matutino" viejo (`listMorningReview`) no se toca; se renombrará "Resultados de tareas de fondo" con la pantalla |
 | **M-5** | Herramienta de solo lectura `nexus_morning_brief` para que el asistente lo cuente |
+
+Decisiones del paso 11a (10 de diciembre de 2026). El paso 11 se dividió en 11a (fondo) y 11b (pantallas y retiro del motor viejo):
+
+| Id | Decisión |
+|---|---|
+| **S-1** | Todos los datos del borrador salen de la base: horarios del perfil, hábitos, metas, proyectos y tareas, nutrición (pesos reales, presupuesto, gustos), entrenamiento (molestias de la semana anterior, historial), pagos y fechas, alivio y aprendizaje. Lo que falta se lista en `entregables.faltantes`; no se inventa |
+| **S-2** | Cada cambio crea una versión nueva (`week_items.version` + `week_plan_versions`); las anteriores se conservan y se muestra qué cambió |
+| **S-3** | Mover, cambiar duración, quitar y agregar dejan el bloque fijo; solo el relleno (descanso, tiempo libre) cede su lugar. Una restricción ("el miércoles nada después de las 20:00") vuelve a acomodar lo no fijado |
+| **S-4** | Solo el usuario aprueba: desde la app, o en el chat con su frase explícita; la frase se busca en el mensaje real del usuario, no en lo que escriba el modelo |
+| **S-5** | Sello SHA-256 de una instantánea canónica (bloques + entregables). Disparadores de la base (v25) impiden modificar o borrar un plan aprobado o cerrado y su versión; solo la purga total del usuario abre esa protección dentro de su transacción |
+| **S-6** | El sello incluye agenda, menú, lista de compras, pagos y fechas, rutina, carga y aprendizaje |
+| **S-7** | Por ahora se arma a pedido (`week.draft.build`); que esté listo solo el sábado por la noche va en 11b o en el paso 13 |

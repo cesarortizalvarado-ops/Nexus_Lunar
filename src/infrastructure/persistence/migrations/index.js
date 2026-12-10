@@ -15,6 +15,7 @@ import { migrationV21StructuredSpaces } from './v21-structured-spaces.js';
 import { migrationV22UnifiedWeeklyAndActionLog } from './v22-unified-weekly-and-action-log.js';
 import { migrationV23KnowledgePieces } from './v23-knowledge-pieces.js';
 import { migrationV24ActionLogUndoAndTrash } from './v24-action-log-undo-and-trash.js';
+import { migrationV25WeekDraftVersionsAndSeal } from './v25-week-draft-versions-and-seal.js';
 
 export const BASE_MIGRATIONS = [
   {
@@ -310,5 +311,5 @@ export const BASE_MIGRATIONS = [
 ];
 
 export function getAllMigrations(extraMigrations = []) {
-  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, ...extraMigrations].sort((a, b) => a.version - b.version);
+  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, ...extraMigrations].sort((a, b) => a.version - b.version);
 }

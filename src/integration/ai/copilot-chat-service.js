@@ -42,6 +42,10 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_night_record_checkin',
   'nexus_infer',
   'nexus_night_close',
+  'nexus_week_draft',
+  'nexus_week_draft_edit',
+  'nexus_week_draft_constraint',
+  'nexus_week_approve',
 ]);
 
 const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[oó]n\s+del\s+s[aá]bado|borrador\s+semanal|organizar\s+mi\s+semana)\b/i;
@@ -60,6 +64,7 @@ const TOOLS_BY_VIEW = Object.freeze({
   social: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_capture_inbox'],
   // Sesión nocturna (paso 9): contexto, registrar, inferir y cerrar
   morning: ['nexus_morning_brief', 'nexus_get_master_calendar'],
+  week: ['nexus_week_draft', 'nexus_week_draft_edit', 'nexus_week_draft_constraint', 'nexus_week_approve'],
   night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_infer', 'nexus_night_close'],
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });
@@ -74,6 +79,10 @@ function selectContextualToolNames(message = '', activeView = null) {
 
   if (activeView === 'morning' || /\b(buenos d[ií]as|resumen de (la|hoy)|qu[eé] tengo hoy|mi d[ií]a)\b/i.test(lower)) {
     addList(TOOLS_BY_VIEW.morning);
+  }
+  // Borrador semanal (paso 11a): revisar, mover, restringir y aprobar
+  if (activeView === 'week' || /\b(borrador|semana|agenda|mueve|mu[eé]vel[ao]|apruebo|s[eé]llal[ao])\b/i.test(lower)) {
+    addList(TOOLS_BY_VIEW.week);
   }
   // La noche va primero: si no, el recorte a 12 herramientas la dejaría fuera
   if (activeView === 'night' || /\b(noche|hoy|no fui|s[ií] fui|me doli|cerrar el d[ií]a|c[oó]mo me fue)\b/i.test(lower)) {
@@ -526,6 +535,8 @@ export function createCopilotChatService({
             try {
               const toolResult = await mcpServer.callTool(toolName, parsedArgs, {
                 conversationId,
+                // S-4: la frase de aprobación se busca en el mensaje real del usuario
+                userMessage: message,
                 origin: 'ollama',
                 model: cfg.model || null,
               });

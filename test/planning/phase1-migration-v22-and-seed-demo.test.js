@@ -23,12 +23,12 @@ test('F1.1 — Migración v22 sobre copia de la base real conserva baseline, has
   const core = createNexusCore({ dataDir: tmpDataDir, backupDir: tmpBackupDir });
   try {
     const db = core.persistenceService.getReadDatabase();
-    assert.equal(core.persistenceService.getSchemaVersion(), 24);
+    assert.equal(core.persistenceService.getSchemaVersion(), 25);
 
     const tblRow = db
       .prepare("SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
       .get();
-    assert.equal(tblRow.cnt, 110);
+    assert.equal(tblRow.cnt, 112);
 
     const plan = db
       .prepare('SELECT * FROM week_plans WHERE id = ?')

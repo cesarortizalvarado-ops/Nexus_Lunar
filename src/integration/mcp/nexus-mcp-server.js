@@ -494,6 +494,47 @@ function buildToolDefinitions() {
       inputSchema: { type: 'object', required: ['date'], properties: { date: { type: 'string', description: 'AAAA-MM-DD' } } },
     },
     {
+      name: 'nexus_week_draft',
+      description: 'Borrador de la semana (domingo AAAA-MM-DD): bloques con su id, entregables (menú, compras, rutina, pagos), lo que quedó sin espacio y qué cambió en la última versión. Si no existe, pide armarlo con build=true.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['weekStart'], properties: { weekStart: { type: 'string' }, build: { type: 'boolean' } } },
+    },
+    {
+      name: 'nexus_week_draft_edit',
+      description: 'Cambia el borrador de la semana por pedido del usuario: action move (item_id, start HH:MM, date opcional), resize (item_id, minutes), remove (item_id) o add (title, date, start, minutes, kind). Crea una versión nueva; lo movido queda fijo. Usa los item_id de nexus_week_draft.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: {
+        type: 'object',
+        required: ['weekStart', 'action'],
+        properties: {
+          weekStart: { type: 'string' },
+          action: { type: 'string', enum: ['move', 'resize', 'remove', 'add'] },
+          item_id: { type: 'string' },
+          date: { type: 'string' },
+          start: { type: 'string', description: 'HH:MM' },
+          minutes: { type: 'integer' },
+          title: { type: 'string' },
+          kind: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'nexus_week_draft_constraint',
+      description: 'Restricción del usuario para un día del borrador ("el miércoles nada después de las 20:00"): after y/o before en HH:MM. Nexus vuelve a acomodar lo no fijado.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['weekStart', 'date'], properties: { weekStart: { type: 'string' }, date: { type: 'string' }, after: { type: 'string' }, before: { type: 'string' }, reason: { type: 'string' } } },
+    },
+    {
+      name: 'nexus_week_approve',
+      description: 'Aprueba y sella la semana. ÚSALA SOLO si el usuario acaba de decir explícitamente que aprueba (por ejemplo "apruebo la semana"). Nunca por tu cuenta. Después del sello el plan ya no cambia.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['weekStart'], properties: { weekStart: { type: 'string' } } },
+    },
+    {
       name: 'nexus_night_context',
       description: 'Sesión nocturna: plan del día (con ajustes), bloques sin registrar, ajustes por confirmar e inferencias sin revisar. Úsala al empezar la sesión de la noche.',
       mode: 'READ_ONLY',
@@ -1182,6 +1223,31 @@ export function createNexusMcpServer({ core }) {
       entityType = kind === 'molestia' ? 'daily_checkin' : 'reality_entry';
       entityId = kind === 'molestia' ? safeArgs.date : result.reality_id;
       summary = `Inferido (${safeArgs.inference_type}): ${safeArgs.evidence}`;
+    } else if (name === 'nexus_week_draft') {
+      result = safeArgs.build === true
+        ? await execOp('week.draft.build', { weekStart: safeArgs.weekStart })
+        : await execOp('week.draft.get', { weekStart: safeArgs.weekStart });
+      entityType = 'week_plan';
+      entityId = result.plan_id;
+      summary = `Borrador de la semana ${safeArgs.weekStart}, versión ${result.version}`;
+    } else if (name === 'nexus_week_draft_edit') {
+      const ops = { move: 'week.draft.move', resize: 'week.draft.resize', remove: 'week.draft.remove', add: 'week.draft.add' };
+      if (!ops[safeArgs.action]) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'action debe ser move, resize, remove o add.', { field: 'action' });
+      result = await execOp(ops[safeArgs.action], safeArgs);
+      entityType = 'week_plan';
+      entityId = result.plan_id;
+      summary = `Borrador v${result.version}: ${result.cambio}`;
+    } else if (name === 'nexus_week_draft_constraint') {
+      result = await execOp('week.draft.constraint', safeArgs);
+      entityType = 'week_plan';
+      entityId = result.plan_id;
+      summary = `Borrador v${result.version}: ${result.cambio}`;
+    } else if (name === 'nexus_week_approve') {
+      // S-4: la frase sale del mensaje real del usuario, no de lo que escriba el modelo
+      result = await execOp('week.draft.approve', { weekStart: safeArgs.weekStart, frase: context.userMessage ?? null });
+      entityType = 'week_plan';
+      entityId = safeArgs.weekStart;
+      summary = `Semana ${safeArgs.weekStart} aprobada y sellada (versión ${result.version})`;
     } else if (name === 'nexus_night_close') {
       result = await execOp('night.close', safeArgs);
       entityType = 'night_session';

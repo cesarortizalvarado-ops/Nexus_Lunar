@@ -14,7 +14,7 @@ export function insertApprovedWeek(core) {
   const db = core.persistenceService.getDatabase();
   const at = '2026-12-05T21:00:00';
   db.prepare(`INSERT INTO week_plans (id, week_start, timezone, status, current_version, approved_version, approved_at, created_at, updated_at)
-    VALUES ('plan-prueba', ?, 'America/Mexico_City', 'APPROVED', 1, 1, ?, ?, ?)`).run(WEEK, at, at, at);
+    VALUES ('plan-prueba', ?, 'America/Mexico_City', 'DRAFT', 1, 1, ?, ?, ?)`).run(WEEK, at, at, at);
   const items = [
     ['it-torso', 'exercise', 'Torso 1', `${MON}T18:00:00`, `${MON}T19:00:00`, 'IMPORTANT', { rutina: 'rutina.torso_1', rutina_semanal: 'rutina.semana_torso_pierna' }],
     ['it-renta', 'finance_action', 'Pagar renta', `${MON}T20:00:00`, `${MON}T20:30:00`, 'ESSENTIAL', {}],
@@ -25,6 +25,7 @@ export function insertApprovedWeek(core) {
   const ins = db.prepare(`INSERT INTO week_items (id, week_plan_id, version, kind, title, starts_at, ends_at, priority_tier, flexibility, details_json)
     VALUES (?, 'plan-prueba', 1, ?, ?, ?, ?, ?, 'FLEXIBLE', ?)`);
   for (const [id, kind, title, s, e, tier, details] of items) ins.run(id, kind, title, s, e, tier, JSON.stringify(details));
+  db.prepare("UPDATE week_plans SET status = 'APPROVED' WHERE id = 'plan-prueba'").run();
   return () => db.prepare("SELECT id, title, starts_at, ends_at, details_json FROM week_items WHERE week_plan_id = 'plan-prueba' ORDER BY id").all().map((r) => ({ ...r }));
 }
 

@@ -1,4 +1,5 @@
 import { scaleDemands } from '../../domain/planning/demand-scaling.js';
+import { makeDemand } from '../../domain/planning/demand-contract.js';
 import { collectAllDemands } from './demand-sources/index.js';
 import {
   addDaysIso,
@@ -272,9 +273,12 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
       }
 
       sessionIdx += 1;
+      // Paso 11a: no repetir el id de una sesión que el usuario ya fijó
+      while (grid.items.some((x) => x.id === `${demand.id}#${sessionIdx}`)) sessionIdx += 1;
       const day = grid.days[best.dayIndex];
       reserveSlots(grid, best.dayIndex, best.startSlot, slotCount, {
         id: `${demand.id}#${sessionIdx}`,
+        demandId: demand.id,
         kind: demand.kind,
         title: demand.title,
         startsAt: minutesToIso(day.date, best.startMin),
@@ -386,6 +390,74 @@ export function fillRemaining(grid, rules = DEFAULT_WEEK_RULES) {
   }
 }
 
+// Bloques fijados por el usuario y rangos bloqueados por una restricción
+function reserveLockedAndBlocked(grid, lockedItems, blocked) {
+  const slotMin = grid.slotMinutes;
+  const warnings = [];
+  for (const it of lockedItems) {
+    const s = parseIsoLocal(it.startsAt);
+    const e = parseIsoLocal(it.endsAt);
+    const day = s ? grid.days.find((d) => d.date === s.date) : null;
+    if (!day || !e) continue;
+    const startSlot = Math.floor(s.minutes / slotMin);
+    const count = Math.max(1, Math.ceil((e.minutes - s.minutes) / slotMin));
+    if (!isRangeFree(day, startSlot, count)) {
+      warnings.push({ demandId: it.demandId ?? it.id, title: it.title, kind: it.kind, missingMinutes: e.minutes - s.minutes, reason: 'El bloque fijado choca con sueño, trabajo u otro bloque fijo' });
+      continue;
+    }
+    reserveSlots(grid, day.dayIndex, startSlot, count, { ...it, flexibility: 'FIXED' });
+  }
+  for (const b of blocked) {
+    const day = grid.days.find((d) => d.date === b.date);
+    if (!day) continue;
+    const from = Math.floor(hhmmToMinutes(b.start ?? '00:00') / slotMin);
+    const to = Math.ceil(hhmmToMinutes(b.end ?? '24:00') / slotMin);
+    for (let i = from; i < Math.min(to, day.slots.length); i += 1) {
+      if (day.slots[i].occupiedBy !== null) continue;
+      reserveSlots(grid, day.dayIndex, i, 1, {
+        id: `blocked-${b.date}-${i}`,
+        kind: 'blocked',
+        title: b.reason ?? 'Restricción del usuario',
+        startsAt: minutesToIso(day.date, i * slotMin),
+        endsAt: minutesToIso(day.date, (i + 1) * slotMin),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        details: {},
+      });
+    }
+  }
+  return warnings;
+}
+
+// Lo ya fijado por el usuario cuenta como colocado: se descuenta de su demanda
+function discountLocked(demands, lockedItems) {
+  if (lockedItems.length === 0) return demands;
+  const byDemand = new Map();
+  for (const it of lockedItems) {
+    const id = it.demandId ?? String(it.id).split('#')[0];
+    const s = parseIsoLocal(it.startsAt);
+    const e = parseIsoLocal(it.endsAt);
+    const minutes = s && e ? e.minutes - s.minutes : 0;
+    const acc = byDemand.get(id) ?? { minutes: 0, sessions: 0 };
+    acc.minutes += minutes;
+    acc.sessions += 1;
+    byDemand.set(id, acc);
+  }
+  const out = [];
+  for (const d of demands) {
+    const used = byDemand.get(d.id);
+    if (!used) {
+      out.push(d);
+      continue;
+    }
+    const minutesPerWeek = d.minutesPerWeek - used.minutes;
+    const sessionsPerWeek = d.sessionsPerWeek ? d.sessionsPerWeek - used.sessions : d.sessionsPerWeek;
+    if (minutesPerWeek <= 0 || sessionsPerWeek === 0) continue;
+    out.push(makeDemand({ ...d, minutesPerWeek, sessionsPerWeek }));
+  }
+  return out;
+}
+
 export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const mergedRules = {
     ...DEFAULT_WEEK_RULES,
@@ -395,8 +467,10 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   };
   const grid = buildWeekGrid(ctx.weekStart, ctx.timezone || 'America/Mexico_City', mergedRules.slotMinutes);
   expandProfileAnchors(grid, ctx.anchors || {});
+  // Paso 11a (S-3): lo que el usuario fijó y sus restricciones se respetan al reacomodar
+  const lockWarnings = reserveLockedAndBlocked(grid, ctx.lockedItems || [], ctx.blocked || []);
 
-  const collected = collectAllDemands(ctx, mergedRules);
+  const collected = discountLocked(collectAllDemands(ctx, mergedRules), ctx.lockedItems || []);
   // Etapa 3 (paso 7): duración aprendida y semana de alivio (R-09, R-10)
   const load = ctx.load || { factor: 1, isRelief: false, reasons: [] };
   const learning = ctx.learning || null;
@@ -405,7 +479,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const unplaced = placeDemands(grid, scaled.demands, mergedRules, learned);
   fillRemaining(grid, mergedRules);
 
-  const items = [...grid.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const datedActions = Array.isArray(ctx.datedActions?.acciones) ? ctx.datedActions.acciones : [];
   const scheduleByDay = grid.days.map((d) => ({
     dayIndex: d.dayIndex,
@@ -425,7 +499,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
       ? { summary: learning.resumen, suggestions: learning.cronicos.map((c) => ({ ...c })), samples: learning.muestras }
       : null,
     items,
-    unplaced,
+    unplaced: [...lockWarnings, ...unplaced],
     // R-08: pagos, ahorro y fechas importantes del día (las fechas no ocupan horario)
     actions: datedActions,
     deliverables: {

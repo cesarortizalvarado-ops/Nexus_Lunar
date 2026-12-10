@@ -1,9 +1,27 @@
 import { makeDemand } from '../../../domain/planning/demand-contract.js';
 
-export function collectGoalProjectDemands({ goals = [], projects = [], tasks = [] } = {}) {
+// H-18: la base guarda estados en mayúscula (ACTIVE, PENDING), la duración en
+// estimated_duration_minutes y la prioridad en priority_id (prio_high…). Se
+// acepta ese formato y el antiguo (active, estimated_minutes, priority).
+const PRIORITY_BY_ID = { prio_critical: 'urgent', prio_high: 'high', prio_medium: 'medium', prio_low: 'low' };
+const lower = (v) => (v === undefined || v === null ? v : String(v).toLowerCase());
+
+function normalizeTask(t) {
+  return {
+    ...t,
+    status: lower(t.status),
+    estimated_minutes: t.estimated_minutes ?? t.estimated_duration_minutes ?? null,
+    priority: lower(t.priority) ?? PRIORITY_BY_ID[t.priority_id] ?? null,
+  };
+}
+
+export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawProjects = [], tasks: rawTasks = [] } = {}) {
   const demands = [];
-  const activeProjects = projects.filter((p) => !p.status || p.status === 'active' || p.status === 'in_progress');
-  const pendingTasks = tasks.filter((t) => !t.status || t.status === 'pending' || t.status === 'in_progress');
+  const goals = rawGoals.map((g) => ({ ...g, status: lower(g.status) }));
+  const projects = rawProjects.map((p) => ({ ...p, status: lower(p.status) }));
+  const tasks = rawTasks.map(normalizeTask);
+  const activeProjects = projects.filter((p) => !p.status || ['active', 'in_progress', 'planning'].includes(p.status));
+  const pendingTasks = tasks.filter((t) => !t.status || ['pending', 'preparation', 'in_progress'].includes(t.status));
 
   const consumedTaskIds = new Set();
 

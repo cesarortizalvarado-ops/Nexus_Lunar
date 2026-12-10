@@ -1,0 +1,225 @@
+// Borrador semanal: armar desde la base, editar por versiones, restricciones,
+// aprobar y sellar (paso 11a, F1.12; R-01 a R-04, R-11; decisiones S-1 a S-7).
+// La agenda la arma la inteligencia determinista (buildWeekDraft); la IA solo
+// pide cambios con herramientas y nunca aprueba sin una frase del usuario.
+
+import { randomUUID } from 'node:crypto';
+import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import { buildWeekDraft } from './week-builder.js';
+import { addItem, diffVersions, isApprovalPhrase, moveItem, removeItem, resizeItem, sealSnapshot } from '../../domain/planning/draft-edits.js';
+
+const fromBuilder = (it) => ({
+  id: it.id,
+  kind: it.kind,
+  title: it.title,
+  starts_at: it.startsAt,
+  ends_at: it.endsAt,
+  priority_tier: it.priorityTier ?? 'OPTIONAL',
+  flexibility: it.flexibility ?? 'FLEXIBLE',
+  source_area: it.sourceArea ?? null,
+  source_entity_type: it.sourceEntityType ?? null,
+  source_entity_id: it.sourceEntityId ?? null,
+  details: { ...(it.details ?? {}), ...(it.demandId ? { demand_id: it.demandId } : {}) },
+  explanation: it.explanation ?? '',
+});
+
+const toLocked = (it) => ({
+  id: it.id,
+  demandId: it.details?.demand_id ?? null,
+  kind: it.kind,
+  title: it.title,
+  startsAt: it.starts_at,
+  endsAt: it.ends_at,
+  priorityTier: it.priority_tier,
+  flexibility: 'FIXED',
+  sourceArea: it.source_area,
+  sourceEntityType: it.source_entity_type,
+  sourceEntityId: it.source_entity_id,
+  explanation: it.explanation,
+  details: it.details,
+});
+
+function assertWeekStart(weekStart) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart ?? ''))) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La semana debe indicarse con su domingo (AAAA-MM-DD).', { field: 'weekStart' });
+  }
+  const [y, m, d] = weekStart.split('-').map(Number);
+  if (new Date(Date.UTC(y, m - 1, d)).getUTCDay() !== 0) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La semana va de domingo a sábado: indica el domingo.', { field: 'weekStart' });
+  }
+}
+
+// S-6: entregables separados (R-11)
+function deliverablesFrom(ctx, draft, faltantes) {
+  const n = ctx.nutritionPlan;
+  const t = ctx.trainingPlan;
+  return {
+    menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
+    lista_compras: n ? n.lista_compras : null,
+    nutricion_avisos: n ? n.avisos : [],
+    rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,
+    pagos_y_fechas: draft.actions ?? [],
+    carga: draft.load,
+    aprendizaje: draft.learning,
+    ajustes_por_carga: draft.adjustments ?? [],
+    faltantes,
+  };
+}
+
+export function createWeekDraftService({ weekPlanRepository, weekInputsService, nightRepository, actionLogService, clock = null }) {
+  const repo = weekPlanRepository;
+  const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
+
+  function planOrFail(weekStart) {
+    const plan = repo.findByWeekStart(weekStart);
+    if (!plan) throw new NexusError(ERROR_CODES.NOT_FOUND, `No hay borrador para la semana del ${weekStart}. Ármalo primero.`, { entity: 'WeekPlan' });
+    return plan;
+  }
+
+  function draftOrFail(weekStart) {
+    const plan = planOrFail(weekStart);
+    if (plan.status !== 'DRAFT') {
+      throw new NexusError(ERROR_CODES.CONFLICT, 'Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).', { entity: 'WeekPlan' });
+    }
+    return plan;
+  }
+
+  function blockedFrom(constraints) {
+    return constraints.map((c) => ({ date: c.date, start: c.start, end: c.end, reason: c.reason }));
+  }
+
+  function rebuild(weekStart, { summary, origin }) {
+    let plan = repo.findByWeekStart(weekStart);
+    if (plan && plan.status !== 'DRAFT') {
+      throw new NexusError(ERROR_CODES.CONFLICT, 'Esa semana ya está aprobada y sellada: no se vuelve a armar (R-04).');
+    }
+    const at = nowIso();
+    if (!plan) {
+      const profile = nightRepository.readProfile() ?? {};
+      repo.createPlan({ id: randomUUID(), weekStart, timezone: profile.timezone ?? 'America/Mexico_City', at });
+      plan = repo.findByWeekStart(weekStart);
+    }
+    const locked = plan.current_version > 0
+      ? repo.listItems(plan.id, plan.current_version).filter((it) => it.details?.fijado_por_usuario).map(toLocked)
+      : [];
+    const { ctx, faltantes } = weekInputsService.readInputs(weekStart);
+    const draft = buildWeekDraft({ ...ctx, timezone: plan.timezone, lockedItems: locked, blocked: blockedFrom(plan.constraints) });
+    const version = plan.current_version + 1;
+    repo.saveVersion(plan, {
+      version,
+      items: draft.items.map(fromBuilder),
+      origin,
+      summary,
+      deliverables: deliverablesFrom(ctx, draft, faltantes),
+      unplaced: draft.unplaced,
+      load: draft.load,
+      at,
+    });
+    return service.getDraft(weekStart);
+  }
+
+  function applyEdit(weekStart, fn, origin) {
+    const plan = draftOrFail(weekStart);
+    const items = repo.listItems(plan.id, plan.current_version);
+    const res = fn(items);
+    if (!res.ok) throw new NexusError(ERROR_CODES.CONFLICT, res.motivo, { entity: 'WeekDraft' });
+    const prev = repo.getVersion(plan.id, plan.current_version);
+    repo.saveVersion(plan, {
+      version: plan.current_version + 1,
+      items: res.items,
+      origin,
+      summary: res.resumen,
+      deliverables: prev?.deliverables ?? {},
+      unplaced: prev?.unplaced ?? [],
+      load: { factor: plan.load_factor, reasons: plan.load_reasons },
+      at: nowIso(),
+    });
+    return service.getDraft(weekStart);
+  }
+
+  const service = {
+    buildDraft(weekStart) {
+      assertWeekStart(weekStart);
+      const existing = repo.findByWeekStart(weekStart);
+      return rebuild(weekStart, { summary: existing ? 'Borrador vuelto a armar' : 'Borrador armado', origin: 'ENGINE' });
+    },
+
+    getDraft(weekStart, { version = null } = {}) {
+      assertWeekStart(weekStart);
+      const plan = planOrFail(weekStart);
+      const v = version ?? plan.current_version;
+      const items = repo.listItems(plan.id, v);
+      const meta = repo.getVersion(plan.id, v);
+      return {
+        plan_id: plan.id,
+        semana_inicio: plan.week_start,
+        estado: plan.status,
+        version: v,
+        version_actual: plan.current_version,
+        version_aprobada: plan.approved_version ?? null,
+        sello: plan.sealed_hash ?? null,
+        restricciones: plan.constraints,
+        bloques: items,
+        entregables: meta?.deliverables ?? {},
+        sin_espacio: meta?.unplaced ?? [],
+        cambio: meta?.change_summary ?? '',
+        diferencias: v > 1 ? diffVersions(repo.listItems(plan.id, v - 1), items) : null,
+        versiones: repo.listVersions(plan.id),
+      };
+    },
+
+    // S-3: ediciones directas (lo que mueves tú queda fijo)
+    moveItem(weekStart, { item_id, date = null, start }) {
+      return applyEdit(weekStart, (items) => moveItem(items, item_id, { date, start }), actionLogService.resolveOrigin({}));
+    },
+    resizeItem(weekStart, { item_id, minutes }) {
+      return applyEdit(weekStart, (items) => resizeItem(items, item_id, minutes), actionLogService.resolveOrigin({}));
+    },
+    removeItem(weekStart, { item_id }) {
+      return applyEdit(weekStart, (items) => removeItem(items, item_id), actionLogService.resolveOrigin({}));
+    },
+    addItem(weekStart, input = {}) {
+      return applyEdit(weekStart, (items) => addItem(items, { ...input, id: `usuario-${randomUUID().slice(0, 8)}` }), actionLogService.resolveOrigin({}));
+    },
+
+    // S-3: restricción → se vuelve a acomodar todo lo no fijado
+    setConstraint(weekStart, { date, after = null, before = null, reason = null }) {
+      assertWeekStart(weekStart);
+      const plan = draftOrFail(weekStart);
+      if (!date || (!after && !before)) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Una restricción necesita el día y "después de" o "antes de" una hora.', { field: 'date' });
+      }
+      const c = { date, start: after ?? '00:00', end: before ?? '24:00', reason: reason ?? (after ? `Nada después de las ${after}` : `Nada antes de las ${before}`) };
+      repo.setConstraints(plan.id, [...plan.constraints, c], nowIso());
+      return rebuild(weekStart, { summary: `Restricción: ${date} ${c.reason}`, origin: actionLogService.resolveOrigin({}) });
+    },
+
+    // S-4: solo el usuario aprueba; por chat, con su frase explícita
+    approve(weekStart, { frase = null } = {}) {
+      assertWeekStart(weekStart);
+      const plan = draftOrFail(weekStart);
+      const origin = actionLogService.resolveOrigin({});
+      if (origin !== 'USER_DIRECT' && !isApprovalPhrase(frase)) {
+        throw new NexusError(ERROR_CODES.PERMISSION_DENIED, 'Solo tú apruebas la semana: hace falta tu frase de aprobación (por ejemplo, "apruebo la semana").', { entity: 'WeekPlan' });
+      }
+      const version = plan.current_version;
+      const items = repo.listItems(plan.id, version);
+      const meta = repo.getVersion(plan.id, version);
+      const { json, hash } = sealSnapshot({ weekStart, version, items, deliverables: meta?.deliverables ?? {} });
+      repo.approve(plan.id, { version, hash, snapshotJson: json, at: nowIso() });
+      return { semana_inicio: weekStart, version, sello: hash, aprobado_por: origin, frase: frase ?? null };
+    },
+
+    // Comprueba que lo guardado sigue siendo lo que se selló
+    verifySeal(weekStart) {
+      assertWeekStart(weekStart);
+      const plan = planOrFail(weekStart);
+      if (!plan.sealed_hash) return { sellado: false, ok: false, motivo: 'La semana no está aprobada.' };
+      const items = repo.listItems(plan.id, plan.approved_version);
+      const meta = repo.getVersion(plan.id, plan.approved_version);
+      const { json, hash } = sealSnapshot({ weekStart, version: plan.approved_version, items, deliverables: meta?.deliverables ?? {} });
+      return { sellado: true, ok: hash === plan.sealed_hash && json === plan.sealed_snapshot_json, sello: plan.sealed_hash, recalculado: hash };
+    },
+  };
+  return service;
+}

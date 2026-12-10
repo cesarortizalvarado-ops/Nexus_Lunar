@@ -186,8 +186,9 @@ export function seedDemo40Database({
     const mixTask = core.taskService.createTask({
       project_id: project.id,
       title: 'Mezcla — Canción Luna',
-      estimated_minutes: 60,
-      priority: 'high',
+      // H-18: nombres de campo que guarda la app
+      estimated_duration_minutes: 60,
+      priority_id: 'prio_high',
     });
     const habit = core.habitService.createHabit({
       name: 'Lectura',
@@ -215,7 +216,7 @@ export function seedDemo40Database({
         id, week_start, timezone, status, current_version, approved_version,
         approved_at, sealed_hash, sealed_snapshot_json, load_factor, load_reasons_json,
         created_at, updated_at
-      ) VALUES (?, ?, 'America/Mexico_City', 'CLOSED', 1, 1, ?, ?, ?, 1.0, '[]', ?, ?)
+      ) VALUES (?, ?, 'America/Mexico_City', 'DRAFT', 1, 1, ?, ?, ?, 1.0, '[]', ?, ?)
     `);
     const insertItem = db.prepare(`
       INSERT INTO week_items (
@@ -459,6 +460,8 @@ export function seedDemo40Database({
           insertItem.run(i.id, planId, i.kind, i.title, i.starts_at, i.ends_at, i.priority, i.flexibility,
             i.area, i.entityType, i.entityId, JSON.stringify(i.details), i.explanation);
         }
+        // v25: se cierra después de guardar sus bloques (lo sellado ya no se toca)
+        db.prepare("UPDATE week_plans SET status = 'CLOSED' WHERE id = ?").run(planId);
         for (const r of realities) {
           insertReality.run(r.id, planId, r.item, r.date, r.status, r.start, r.minutes, r.reason, r.notes, r.details, `${r.date}T22:15:00`);
         }

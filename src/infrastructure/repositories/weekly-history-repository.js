@@ -11,6 +11,11 @@ export function createWeeklyHistoryRepository(persistenceService) {
         .all(from, to);
     },
 
+    // Registros diarios completos (pesos y molestias) entre dos fechas
+    listCheckinsFull(from, to) {
+      return db().prepare('SELECT * FROM daily_checkins WHERE date BETWEEN ? AND ? ORDER BY date').all(from, to);
+    },
+
     // Bloques de la versión aprobada de cada semana APPROVED o CLOSED que
     // empieza entre dos fechas, con su realidad (si la hay).
     listPlannedWithReality(fromWeekStart, toWeekStart) {

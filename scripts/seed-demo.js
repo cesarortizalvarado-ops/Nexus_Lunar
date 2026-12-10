@@ -103,8 +103,9 @@ export function seedDemoDatabase({
       core.taskService.createTask({
         project_id: projSong.id,
         title: `${taskTitle} — Canción Luna`,
-        estimated_minutes: 60,
-        priority: idx === 2 ? 'high' : 'normal',
+        // H-18: nombres de campo que guarda la app
+        estimated_duration_minutes: 60,
+        priority_id: idx === 2 ? 'prio_high' : 'prio_medium',
       });
     }
     core.projectService.createProject({
@@ -159,7 +160,7 @@ export function seedDemoDatabase({
         id, week_start, timezone, status, current_version, approved_version,
         approved_at, sealed_hash, sealed_snapshot_json, load_factor, load_reasons_json,
         created_at, updated_at
-      ) VALUES (?, ?, 'America/Mexico_City', 'CLOSED', 1, 1, ?, ?, ?, 1.0, '[]', ?, ?)
+      ) VALUES (?, ?, 'America/Mexico_City', 'DRAFT', 1, 1, ?, ?, ?, 1.0, '[]', ?, ?)
     `);
     const insertWeekItem = db.prepare(`
       INSERT INTO week_items (
@@ -330,6 +331,8 @@ export function seedDemoDatabase({
         }
       }
     }
+    // v25: el plan se cierra después de guardar sus bloques (lo sellado ya no se toca)
+    db.prepare("UPDATE week_plans SET status = 'CLOSED' WHERE status = 'DRAFT'").run();
 
     return {
       dataDir,

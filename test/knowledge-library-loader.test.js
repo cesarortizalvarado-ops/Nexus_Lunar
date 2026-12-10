@@ -31,7 +31,7 @@ const countPieces = (core) =>
 test('cargador — v23 crea knowledge_pieces y reality_entries.details_json', () => {
   withCore((core) => {
     const db = core.persistenceService.getReadDatabase();
-    assert.equal(core.persistenceService.getSchemaVersion(), 24);
+    assert.equal(core.persistenceService.getSchemaVersion(), 25);
     const column = db.prepare('PRAGMA table_info(reality_entries)').all().find((c) => c.name === 'details_json');
     assert.equal(column.dflt_value, "'{}'");
   });

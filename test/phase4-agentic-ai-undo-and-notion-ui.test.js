@@ -53,13 +53,13 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
     fs.rmSync(dirs.root, { recursive: true, force: true });
   });
 
-  // Mantener esquema v24 con 110 tablas
+  // Mantener esquema v25 con 112 tablas
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 24);
+  assert.equal(health.json.schema_version, 25);
   const db = core.persistenceService.getReadDatabase();
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 110);
+  assert.equal(tblRow.cnt, 112);
 
   const mcpServer = createNexusMcpServer({ core });
 

@@ -13,7 +13,7 @@ export const PURGE_PHRASE_PRODUCTION = 'BORRAR DATOS REALES';
 
 export const PURGE_TABLE_GROUPS = Object.freeze([
   ['conversaciones_ia', ['ai_authorizations', 'ai_operation_proposals', 'ai_tool_requests', 'ai_contexts', 'ai_messages', 'ai_conversations']],
-  ['agenda_y_perfil', ['reality_entries', 'day_adjustments', 'week_items', 'week_plans', 'specialized_baseline_revisions', 'specialized_baseline_executions', 'specialized_weekly_baselines', 'specialized_commitment_payments', 'specialized_spaces_profile', 'planning_conflicts', 'planning_proposals', 'plan_items', 'plan_versions', 'plans', 'daily_reviews', 'observations', 'outcomes', 'work_sessions', 'executions', 'time_blocks', 'availability_windows', 'commitments', 'calendar_events']],
+  ['agenda_y_perfil', ['reality_entries', 'day_adjustments', 'week_plan_versions', 'week_items', 'week_plans', 'seal_maintenance', 'specialized_baseline_revisions', 'specialized_baseline_executions', 'specialized_weekly_baselines', 'specialized_commitment_payments', 'specialized_spaces_profile', 'planning_conflicts', 'planning_proposals', 'plan_items', 'plan_versions', 'plans', 'daily_reviews', 'observations', 'outcomes', 'work_sessions', 'executions', 'time_blocks', 'availability_windows', 'commitments', 'calendar_events']],
   ['habitos_y_rutinas', ['nl_routine_step_executions', 'nl_routine_executions', 'nl_routine_revisions', 'nl_routine_steps', 'nl_routines', 'nl_habit_occurrences', 'nl_habit_revisions', 'nl_habits']],
   ['metas_y_tareas', ['entity_dependencies', 'goal_activities', 'goal_tasks', 'goal_projects', 'goal_outcomes', 'activities', 'personal_tasks', 'personal_projects', 'goals']],
   ['finanzas', ['financial_commitments', 'reserves', 'budgets', 'financial_transactions', 'financial_accounts', 'replenishment_cycles', 'consumptions', 'inventory_movements', 'inventories', 'payments', 'purchase_items', 'purchases']],
@@ -99,6 +99,11 @@ export function createPurgeService({
     let clearedRows = 0;
     db.exec('BEGIN IMMEDIATE');
     try {
+      // Los planes sellados están protegidos (v25); solo la purga del usuario
+      // abre esa protección, dentro de esta misma transacción.
+      if (existingTables.has('seal_maintenance')) {
+        db.prepare('INSERT INTO seal_maintenance (reason, started_at) VALUES (?, ?)').run('purga total del usuario', new Date().toISOString());
+      }
       for (const tbl of tablesToClear) {
         if (!existingTables.has(tbl)) continue;
         const info = db.prepare(`DELETE FROM ${tbl}`).run();

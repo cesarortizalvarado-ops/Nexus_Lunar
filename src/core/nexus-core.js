@@ -86,6 +86,9 @@ import { createActionLogService } from '../application/system/action-log-service
 import { createNightSessionService } from '../application/planning/night-session-service.js';
 import { createNightRepository } from '../infrastructure/repositories/night-repository.js';
 import { createMorningBriefService } from '../application/planning/morning-brief-service.js';
+import { createWeekInputsService } from '../application/planning/week-inputs-service.js';
+import { createWeekDraftService } from '../application/planning/week-draft-service.js';
+import { createWeekPlanRepository } from '../infrastructure/repositories/week-plan-repository.js';
 import { currentOperationContext } from './operation-context.js';
 
 const MODULE_DEFS = Object.freeze([
@@ -344,8 +347,9 @@ export function createNexusCore(configOverrides = {}) {
     auditService,
     clock,
   });
+  const weeklyHistoryRepository = createWeeklyHistoryRepository(persistenceService);
   const weekSignalsService = createWeekSignalsService({
-    weeklyHistoryRepository: createWeeklyHistoryRepository(persistenceService),
+    weeklyHistoryRepository,
     knowledgeLibraryService,
   });
   const nightRepository = createNightRepository(persistenceService);
@@ -359,6 +363,21 @@ export function createNexusCore(configOverrides = {}) {
     specializedSpacesService,
     financialCommitmentService,
     wellbeingService,
+  });
+  const weekDraftService = createWeekDraftService({
+    weekPlanRepository: createWeekPlanRepository(persistenceService),
+    weekInputsService: createWeekInputsService({
+      nightRepository,
+      weeklyHistoryRepository,
+      personalRepository: personalRepo,
+      habitRoutineRepository: habitRoutineRepo,
+      knowledgeLibraryService,
+      datedActionsService,
+      weekSignalsService,
+    }),
+    nightRepository,
+    actionLogService,
+    clock,
   });
   const morningBriefService = createMorningBriefService({
     nightSessionService,
@@ -553,6 +572,7 @@ export function createNexusCore(configOverrides = {}) {
     actionLogService,
     nightSessionService,
     morningBriefService,
+    weekDraftService,
     knowledgeDocumentService,
     importService,
     exportService,
