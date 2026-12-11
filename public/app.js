@@ -17,7 +17,7 @@ import {
 } from './js/views/extended-space-view.js';
 import { handleAreasChange, handleAreasClick, handleAreasSubmit } from './js/views/areas-view.js';
 import { handleSpacesChange, handleSpacesClick, handleSpacesSubmit } from './js/views/spaces-view.js';
-import { handleSpaceLibrariesClick, handleSpaceLibrariesSubmit, renderLibrariesView } from './js/views/space-libraries-widget.js';
+import { handleSpaceLibrariesChange, handleSpaceLibrariesClick, handleSpaceLibrariesSubmit, renderLibrariesView } from './js/views/space-libraries-widget.js';
 import { handlePlanChange, handlePlanClick, handlePlanSubmit, renderPlanView } from './js/views/plan-view.js';
 import { handleSystemChange, handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
 
@@ -263,6 +263,7 @@ contentEl.addEventListener('click', async (e) => {
 
 contentEl.addEventListener('change', async (e) => {
   try {
+    if (await handleSpaceLibrariesChange(e, renderCurrentView)) return;
     if (state.currentView === 'dashboard' && (await handleDashboardChange(e, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleAreasChange(e, renderCurrentView)) return;

@@ -4,6 +4,7 @@
 // pesos, gustos, molestias e historial reales), pagos y fechas, alivio y
 // aprendizaje. Lo que falta no se inventa: se devuelve en `faltantes`.
 
+import { effectivePreferences } from '../../domain/personal/piece-preferences.js';
 import { planNutritionWeek } from '../../domain/knowledge/nutrition-plan.js';
 import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
 import { calibrationInput, dayIntake, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
@@ -130,6 +131,8 @@ export function createWeekInputsService({
         presupuesto_comida_semana_centavos: profile.weeklyFoodBudgetMinor ?? null,
         alimentos_no_gustan: profile.dislikedFoods,
         recetas_no_gustan: profile.dislikedRecipes,
+        // R4: favorita / mejor evitar / nunca por pieza (las listas viejas cuentan como "nunca")
+        preferencias: Object.fromEntries(effectivePreferences(profile)),
       };
       const checkins = weeklyHistoryRepository.listCheckinsFull
         ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(weekStart, -14), addDaysIso(weekStart, -1))

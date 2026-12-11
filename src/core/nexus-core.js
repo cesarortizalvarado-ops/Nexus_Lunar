@@ -1,3 +1,4 @@
+import { createPiecePreferencesService } from '../application/personal/piece-preferences-service.js';
 import { createWeekAutoBuildService } from '../application/planning/week-auto-build-service.js';
 import { createConfig } from '../config.js';
 import { addDays, createClock, dayOfWeekUtc } from '../shared/clock.js';
@@ -584,6 +585,8 @@ export function createNexusCore(configOverrides = {}) {
   // Fase B: qué puede salir de la computadora, por destino y por campo
   const exportPolicyService = createExportPolicyService({ systemRepository, auditService });
   // Fase D: mes y quincena calculados desde las semanas
+  // R4: preferencias personales por pieza
+  const piecePreferencesService = createPiecePreferencesService({ nightRepository, actionLogService, knowledgeLibraryService, clock });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
@@ -610,6 +613,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   const core = {
     config: cfg,
+    piecePreferencesService,
     clock,
     dispatcher,
     systemRepository,

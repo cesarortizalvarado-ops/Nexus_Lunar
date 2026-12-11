@@ -93,6 +93,7 @@ export async function loadSpaceLibraries(spaceId) {
       apiFetch('/api/knowledge/authoring/choices?tipo=ejercicio').catch(() => []),
     ]);
     state.openedLibraryDetail = detail;
+    state.piecePreferences = await apiFetch('/api/preferences').catch(() => null);
     state.libraryChoices = { alimento: alimentos ?? [], musculo: musculos ?? [], ejercicio: ejercicios ?? [] };
   }
   state.libraryDocuments = Array.isArray(documents) ? documents : [];
@@ -508,6 +509,31 @@ function renderPieceEditor(libId, editing) {
     </form>`;
 }
 
+// R4: tu preferencia por pieza (es tuya, no de la biblioteca); "neutral" no se guarda
+const PREFERABLE = new Set(['alimento', 'receta', 'ejercicio', 'rutina']);
+const PREF_STYLE = { favorita: 'color:var(--ok, #6fcf97);', evitar: 'color:var(--warn, #f2c94c);', nunca: 'color:var(--err, #eb5757);' };
+function preferenceSelect(p) {
+  if (!PREFERABLE.has(p.tipo) || !state.piecePreferences) return '';
+  const actual = state.piecePreferences.preferencias?.[p.id] ?? 'neutral';
+  const opts = (state.piecePreferences.niveles ?? []).map((n) => `<option value="${escapeHtml(n.codigo)}" ${n.codigo === actual ? 'selected' : ''}>${escapeHtml(n.texto)}</option>`).join('');
+  return ` <select class="pref-select" data-pref-piece="${escapeHtml(p.id)}" aria-label="Tu preferencia para ${escapeHtml(p.nombre)}" style="font-size:12px;padding:1px 4px;margin-left:6px;${PREF_STYLE[actual] ?? ''}">${opts}</select>`;
+}
+
+export async function handleSpaceLibrariesChange(e, rerender) {
+  const sel = e.target.closest?.('[data-pref-piece]');
+  if (!sel) return false;
+  const res = await fetch('/api/preferences', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', 'x-nexus-ui-token': uiToken() },
+    body: JSON.stringify({ id: sel.dataset.prefPiece, nivel: sel.value }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) showToast(`No se guardó: ${body?.error?.description ?? res.status}`, { type: 'err' });
+  else showToast(`${body.data.nombre}: ${body.data.nivel_texto}. La próxima semana lo toma en cuenta.`, { type: 'ok' });
+  await rerender();
+  return true;
+}
+
 function renderPiecesBlock(detail, libId = null) {
   const piezas = (detail?.piezas ?? []).filter((p) => p.tipo !== 'fuente');
   if (piezas.length === 0) return '';
@@ -525,7 +551,7 @@ function renderPiecesBlock(detail, libId = null) {
         <details class="collapsible">
           <summary>${escapeHtml(TYPE_NAMES[tipo] ?? tipo)} (${list.length})</summary>
           <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-secondary);">
-            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}${libId ? ` <button type="button" class="btn-link" data-piece-edit="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Editar ${escapeHtml(p.nombre)}">editar</button> <button type="button" class="btn-link" data-piece-remove="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Quitar ${escapeHtml(p.nombre)}">quitar</button>` : ''}${state.editingPiece?.id === p.id ? renderPieceEditor(libId, state.editingPiece) : ''}</li>`).join('')}
+            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${preferenceSelect(p)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}${libId ? ` <button type="button" class="btn-link" data-piece-edit="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Editar ${escapeHtml(p.nombre)}">editar</button> <button type="button" class="btn-link" data-piece-remove="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Quitar ${escapeHtml(p.nombre)}">quitar</button>` : ''}${state.editingPiece?.id === p.id ? renderPieceEditor(libId, state.editingPiece) : ''}</li>`).join('')}
             ${list.length > 80 ? `<li><small>… y ${list.length - 80} más</small></li>` : ''}
           </ul>
         </details>`

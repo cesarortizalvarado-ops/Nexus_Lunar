@@ -1,7 +1,7 @@
 # Pendientes de Nexus Lunar
 
 Lista viva. Al terminar Nexus, este archivo se borra junto con `docs/temporal/`.
-Actualizado: 2026-12-11 (después de R0, R1, R2, R3 y R5).
+Actualizado: 2026-12-11 (después de R0 a R6).
 
 ---
 
@@ -13,14 +13,14 @@ Actualizado: 2026-12-11 (después de R0, R1, R2, R3 y R5).
 | R1 | Sincronizar `AsistentePersonal/` con Drive usando rclone: `docs/integraciones/DRIVE_KUBUNTU.md` |
 | R2 | Puente versión 2 con `AGemini/`, `AMuse/` y `NexusLunar/`: capturas, lo real del día, diferencias, acuses y cambios al borrador |
 | R3 | Bibliotecas: una por área de vida (lista cerrada), menú central **📚 Bibliotecas**, espacios solo de consulta. Demo dividida en 4 bibliotecas |
+| R4 | Preferencias por pieza con 4 niveles (favorita, neutral, mejor evitar, nunca), guardadas en el perfil; las usan el menú y la rutina |
 | R5 | Mes y quincena hacia adelante (pagos, apartados, prorrateo, margen libre) y su publicación en el puente sin montos |
 
 ## 1. Decisiones que esperan al usuario
 
-1. **R4 — Preferencia por pieza.** Propuesta: 4 niveles (favorita, neutral, mejor evitar, nunca) más "sin marcar" como neutral. "Nunca" es filtro duro y nunca se relaja. De la investigación D: máximo 2 usos por semana de una favorita y variedad por días desde el último uso. Falta que el usuario confirme antes de construirlo.
-2. **Respaldo mensual directo a Drive.** El usuario lo acepta solo si va directo a una carpeta especial de Drive (nunca al disco de la PC). Propuesta: Nexus recuerda el respaldo cada mes; si el usuario lo activa, lo escribe en `AsistentePersonal/Respaldos/` (que rclone sube) y borra la copia local al confirmar la subida. Falta decidir si se cifra con contraseña.
-3. **Semana real del 13 al 19 de diciembre (O-39):** sellada con el motor viejo. Aplica solo si vuelves a tu base real.
-4. **`VISION.md` dice "Respaldos: automático diario"**: contradice la decisión vigente (sin respaldos automáticos). Es tu documento; falta corregir esa línea.
+1. **Respaldo mensual directo a Drive.** El usuario lo acepta solo si va directo a una carpeta especial de Drive (nunca al disco de la PC). Propuesta: Nexus recuerda el respaldo cada mes; si el usuario lo activa, lo escribe en `AsistentePersonal/Respaldos/` (que rclone sube) y borra la copia local al confirmar la subida. Falta decidir si se cifra con contraseña.
+2. **Semana real del 13 al 19 de diciembre (O-39):** sellada con el motor viejo. Aplica solo si vuelves a tu base real.
+3. **`VISION.md` dice "Respaldos: automático diario"**: contradice la decisión vigente (sin respaldos automáticos). Es tu documento; falta corregir esa línea.
 
 ## 2. A medias
 
@@ -40,7 +40,7 @@ Actualizado: 2026-12-11 (después de R0, R1, R2, R3 y R5).
 | Proyectos sin etapas | Una canción con letra → borrador → producción → final no se puede seguir por etapas |
 | Meta de peso sin límite de ritmo | El déficit es fijo por objetivo; no hay tope de kg por semana ni fecha meta |
 | Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios; no hay IMC |
-| Preferencias por pieza | Ver R4 |
+| Preferencias por pieza (R4, lo que falta) | Falta la variedad por días desde el último uso (investigación D); el asistente y el puente todavía no pueden marcar preferencias (solo la pantalla) |
 | Precios de tickets (H-5) | Los conceptos de un ticket todavía no ajustan el precio de los alimentos de la lista de compras |
 | Sin manifiesto de entradas | El borrador no muestra qué datos leyó, cuántos y cuáles ignoró. El patrón "dato que se pierde en silencio" apareció 6 veces (H-7, H-11, H-18, H-21, H-28, H-52) |
 

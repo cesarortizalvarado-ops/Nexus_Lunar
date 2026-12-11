@@ -10,6 +10,7 @@
 //        gustos y repeticiones → porciones → proteína (D-2) → presupuesto.
 // Nunca supone un dato: si falta, lo dice (regla 5).
 
+import { MAX_FAVORITE_USES_PER_WEEK, recipePreference } from '../personal/piece-preferences.js';
 import {
   calibracionGasto,
   gastoBaseDiario,
@@ -197,9 +198,12 @@ export function planNutritionWeek(input) {
   if (!semanaTipo) return missing('semana_tipo', `No existe ${semanaTipoId}.`);
   const recetas = [...piezas.values()].filter((p) => p.tipo === 'receta');
   const alimentos = new Map([...piezas.values()].filter((p) => p.tipo === 'alimento').map((p) => [p.id, p]));
-  const noFoods = new Set(persona.alimentos_no_gustan ?? []);
-  const noRecipes = new Set(persona.recetas_no_gustan ?? []);
-  const disliked = (receta) => noRecipes.has(receta.id) || receta.ingredientes.some((i) => noFoods.has(i.alimento));
+  // R4: preferencias por pieza (las listas viejas de "no me gusta" cuentan como "nunca")
+  const prefMap = new Map(Object.entries(persona.preferencias ?? {}).filter(([, n]) => n !== 'neutral'));
+  for (const id of [...(persona.alimentos_no_gustan ?? []), ...(persona.recetas_no_gustan ?? [])]) prefMap.set(id, 'nunca');
+  const pref = (receta) => recipePreference(receta, prefMap);
+  const disliked = (receta) => pref(receta) === 'nunca';
+  const avoided = (receta) => pref(receta) === 'evitar';
   const totalsCache = new Map();
   const totalsOf = (id) => {
     if (!totalsCache.has(id)) totalsCache.set(id, sumaComposicion({ ingredientes: get(id).ingredientes, alimentos }));
@@ -207,8 +211,11 @@ export function planNutritionWeek(input) {
   };
   const uses = new Map();
   const use = (id, delta) => uses.set(id, (uses.get(id) ?? 0) + delta);
-  const candidatesFor = (momento, exclude = []) =>
-    recetas.filter((r) => r.momento.includes(momento) && !disliked(r) && (uses.get(r.id) ?? 0) < MAX_RECIPE_USES_PER_WEEK && !exclude.includes(r.id));
+  // "mejor evitar" solo entra si se pide (no hay otra opción o hace falta para una meta)
+  const candidatesFor = (momento, exclude = [], { permitirEvitar = false } = {}) =>
+    recetas.filter((r) => r.momento.includes(momento) && !disliked(r) && (permitirEvitar || !avoided(r)) && (uses.get(r.id) ?? 0) < MAX_RECIPE_USES_PER_WEEK && !exclude.includes(r.id));
+  // Favoritas primero, mientras no pasen de 2 usos en la semana
+  const rank = (r) => (pref(r) === 'favorita' && (uses.get(r.id) ?? 0) < MAX_FAVORITE_USES_PER_WEEK ? 0 : 1);
 
   const dias = WEEK_DAY_NAMES.map((nombre, d) => {
     const tipoDia = semanaTipo.asignacion[nombre];
@@ -216,21 +223,33 @@ export function planNutritionWeek(input) {
       const original = semanaTipo.dias_tipo[tipoDia][momento];
       const receta = get(original);
       const tooMany = (uses.get(original) ?? 0) >= MAX_RECIPE_USES_PER_WEEK;
-      if (receta && !disliked(receta) && !tooMany) {
+      if (receta && !disliked(receta) && !avoided(receta) && !tooMany) {
         use(original, 1);
         return { momento, receta: original, porcion: 1 };
       }
       const energiaOriginal = receta ? totalsOf(original).energia_kcal ?? 0 : 0;
-      const [elegida] = candidatesFor(momento).sort(
-        (a, b) => Math.abs((totalsOf(a.id).energia_kcal ?? 0) - energiaOriginal) - Math.abs((totalsOf(b.id).energia_kcal ?? 0) - energiaOriginal) || a.id.localeCompare(b.id)
-      );
-      const motivo = !receta ? 'no existe en la biblioteca' : disliked(receta) ? 'no te gusta' : `ya se usó ${MAX_RECIPE_USES_PER_WEEK} veces`;
+      const sorter = (a, b) =>
+        rank(a) - rank(b) ||
+        Math.abs((totalsOf(a.id).energia_kcal ?? 0) - energiaOriginal) - Math.abs((totalsOf(b.id).energia_kcal ?? 0) - energiaOriginal) ||
+        a.id.localeCompare(b.id);
+      let [elegida] = candidatesFor(momento).sort(sorter);
+      const motivo = !receta ? 'no existe en la biblioteca' : disliked(receta) ? 'no te gusta' : avoided(receta) ? 'la marcaste "mejor evitar"' : `ya se usó ${MAX_RECIPE_USES_PER_WEEK} veces`;
+      // R4: si solo queda algo "mejor evitar", se usa y se avisa
+      if (!elegida && receta && avoided(receta) && !tooMany) {
+        use(original, 1);
+        avisos.push(`${nombre} · ${momento}: se dejó ${original} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
+        return { momento, receta: original, porcion: 1 };
+      }
+      if (!elegida) {
+        [elegida] = candidatesFor(momento, [], { permitirEvitar: true }).sort(sorter);
+        if (elegida) avisos.push(`${nombre} · ${momento}: se usó ${elegida.id} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
+      }
       if (!elegida) {
         avisos.push(`${nombre} · ${momento}: no hay receta disponible (${original} ${motivo}).`);
         return { momento, receta: null, porcion: 0 };
       }
       use(elegida.id, 1);
-      ajustes.push({ tipo: disliked(receta ?? { id: '', ingredientes: [] }) ? 'gusto' : 'repeticion', dia: nombre, momento, de: original, a: elegida.id, texto: `${original} → ${elegida.id}: ${motivo}.` });
+      ajustes.push({ tipo: receta && (disliked(receta) || avoided(receta)) ? 'gusto' : 'repeticion', dia: nombre, momento, de: original, a: elegida.id, texto: `${original} → ${elegida.id}: ${motivo}.` });
       return { momento, receta: elegida.id, porcion: 1, cambio: { de: original, motivo } };
     });
     return { fecha: addDays(weekStart, d), dia: nombre, tipo_dia: tipoDia, comidas };
@@ -282,9 +301,12 @@ export function planNutritionWeek(input) {
       const current = dayTotals(dia.comidas).proteina_g;
       if (current === null) break;
       let best = null;
+      // R4: primero sin lo marcado "mejor evitar"; si así no se llega, se permite y se avisa
+      for (const permitirEvitar of [false, true]) {
+      if (best) break;
       dia.comidas.forEach((comida, index) => {
         if (!comida.receta) return;
-        for (const cand of candidatesFor(comida.momento, [comida.receta])) {
+        for (const cand of candidatesFor(comida.momento, [comida.receta], { permitirEvitar })) {
           const trial = dia.comidas.map((c, i) => ({ ...c, receta: i === index ? cand.id : c.receta, porcion: 1 }));
           scalePortions(trial);
           const p = dayTotals(trial).proteina_g;
@@ -293,7 +315,9 @@ export function planNutritionWeek(input) {
           }
         }
       });
+      }
       if (!best) break;
+      if (avoided(best.cand)) avisos.push(`${dia.dia}: se usó ${best.cand.id} aunque la marcaste "mejor evitar", para llegar a la proteína.`);
       const comida = dia.comidas[best.index];
       use(comida.receta, -1);
       use(best.cand.id, 1);

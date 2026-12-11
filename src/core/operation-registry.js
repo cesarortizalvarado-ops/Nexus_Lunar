@@ -358,6 +358,8 @@ export function createOperationRegistry(core) {
   m('weather.refresh', 'system', 'EXECUTE', () => core.weatherService.refresh(), { async: true, atomic: false, bypassModuleCheck: true });
   // Fase D: mes y quincena
   q('knowledge.library.search', 'knowledge', req => core.knowledgeLibraryService.search({ q: req.payload?.q ?? '', tipo: req.payload?.tipo ?? null, library: req.payload?.library ?? null, limit: req.payload?.limit ?? 8 }), { bypassModuleCheck: true, sensitivity: 'PUBLIC', description: 'Busca en las bibliotecas y devuelve cada dato con su cita (biblioteca, versión y fuente).' });
+  q('preferences.list', 'knowledge', () => core.piecePreferencesService.list(), { bypassModuleCheck: true, sensitivity: 'INTERNAL', description: 'Tus preferencias por pieza: favorita, mejor evitar, nunca.' });
+  m('preferences.set', 'knowledge', 'UPDATE', req => core.piecePreferencesService.set(req.payload.id, req.payload.nivel), { atomic: false, bypassModuleCheck: true, sensitivity: 'INTERNAL', description: 'Marca una pieza como favorita, neutral, mejor evitar o nunca.' });
   q('period.outlook', 'planning', req => core.periodViewService.outlook({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Lo que viene en el mes (pagos, ahorro, fechas) o la quincena (cobro, apartados, margen libre).' });
   q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
   q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });

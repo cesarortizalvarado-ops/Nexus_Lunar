@@ -532,6 +532,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/knowledge/search', status: 200, operation_type: 'knowledge.library.search', buildPayload: ({ url }) => ({ q: url.searchParams.get('q') || '', tipo: url.searchParams.get('tipo') || null, library: url.searchParams.get('library') || null, limit: Number(url.searchParams.get('limit')) || 8 }) },
   // Fase D: mes y quincena
   { method: 'GET', path: '/api/periods', status: 200, operation_type: 'period.get', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
+  { method: 'GET', path: '/api/preferences', status: 200, operation_type: 'preferences.list' },
+  { method: 'PUT', path: '/api/preferences', status: 200, operation_type: 'preferences.set', readBody: true },
   { method: 'GET', path: '/api/periods/outlook', status: 200, operation_type: 'period.outlook', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.get' },
   { method: 'PATCH', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.set', readBody: true },

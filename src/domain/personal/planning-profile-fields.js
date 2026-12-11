@@ -7,6 +7,7 @@
 //   bodyGoalHistory       → [{ from: 'AAAA-MM-DD', profile: 'perfil.x' }], fechas únicas
 //   savingsRules          → [{ name, amount > 0, frequency: 'weekly', weekday? 0–6, goalId? }]
 
+import { validatePreferences } from './piece-preferences.js';
 import { NexusError, ERROR_CODES } from '../../shared/errors.js';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,6 +26,9 @@ function textList(profile, field, max = 300) {
 export function validatePlanningFields(profile = {}) {
   if (!profile || typeof profile !== 'object') return;
   for (const f of ['dislikedFoods', 'dislikedRecipes', 'allergies', 'equipment']) textList(profile, f);
+  // R4: preferencias por pieza (favorita, neutral, evitar, nunca)
+  const prefErrors = validatePreferences(profile.piecePreferences);
+  if (prefErrors.length) fail('piecePreferences', prefErrors.join(' '));
 
   const budget = profile.weeklyFoodBudgetMinor;
   if (budget !== undefined && budget !== null && !(Number.isInteger(budget) && budget >= 0)) {

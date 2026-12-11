@@ -75,6 +75,43 @@ export function planTrainingWeek(input) {
     }
   }
 
+  // R4: un ejercicio "nunca" se cambia por otro del mismo músculo (o se quita);
+  // uno "mejor evitar" se cambia si hay sustituto, y si no se deja con aviso.
+  const prefs = new Map(Object.entries(persona.preferencias ?? {}).filter(([, n]) => n !== 'neutral'));
+  if (prefs.size > 0) {
+    const ejercicios = [...piezas.values()].filter((p) => p.tipo === 'ejercicio');
+    const malo = (id) => prefs.get(id) === 'nunca' || prefs.get(id) === 'evitar';
+    sesionesRutinas = sesionesRutinas.map(({ dia, rutina }) => {
+      if (!rutina.bloques.some((b) => malo(b.ejercicio))) return { dia, rutina };
+      const bloques = [];
+      for (const bloque of rutina.bloques) {
+        const nivel = prefs.get(bloque.ejercicio);
+        const ej = get(bloque.ejercicio);
+        if (!malo(bloque.ejercicio) || !ej) {
+          bloques.push(bloque);
+          continue;
+        }
+        const texto = nivel === 'nunca' ? 'nunca' : 'mejor evitar';
+        const sustituto = ejercicios
+          .filter((e) => e.id !== ej.id && !malo(e.id) && !loadsZone(e, zonas, nivelesExcluidos) && e.musculos_principales.some((m) => ej.musculos_principales.includes(m)))
+          .sort((a, b) =>
+            Number(prefs.get(b.id) === 'favorita') - Number(prefs.get(a.id) === 'favorita') ||
+            Number(b.patron === ej.patron) - Number(a.patron === ej.patron) ||
+            a.id.localeCompare(b.id))[0];
+        if (sustituto) {
+          bloques.push({ ...bloque, ejercicio: sustituto.id });
+          ajustes.push({ tipo: 'ejercicio_por_preferencia', dia, de: ej.id, a: sustituto.id, texto: `${dia}: ${ej.nombre} → ${sustituto.nombre} (lo marcaste "${texto}").` });
+        } else if (nivel === 'nunca') {
+          ajustes.push({ tipo: 'ejercicio_por_preferencia', dia, de: ej.id, a: null, texto: `${dia}: se quita ${ej.nombre} (lo marcaste "nunca"); no hay otro ejercicio para el mismo músculo.` });
+        } else {
+          bloques.push(bloque);
+          avisos.push(`${dia}: se dejó ${ej.nombre} aunque lo marcaste "mejor evitar": no hay otro ejercicio para el mismo músculo.`);
+        }
+      }
+      return { dia, rutina: { ...rutina, bloques } };
+    });
+  }
+
   // K-3: semana de alivio → mismos días, menos series (mínimo 1 por ejercicio)
   const carga = input.carga ?? null;
   if (carga?.isRelief) {

@@ -419,7 +419,7 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
 - **General** es para lo que usan varias áreas (fuentes y diccionario de cantidades). Se importa **primero**, porque las demás la nombran.
 - Las bibliotecas se administran en el menú **📚 Bibliotecas** (importar, crear, exportar, borrar, cambiar el área). Cada espacio muestra **solo** las de su área, para consultar.
 - Un mismo dato (`id`) vive en una sola biblioteca. Si dos áreas lo necesitan, va en la del área dueña o en General.
-- La etiqueta por pieza (preferencia: favorita, neutral, mejor evitar, nunca) está **pendiente (R4)**.
+- **Preferencia por pieza (R4):** favorita, neutral, mejor evitar o nunca. Es **tuya, no de la biblioteca**: se guarda en tu perfil (`piecePreferences`) y no viaja al exportar. Se marca con el selector junto a cada alimento, receta, ejercicio y rutina.
 
 **Qué investigar y cómo:** la [lista de investigación de fase 1](INVESTIGACION_BIBLIOTECAS_FASE1.md) trae las preguntas (I-01 a I-34), las fuentes candidatas y un formato de prompt para investigación profunda.
 

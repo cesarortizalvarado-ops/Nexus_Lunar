@@ -58,6 +58,7 @@ export function planningProfile(profile = {}) {
     weeklyFoodBudgetMinor: p.weeklyFoodBudgetMinor ?? null,
     dislikedFoods: p.dislikedFoods ?? [],
     dislikedRecipes: p.dislikedRecipes ?? [],
+    piecePreferences: p.piecePreferences ?? {},
     bodyGoalHistory: p.bodyGoalHistory ?? [],
   };
 }

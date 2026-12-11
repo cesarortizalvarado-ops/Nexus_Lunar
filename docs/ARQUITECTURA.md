@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v33, 288 pruebas).
+Actualizado: 2026-12-11 (esquema v33, 293 pruebas).
 
 ---
 
@@ -74,6 +74,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 - Piezas en `knowledge_pieces` (v23) y catálogo en `knowledge_libraries`. Un `piece_id` vive en una sola biblioteca.
 - **Área de vida (R3):** `LIBRARY_AREAS` y `resolveLibraryArea` en `src/domain/knowledge/library-catalog.js`; se guarda como `spaces_json = [área]`. La ficha `.nexuslib` lleva `area`. Operaciones `knowledge.catalog.areas` y `knowledge.catalog.area.set`; al importar, la cabecera `x-nexus-area`.
 - **Pantalla:** menú Bibliotecas (`renderLibrariesView` en `space-libraries-widget.js`) administra; los espacios solo consultan las de su área.
+- **Preferencias por pieza (R4):** `src/domain/personal/piece-preferences.js` (niveles, receta = lo más restrictivo de sus ingredientes) y `src/application/personal/piece-preferences-service.js` (perfil `piecePreferences`, bitácora con deshacer). Las usan `nutrition-plan.js` y `training-plan.js` a través de `persona.preferencias`. Operaciones `preferences.list` y `preferences.set`; rutas `GET` y `PUT /api/preferences`.
 - Tipos: alimento, receta, ejercicio, músculo, rutina, rutina semanal, tabla, fórmula, fuente, perfil de meta, entre otros.
 - **Validación** completa al importar: `src/domain/knowledge/library-validator.js`.
 - **Fórmulas:** la pieza describe la fórmula y trae casos de prueba; el cálculo vive en `src/domain/knowledge/formulas.js` y se comprueba contra esos casos.
