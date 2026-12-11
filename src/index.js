@@ -38,7 +38,6 @@ server.listen(core.config.port, core.config.host, () => {
 });
 
 function shutdown() {
-  clearInterval(dailyBackupTimer);
   clearInterval(autoBuildTimer);
   server.close(() => {
     core.shutdown();
