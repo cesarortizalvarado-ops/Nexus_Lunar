@@ -15,6 +15,7 @@ const COMPACT_TRANSLATOR_TOOL_NAMES = Object.freeze([
   'nexus_list_tasks',
   'nexus_list_habits',
   'nexus_search_knowledge',
+  'nexus_search_libraries',
   'nexus_space_query',
   'nexus_space_summary',
 ]);
@@ -54,19 +55,19 @@ const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[
 
 const TOOLS_BY_VIEW = Object.freeze({
   finance: ['nexus_get_finance_summary', 'nexus_get_unpaid_commitments', 'nexus_record_finance_transaction', 'nexus_create_goal', 'nexus_capture_inbox'],
-  health: ['nexus_get_spaces_snapshot', 'nexus_get_readiness_and_alerts', 'nexus_update_weight', 'nexus_log_habit', 'nexus_create_task', 'nexus_add_knowledge_entry', 'nexus_space_query', 'nexus_space_save'],
-  nutrition: ['nexus_get_spaces_snapshot', 'nexus_list_inventory_stock', 'nexus_search_knowledge', 'nexus_add_knowledge_entry', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
+  health: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_get_readiness_and_alerts', 'nexus_update_weight', 'nexus_log_habit', 'nexus_create_task', 'nexus_add_knowledge_entry', 'nexus_space_query', 'nexus_space_save'],
+  nutrition: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_list_inventory_stock', 'nexus_search_knowledge', 'nexus_add_knowledge_entry', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
   mental: ['nexus_get_dashboard_habits_mood', 'nexus_log_mood', 'nexus_log_habit', 'nexus_add_knowledge_entry', 'nexus_capture_inbox'],
   growth: ['nexus_get_dashboard_projects_goals', 'nexus_get_productivity_profile', 'nexus_list_tasks', 'nexus_list_habits', 'nexus_create_task', 'nexus_toggle_task_status', 'nexus_create_goal', 'nexus_log_habit'],
   plan: ['nexus_get_master_calendar', 'nexus_get_spaces_snapshot', 'nexus_list_tasks', 'nexus_create_task', 'nexus_toggle_task_status', 'nexus_add_important_date'],
-  learning: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_add_space_record', 'nexus_search_knowledge', 'nexus_get_productivity_profile', 'nexus_add_knowledge_entry'],
+  learning: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_add_space_record', 'nexus_search_libraries', 'nexus_search_knowledge', 'nexus_get_productivity_profile', 'nexus_add_knowledge_entry'],
   creative: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_get_productivity_profile', 'nexus_list_tasks', 'nexus_create_task', 'nexus_capture_inbox'],
   home_logistics: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_record_finance_transaction'],
   career: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_dashboard_projects_goals', 'nexus_create_task'],
   social: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_capture_inbox'],
   // Sesión nocturna (paso 9): contexto, registrar, inferir y cerrar
   morning: ['nexus_morning_brief', 'nexus_get_master_calendar'],
-  week: ['nexus_week_draft', 'nexus_week_draft_edit', 'nexus_week_draft_constraint', 'nexus_week_approve'],
+  week: ['nexus_search_libraries', 'nexus_week_draft', 'nexus_week_draft_edit', 'nexus_week_draft_constraint', 'nexus_week_approve'],
   night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_night_record_meals', 'nexus_infer', 'nexus_mention_resolve', 'nexus_night_close'],
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });

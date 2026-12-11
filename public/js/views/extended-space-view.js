@@ -124,6 +124,7 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
     attrs.platform ? `Canal: ${attrs.platform}` : null,
     attrs.recurrence_months ? `Cada ${attrs.recurrence_months}m` : null,
     attrs.contact_frequency_days ? `Cada ${attrs.contact_frequency_days}d` : null,
+    attrs.horasPorSemana ? `${attrs.horasPorSemana} h/semana en tu agenda` : null,
     attrs.notes || null,
   ].filter(Boolean);
 
@@ -193,6 +194,9 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
                 ? `<label class="field"><span>Avance (%)</span><input type="number" name="progress_pct" min="0" max="100" value="${escapeHtml(attrs.progress_pct ?? 0)}"></label>`
                 : ''
             }
+            ${['learning', 'creative', 'career'].includes(spaceId)
+              ? `<label class="field"><span>Horas por semana</span><input type="number" name="horasPorSemana" min="0" max="40" step="0.5" value="${escapeHtml(attrs.horasPorSemana ?? '')}"></label>`
+              : ''}
             <label class="checkbox-inline" style="align-self:flex-end;">
               <input type="checkbox" name="is_sensitive" ${item.is_sensitive ? 'checked' : ''}>
               <span>🔒 Privado (excluir de IA)</span>
@@ -475,6 +479,21 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
             }
             <label class="field"><span>Monto estimado (opcional)</span><input type="number" name="amount" step="0.01" placeholder="0.00"></label>
           </div>
+          <div class="field-row">
+            ${['learning', 'creative', 'career'].includes(spaceId)
+              ? '<label class="field"><span>Horas por semana (para tu agenda)</span><input type="number" name="horasPorSemana" min="0" max="40" step="0.5" placeholder="Ej. 3"></label>'
+              : ''}
+            ${['home_logistics', 'career'].includes(spaceId)
+              ? '<label class="field"><span>Minutos que toma (opc.)</span><input type="number" name="minutosEstimados" min="5" max="600" placeholder="Ej. 45"></label>'
+              : ''}
+            ${spaceId === 'home_logistics'
+              ? '<label class="field"><span>Última vez que se hizo (opc.)</span><input type="date" name="ultimaVez"></label>'
+              : ''}
+            ${spaceId === 'social'
+              ? '<label class="field"><span>Último contacto (opc.)</span><input type="date" name="ultimoContacto"></label><label class="field"><span>Hora de la salida (opc.)</span><input type="time" name="hora"></label><label class="field"><span>Duración (min)</span><input type="number" name="duracionMin" min="15" max="720" placeholder="120"></label>'
+              : ''}
+          </div>
+          <small class="muted">Con estos datos Nexus pone el tiempo en tu borrador semanal. Sin ellos, solo se guarda aquí.</small>
           <label class="field"><span>Notas o detalle (opcional)</span><textarea name="notes" rows="2" placeholder="Avance, detalles clave o recordatorio..."></textarea></label>
           <label class="checkbox-inline">
             <input type="checkbox" name="is_sensitive">
@@ -661,6 +680,7 @@ export async function handleExtendedSpaceSubmit(form, rerender) {
     const attrs = {};
     if (fd.has('notes')) attrs.notes = String(fd.get('notes') || '').trim();
     if (fd.has('progress_pct')) attrs.progress_pct = Number(fd.get('progress_pct') || 0);
+    if (fd.has('horasPorSemana')) attrs.horasPorSemana = Number(fd.get('horasPorSemana') || 0);
     await apiFetch(`/api/spaces/v2/items/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: JSON.stringify({
@@ -686,6 +706,8 @@ export async function handleExtendedSpaceSubmit(form, rerender) {
   if (fd.get('progress_pct')) attrs.progress_pct = Number(fd.get('progress_pct'));
   if (fd.get('recurrence_months')) attrs.recurrence_months = Number(fd.get('recurrence_months'));
   if (fd.get('contact_frequency_days')) attrs.contact_frequency_days = Number(fd.get('contact_frequency_days'));
+  for (const k of ['horasPorSemana', 'minutosEstimados', 'duracionMin']) if (fd.get(k)) attrs[k] = Number(fd.get(k));
+  for (const k of ['ultimaVez', 'ultimoContacto', 'hora']) if (fd.get(k)) attrs[k] = String(fd.get(k));
 
   const amountRaw = fd.get('amount');
   await apiFetch('/api/spaces/v2/items', {

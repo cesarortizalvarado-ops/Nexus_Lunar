@@ -528,6 +528,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/weather', status: 200, operation_type: 'weather.get' },
   { method: 'PATCH', path: '/api/weather/location', status: 200, operation_type: 'weather.location.set', readBody: true },
   { method: 'POST', path: '/api/weather/refresh', status: 200, operation_type: 'weather.refresh' },
+  // Fase F: búsqueda en bibliotecas con cita
+  { method: 'GET', path: '/api/knowledge/search', status: 200, operation_type: 'knowledge.library.search', buildPayload: ({ url }) => ({ q: url.searchParams.get('q') || '', tipo: url.searchParams.get('tipo') || null, library: url.searchParams.get('library') || null, limit: Number(url.searchParams.get('limit')) || 8 }) },
   // Fase D: mes y quincena
   { method: 'GET', path: '/api/periods', status: 200, operation_type: 'period.get', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.get' },

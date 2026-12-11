@@ -1,3 +1,4 @@
+import { searchLibraryPieces } from '../../domain/knowledge/library-search.js';
 // Carga y lectura de bibliotecas del protocolo (docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md)
 // en la tabla knowledge_pieces (migración v23).
 //
@@ -134,6 +135,11 @@ export function createKnowledgeLibraryService({ knowledgePiecesRepository: repo,
 
     listLibraries() {
       return repo.listLibraries();
+    },
+
+    // Fase F: búsqueda con cita de biblioteca, versión y fuente
+    search({ q = '', tipo = null, library = null, limit = 8 } = {}) {
+      return searchLibraryPieces(repo.listCurrent({ library }), q, { tipo, limit: Number(limit) || 8 });
     },
   };
 }

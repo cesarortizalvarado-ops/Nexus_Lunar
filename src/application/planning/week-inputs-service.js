@@ -11,6 +11,7 @@ import { learningPart } from '../../domain/planning/learning.js';
 import { activeMolestias, addDaysIso } from '../../domain/planning/night-rules.js';
 import { planningProfile } from '../../domain/personal/planning-profile.js';
 import { fixedAnchorsFrom } from '../../domain/planning/fixed-anchors.js';
+import { spaceDemandsForWeek } from '../../domain/planning/space-demands.js';
 
 const SEX = { male: 'hombre', female: 'mujer', hombre: 'hombre', mujer: 'mujer' };
 const DONE = new Set(['completed', 'partial', 'off_schedule']);
@@ -27,6 +28,8 @@ export function createWeekInputsService({
   // H-35: eventos del calendario y compromisos con hora como anclajes fijos
   calendarService = null,
   commitmentService = null,
+  // Fase F / H-48: elementos de los espacios de vida (Aprendizaje, Hogar…)
+  listSpaceItems = null,
   clock = null,
 }) {
   // F-4 (C-6): gasto real de comida de la semana anterior frente al presupuesto
@@ -174,10 +177,20 @@ export function createWeekInputsService({
     }
 
     const datedActions = datedActionsService ? datedActionsService.planWeek(weekStart) : null;
+
+    // Fase F: lo que piden los espacios de vida (cursos, mantenimiento, trámites, contactos, citas)
+    let spaceDemands = [];
+    if (listSpaceItems) {
+      const sp = spaceDemandsForWeek({ items: listSpaceItems() ?? [], weekStart });
+      spaceDemands = sp.demands;
+      if (sp.anchors.length) anchors.fixed = [...(anchors.fixed ?? []), ...sp.anchors].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+      faltantes.push(...sp.avisos);
+    }
     return {
       ctx: {
         weekStart,
         anchors,
+        demands: spaceDemands,
         habits,
         goals,
         projects,

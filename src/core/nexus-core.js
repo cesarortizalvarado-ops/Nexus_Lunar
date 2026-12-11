@@ -406,6 +406,11 @@ export function createNexusCore(configOverrides = {}) {
     weekSignalsService,
     calendarService,
     commitmentService,
+    // Fase F (H-48): los espacios se leen al armar; el servicio se crea más abajo
+    listSpaceItems: () => structuredSpacesService.queryItems({ limit: 300 }).items.map((it) => {
+      const last = structuredSpacesRepository.listEvents({ item_id: it.id, limit: 1 })[0];
+      return last ? { ...it, ultimo_evento: String(last.event_date).slice(0, 10) } : it;
+    }),
     clock,
   });
   const weekDraftService = createWeekDraftService({

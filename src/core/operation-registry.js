@@ -355,6 +355,7 @@ export function createOperationRegistry(core) {
   m('weather.location.set', 'system', 'UPDATE', req => core.weatherService.setLocation(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   m('weather.refresh', 'system', 'EXECUTE', () => core.weatherService.refresh(), { async: true, atomic: false, bypassModuleCheck: true });
   // Fase D: mes y quincena
+  q('knowledge.library.search', 'knowledge', req => core.knowledgeLibraryService.search({ q: req.payload?.q ?? '', tipo: req.payload?.tipo ?? null, library: req.payload?.library ?? null, limit: req.payload?.limit ?? 8 }), { bypassModuleCheck: true, sensitivity: 'PUBLIC', description: 'Busca en las bibliotecas y devuelve cada dato con su cita (biblioteca, versión y fuente).' });
   q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
   q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });
   m('period.paydays.set', 'finance', 'UPDATE', req => core.periodViewService.setPaydays(req.payload?.paydays), { atomic: false, bypassModuleCheck: true });

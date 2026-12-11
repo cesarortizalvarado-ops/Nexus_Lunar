@@ -208,6 +208,21 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_search_libraries',
+      description: 'Busca en las bibliotecas de conocimiento (alimentos, recetas, ejercicios, rutinas, tablas, fórmulas). Devuelve cada resultado con su "cita" (biblioteca, versión y fuente). Úsala para explicar el plan: cita siempre la fuente y di si es ficticia o está por verificar. No inventes cifras que no estén en los resultados.',
+      mode: 'READ_ONLY',
+      operationType: 'knowledge.library.search',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          q: { type: 'string', description: 'Qué buscar, por ejemplo "sentadilla" o "proteína huevo".' },
+          tipo: { type: 'string', description: 'Tipo de pieza (opcional): alimento, receta, ejercicio, rutina, tabla, formula…' },
+          limit: { type: 'integer', description: 'Máximo de resultados (1 a 25).' },
+        },
+        required: ['q'],
+      },
+    },
+    {
       name: 'nexus_search_knowledge',
       description: 'Busca documentos en bibliotecas de conocimiento (recetas, nutrición, guías).',
       mode: 'READ_ONLY',
