@@ -345,6 +345,8 @@ export function createOperationRegistry(core) {
   q('night.context', 'planning', req => core.nightSessionService.nightContext(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Plan del día con ajustes, lo que falta registrar e inferencias sin revisar.' });
   m('night.recordReality', 'planning', 'UPDATE', req => core.nightSessionService.recordReality(req.payload.date, req.payload));
   m('night.recordCheckin', 'planning', 'UPDATE', req => core.nightSessionService.recordCheckin(req.payload.date, req.payload));
+  q('night.checkins', 'planning', req => core.nightSessionService.listCheckins(req.payload.from, req.payload.to), { sensitivity: 'SENSITIVE', description: 'Registros del día (sueño, ánimo, peso) entre dos fechas.' });
+  q('night.foodLog', 'planning', req => core.nightSessionService.foodLog(req.payload.from, req.payload.to), { sensitivity: 'SENSITIVE', description: 'Comidas registradas entre dos fechas.' });
   q('night.meals', 'planning', req => core.nightSessionService.mealsOfDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Las 5 comidas del menú sellado y lo que se registró' });
   q('night.realDay', 'planning', req => core.nightSessionService.realDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Lo comido de verdad en un día contra su meta (F-2).' });
   q('night.realWeek', 'planning', req => core.nightSessionService.realWeek(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Total real de la semana y días fuera de tolerancia (F-3, D-3).' });
@@ -514,7 +516,12 @@ export function createOperationRegistry(core) {
 
   // === WELLBEING, DASHBOARDS, MASTER CALENDAR & COPILOT CHAT ===
   q('wellbeing.mood.list', 'personal', req => core.wellbeingService.listMoodEntries(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
-  m('wellbeing.mood.record', 'personal', 'CREATE', req => core.wellbeingService.recordMoodEntry(req.payload), { sensitivity: 'SENSITIVE' });
+  // H-47: el ánimo también va al registro del día, que es lo que lee la agenda (semana de alivio)
+  m('wellbeing.mood.record', 'personal', 'CREATE', req => {
+    const saved = core.wellbeingService.recordMoodEntry(req.payload);
+    core.nightSessionService.recordCheckin(saved.entry_date, { mood: saved.mood_score, energy: saved.energy_level, stress: saved.stress_level });
+    return saved;
+  }, { sensitivity: 'SENSITIVE' });
   q('wellbeing.dates.list', 'time', req => core.wellbeingService.listImportantDates(req.payload ?? {}));
   m('wellbeing.dates.create', 'time', 'CREATE', req => core.wellbeingService.createImportantDate(req.payload));
   m('wellbeing.dates.update', 'time', 'UPDATE', req => core.wellbeingService.updateImportantDate(req.payload.id, req.payload));

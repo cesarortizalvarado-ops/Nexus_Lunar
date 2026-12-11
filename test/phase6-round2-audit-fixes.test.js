@@ -263,24 +263,9 @@ test('Phase 6 · 3 — Anexo C Purga Preview (0 escrituras en GET), Bitácora en
   });
 
   // Sueño < 6h en últimas noches
-  await apiJson(baseUrl, '/api/memory', {
-    method: 'POST',
-    body: {
-      information_type: 'FACT',
-      summary: 'Sueño 2026-12-07: 5h',
-      content: 'Dormí 5 horas',
-      context: { origin: 'MORNING_SLEEP', date: '2026-12-07', sleepHours: 5 },
-    },
-  });
-  await apiJson(baseUrl, '/api/memory', {
-    method: 'POST',
-    body: {
-      information_type: 'FACT',
-      summary: 'Sueño 2026-12-08: 4.5h',
-      content: 'Dormí 4.5 horas',
-      context: { origin: 'MORNING_SLEEP', date: '2026-12-08', sleepHours: 4.5 },
-    },
-  });
+  // H-47: el sueño va al registro del día
+  await apiJson(baseUrl, '/api/night/checkin', { method: 'PATCH', body: { date: '2026-12-07', sleep_hours: 5 } });
+  await apiJson(baseUrl, '/api/night/checkin', { method: 'PATCH', body: { date: '2026-12-08', sleep_hours: 4.5 } });
 
   // Encolar, ejecutar y resolver Morning Review
   const qRes = await apiJson(baseUrl, '/api/ai/queue', {

@@ -273,6 +273,37 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       return { date, action_id };
     },
 
+    // H-47: registros del día (sueño, ánimo, peso…) entre dos fechas, para las pantallas
+    listCheckins(from = null, to = null) {
+      // Sin fechas: los últimos 14 días
+      to = to || (clock?.todayDate ? clock.todayDate() : nowIso().slice(0, 10));
+      from = from || addDaysIso(to, -14);
+      assertDate(from);
+      assertDate(to);
+      return repo.listCheckins(from, to).map((c) => ({ ...c, molestias: parseMolestias(c.pain_notes) }));
+    },
+
+    // H-47: comidas registradas (del menú y fuera de él) entre dos fechas, más recientes primero
+    foodLog(from = null, to = null) {
+      // Sin fechas: los últimos 14 días
+      to = to || (clock?.todayDate ? clock.todayDate() : nowIso().slice(0, 10));
+      from = from || addDaysIso(to, -14);
+      assertDate(from);
+      assertDate(to);
+      return repo.listRealitiesWithItems(from, to)
+        .filter((r) => r.details?.comida || r.details?.comida_fuera === true || r.details?.tipo === 'comida_fuera_de_plan')
+        .map((r) => ({
+          id: r.id,
+          fecha: r.occurred_on,
+          estado: r.status,
+          momento: r.details?.comida?.momento ?? r.details?.momento ?? null,
+          titulo: r.details?.titulo ?? r.details?.comida?.nombre ?? 'Comida',
+          energia_kcal_estimada: r.details?.energia_kcal_estimada ?? null,
+          nota: r.notes ?? null,
+        }))
+        .reverse();
+    },
+
     // O-45: molestias activas de los 7 días anteriores que hoy nadie ha contestado
     pendingMolestias(date) {
       assertDate(date);

@@ -997,15 +997,11 @@ export async function handleDashboardSubmit(form, rerender) {
     }
     const sleepHours = fd.get('sleep_hours');
     if (sleepHours !== null && String(sleepHours).trim() !== '') {
-      await apiFetch('/api/memory', {
-        method: 'POST',
-        body: JSON.stringify({
-          information_type: 'FACT',
-          summary: `Sueño ${fd.get('entry_date')}: ${sleepHours}h`,
-          content: `Registrado en check-in matutino (${fd.get('entry_date')}): ${sleepHours} horas de sueño.`,
-          context: { origin: 'MORNING_SLEEP', date: fd.get('entry_date'), sleepHours: Number(sleepHours) },
-        }),
-      }).catch(() => {});
+      // H-47: va al registro del día, que es lo que lee la agenda
+      await apiFetch('/api/night/checkin', {
+        method: 'PATCH',
+        body: JSON.stringify({ date: fd.get('entry_date'), sleep_hours: Number(sleepHours) }),
+      });
     }
     state.showMoodForm = false;
     state.selectedHeatmapDate = fd.get('entry_date');

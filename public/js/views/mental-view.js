@@ -1,4 +1,4 @@
-import { apiFetch, DAY_NAMES, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { apiFetch, DAY_NAMES, escapeHtml, loadSleepLog, showToast, todayLocalIso } from '../api.js';
 import { renderHabitsMoodHeatmap, renderMoodEnergySparkline } from '../charts-svg.js';
 import { state } from '../state.js';
 import {
@@ -32,7 +32,7 @@ export async function renderMentalView(contentEl) {
   const [habitsMood, readiness, sleepLogs, spaceLibs] = await Promise.all([
     apiFetch(`/api/dashboard/habits-mood?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => null),
-    apiFetch('/api/memory?q=Sueño').catch(() => []),
+    loadSleepLog(refDate),
     loadSpaceLibraries('mental'),
   ]);
   state.dashHabitsMood = habitsMood;
@@ -71,7 +71,7 @@ export async function renderMentalView(contentEl) {
         <div class="stat-box"><span>ÁNIMO PROMEDIO</span><strong>${moodSum.averageMood !== null && moodSum.averageMood !== undefined ? `${escapeHtml(moodSum.averageMood)}/5` : 'Sin datos'}</strong><small>${moodSum.entriesCount ?? 0} día(s) registrados</small></div>
         <div class="stat-box"><span>ENERGÍA PROMEDIO</span><strong>${moodSum.averageEnergy !== null && moodSum.averageEnergy !== undefined ? `${escapeHtml(moodSum.averageEnergy)}/5` : 'Sin datos'}</strong><small>Últimos ${state.habitsMoodDays} días</small></div>
         <div class="stat-box"><span>ESTRÉS PROMEDIO</span><strong>${moodSum.averageStress !== null && moodSum.averageStress !== undefined ? `${escapeHtml(moodSum.averageStress)}/5` : 'Sin datos'}</strong><small>${!hasMoodEntries ? 'Sin datos' : stress?.detected ? 'Alerta activa' : 'En rango sano'}</small></div>
-        <div class="stat-box"><span>SUEÑO REGISTRADO</span><strong>${recentSleep.length > 0 ? escapeHtml(String(recentSleep[0].summary || '').replace(/^Sueño\s*/i, '')) : 'Sin datos'}</strong><small>${recentSleep.length} noche(s) recientes</small></div>
+        <div class="stat-box"><span>SUEÑO REGISTRADO</span><strong>${recentSleep.length > 0 ? escapeHtml(`${recentSleep[0].hours} h${recentSleep[0].quality ? ` (${recentSleep[0].quality})` : ''}`) : 'Sin datos'}</strong><small>${recentSleep.length} noche(s) recientes</small></div>
       </div>
 
       ${
@@ -120,7 +120,7 @@ export async function renderMentalView(contentEl) {
         <div class="list-stack">
           ${
             recentSleep.length > 0
-              ? recentSleep.map((s) => `<div class="list-row"><span>${escapeHtml(s.summary || 'Sueño')}</span><small>${escapeHtml(s.content || '')}</small></div>`).join('')
+              ? recentSleep.map((s) => `<div class="list-row"><span>${escapeHtml(s.date)}</span><small>${escapeHtml(`${s.hours} h${s.quality ? ` · ${s.quality}` : ''}`)}</small></div>`).join('')
               : '<small style="color:var(--text-secondary);">Sin registros de sueño todavía. Registra tus horas de descanso para cruzarlas con tu energía.</small>'
           }
         </div>
@@ -169,10 +169,10 @@ export async function renderMentalView(contentEl) {
           <label class="field"><span>Calidad</span>
             <select name="sleep_quality" required>
               <option value="" selected disabled>Selecciona calidad...</option>
-              <option value="Excelente">Excelente</option>
-              <option value="Buena">Buena</option>
-              <option value="Regular">Regular</option>
-              <option value="Mala / Interrumpida">Mala / Interrumpida</option>
+              <option value="5">Excelente</option>
+              <option value="4">Buena</option>
+              <option value="3">Regular</option>
+              <option value="2">Mala / Interrumpida</option>
             </select>
           </label>
           <label class="field"><span>Nota</span><input type="text" name="sleep_note" placeholder="Ej. Me desperté descansado"></label>
@@ -279,17 +279,14 @@ export async function handleMentalSubmit(form, rerender) {
     const hours = fd.get('sleep_hours');
     const quality = fd.get('sleep_quality');
     const note = String(fd.get('sleep_note') || '').trim();
-    await apiFetch('/api/memory', {
-      method: 'POST',
-      body: JSON.stringify({
-        information_type: 'FACT',
-        summary: `Sueño ${date}: ${hours}h (${quality})`,
-        content: `Dormí ${hours} horas el ${date}. Calidad: ${quality}.${note ? ` Nota: ${note}` : ''}`,
-        sensitivity: 'PERSONAL',
-        context: { origin: 'MORNING_SLEEP', date, sleepHours: Number(hours), sleepQuality: quality },
-      }),
-    });
-    showToast(`Sueño registrado (${hours}h · ${quality}).`, { type: 'ok' });
+    // H-47: va al registro del día, que es lo que lee la agenda (semana de alivio)
+    const body = { date, sleep_hours: Number(hours), sleep_quality: Number(quality) };
+    if (note) {
+      const [dia] = await apiFetch(`/api/night/checkins?from=${date}&to=${date}`).catch(() => []);
+      body.night_summary = dia?.night_summary ? `${dia.night_summary} · Sueño: ${note}` : `Sueño: ${note}`;
+    }
+    await apiFetch('/api/night/checkin', { method: 'PATCH', body: JSON.stringify(body) });
+    showToast(`Sueño registrado (${hours} h).`, { type: 'ok' });
     await rerender();
     return true;
   }

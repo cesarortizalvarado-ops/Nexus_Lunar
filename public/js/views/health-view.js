@@ -1,4 +1,4 @@
-import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, FALLBACK_EXERCISES, showToast } from '../api.js';
+import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, FALLBACK_EXERCISES, loadSleepLog, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 import {
   loadSpacesData,
@@ -14,7 +14,7 @@ import {
 export async function renderHealthView(contentEl) {
   const [snap, sleepLogs, spaceLibs, medicalData, medicalSummary] = await Promise.all([
     loadSpacesData(),
-    apiFetch('/api/memory?q=Sueño').catch(() => []),
+    loadSleepLog(todayLocalIso(state.health?.timezone)),
     loadSpaceLibraries('health'),
     apiFetch('/api/spaces/v2/items?area=health_medical').catch(() => ({ items: [] })),
     apiFetch('/api/spaces/v2/summary?area=health_medical').catch(() => ({ kpis: [] })),
@@ -37,7 +37,7 @@ export async function renderHealthView(contentEl) {
       <div class="stats-grid">
         <div class="stat-box"><span>PESO ACTUAL</span><strong>${bio ? `${escapeHtml(bio.currentWeightKg)} kg` : 'Sin perfil *'}</strong><small>${bio ? `Estatura ${escapeHtml(bio.heightCm)} cm` : 'Obligatorio para agenda'}</small></div>
         <div class="stat-box"><span>PANEL CLÍNICO</span><strong>${latestLab ? 'Registrado' : 'Sin datos'}</strong><small>${latestLab ? escapeHtml(String(latestLab.recordedAt || '').slice(0, 10)) : 'Opcional para filtro clínico'}</small></div>
-        <div class="stat-box"><span>SUEÑO (DESDE SALUD MENTAL)</span><strong>${recentSleep.length > 0 ? escapeHtml(String(recentSleep[0].summary || '').replace(/^Sueño\s*/i, '')) : 'Sin registros'}</strong><small>${recentSleep.length > 0 ? `${recentSleep.length} registro(s) medidos` : 'Regístralo en Check-in o Salud Mental'}</small></div>
+        <div class="stat-box"><span>SUEÑO (DESDE SALUD MENTAL)</span><strong>${recentSleep.length > 0 ? escapeHtml(`${recentSleep[0].hours} h`) : 'Sin registros'}</strong><small>${recentSleep.length > 0 ? `${recentSleep.length} registro(s) medidos` : 'Regístralo en Check-in o Salud Mental'}</small></div>
         <div class="stat-box"><span>HORARIO FIJO EN AGENDA</span><strong>${(profile?.employments || []).length > 0 ? `${(profile.employments || []).length} bloque(s)` : 'Sin configurar'}</strong><small>Se edita en Agenda Semanal / Trabajo</small></div>
       </div>
 

@@ -1,4 +1,4 @@
-import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { apiFetch, escapeHtml, shiftDateIso, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 import { loadAreasData, renderInventoryTab } from './areas-view.js';
 import {
@@ -13,7 +13,7 @@ export async function renderNutritionView(contentEl) {
   const [_, spaceLibs, mealsMemory] = await Promise.all([
     loadAreasData(),
     loadSpaceLibraries('nutrition'),
-    apiFetch('/api/memory?q=Comida').catch(() => []),
+    apiFetch(`/api/night/food-log?from=${shiftDateIso(refDate, -7)}&to=${refDate}`).catch(() => []),
   ]);
 
   const activeTab = state.spaceTabs?.nutrition || 'progress';
@@ -59,8 +59,8 @@ export async function renderNutritionView(contentEl) {
                     .map(
                       (m) => `
                   <div class="list-row">
-                    <span>${escapeHtml(m.summary || 'Comida')}</span>
-                    <small>${escapeHtml(String(m.content || '').slice(0, 120))}</small>
+                    <span>${escapeHtml(`${m.fecha}${m.momento ? ` · ${m.momento}` : ''}: ${m.titulo}`)}</span>
+                    <small>${escapeHtml([m.estado === 'completed' ? 'Comido' : m.estado, m.energia_kcal_estimada !== null ? `${m.energia_kcal_estimada} kcal (estimado)` : null, m.nota].filter(Boolean).join(' · ').slice(0, 120))}</small>
                   </div>
                 `
                     )
@@ -169,16 +169,18 @@ export async function handleNutritionSubmit(form, rerender) {
   const date = fd.get('meal_date');
   const slot = fd.get('meal_slot');
   const name = String(fd.get('meal_name') || '').trim();
-  const calories = fd.get('calories') ? `${fd.get('calories')} kcal` : 'calorías N/D';
+  const calories = fd.get('calories') ? Number(fd.get('calories')) : null;
   const note = String(fd.get('meal_note') || '').trim();
 
-  await apiFetch('/api/memory', {
-    method: 'POST',
+  // H-47: va a lo que pasó en el día (fuera del menú), que es lo que suma la cuenta real de comida
+  await apiFetch('/api/night/reality', {
+    method: 'PATCH',
     body: JSON.stringify({
-      information_type: 'FACT',
-      summary: `Comida ${date} (${slot}): ${name}`,
-      content: `${slot} del ${date}: ${name} (${calories}).${note ? ` Nota: ${note}` : ''}`,
-      sensitivity: 'PERSONAL',
+      date,
+      title: name,
+      status: 'completed',
+      notes: note || null,
+      details: { comida_fuera: true, momento: slot, ...(calories !== null ? { energia_kcal_estimada: calories } : {}) },
     }),
   });
   showToast(`${slot} registrado: ${name}.`, { type: 'ok' });

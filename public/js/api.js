@@ -44,6 +44,30 @@ export function formatHour(decimalHour) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
+// H-47: fecha ISO desplazada n días (sin zonas: trabaja sobre la fecha calendario)
+export function shiftDateIso(iso, days) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// H-47: calidad del sueño 1–5 ↔ texto de la pantalla
+export const SLEEP_QUALITY_LABELS = { 5: 'Excelente', 4: 'Buena', 3: 'Regular', 2: 'Mala / Interrumpida', 1: 'Muy mala' };
+
+// H-47: noches con horas de sueño registradas (de la tabla que lee la agenda), más recientes primero
+export async function loadSleepLog(today, days = 14) {
+  const rows = await apiFetch(`/api/night/checkins?from=${shiftDateIso(today, -days)}&to=${today}`).catch(() => []);
+  return (Array.isArray(rows) ? rows : [])
+    .filter((c) => typeof c.sleep_hours === 'number')
+    .reverse()
+    .map((c) => ({
+      date: c.date,
+      hours: c.sleep_hours,
+      quality: SLEEP_QUALITY_LABELS[c.sleep_quality] ?? null,
+      label: `${c.date}: ${c.sleep_hours} h${SLEEP_QUALITY_LABELS[c.sleep_quality] ? ` (${SLEEP_QUALITY_LABELS[c.sleep_quality]})` : ''}`,
+    }));
+}
+
 export function todayLocalIso(timeZone = null) {
   const d = new Date();
   if (timeZone) {

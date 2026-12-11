@@ -522,6 +522,23 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
   },
   { method: 'PATCH', path: '/api/night/meals', status: 200, operation_type: 'night.recordMeals', readBody: true },
+  // H-47: sueño y comidas de las pantallas van a las mismas tablas que lee la agenda
+  { method: 'PATCH', path: '/api/night/checkin', status: 200, operation_type: 'night.recordCheckin', readBody: true },
+  { method: 'PATCH', path: '/api/night/reality', status: 200, operation_type: 'night.recordReality', readBody: true },
+  {
+    method: 'GET',
+    path: '/api/night/checkins',
+    status: 200,
+    operation_type: 'night.checkins',
+    buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
+  },
+  {
+    method: 'GET',
+    path: '/api/night/food-log',
+    status: 200,
+    operation_type: 'night.foodLog',
+    buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
+  },
   // O-45: "¿sigue la molestia?"
   { method: 'PATCH', path: '/api/night/molestia', status: 200, operation_type: 'night.answerMolestia', readBody: true },
   {

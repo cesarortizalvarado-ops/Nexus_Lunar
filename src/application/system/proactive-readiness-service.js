@@ -164,32 +164,21 @@ export function createProactiveReadinessService({
     };
   }
 
+  // H-47: el sueño se lee del registro del día (daily_checkins), la misma tabla que usa la agenda
   function evaluateSleepDetector(refDate) {
-    if (!memoryService?.searchMemory) {
+    if (!persistenceService?.getReadDatabase) {
       return { hasData: false, detected: false, avgHours: null, nightsCount: 0, message: 'Sin registros recientes de sueño.' };
     }
     const minDate = addDays(refDate, -6);
-    const byOrigin = memoryService.searchMemory({ origin: 'MORNING_SLEEP', limit: 150 }) || [];
-    const byText = memoryService.searchMemory({ q: 'Sueño', limit: 100 }) || [];
-    const seenIds = new Set();
-    const records = [...byOrigin, ...byText].filter((m) => {
-      if (seenIds.has(m.id)) return false;
-      seenIds.add(m.id);
-      return m.context?.origin === 'MORNING_SLEEP' || /^sue[nñ]o\b/i.test(String(m.summary || ''));
-    });
-    const parsed = [];
-    for (const r of records) {
-      const dateMatch = String(r.context?.date || r.summary || r.content || r.recorded_at || '').match(/\b(\d{4}-\d{2}-\d{2})\b/);
-      const entryDate = dateMatch ? dateMatch[1] : null;
-      if (!entryDate || entryDate < minDate || entryDate > refDate) continue;
-      let hrs = Number.isFinite(Number(r.context?.sleepHours)) ? Number(r.context.sleepHours) : null;
-      if (hrs === null) {
-        const hMatch = String(`${r.summary || ''} ${r.content || ''}`).match(/(\d+(?:\.\d+)?)\s*h(?:oras?)?\b/i);
-        if (hMatch) hrs = Number(hMatch[1]);
-      }
-      if (hrs !== null && hrs > 0 && hrs <= 24) {
-        parsed.push({ date: entryDate, hours: hrs });
-      }
+    let parsed = [];
+    try {
+      parsed = persistenceService
+        .getReadDatabase()
+        .prepare('SELECT date, sleep_hours FROM daily_checkins WHERE date BETWEEN ? AND ? AND sleep_hours > 0 AND sleep_hours <= 24 ORDER BY date')
+        .all(minDate, refDate)
+        .map((r) => ({ date: r.date, hours: Number(r.sleep_hours) }));
+    } catch {
+      parsed = [];
     }
     if (parsed.length < 2) {
       return {
