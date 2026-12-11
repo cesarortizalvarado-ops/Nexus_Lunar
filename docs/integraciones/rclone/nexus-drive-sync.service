@@ -1,0 +1,17 @@
+[Unit]
+Description=Nexus Lunar: sincroniza AsistentePersonal con Google Drive (rclone bisync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Baja prioridad: no compite con lo que estés usando
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/env rclone bisync gdrive:AsistentePersonal %h/AsistentePersonal \
+  --create-empty-src-dirs \
+  --compare size,modtime \
+  --resilient --recover --max-lock 2m \
+  --conflict-resolve newer --conflict-loser num \
+  --drive-skip-gdocs \
+  --log-file %h/.cache/nexus-drive-sync.log --log-level NOTICE

@@ -61,15 +61,8 @@ Ejemplo: [ejemplos/salida-ejemplo.json](ejemplos/salida-ejemplo.json).
 
 ### 2.3 Cómo sincronizar la carpeta en Kubuntu
 
-Google no tiene cliente oficial de Drive para Linux. Opciones:
-
-- **rclone** (gratuito, recomendado). Configúralo una vez con `rclone config` (crea un remoto llamado `drive`). Luego sincroniza la carpeta en los dos sentidos:
-  ```bash
-  rclone bisync ~/NexusPuente drive:NexusPuente --resync
-  ```
-  La primera vez lleva `--resync`; después, sin esa opción. Se puede programar cada 15 minutos con un temporizador de systemd o con cron.
-- **Insync** (de pago): cliente de Drive para Linux con carpeta sincronizada.
-- **USB o carpeta compartida en red:** también funciona, porque el puente solo necesita una carpeta.
+Paso a paso con rclone, con horarios ligados a los planes: `docs/integraciones/DRIVE_KUBUNTU.md`.
+La carpeta del puente es `~/AsistentePersonal`; su estructura y los formatos de la versión 2 están en `docs/integraciones/INSTRUCCIONES_AGENTES.md`.
 
 ### 2.4 Probar con Gemini Tasks y Meta Muse
 

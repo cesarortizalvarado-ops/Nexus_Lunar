@@ -1,0 +1,18 @@
+[Unit]
+Description=Nexus Lunar: horarios de sincronización con Google Drive
+
+[Timer]
+# Una vez por hora…
+OnCalendar=hourly
+# …y justo después de que Nexus publica los planes:
+# plan del día (05:30) y borrador del sábado (21:00)
+OnCalendar=*-*-* 05:40:00
+OnCalendar=Sat *-*-* 21:15:00
+# Al encender la computadora, a los 3 minutos
+OnBootSec=3min
+# Si la computadora estaba apagada a la hora, corre al encender
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
