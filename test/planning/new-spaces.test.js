@@ -67,3 +67,48 @@ test('C4 familia y fiscal en el borrador: cuidado recurrente, cita con hora, cum
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+import { migrationV37DomainRecordsToSpaces } from '../../src/infrastructure/persistence/migrations/v37-domain-records-to-spaces.js';
+
+test('v37 (R-22): las notas viejas de espacio pasan a elementos; la original queda archivada', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE memory_records (id TEXT PRIMARY KEY, content TEXT, summary TEXT, recorded_at TEXT, updated_at TEXT, status TEXT DEFAULT 'ACTIVE', context_json TEXT, archived_at TEXT)");
+  db.exec(migrationV21StructuredSpaces.sql.replace(/CREATE INDEX IF NOT EXISTS idx_memory_records[\s\S]*$/, ''));
+  db.exec('BEGIN'); migrationV36SpaceAreasOpen.run(db); db.exec('COMMIT');
+  const add = db.prepare('INSERT INTO memory_records (id, content, summary, recorded_at, updated_at, context_json) VALUES (?, ?, ?, ?, ?, ?)');
+  add.run('m1', 'Ver capítulo 3', 'Libro ficticio', 'x', 'x', JSON.stringify({ origin: 'DOMAIN_RECORD', domain: 'learning', status: 'ACTIVE', dueDate: '2026-04-01' }));
+  add.run('m2', 'Idea', 'Idea ficticia', 'x', 'x', JSON.stringify({ origin: 'DOMAIN_RECORD', domain: 'creative', status: 'COMPLETED' }));
+  add.run('m3', 'Otra cosa', 'No es de espacio', 'x', 'x', JSON.stringify({ origin: 'CHAT' }));
+  const r = migrationV37DomainRecordsToSpaces.run(db);
+  assert.equal(r.migrados, 2);
+  const items = db.prepare('SELECT area, kind, title, status, due_date, attrs_json FROM space_items ORDER BY title').all();
+  assert.deepEqual(items.map((i) => [i.area, i.kind, i.status]), [['creative', 'idea', 'converted'], ['learning', 'resource', 'active']]);
+  assert.equal(items[1].due_date, '2026-04-01');
+  assert.equal(JSON.parse(items[1].attrs_json).notes, 'Ver capítulo 3');
+  assert.equal(db.prepare("SELECT status FROM memory_records WHERE id = 'm1'").get().status, 'ARCHIVED');
+  assert.equal(migrationV37DomainRecordsToSpaces.run(db).migrados, 0, 'repetirla no duplica');
+});
+
+test('R-22: un registro de espacio (asistente, ecosistema o API vieja) es un elemento que llega a la agenda', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-r22-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-03-27T18:00:00Z') });
+  try {
+    const run = async (operation_type, payload) => {
+      const r = await core.executeOperationAsync({ operation_type, payload, source: { actor_type: 'USER', actor_id: 'prueba' } });
+      assert.ok(r.success, JSON.stringify(r.errors));
+      return r.result;
+    };
+    const rec = await run('domains.records.create', { domain: 'fiscal', title: 'Constancia ficticia', dueDate: '2026-04-10' });
+    const items = (await run('spacesV2.items.query', { area: 'fiscal' })).items;
+    assert.ok(items.some((i) => i.id === rec.id && i.kind === 'tax_obligation'), 'se guarda como elemento de espacio');
+    const done = await run('domains.records.toggle', { id: rec.id });
+    assert.equal(done.status, 'COMPLETED');
+    assert.equal((await run('spacesV2.items.get', { id: rec.id })).status, 'completed');
+    const arch = await run('domains.records.update', { id: rec.id, status: 'ARCHIVED' });
+    assert.equal(arch.status, 'ARCHIVED');
+    assert.equal((await run('domains.records.list', { domain: 'fiscal' })).length, 0);
+  } finally {
+    core.close?.();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

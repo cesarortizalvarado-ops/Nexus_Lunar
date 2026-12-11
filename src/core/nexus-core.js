@@ -560,6 +560,7 @@ export function createNexusCore(configOverrides = {}) {
     ollamaRuntimeService,
     actionLogService,
     externalEventsRepository,
+    getStructuredSpacesService: () => structuredSpacesService,
     clock,
   });
   // Purga aislada (R-19): solo accesible desde core.purgeService por la ruta dedicada de la UI
@@ -611,6 +612,7 @@ export function createNexusCore(configOverrides = {}) {
     financialTransactionService,
     financialAccountService,
     activityImportService,
+    specializedSpacesService,
     // R5: mes y quincena hacia adelante en NexusLunar/planes/
     periodPublisher: (opts) => periodViewService.publishOutlook(opts),
     runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),

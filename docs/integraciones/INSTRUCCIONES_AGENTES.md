@@ -90,8 +90,8 @@ Reglas:
 | `peso` | **fecha**, **kg** | Registro de peso del día |
 | `actividad` | **fecha**, pasos, minutos_activos, kcal | Actividad del día |
 | `cambio_borrador` | **semana** (domingo de inicio), **accion** (`mover`, `duracion`, `quitar`, `agregar`, `restriccion`), bloque_id, fecha, hora, minutos, titulo, despues_de, antes_de, motivo | Cambia el **borrador** como si lo editaras en pantalla y crea una versión nueva. Una semana aprobada **nunca** cambia: el cambio se rechaza |
-| `medicion` | **fecha**, **tipo** (`presion`, `glucosa`, `trigliceridos`, `colesterol`…), **valor**, **unidad** | *Se activa con la fase de salud ampliada; aún no lo envíes* |
-| `avance_proyecto` | **proyecto**, **etapa**, **estado**, notas | *Se activa con los contratos del ecosistema; aún no lo envíes* |
+| `medicion` | **fecha**, **tipo** (`presion`, `glucosa`, `trigliceridos`, `colesterol_total`, `ldl`, `hdl`), **valor**, valor2 (solo presión: la diastólica), unidad (`mg/dL` o `mmHg`), notas | Se guarda en tu historial clínico. Si la última medición está fuera del rango de referencia, el borrador lo avisa. **Nexus no diagnostica** |
+| `avance_proyecto` | **proyecto** (nombre exacto en Nexus), etapa (nombre o número de etapa), estado (`en_curso`, `pausado`, `terminado`), notas. Trae etapa o estado | Cambia la etapa o el estado del proyecto; queda en la bitácora y se puede deshacer |
 
 Qué pide cada acción de `cambio_borrador`:
 

@@ -153,9 +153,6 @@ function renderAiAndMcpCard() {
             <select name="night_heavy" class="mono">${buildRouterOptions(router.night_heavy)}</select>
           </label>
           <div class="field-row">
-            <label class="field"><span>Embeddings (RAG)</span>
-              <input type="text" name="embeddings" class="mono" value="${escapeHtml(router.embeddings || 'nomic-embed-text:latest')}">
-            </label>
             <label class="field"><span>VRAM física (GB)</span>
               <input type="number" name="vramLimitGb" min="4" max="128" value="${escapeHtml(router.vramLimitGb ?? 12)}">
             </label>
@@ -1251,7 +1248,6 @@ export async function handleSystemSubmit(form, rerender) {
         daily: fd.get('daily') || null,
         vision: fd.get('vision') || null,
         night_heavy: fd.get('night_heavy') || null,
-        embeddings: fd.get('embeddings') || null,
         vramLimitGb: Number(fd.get('vramLimitGb') || 12),
       }),
     });

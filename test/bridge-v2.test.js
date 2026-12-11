@@ -15,7 +15,14 @@ test('contrato v2 — sobre, tipos cerrados, reservados, cuarentena y lo real de
   assert.match(validateEnvelopeV2({ formato: 'nexus-puente/2', origen: 'muse', eventos: [{}] }, { origenCarpeta: 'gemini' }).motivo, /carpeta de "gemini"/);
   const ev = (tipo, datos, id = 'g-1') => classifyEventV2({ event_id: id, tipo, datos }, { hoy });
   assert.equal(ev('nota', { texto: 'Hola' }).estado, 'valido');
-  assert.match(ev('medicion', { fecha: hoy }).motivo, /todavía no está activo/);
+  // C5: medicion y avance_proyecto ya están activos
+  assert.equal(ev('medicion', { fecha: hoy, tipo: 'glucosa', valor: 95 }).estado, 'valido');
+  assert.match(ev('medicion', { fecha: hoy, tipo: 'glucosa', valor: 900 }).motivo, /no es un valor posible/);
+  assert.match(ev('medicion', { fecha: hoy, tipo: 'presion', valor: 120 }).motivo, /valor2/);
+  assert.match(ev('medicion', { fecha: hoy, tipo: 'glucosa', valor: 95, unidad: 'mmHg' }).motivo, /mg\/dL/);
+  assert.equal(ev('medicion', { fecha: '2026-12-01', tipo: 'hdl', valor: 50 }).estado, 'cuarentena', 'fecha futura');
+  assert.equal(ev('avance_proyecto', { proyecto: 'Canción', etapa: 'Mezcla' }).estado, 'valido');
+  assert.match(ev('avance_proyecto', { proyecto: 'Canción' }).motivo, /etapa.*estado/);
   assert.match(ev('gasto', { fecha: hoy, total: 100, propina: 5 }).motivo, /no se aceptan: propina/);
   assert.match(ev('peso', { fecha: hoy, kg: 900 }).motivo, /no es un peso posible/);
   assert.equal(ev('peso', { fecha: '2026-12-01', kg: 80 }).estado, 'cuarentena', 'fecha futura');
@@ -150,6 +157,46 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     assert.equal(b.resolveQuarantine(q.event_id, 'aplicar').estado, 'aplicado');
   } finally {
     core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('C5 puente — medicion al historial clínico (con aviso en el borrador) y avance_proyecto cambia la etapa', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-puente-c5-'));
+  const dataDir = path.join(root, 'data');
+  const ap = path.join(root, 'AsistentePersonal');
+  fs.mkdirSync(ap, { recursive: true });
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-11-24T20:00:00Z') });
+  try {
+    const b = core.bridgeService;
+    b.setFolder(ap);
+    const pr = core.projectService.createProject({ name: 'Canción ficticia C5', status: 'ACTIVE', stages: ['Letra', 'Maqueta', 'Mezcla'], current_stage: 0 });
+    const lote = {
+      formato: 'nexus-puente/2', origen: 'muse',
+      eventos: [
+        { event_id: 'm-1', tipo: 'medicion', datos: { fecha: hoy, tipo: 'glucosa', valor: 112, unidad: 'mg/dL' } },
+        { event_id: 'm-2', tipo: 'medicion', datos: { fecha: hoy, tipo: 'presion', valor: 118, valor2: 76 } },
+        { event_id: 'm-3', tipo: 'avance_proyecto', datos: { proyecto: 'canción ficticia c5', etapa: 'Mezcla' } },
+        { event_id: 'm-4', tipo: 'avance_proyecto', datos: { proyecto: 'No existe', estado: 'terminado' } },
+        { event_id: 'm-5', tipo: 'avance_proyecto', datos: { proyecto: 'Canción ficticia C5', etapa: 'Video' } },
+      ],
+    };
+    fs.writeFileSync(path.join(ap, 'AMuse/capturas/c5.json'), JSON.stringify(lote));
+    const res = b.processInbox().informe.find((x) => x.archivo.endsWith('c5.json')).resultados;
+    assert.deepEqual(res.map((x) => x.estado), ['aplicado', 'aplicado', 'aplicado', 'rechazado', 'rechazado'], JSON.stringify(res));
+    assert.match(res[3].motivo, /No encontré el proyecto/);
+    assert.match(res[4].motivo, /no tiene la etapa "Video"/);
+    const ultimo = core.specializedSpacesService.getLatestClinicalPanel();
+    assert.equal(ultimo.systolicPressure, 118);
+    assert.equal(core.projectService.listProjects({}).find((x) => x.id === pr.id).current_stage, 2);
+    const draft = core.weekDraftService.buildDraft('2026-12-06');
+    const avisos = JSON.stringify(draft.entregables);
+    assert.match(avisos, /glucosa en ayunas del 2026-11-24 \(112 mg\/dL\) está fuera del rango.*no diagnostica/);
+    assert.ok(!/presión sistólica del 2026-11-24/.test(avisos), 'la presión normal no avisa');
+    assert.ok(core.actionLogService.list({}).some((e) => e.origin === 'EXTERNAL_AGENT' && /etapa 3/.test(e.summary)));
+  } finally {
+    core.close?.();
     fs.rmSync(root, { recursive: true, force: true });
   }
 });

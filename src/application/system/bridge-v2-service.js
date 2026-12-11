@@ -61,6 +61,8 @@ export function createBridgeV2Service({
   financialTransactionService,
   financialAccountService,
   activityImportService,
+  // C5: historial clínico (medicion)
+  specializedSpacesService = null,
   periodPublisher = null,
   captureInbox,
   clock,
@@ -189,6 +191,38 @@ export function createBridgeV2Service({
       if (tipo === 'actividad') {
         activityImportService.recordDay({ fecha: datos.fecha, pasos: datos.pasos, minutos_activos: datos.minutos_activos, kcal: datos.kcal }, origen);
         return { id: datos.fecha };
+      }
+      if (tipo === 'medicion') {
+        if (!specializedSpacesService) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Las mediciones de salud no están disponibles.');
+        const MARCADOR = { glucosa: 'fastingGlucose', trigliceridos: 'triglycerides', colesterol_total: 'totalCholesterol', ldl: 'ldlCholesterol', hdl: 'hdlCholesterol' };
+        const panel = datos.tipo === 'presion'
+          ? { systolicPressure: datos.valor, diastolicPressure: datos.valor2 }
+          : { [MARCADOR[datos.tipo]]: datos.valor };
+        if (datos.notas) panel.notes = datos.notas;
+        const r = specializedSpacesService.recordClinicalLabPanel(panel, { recordedAt: `${datos.fecha}T12:00:00.000Z` });
+        const texto = datos.tipo === 'presion' ? `presión ${datos.valor}/${datos.valor2} mmHg` : `${datos.tipo.replace('_', ' ')} ${datos.valor} mg/dL`;
+        const e = actionLogService.recordToolAction({ toolName: 'puente.medicion', summary: `Llegó de ${quien}: ${texto} (${datos.fecha})`, entityType: 'clinical_panel', entityId: datos.fecha, origin: 'EXTERNAL_AGENT' });
+        return { id: datos.fecha, action_id: e?.id ?? null, fuera_de_rango: r.evaluation.evaluations.filter((x) => x.isOutOfRange).map((x) => x.label) };
+      }
+      if (tipo === 'avance_proyecto') {
+        const nombre = datos.proyecto.trim().toLowerCase();
+        const pr = projectService.listProjects({}).find((x) => x.name.trim().toLowerCase() === nombre);
+        if (!pr) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré el proyecto "${datos.proyecto}". Usa el nombre exacto que tiene en Nexus.`, { field: 'proyecto' });
+        let etapa = null;
+        if (datos.etapa !== undefined) {
+          let etapas = [];
+          try { etapas = JSON.parse(pr.stages_json ?? '[]'); } catch { etapas = []; }
+          const nombres = etapas.map((x) => String(typeof x === 'string' ? x : x?.nombre ?? '').trim().toLowerCase());
+          etapa = /^\d+$/.test(datos.etapa) ? Number(datos.etapa) - 1 : nombres.indexOf(datos.etapa.trim().toLowerCase());
+          if (etapa < 0 || etapa >= etapas.length) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `El proyecto "${pr.name}" no tiene la etapa "${datos.etapa}". Etapas: ${nombres.join(', ') || '(sin etapas)'}.`, { field: 'etapa' });
+        }
+        const status = { pausado: 'PAUSED', terminado: 'COMPLETED', en_curso: 'ACTIVE' }[datos.estado];
+        const r = actionLogService.record({ operation_type: 'bridge.project_progress', entity_type: 'project', entity_id: pr.id, summary: `Llegó de ${quien}: "${pr.name}"${etapa !== null ? ` pasa a la etapa ${etapa + 1}` : ''}${status ? ` (${datos.estado.replace('_', ' ')})` : ''}`, origin: 'EXTERNAL_AGENT' }, () => {
+          if (etapa !== null) projectService.setProjectStage(pr.id, etapa);
+          if (status) projectService.updateProject(pr.id, { status });
+          return { entity_id: pr.id };
+        });
+        return { id: pr.id, action_id: r.action_id, etapa, estado: status ?? null };
       }
       if (tipo === 'cambio_borrador') {
         const ws = datos.semana;

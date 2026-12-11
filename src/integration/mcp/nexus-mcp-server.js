@@ -454,14 +454,14 @@ function buildToolDefinitions() {
     },
     {
       name: 'nexus_add_space_record',
-      description: 'Agrega un registro editable en un Espacio de Vida (learning, home_logistics, creative, career, social).',
+      description: 'Agrega un elemento a un Espacio de Vida (learning, home_logistics, creative, career, social, family_care, fiscal). Se guarda igual que nexus_space_save.',
       mode: 'AGENTIC_WRITE',
       area: 'learning',
       inputSchema: {
         type: 'object',
         required: ['domain', 'title'],
         properties: {
-          domain: { type: 'string', enum: ['learning', 'home_logistics', 'creative', 'career', 'social'] },
+          domain: { type: 'string', enum: ['learning', 'home_logistics', 'creative', 'career', 'social', 'family_care', 'fiscal'] },
           title: { type: 'string' },
           category: { type: 'string' },
           content: { type: 'string' },

@@ -27,8 +27,8 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 | Tema | Qué pasa hoy |
 |---|---|
-| **Dos formas de guardar los espacios (R-22)** | Los "elementos" (`space_items`) alimentan la agenda; los "registros de dominio" viejos (notas en `memory_records`) no llegan a nada |
-| **Búsqueda en bibliotecas** | Por palabras, con cita. La búsqueda por significado (embeddings / RAG, R-21) está configurada pero nada la usa |
+| **Un solo sistema de espacios (R-22)** | ✅ Resuelto en C5: todo se guarda en `space_items`; las notas viejas se migraron (v37) y quedaron archivadas |
+| **Búsqueda en bibliotecas** | Por palabras, con cita. La búsqueda por significado (R-21) se retiró de Ajustes en C5 porque nada la usaba; se retoma si hace falta |
 | **Servicios reales sin probar** | Ollama conversando, Open-Meteo, CSV de un banco real, Google Fit, ActivityWatch, y Gemini Tasks/Neon y Meta Muse escribiendo en Drive a través de rclone. Las pruebas simulan sus respuestas |
 | **Experiencia** | Varias pantallas parecen panel administrativo; los espacios abren en formularios, no en una vista de avances |
 | **Tipos reservados del puente** | `medicion` (salud) y `avance_proyecto` (ecosistema) se rechazan como "todavía no activo" |
@@ -98,7 +98,7 @@ Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios p
 | C2 | Motor: dependencias entre tareas, proyectos por etapas, ritmo de peso con fecha meta, IMC y perfil de salud opcional, manifiesto de entradas del borrador | ✅ (el panel clínico se conecta en C5) |
 | C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ✅ (sin hacer: caducidad de inventario, ocio protegido y cuestionarios PHQ-9/GAD-7/WHO-5; ver notas) |
 | C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ✅ (más Vida digital y Movilidad dentro de Hogar; migración v36) |
-| C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ⏳ |
+| C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ✅ (medicion → historial clínico con aviso; avance_proyecto → etapa; v37) |
 | C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ⏳ |
 | C7 | Validación completa, documentos, reporte, push y unir a `main` | ⏳ |
 

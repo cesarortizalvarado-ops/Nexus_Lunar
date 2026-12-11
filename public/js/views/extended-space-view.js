@@ -356,18 +356,16 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
   const meta = EXTENDED_SPACE_META[spaceId];
   if (!meta) return;
 
-  const [v2ItemsRes, v2Summary, v2CatalogRes, spaceLibs, snap, legacyRecords] = await Promise.all([
+  const [v2ItemsRes, v2Summary, v2CatalogRes, spaceLibs, snap] = await Promise.all([
     apiFetch(`/api/spaces/v2/items?area=${encodeURIComponent(spaceId)}&limit=120`).catch(() => ({ items: [] })),
     apiFetch(`/api/spaces/v2/summary?area=${encodeURIComponent(spaceId)}`).catch(() => ({ kpis: [], needsAttention: [] })),
     apiFetch(`/api/spaces/v2/catalog?area=${encodeURIComponent(spaceId)}`).catch(() => ({ areaCatalog: { kinds: {} } })),
     loadSpaceLibraries(spaceId),
     spaceId === 'career' ? apiFetch('/api/spaces/snapshot').catch(() => null) : Promise.resolve(null),
-    apiFetch(`/api/domains/records?domain=${encodeURIComponent(spaceId)}`).catch(() => []),
   ]);
 
   const items = Array.isArray(v2ItemsRes?.items) ? v2ItemsRes.items : [];
   const catalogKinds = v2CatalogRes?.areaCatalog?.kinds || {};
-  const legacyList = Array.isArray(legacyRecords) ? legacyRecords : [];
   const activeTab = state.spaceTabs?.[spaceId] || 'progress';
 
   let bodyHtml = '';
@@ -430,34 +428,11 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
       </article>
     `;
 
-    const legacyBlock =
-      legacyList.length > 0
-        ? `
-      <article class="card" style="margin-top:14px;">
-        <div class="card-head">
-          <div><h3>Registros rápidos previos (${legacyList.length})</h3><small>Notas simples anteriores del espacio</small></div>
-        </div>
-        <div class="list-stack">
-          ${legacyList
-            .map(
-              (rec) => `
-            <div class="list-row">
-              <span>${escapeHtml(rec.title)} <small style="color:var(--text-secondary);">(${escapeHtml(rec.category)})</small></span>
-              <button type="button" class="btn btn-secondary btn-sm" data-toggle-domain-record="${escapeHtml(rec.id)}">${rec.status === 'COMPLETED' ? '✓ Listo' : 'Pendiente'}</button>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      </article>
-    `
-        : '';
 
     bodyHtml = `
       ${renderSummaryHeader(v2Summary)}
       ${careerCard}
       ${mainSpaceBlock}
-      ${legacyBlock}
     `;
   } else if (activeTab === 'update') {
     const kindEntries = Object.entries(catalogKinds);
@@ -676,17 +651,6 @@ export async function handleExtendedSpaceClick(e, rerender) {
     return true;
   }
 
-  const toggleBtn = e.target.closest('[data-toggle-domain-record]');
-  if (toggleBtn) {
-    const id = toggleBtn.dataset.toggleDomainRecord;
-    const res = await apiFetch(`/api/domains/records/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({}),
-    });
-    showToast(res.status === 'COMPLETED' ? 'Elemento marcado como completado.' : 'Elemento reabierto.', { type: 'ok' });
-    await rerender();
-    return true;
-  }
 
   const ideaBtn = e.target.closest('[data-brainstorm-idea]');
   if (ideaBtn) {

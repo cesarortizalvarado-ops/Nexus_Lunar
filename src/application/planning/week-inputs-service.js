@@ -1,3 +1,4 @@
+import { evaluateClinicalPanel } from '../../domain/personal/clinical-reference-library.js';
 import { routineDemands, spaceRuleDemands, wellbeingNotices } from '../../domain/planning/space-rules.js';
 import { DEFAULT_PAYDAYS, paydaysBetween } from '../../domain/planning/periods.js';
 // Lector de datos para armar la semana (paso 11a, S-1).
@@ -18,6 +19,21 @@ import { spaceDemandsForWeek } from '../../domain/planning/space-demands.js';
 
 const SEX = { male: 'hombre', female: 'mujer', hombre: 'hombre', mujer: 'mujer' };
 const DONE = new Set(['completed', 'partial', 'off_schedule']);
+
+function clinicalNotices(history, weekStart) {
+  if (!Array.isArray(history) || history.length === 0) return [];
+  const desde = addDaysIso(weekStart, -90);
+  const ultimo = new Map();
+  for (const panel of history) {
+    const fecha = String(panel.recordedAt ?? '').slice(0, 10);
+    if (fecha < desde || fecha > weekStart) continue;
+    for (const ev of evaluateClinicalPanel(panel).evaluations) {
+      const prev = ultimo.get(ev.marker);
+      if (!prev || prev.fecha <= fecha) ultimo.set(ev.marker, { ...ev, fecha });
+    }
+  }
+  return [...ultimo.values()].filter((e) => e.isOutOfRange).map((e) => `Salud: tu ${e.label.toLowerCase()} del ${e.fecha} (${e.value} ${e.unit}) está fuera del rango de referencia (${e.referenceRange.min}–${e.referenceRange.max}). Nexus no diagnostica: coméntalo con tu médico.`);
+}
 
 export function createWeekInputsService({
   nightRepository,
@@ -83,7 +99,8 @@ export function createWeekInputsService({
   function readInputs(weekStart) {
     const faltantes = [];
     // H-21: el perfil de la app (biometrics, workingHoursWindows) y el formato plano antiguo
-    const profile = planningProfile(nightRepository.readProfile() ?? {});
+    const rawProfile = nightRepository.readProfile() ?? {};
+    const profile = planningProfile(rawProfile);
 
     // Horarios (anclajes)
     const anchors = {};
@@ -208,6 +225,8 @@ export function createWeekInputsService({
     // C3: ánimo, hábitos nuevos, actividad (OMS) y trabajo
     const recentCheckins = weeklyHistoryRepository.listCheckinsFull ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(weekStart, -7), addDaysIso(weekStart, -1)) : [];
     const workHoursWeek = profile.work.reduce((s, w) => s + (w.days?.length ?? 5) * Math.max(0, (Number(String(w.end ?? '16:00').slice(0, 2)) * 60 + Number(String(w.end ?? '16:00').slice(3, 5)) - Number(String(w.start ?? '07:00').slice(0, 2)) * 60 - Number(String(w.start ?? '07:00').slice(3, 5))) / 60), 0);
+    // C5: la medición más reciente (90 días) fuera del rango de referencia se avisa; Nexus no diagnostica
+    faltantes.push(...clinicalNotices(rawProfile.clinicalHistory, weekStart));
     faltantes.push(...wellbeingNotices({ weekStart, checkins: recentCheckins, habits, training: trainingPlan, workHoursWeek: Math.round(workHoursWeek * 10) / 10, hasWork: profile.work.length > 0 }));
     // C2: manifiesto de entradas. Qué leyó el armado y cuánto, para que ningún dato
     // se pierda en silencio (el patrón de H-7, H-11, H-18, H-21, H-28 y H-52).

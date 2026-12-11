@@ -71,7 +71,6 @@ export const state = {
   globalSearchResults: null,
   showMoodForm: false,
   autoCollapsedSidebarForPlan: false,
-  domainRecords: {},
   openedSpaceLibraryId: null,
   financeTypeFilter: '',
   editingGoalId: null,

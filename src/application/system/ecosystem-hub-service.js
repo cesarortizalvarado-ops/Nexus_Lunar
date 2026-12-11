@@ -1,3 +1,4 @@
+import { SPACE_AREA_CATALOG } from '../../domain/spaces/space-catalog.js';
 import { eventIdFor, sha256, stableJson } from '../../domain/integration/external-events.js';
 import { ACTION_ORIGINS } from '../../domain/actions/action-log-rules.js';
 import path from 'node:path';
@@ -11,6 +12,8 @@ export const EXTENDED_DOMAINS = Object.freeze([
   'creative',
   'career',
   'social',
+  'family_care',
+  'fiscal',
 ]);
 
 export const VALID_PERMISSION_LEVELS = Object.freeze([
@@ -68,6 +71,8 @@ export function createEcosystemHubService({
   ollamaRuntimeService = null,
   actionLogService = null,
   externalEventsRepository = null,
+  // C5 (R-22): los registros de espacio se guardan como elementos de espacio
+  getStructuredSpacesService = null,
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
@@ -446,35 +451,53 @@ export function createEcosystemHubService({
     };
   }
 
+  // C5 (R-22): un solo sistema. Los "registros de espacio" ya no se guardan como
+  // notas en memory_records: se guardan como elementos de espacio (space_items),
+  // los mismos que llegan a la agenda. Estas funciones conservan su forma de
+  // respuesta para el asistente, el ecosistema y la API.
+  const RECORD_KIND = Object.freeze({ learning: 'resource', home_logistics: 'obligation', creative: 'idea', career: 'work_item', social: 'leisure', family_care: 'care_task', fiscal: 'tax_obligation' });
+  const DONE_STATUS = new Set(['completed', 'converted', 'published', 'closed']);
+  function spaces() {
+    if (!getStructuredSpacesService) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Los espacios no están disponibles.');
+    return getStructuredSpacesService();
+  }
+  function doneStatusFor(area, kind) {
+    const def = SPACE_AREA_CATALOG[area].kinds[kind];
+    return def.statuses.find((st) => DONE_STATUS.has(st)) ?? def.defaultStatus;
+  }
+  function toRecord(it) {
+    const attrs = it.attrs ?? {};
+    return {
+      id: it.id,
+      domain: it.area,
+      category: attrs.categoria || 'general',
+      title: it.title,
+      content: attrs.notes || it.title,
+      status: it.is_deleted ? 'ARCHIVED' : DONE_STATUS.has(it.status) ? 'COMPLETED' : 'ACTIVE',
+      dueDate: it.due_date ?? null,
+      sourceApp: attrs.sourceApp || 'nexus_lunar',
+      metadata: attrs.metadata ?? {},
+      kind: it.kind,
+      createdAt: it.created_at,
+      updatedAt: it.updated_at,
+    };
+  }
+
   function listDomainRecords({ domain = null, status = null } = {}) {
     if (domain && !EXTENDED_DOMAINS.includes(domain)) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Dominio extendido inválido: ${domain}`, {
         field: 'domain',
       });
     }
-    const all = memoryService.searchMemory({ origin: 'DOMAIN_RECORD', limit: 500 }) || [];
+    const areas = domain ? [domain] : EXTENDED_DOMAINS;
+    const all = areas.flatMap((area) => spaces().queryItems({ area, includeDeleted: status === 'ALL' || status === 'ARCHIVED', limit: 500 }).items ?? []);
     return all
-      .filter((m) => m.context?.origin === 'DOMAIN_RECORD')
-      .filter((m) => !domain || m.context?.domain === domain)
-      .filter((m) => {
-        const curStatus = m.context?.status || 'ACTIVE';
+      .map(toRecord)
+      .filter((r) => {
         if (status === 'ALL') return true;
-        if (status) return curStatus === status;
-        return curStatus !== 'ARCHIVED';
-      })
-      .map((m) => ({
-        id: m.id,
-        domain: m.context.domain,
-        category: m.context.category || 'general',
-        title: m.summary,
-        content: m.content,
-        status: m.context.status || 'ACTIVE',
-        dueDate: m.context.dueDate ?? null,
-        sourceApp: m.context.sourceApp || 'nexus_lunar',
-        metadata: m.context.metadata ?? {},
-        createdAt: m.recorded_at,
-        updatedAt: m.updated_at,
-      }));
+        if (status) return r.status === status;
+        return r.status !== 'ARCHIVED';
+      });
   }
 
   function createDomainRecord({
@@ -486,6 +509,7 @@ export function createEcosystemHubService({
     dueDate = null,
     sourceApp = 'nexus_lunar',
     metadata = {},
+    kind = null,
   } = {}) {
     if (!EXTENDED_DOMAINS.includes(domain)) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Dominio extendido inválido: ${domain}`, {
@@ -497,35 +521,22 @@ export function createEcosystemHubService({
         field: 'title',
       });
     }
-    const cleanTitle = title.trim();
-    const cleanContent = typeof content === 'string' && content.trim() ? content.trim() : cleanTitle;
-    const created = memoryService.createMemory({
-      information_type: 'FACT',
-      summary: cleanTitle,
-      content: cleanContent,
-      sensitivity: 'PERSONAL',
-      context: {
-        origin: 'DOMAIN_RECORD',
-        domain,
-        category: String(category || 'general'),
-        status: status === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE',
-        dueDate: dueDate || null,
+    const k = kind && SPACE_AREA_CATALOG[domain].kinds[kind] ? kind : RECORD_KIND[domain];
+    const item = spaces().saveItem({
+      area: domain,
+      kind: k,
+      title: title.trim(),
+      status: status === 'COMPLETED' ? doneStatusFor(domain, k) : undefined,
+      due_date: dueDate || null,
+      origin: sourceApp === 'nexus_lunar' ? 'human' : String(sourceApp),
+      attrs: {
+        notes: typeof content === 'string' && content.trim() ? content.trim() : '',
+        categoria: String(category || 'general'),
         sourceApp: String(sourceApp || 'nexus_lunar'),
-        metadata: metadata && typeof metadata === 'object' ? metadata : {},
+        ...(metadata && typeof metadata === 'object' && Object.keys(metadata).length ? { metadata } : {}),
       },
     });
-    return {
-      id: created.id,
-      domain,
-      category: created.context.category,
-      title: created.summary,
-      content: created.content,
-      status: created.context.status,
-      dueDate: created.context.dueDate,
-      sourceApp: created.context.sourceApp,
-      metadata: created.context.metadata,
-      createdAt: created.recorded_at,
-    };
+    return toRecord(item);
   }
 
   function updateDomainRecord(
@@ -541,74 +552,41 @@ export function createEcosystemHubService({
       metadata = undefined,
     } = {}
   ) {
-    const current = memoryService.getMemory(id);
-    if (current.context?.origin !== 'DOMAIN_RECORD') {
+    const current = spaces().getItem(id);
+    if (!EXTENDED_DOMAINS.includes(current.area)) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `El registro ${id} no pertenece a un espacio extendido.`);
     }
-
-    const hasInlinePatch =
-      title !== undefined ||
-      content !== undefined ||
-      notes !== undefined ||
-      category !== undefined ||
-      dueDate !== undefined ||
-      progressPct !== undefined ||
-      metadata !== undefined;
-
-    const currentStatus = current.context?.status || 'ACTIVE';
-    const nextStatus =
-      status !== undefined && status !== null
-        ? String(status)
-        : hasInlinePatch
-          ? currentStatus
-          : (currentStatus === 'COMPLETED' ? 'ACTIVE' : 'COMPLETED');
-
-    const nextTitle = title !== undefined ? String(title).trim() : current.summary;
-    if (!nextTitle) {
+    const hasInlinePatch = [title, content, notes, category, dueDate, progressPct, metadata].some((v) => v !== undefined);
+    const currentStatus = toRecord(current).status;
+    const nextStatus = status !== undefined && status !== null
+      ? String(status)
+      : hasInlinePatch ? currentStatus : (currentStatus === 'COMPLETED' ? 'ACTIVE' : 'COMPLETED');
+    if (title !== undefined && !String(title).trim()) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'title no puede estar vacío.', { field: 'title' });
     }
+    const def = SPACE_AREA_CATALOG[current.area].kinds[current.kind];
     const rawContent = notes !== undefined ? notes : content;
-    const nextContent = rawContent !== undefined ? (String(rawContent).trim() || nextTitle) : current.content;
-    const nextCategory = category !== undefined ? (String(category).trim() || 'general') : (current.context?.category || 'general');
-    const nextDueDate = dueDate !== undefined ? (dueDate || null) : (current.context?.dueDate ?? null);
-    const nextMetadata = {
-      ...(current.context?.metadata ?? {}),
-      ...(metadata && typeof metadata === 'object' ? metadata : {}),
-      ...(progressPct !== undefined && progressPct !== null ? { progressPct: Number(progressPct) } : {}),
+    const attrs = {
+      ...(rawContent !== undefined ? { notes: String(rawContent).trim() } : {}),
+      ...(category !== undefined ? { categoria: String(category).trim() || 'general' } : {}),
+      ...(progressPct !== undefined && progressPct !== null ? { progress_pct: Number(progressPct) } : {}),
+      ...(metadata && typeof metadata === 'object' ? { metadata: { ...(current.attrs?.metadata ?? {}), ...metadata } } : {}),
     };
-
-    const updated = memoryService.updateMemory(
+    const updated = spaces().saveItem({
       id,
-      {
-        summary: nextTitle,
-        content: nextContent,
-        context: {
-          ...current.context,
-          category: nextCategory,
-          status: nextStatus,
-          dueDate: nextDueDate,
-          metadata: nextMetadata,
-          updatedAt: nowIso(),
-          ...(nextStatus !== currentStatus ? { toggledAt: nowIso() } : {}),
-        },
-      },
-      { reason: hasInlinePatch ? `Edición de registro (${nextStatus})` : `Cambio de estado a ${nextStatus}` }
-    );
-    return {
-      id: updated.id,
-      domain: updated.context.domain,
-      category: nextCategory,
-      title: updated.summary,
-      content: updated.content,
-      status: nextStatus,
-      dueDate: nextDueDate,
-      metadata: nextMetadata,
-    };
+      ...(title !== undefined ? { title: String(title).trim() } : {}),
+      ...(dueDate !== undefined ? { due_date: dueDate || null } : {}),
+      status: nextStatus === 'COMPLETED' ? doneStatusFor(current.area, current.kind) : nextStatus === 'ACTIVE' && DONE_STATUS.has(current.status) ? def.defaultStatus : undefined,
+      is_deleted: nextStatus === 'ARCHIVED',
+      ...(Object.keys(attrs).length ? { attrs } : {}),
+    });
+    return toRecord(updated);
   }
 
   function toggleDomainRecordStatus(id, { status = null } = {}) {
     return updateDomainRecord(id, status !== null && status !== undefined ? { status } : {});
   }
+
 
   // O-13/O-19: una sola bitácora. Las acciones del asistente, de la bóveda de
   // tickets y de la revisión de la mañana se guardan en action_log (con su
@@ -815,7 +793,6 @@ export function createEcosystemHubService({
     daily: 'gemma4:12b',
     vision: 'gemma4:e4b',
     night_heavy: 'gemma4:12b',
-    embeddings: 'qwen3-embedding:4b',
     vramLimitGb: 12,
   };
 
@@ -876,7 +853,6 @@ export function createEcosystemHubService({
       ...(Object.hasOwn(patch, 'daily') ? { daily: patch.daily ? String(patch.daily).trim() : null } : {}),
       ...(Object.hasOwn(patch, 'vision') ? { vision: patch.vision ? String(patch.vision).trim() : null } : {}),
       ...(Object.hasOwn(patch, 'night_heavy') ? { night_heavy: patch.night_heavy ? String(patch.night_heavy).trim() : null } : {}),
-      ...(Object.hasOwn(patch, 'embeddings') ? { embeddings: patch.embeddings ? String(patch.embeddings).trim() : null } : {}),
       ...(patch.vramLimitGb !== undefined ? { vramLimitGb: Math.max(4, Math.min(128, Number(patch.vramLimitGb) || 12)) } : {}),
     };
 

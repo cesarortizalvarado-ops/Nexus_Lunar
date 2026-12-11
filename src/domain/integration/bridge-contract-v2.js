@@ -41,13 +41,24 @@ export const BRIDGE_V2_TYPES = Object.freeze({
       motivo: 'texto?',
     },
   },
+  // C5: análisis o mediciones de salud (se guardan en tu historial clínico; Nexus no diagnostica)
+  medicion: {
+    texto: 'Medición de salud (presión, glucosa, colesterol, triglicéridos)',
+    campos: { fecha: 'fecha', tipo: 'lista:presion|glucosa|trigliceridos|colesterol_total|ldl|hdl', valor: 'numero', valor2: 'numero?', unidad: 'lista:mg/dL|mmHg?', notas: 'texto?' },
+  },
+  // C5: una app del ecosistema avisa que un proyecto avanzó (etapa) o terminó
+  avance_proyecto: {
+    texto: 'Avance de un proyecto (etapa nueva, pausa o terminado)',
+    campos: { proyecto: 'texto', etapa: 'texto?', estado: 'lista:en_curso|pausado|terminado?', notas: 'texto?' },
+  },
 });
 
 // Reservados: se documentan pero aún no se aceptan
-export const BRIDGE_V2_RESERVED = Object.freeze({
-  medicion: 'se activa con la fase de salud ampliada',
-  avance_proyecto: 'se activa con los contratos del ecosistema',
-});
+export const BRIDGE_V2_RESERVED = Object.freeze({});
+
+// Rango posible (no de salud): fuera de esto es un error de captura
+const MEDICION_POSIBLE = { presion: [50, 260], glucosa: [20, 600], trigliceridos: [10, 2000], colesterol_total: [50, 600], ldl: [10, 400], hdl: [5, 200] };
+const MEDICION_UNIDAD = { presion: 'mmHg', glucosa: 'mg/dL', trigliceridos: 'mg/dL', colesterol_total: 'mg/dL', ldl: 'mg/dL', hdl: 'mg/dL' };
 
 function addDays(date, n) {
   const d = new Date(`${date}T12:00:00Z`);
@@ -134,6 +145,14 @@ export function classifyEventV2(ev, { hoy }) {
     return { estado: 'rechazado', motivo: 'actividad: trae al menos pasos, minutos_activos o kcal.' };
   }
   if (ev.tipo === 'gasto' && datos.total <= 0) return { estado: 'rechazado', motivo: 'gasto: el total debe ser mayor a 0.' };
+  if (ev.tipo === 'medicion') {
+    const [min, max] = MEDICION_POSIBLE[datos.tipo];
+    if (datos.valor < min || datos.valor > max) return { estado: 'rechazado', motivo: `medicion: ${datos.valor} no es un valor posible de ${datos.tipo} (${min} a ${max}).` };
+    if (datos.unidad && datos.unidad !== MEDICION_UNIDAD[datos.tipo]) return { estado: 'rechazado', motivo: `medicion: ${datos.tipo} se mide en ${MEDICION_UNIDAD[datos.tipo]}, no en ${datos.unidad}.` };
+    if (datos.tipo === 'presion' && (datos.valor2 === undefined || datos.valor2 < 30 || datos.valor2 >= datos.valor)) return { estado: 'rechazado', motivo: 'medicion: la presión necesita "valor" (sistólica) y "valor2" (diastólica, menor que la sistólica).' };
+    if (datos.tipo !== 'presion' && datos.valor2 !== undefined) return { estado: 'rechazado', motivo: 'medicion: "valor2" solo se usa en la presión.' };
+  }
+  if (ev.tipo === 'avance_proyecto' && datos.etapa === undefined && datos.estado === undefined) return { estado: 'rechazado', motivo: 'avance_proyecto: di la "etapa" nueva o el "estado".' };
   if (ev.tipo === 'cambio_borrador') {
     const faltan = { mover: ['bloque_id', 'hora'], duracion: ['bloque_id', 'minutos'], quitar: ['bloque_id'], agregar: ['titulo', 'fecha', 'hora', 'minutos'], restriccion: ['fecha'] }[datos.accion]
       .filter((k) => datos[k] === undefined);
@@ -143,7 +162,7 @@ export function classifyEventV2(ev, { hoy }) {
   }
 
   const fecha = datos.fecha;
-  if (['gasto', 'peso', 'actividad'].includes(ev.tipo)) {
+  if (['gasto', 'peso', 'actividad', 'medicion'].includes(ev.tipo)) {
     if (fecha > hoy) return { estado: 'cuarentena', motivo: `Dice que pasó el ${fecha}, que todavía no llega.`, tipo: ev.tipo, datos };
     if (fecha < addDays(hoy, -BRIDGE_V2_LIMITS.diasAtras)) return { estado: 'cuarentena', motivo: `Es de hace más de ${BRIDGE_V2_LIMITS.diasAtras} días (${fecha}).`, tipo: ev.tipo, datos };
   }
