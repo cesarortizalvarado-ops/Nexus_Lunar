@@ -24,7 +24,6 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 ## 2. A medias
 
-- **H-62 (energía del menú):** cuando las porciones al máximo no alcanzan la meta de energía, el borrador ya lo avisa, pero todavía no cambia a recetas con más energía (como ya hace con la proteína). Es lo único que falla en la auditoría de 8 perfiles (corredor).
 
 | Tema | Qué pasa hoy |
 |---|---|

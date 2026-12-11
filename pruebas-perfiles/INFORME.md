@@ -4,7 +4,7 @@
 
 Se generaron seis semanas por perfil: cuatro semanas de historia (1–28 de marzo de 2026) y dos ciclos completos de borrador, edición, aprobación, mañana y cierre nocturno (29 de marzo–11 de abril). Cada borrador completo se guarda en `semanas/<AAAA-MM-DD>.json`.
 
-**Resultado consolidado:** 8 perfiles · 48 borradores · 620 reglas aprobadas · 4 fallidas · 4 hallazgos reproducibles.
+**Resultado consolidado:** 8 perfiles · 48 borradores · 624 reglas aprobadas · 0 fallidas · 0 hallazgos reproducibles.
 
 ## Perfiles
 
@@ -15,17 +15,17 @@ Se generaron seis semanas por perfil: cuatro semanas de historia (1–28 de marz
 | 3-enfermero-turnos | 6 | 78 | 0 | 0 |
 | 4-musico-freelance | 6 | 78 | 0 | 0 |
 | 5-adulto-mayor | 6 | 78 | 0 | 0 |
-| 6-corredor-maraton | 6 | 74 | 4 | 4 |
+| 6-corredor-maraton | 6 | 78 | 0 | 0 |
 | 7-instalacion-vacia | 6 | 78 | 0 | 0 |
 | 8-sobrecargado | 6 | 78 | 0 | 0 |
 
 ## Hallazgos más graves
 
-- **P-001 · media · 6-corredor-maraton · I-6:** El menú incumple restricciones o se aleja de la meta de energía. 0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-16: 2531 kcal frente a 2740 kcal; 2026-03-19: 2531 kcal frente a 2740 kcal); 5 comidas por día. Evidencia: `6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15`.
+No se observaron reglas fallidas en las semanas guardadas.
 
 ## Patrones repetidos
 
-- **I-6:** 4 observaciones en 1 perfil (6-corredor-maraton).
+No se repitieron fallas entre perfiles.
 
 ## Qué no se pudo probar y por qué
 

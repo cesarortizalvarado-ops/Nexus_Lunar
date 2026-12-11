@@ -30,6 +30,7 @@ export const WEEK_DAY_NAMES = Object.freeze(['domingo', 'lunes', 'martes', 'mier
 // preferencia (nunca / mejor evitar) o por una meta (proteína, presupuesto).
 export const PORTION_STEP = 0.05;
 const MAX_PROTEIN_SWAPS_PER_DAY = 5;
+export const MAX_ENERGY_SWAPS_PER_DAY = 3;
 const MAX_BUDGET_SWAPS = 30;
 const LEDGER_MAGNITUDES = ['energia_kcal', 'proteina_g', 'fibra_g'];
 
@@ -330,6 +331,40 @@ export function planNutritionWeek(input) {
       use(best.cand.id, 1);
       ajustes.push({ tipo: 'cambio_receta_proteina', decision: 'D-2', dia: dia.dia, momento: comida.momento, de: comida.receta, a: best.cand.id, texto: `${dt(dia.dia)}: ${rn(comida.receta)} → ${rn(best.cand.id)} para llegar a la proteína.` });
       comida.cambio = { de: comida.cambio?.de ?? comida.receta, motivo: 'falta proteína (D-2)' };
+      comida.receta = best.cand.id;
+      dia.comidas.forEach((c) => { c.porcion = 1; });
+      scalePortions(dia.comidas);
+    }
+    // H-62: si ni con las porciones al máximo (o al mínimo) se llega a la energía,
+    // cambiar la receta que más acerque el día a la meta, sin perder la proteína
+    const gap = (t) => (t.energia_kcal === null ? Infinity : Math.abs(t.energia_kcal - metaEnergia));
+    for (let swaps = 0; swaps < MAX_ENERGY_SWAPS_PER_DAY && !energyOk(dayTotals(dia.comidas)); swaps += 1) {
+      const before = dayTotals(dia.comidas);
+      if (before.energia_kcal === null) break;
+      const proteinaAntes = proteinOk(before);
+      let best = null;
+      for (const permitirEvitar of [false, true]) {
+        if (best) break;
+        dia.comidas.forEach((comida, index) => {
+          if (!comida.receta) return;
+          for (const cand of candidatesFor(comida.momento, [comida.receta], { permitirEvitar })) {
+            const trial = dia.comidas.map((c, i) => ({ ...c, receta: i === index ? cand.id : c.receta, porcion: 1 }));
+            scalePortions(trial);
+            const t = dayTotals(trial);
+            if (proteinaAntes && !proteinOk(t)) continue;
+            const g = gap(t);
+            if (g < gap(before) && (!best || g < best.gap || (g === best.gap && cand.id < best.cand.id))) best = { index, cand, gap: g };
+          }
+        });
+      }
+      if (!best) break;
+      const comida = dia.comidas[best.index];
+      const falta = before.energia_kcal < metaEnergia;
+      if (avoided(best.cand)) avisos.push(`${dt(dia.dia)}: se usó ${rn(best.cand.id)} aunque la marcaste "mejor evitar", para llegar a la energía.`);
+      use(comida.receta, -1);
+      use(best.cand.id, 1);
+      ajustes.push({ tipo: 'cambio_receta_energia', dia: dia.dia, momento: comida.momento, de: comida.receta, a: best.cand.id, texto: `${dt(dia.dia)}: ${rn(comida.receta)} → ${rn(best.cand.id)} porque ${falta ? 'faltaba' : 'sobraba'} energía aun ajustando porciones.` });
+      comida.cambio = { de: comida.cambio?.de ?? comida.receta, motivo: falta ? 'falta energía' : 'sobra energía' };
       comida.receta = best.cand.id;
       dia.comidas.forEach((c) => { c.porcion = 1; });
       scalePortions(dia.comidas);

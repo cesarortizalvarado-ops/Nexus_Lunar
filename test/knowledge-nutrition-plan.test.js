@@ -151,3 +151,15 @@ test('plan — lista de compras: gramos crudos que suman el menú, piezas y rend
 test('plan — mismo dato, mismo plan (determinista)', () => {
   assert.deepEqual(plan(), plan());
 });
+
+test('plan — H-62: si las porciones al máximo no alcanzan la energía, cambia a recetas con más energía sin perder proteína', () => {
+  const pesos90 = pesos.map((p) => ({ ...p, peso_kg: 90 }));
+  const p = plan({ perfil: GANAR, persona: { sexo: 'hombre', fecha_nacimiento: '1990-01-01', estatura_cm: 185, nivel_vida_diaria: 'moderado' }, registros_peso: pesos90 });
+  const cambios = p.ajustes.filter((a) => a.tipo === 'cambio_receta_energia');
+  assert.ok(cambios.length > 0, 'hubo cambios por energía');
+  assert.ok(cambios.every((a) => /energía aun ajustando porciones/.test(a.texto) && !/receta\./.test(a.texto)));
+  for (const d of p.dias) {
+    assert.equal(d.libro.energia_kcal.estado, 'ok', `${d.dia} llega a la energía`);
+    assert.equal(d.libro.proteina_g.estado, 'ok', `${d.dia} conserva la proteína`);
+  }
+});

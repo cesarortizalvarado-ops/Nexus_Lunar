@@ -55,7 +55,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (3335537ed6c8…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (148bd54acd2a…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -378,7 +378,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (814226f2a00e…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (f993a9935795…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -479,8 +479,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -587,8 +587,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -675,13 +675,13 @@
       },
       {
         "regla": "I-6",
-        "ok": false,
-        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-16: 2531 kcal frente a 2740 kcal; 2026-03-19: 2531 kcal frente a 2740 kcal); 5 comidas por día."
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
       },
       {
         "regla": "I-7",
         "ok": true,
-        "detalle": "Compra conocida: 96380 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+        "detalle": "Compra conocida: 96050 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
       },
       {
         "regla": "I-8",
@@ -701,7 +701,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (4f754145a3dc…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (269cf46cffd7…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -802,8 +802,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -910,8 +910,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -998,13 +998,13 @@
       },
       {
         "regla": "I-6",
-        "ok": false,
-        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-23: 2531 kcal frente a 2740 kcal; 2026-03-26: 2531 kcal frente a 2740 kcal); 5 comidas por día."
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
       },
       {
         "regla": "I-7",
         "ok": true,
-        "detalle": "Compra conocida: 96380 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+        "detalle": "Compra conocida: 96050 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
       },
       {
         "regla": "I-8",
@@ -1024,7 +1024,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (b7d7f71ee3d6…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (50458ecdb958…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -1067,31 +1067,31 @@
                 "momento": "desayuno",
                 "receta": "receta.huevo_frijoles_tortilla",
                 "nombre": "Huevo con frijoles y tortilla",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_manana",
                 "receta": "receta.yogur_fresa_avena",
                 "nombre": "Yogur griego con fresa y avena",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "comida",
                 "receta": "receta.pollo_arroz_calabacita",
                 "nombre": "Pollo con arroz y calabacita",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.panela_jitomate",
                 "nombre": "Queso panela con jitomate",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "cena",
                 "receta": "receta.tacos_pollo",
                 "nombre": "Tacos de pollo con aguacate",
-                "porcion": 1.5
+                "porcion": 1.45
               }
             ]
           },
@@ -1125,8 +1125,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
                 "porcion": 1.5
               }
             ]
@@ -1139,31 +1139,31 @@
                 "momento": "desayuno",
                 "receta": "receta.omelette_espinaca_pan",
                 "nombre": "Omelette de espinaca con pan integral",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "colacion_manana",
                 "receta": "receta.licuado_proteina_platano",
                 "nombre": "Licuado de leche, plátano y proteína",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "comida",
                 "receta": "receta.pollo_brocoli_cocido",
                 "nombre": "Pollo con brócoli cocido y arroz",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.nuez_naranja",
                 "nombre": "Nuez y naranja",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "cena",
                 "receta": "receta.quesadillas_champinon_frijol",
                 "nombre": "Quesadillas con champiñón y frijol",
-                "porcion": 1.45
+                "porcion": 1.35
               }
             ]
           },
@@ -1175,31 +1175,31 @@
                 "momento": "desayuno",
                 "receta": "receta.huevo_frijoles_tortilla",
                 "nombre": "Huevo con frijoles y tortilla",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_manana",
                 "receta": "receta.yogur_fresa_avena",
                 "nombre": "Yogur griego con fresa y avena",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "comida",
                 "receta": "receta.pollo_arroz_calabacita",
                 "nombre": "Pollo con arroz y calabacita",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.panela_jitomate",
                 "nombre": "Queso panela con jitomate",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "cena",
                 "receta": "receta.tacos_pollo",
                 "nombre": "Tacos de pollo con aguacate",
-                "porcion": 1.5
+                "porcion": 1.45
               }
             ]
           },
@@ -1233,8 +1233,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
                 "porcion": 1.5
               }
             ]
@@ -1247,31 +1247,31 @@
                 "momento": "desayuno",
                 "receta": "receta.omelette_espinaca_pan",
                 "nombre": "Omelette de espinaca con pan integral",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "colacion_manana",
                 "receta": "receta.licuado_proteina_platano",
                 "nombre": "Licuado de leche, plátano y proteína",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "comida",
                 "receta": "receta.pollo_brocoli_cocido",
                 "nombre": "Pollo con brócoli cocido y arroz",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.nuez_naranja",
                 "nombre": "Nuez y naranja",
-                "porcion": 1.45
+                "porcion": 1.35
               },
               {
                 "momento": "cena",
                 "receta": "receta.quesadillas_champinon_frijol",
                 "nombre": "Quesadillas con champiñón y frijol",
-                "porcion": 1.45
+                "porcion": 1.35
               }
             ]
           },
@@ -1283,31 +1283,31 @@
                 "momento": "desayuno",
                 "receta": "receta.huevo_frijoles_tortilla",
                 "nombre": "Huevo con frijoles y tortilla",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_manana",
                 "receta": "receta.yogur_fresa_avena",
                 "nombre": "Yogur griego con fresa y avena",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "comida",
                 "receta": "receta.pollo_arroz_calabacita",
                 "nombre": "Pollo con arroz y calabacita",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.panela_jitomate",
                 "nombre": "Queso panela con jitomate",
-                "porcion": 1.5
+                "porcion": 1.45
               },
               {
                 "momento": "cena",
                 "receta": "receta.tacos_pollo",
                 "nombre": "Tacos de pollo con aguacate",
-                "porcion": 1.5
+                "porcion": 1.45
               }
             ]
           }
@@ -1321,13 +1321,13 @@
       },
       {
         "regla": "I-6",
-        "ok": false,
-        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-30: 2531 kcal frente a 2879 kcal; 2026-04-02: 2531 kcal frente a 2879 kcal); 5 comidas por día."
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
       },
       {
         "regla": "I-7",
         "ok": true,
-        "detalle": "Compra conocida: 98826 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+        "detalle": "Compra conocida: 93822 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
       },
       {
         "regla": "I-8",
@@ -1347,7 +1347,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (cd82181776f8…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (9a9ec5fc5aef…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -1400,8 +1400,8 @@
               },
               {
                 "momento": "comida",
-                "receta": "receta.pollo_arroz_calabacita",
-                "nombre": "Pollo con arroz y calabacita",
+                "receta": "receta.pasta_carne_molida",
+                "nombre": "Pasta con carne molida y jitomate",
                 "porcion": 1.5
               },
               {
@@ -1436,8 +1436,8 @@
               },
               {
                 "momento": "comida",
-                "receta": "receta.lentejas_verduras_arroz",
-                "nombre": "Lentejas con verduras y arroz",
+                "receta": "receta.bistec_nopales_frijoles",
+                "nombre": "Bistec con nopales y frijoles",
                 "porcion": 1.5
               },
               {
@@ -1448,8 +1448,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -1508,8 +1508,8 @@
               },
               {
                 "momento": "comida",
-                "receta": "receta.pollo_arroz_calabacita",
-                "nombre": "Pollo con arroz y calabacita",
+                "receta": "receta.pasta_carne_molida",
+                "nombre": "Pasta con carne molida y jitomate",
                 "porcion": 1.5
               },
               {
@@ -1544,8 +1544,8 @@
               },
               {
                 "momento": "comida",
-                "receta": "receta.lentejas_verduras_arroz",
-                "nombre": "Lentejas con verduras y arroz",
+                "receta": "receta.bistec_nopales_frijoles",
+                "nombre": "Bistec con nopales y frijoles",
                 "porcion": 1.5
               },
               {
@@ -1556,8 +1556,8 @@
               },
               {
                 "momento": "cena",
-                "receta": "receta.sopa_verduras_pollo",
-                "nombre": "Sopa de verduras con pollo",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
                 "porcion": 1.5
               }
             ]
@@ -1616,8 +1616,8 @@
               },
               {
                 "momento": "comida",
-                "receta": "receta.pollo_arroz_calabacita",
-                "nombre": "Pollo con arroz y calabacita",
+                "receta": "receta.pasta_carne_molida",
+                "nombre": "Pasta con carne molida y jitomate",
                 "porcion": 1.5
               },
               {
@@ -1644,13 +1644,13 @@
       },
       {
         "regla": "I-6",
-        "ok": false,
-        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-04-06: 2531 kcal frente a 2945 kcal; 2026-04-09: 2531 kcal frente a 2945 kcal); 5 comidas por día."
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
       },
       {
         "regla": "I-7",
         "ok": true,
-        "detalle": "Compra conocida: 99710 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+        "detalle": "Compra conocida: 106203 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
       },
       {
         "regla": "I-8",
@@ -1670,7 +1670,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (b28687098b16…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (21de595f2a8b…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",

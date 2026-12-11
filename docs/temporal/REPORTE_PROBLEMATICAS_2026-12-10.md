@@ -233,7 +233,7 @@ Además se cerraron los tres abiertos de la sección 2.5 (H-4, H-5, H-34) y las 
 
 ### 2.4h Auditoría de 8 perfiles ficticios (`pruebas-perfiles/`, 2026-12-11)
 
-Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turnos, músico, adulto mayor, corredor, instalación vacía y persona sobrecargada) y revisó 6 semanas de cada una con 13 reglas (I-1 a I-13). Primer resultado: 151 hallazgos. Se volvió a correr sobre el código actual (los mismos 151) y se corrigió la causa de cada patrón. **Resultado final: 620 reglas aprobadas y 4 fallas**, todas del corredor (ver H-62).
+Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turnos, músico, adulto mayor, corredor, instalación vacía y persona sobrecargada) y revisó 6 semanas de cada una con 13 reglas (I-1 a I-13). Primer resultado: 151 hallazgos. Se volvió a correr sobre el código actual (los mismos 151) y se corrigió la causa de cada patrón. **Resultado final: 624 reglas aprobadas, 0 fallas y 0 hallazgos.**
 
 | Id | Problema | Impacto | Estado | Solución aplicada | Commit |
 |---|---|---|---|---|---|
@@ -245,7 +245,7 @@ Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turno
 | **H-59** | Los avisos y ajustes del menú mostraban códigos internos (`receta.tacos_pollo`, `colacion_manana`, "centavos") | Textos que la persona no entiende (I-12) | Resuelto | Nombres de receta, día y comida; montos en pesos. Prueba que falla si aparece un código | `8ad68e4` |
 | **H-60** | Las alergias del perfil (`allergies`) no llegaban al armado del menú | **El menú del adulto mayor incluía leche descremada siendo alérgico.** Grave por salud | Resuelto | Las alergias cuentan como preferencia "nunca", que no se relaja | `71bbf55` |
 | **H-61** | En semana de alivio cada pendiente se reducía al 85 % y se redondeaba hacia abajo al bloque de 30 min | Un pendiente de 30 min quedaba en 0 y desaparecía (trámites, contactos) | Resuelto | Nunca baja de un bloque | `71bbf55` |
-| **H-62** | En 2 días de cada semana el menú del corredor queda 7 % a 14 % abajo de su meta de energía aunque las porciones ya están al máximo de la receta (1.5) | El día no llega a la meta y antes no se avisaba | **Parcial** | Ahora el borrador lo avisa. **Falta:** cambiar a recetas con más energía cuando las porciones no alcanzan (igual que ya se hace para la proteína, D-2) | `71bbf55` |
+| **H-62** | En 2 días de cada semana el menú del corredor queda 7 % a 14 % abajo de su meta de energía aunque las porciones ya están al máximo de la receta (1.5) | El día no llega a la meta y antes no se avisaba | Resuelto | Si las porciones al máximo (o al mínimo) no alcanzan, Nexus cambia la receta que más acerca el día a la meta, sin perder la proteína y respetando "mejor evitar" (como D-2). Si ni así llega, el borrador lo avisa | `71bbf55` (aviso), este commit (cambio de receta) |
 | **H-63** | Los topes de 3 usos por receta y 2 por favorita impedían repetir la misma comida toda la semana | Contra la decisión del dueño (semana estandarizada, cocinar el domingo) y causa de comidas vacías con bibliotecas chicas | Resuelto (**decisión del dueño**) | Sin topes: la semana tipo se respeta; una comida solo cambia por preferencia o por una meta | `74afb20`, `cb83d1b` |
 
 Ajustes al revisor de la auditoría (`pruebas-perfiles/comun.js`), por decisiones del dueño: las notas de todo el día no cuentan como choque, y el trabajo partido por un evento real cuenta como respetado.
@@ -425,7 +425,7 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 
 ## 7. Pendientes (todo junto)
 
-Al cierre de la auditoría de perfiles (2026-12-11) queda abierto **H-62** (parcial: cambiar a recetas con más energía). Lo demás pendiente es esto:
+Al cierre de la auditoría de perfiles (2026-12-11) no queda ningún hallazgo abierto. Lo pendiente es esto:
 
 **Esperan una decisión del dueño:**
 

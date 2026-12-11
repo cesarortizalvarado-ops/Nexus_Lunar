@@ -17,34 +17,34 @@
   },
   {
     "semana": "2026-03-15",
-    "horas_despiertas_con_bloque_pct": 23.38,
-    "minutos_ocupados_despiertos": 1620,
-    "minutos_despiertos_disponibles": 6930,
-    "pendientes_sin_espacio": 1,
-    "diferencia_compra_presupuesto_centavos": 43620
-  },
-  {
-    "semana": "2026-03-22",
     "horas_despiertas_con_bloque_pct": 22.94,
     "minutos_ocupados_despiertos": 1590,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
-    "diferencia_compra_presupuesto_centavos": 43620
+    "diferencia_compra_presupuesto_centavos": 43950
   },
   {
-    "semana": "2026-03-29",
+    "semana": "2026-03-22",
     "horas_despiertas_con_bloque_pct": 22.51,
     "minutos_ocupados_despiertos": 1560,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
-    "diferencia_compra_presupuesto_centavos": 41174
+    "diferencia_compra_presupuesto_centavos": 43950
+  },
+  {
+    "semana": "2026-03-29",
+    "horas_despiertas_con_bloque_pct": 22.08,
+    "minutos_ocupados_despiertos": 1530,
+    "minutos_despiertos_disponibles": 6930,
+    "pendientes_sin_espacio": 1,
+    "diferencia_compra_presupuesto_centavos": 46178
   },
   {
     "semana": "2026-04-05",
-    "horas_despiertas_con_bloque_pct": 23.38,
-    "minutos_ocupados_despiertos": 1620,
+    "horas_despiertas_con_bloque_pct": 22.94,
+    "minutos_ocupados_despiertos": 1590,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
-    "diferencia_compra_presupuesto_centavos": 40290
+    "diferencia_compra_presupuesto_centavos": 33797
   }
 ]

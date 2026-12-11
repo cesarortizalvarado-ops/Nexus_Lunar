@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-11 (base de datos v34, 311 pruebas).
+Actualizado: 2026-12-11 (base de datos v34, 312 pruebas).
 
 ---
 
@@ -40,6 +40,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
   - las ausencias por algo externo no cuentan como falla.
 - **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
 - **Eventos reales:** una cita, clase, reunión o guardia gana sobre tu sueño o trabajo habitual; ese día se recorta y se avisa en "Ajustes a tu horario de siempre". Un evento de todo el día sale como nota y no ocupa horas.
+- **Menú y energía:** si ni con las porciones al máximo un día llega a tu meta de energía, Nexus cambia una receta por otra con más energía sin perder la proteína, y lo explica en los ajustes.
 - **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo.
 
 ## 4. Pantallas

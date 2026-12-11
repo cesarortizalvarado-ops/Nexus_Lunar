@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v34, 311 pruebas).
+Actualizado: 2026-12-11 (esquema v34, 312 pruebas).
 
 ---
 
