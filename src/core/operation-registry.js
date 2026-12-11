@@ -360,7 +360,8 @@ export function createOperationRegistry(core) {
     from: req.payload.from || null,
     limit: Math.min(Number(req.payload.limit) || 60, 300),
   }), { sensitivity: 'SENSITIVE', description: 'Bitácora de cambios con su origen y estado de revisión (R-15).' });
-  m('actionlog.undo', 'planning', 'EXECUTE', req => core.actionLogService.undo(req.payload.id, { origin: 'USER_DIRECT' }), { atomic: false, bypassModuleCheck: true });
+  // O-13: deshacer también lo que solo se revierte con su operación inversa (gastos, enlaces)
+  m('actionlog.undo', 'planning', 'EXECUTE', async req => core.actionLogService.undoAny(req.payload.id, { origin: 'USER_DIRECT', executeOperationAsync: (opReq) => core.executeOperationAsync(opReq) }), { async: true, atomic: false, bypassModuleCheck: true });
   m('actionlog.review', 'planning', 'UPDATE', req => core.actionLogService.review(req.payload.id, req.payload.status), { atomic: false, bypassModuleCheck: true });
   q('trash.list', 'planning', () => core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t), { sensitivity: 'SENSITIVE', description: 'Lo que está en la papelera y se puede recuperar.' });
   m('trash.restore', 'planning', 'EXECUTE', req => core.actionLogService.restoreFromTrash(req.payload.id, { origin: 'USER_DIRECT' }), { atomic: false, bypassModuleCheck: true });

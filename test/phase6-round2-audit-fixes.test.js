@@ -282,7 +282,8 @@ test('Phase 6 · 3 — Anexo C Purga Preview (0 escrituras en GET), Bitácora en
   const actions = await apiJson(baseUrl, '/api/ai/actions?limit=10');
   const reviewLog = actions.json.find((a) => a.toolName === 'morning_review_resolve');
   assert.ok(reviewLog);
-  assert.equal(reviewLog.origin, 'morning_review');
+  // O-13: queda en la bitácora única; el origen es quien hizo la acción (la pantalla)
+  assert.equal(reviewLog.origin, 'USER_DIRECT');
 
   // Readiness con 0 escrituras
   const db = core.persistenceService.getReadDatabase();

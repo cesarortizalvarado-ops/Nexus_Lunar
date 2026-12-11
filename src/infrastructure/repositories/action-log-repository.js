@@ -22,6 +22,7 @@ function hydrate(row) {
     before: row.before_json ? JSON.parse(row.before_json) : null,
     after: row.after_json ? JSON.parse(row.after_json) : null,
     mention_replay: row.mention_replay_json ? JSON.parse(row.mention_replay_json) : null,
+    compensation_payload: row.compensation_payload_json ? JSON.parse(row.compensation_payload_json) : null,
     undoable: row.undoable === 1,
   };
 }
@@ -127,6 +128,26 @@ export function createActionLogRepository(persistenceService) {
       if (from) { where.push('occurred_at >= ?'); params.push(from); }
       if (to) { where.push('occurred_at <= ?'); params.push(to); }
       return db().prepare(`SELECT * FROM action_log WHERE ${where.join(' AND ')} ORDER BY occurred_at, rowid`).all(...params).map(hydrate);
+    },
+
+    // O-13: última entrada sobre una entidad desde un momento (para unir la
+    // acción del asistente con lo que ya registró el despachador)
+    findLatestForEntity(entityType, entityId, since) {
+      return hydrate(db()
+        // El despachador puede nombrar la entidad distinto (domain_record / space_item):
+        // se busca por id (son UUID) y se prefiere el mismo tipo.
+        .prepare('SELECT * FROM action_log WHERE entity_id = ? AND occurred_at >= ? AND undo_of IS NULL ORDER BY (entity_type = ?) DESC, occurred_at DESC, rowid DESC LIMIT 1')
+        .get(String(entityId), since, entityType));
+    },
+
+    setCompensation(id, { op, payload, toolName = null, summary = null }) {
+      db()
+        .prepare('UPDATE action_log SET compensation_op = ?, compensation_payload_json = ?, tool_name = COALESCE(?, tool_name), summary = COALESCE(?, summary), undoable = CASE WHEN ? IS NOT NULL THEN 1 ELSE undoable END, undo_note = CASE WHEN ? IS NOT NULL THEN NULL ELSE undo_note END WHERE id = ?')
+        .run(op ?? null, payload === undefined || payload === null ? null : JSON.stringify(payload), toolName, summary, op ?? null, op ?? null, id);
+    },
+
+    setToolName(id, toolName) {
+      db().prepare('UPDATE action_log SET tool_name = ? WHERE id = ?').run(toolName, id);
     },
 
     setReview(id, status, at) {

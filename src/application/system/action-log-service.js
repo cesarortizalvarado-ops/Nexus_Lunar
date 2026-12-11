@@ -309,6 +309,69 @@ export function createActionLogService({
       }));
     },
 
+    // O-13/O-19: el asistente (y la bóveda de tickets) registran aquí su
+    // acción. Si el despachador ya anotó el cambio sobre esa entidad, se une a
+    // esa misma línea; si no, se crea una. `compensation_op` es la operación
+    // que lo deshace cuando no se puede reponer la fila (un gasto, un enlace).
+    recordToolAction({ toolName, summary, entityType = 'record', entityId = null, since = null, compensationOp = null, compensationPayload = null, origin = null, conversationId = null, model = null } = {}) {
+      if (typeof toolName !== 'string' || !toolName.trim()) {
+        throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'toolName es obligatorio.', { field: 'toolName' });
+      }
+      const text = typeof summary === 'string' && summary.trim() ? summary.trim() : `Acción ${toolName}`;
+      const existing = entityId !== null && entityId !== undefined && since ? repo.findLatestForEntity(entityType, entityId, since) : null;
+      if (existing) {
+        if (compensationOp && !existing.undoable) repo.setCompensation(existing.id, { op: compensationOp, payload: compensationPayload, toolName, summary: text });
+        else repo.setToolName(existing.id, toolName);
+        return repo.find(existing.id);
+      }
+      const ctx = currentOperationContext();
+      const fields = originFields(ctx, { origin: origin ?? undefined, conversation_id: conversationId ?? undefined, model: model ?? undefined });
+      const id = appendChecked({
+        occurred_at: nowIso(),
+        ...fields,
+        operation_type: `tool.${toolName}`,
+        entity_type: entityType || 'record',
+        entity_id: entityId === null || entityId === undefined ? null : String(entityId),
+        summary: text,
+        undoable: Boolean(compensationOp),
+        undo_note: compensationOp ? null : NOT_AVAILABLE,
+      });
+      if (compensationOp) repo.setCompensation(id, { op: compensationOp, payload: compensationPayload, toolName });
+      else repo.setToolName(id, toolName);
+      return repo.find(id);
+    },
+
+    // Deshacer que también sabe ejecutar la operación inversa (asíncrono porque
+    // pasa por el despachador). Si la entrada repone filas, usa undo() normal.
+    async undoAny(actionId, { origin = 'USER_DIRECT', executeOperationAsync = null } = {}) {
+      const entry = repo.find(actionId);
+      if (!entry) throw new NexusError(ERROR_CODES.NOT_FOUND, 'No existe esa acción en la bitácora.', { entity: 'ActionLog' });
+      if (!entry.compensation_op) return this.undo(actionId, { origin });
+      if (entry.review_status === 'UNDONE') throw new NexusError(ERROR_CODES.CONFLICT, 'Esa acción ya estaba deshecha.');
+      if (typeof executeOperationAsync !== 'function') throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'No hay despachador para deshacer esta acción.');
+      const resp = await executeOperationAsync({ operation_type: entry.compensation_op, payload: entry.compensation_payload ?? {}, source: { actor_type: 'USER', actor_id: 'undo-ui' } });
+      if (!resp.success) {
+        const err = resp.errors?.[0];
+        throw new NexusError(err?.code ?? ERROR_CODES.OPERATION_FAILED, err?.description ?? `No se pudo deshacer con ${entry.compensation_op}.`, { details: err });
+      }
+      const at = nowIso();
+      repo.setReview(entry.id, 'UNDONE', at);
+      const undoId = appendChecked({
+        occurred_at: at,
+        origin,
+        operation_type: 'action.undo',
+        entity_type: entry.entity_type,
+        entity_id: entry.entity_id,
+        summary: `Deshecho: ${entry.summary}`,
+        review_status: 'KEPT',
+        reviewed_at: at,
+        undoable: false,
+        undo_note: 'Se deshizo con su operación inversa; para rehacerlo, vuelve a hacer el cambio.',
+        undo_of: entry.id,
+      });
+      return { undone: entry.id, undo_entry: undoId, compensation: entry.compensation_op, result: resp.result };
+    },
+
     undo(actionId, { origin = 'USER_DIRECT' } = {}) {
       markLogged();
       const entry = repo.find(actionId);

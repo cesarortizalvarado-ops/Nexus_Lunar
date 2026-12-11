@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { ACTION_ORIGINS } from '../../domain/actions/action-log-rules.js';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { addDays } from '../../shared/clock.js';
@@ -81,6 +82,7 @@ export function createEcosystemHubService({
   dataDir = null,
   filesDir = null,
   ollamaRuntimeService = null,
+  actionLogService = null,
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
@@ -623,25 +625,36 @@ export function createEcosystemHubService({
     return updateDomainRecord(id, status !== null && status !== undefined ? { status } : {});
   }
 
-  function serializeAiActionRow(m) {
+  // O-13/O-19: una sola bitácora. Las acciones del asistente, de la bóveda de
+  // tickets y de la revisión de la mañana se guardan en action_log (con su
+  // operación inversa si no se puede reponer la fila). Esta forma de lista se
+  // conserva para el chat y Ajustes.
+  function serializeAiActionRow(e) {
     return {
-      id: m.id,
-      actionId: m.id,
-      toolName: m.context?.toolName || 'unknown',
-      summary: m.summary,
-      entityType: m.context?.entityType || 'unknown',
-      entityId: m.context?.entityId ?? null,
-      undoOp: m.context?.undoOp ?? null,
-      undoPayload: m.context?.undoPayload ?? null,
-      undoSupported: Boolean(m.context?.undoOp),
-      undone: Boolean(m.context?.undone),
-      undoneAt: m.context?.undoneAt ?? null,
-      conversationId: m.context?.conversationId ?? null,
-      sourceApp: m.context?.sourceApp || 'nexus_lunar',
-      origin: m.context?.originMethod || 'mcp',
-      model: m.context?.model ?? null,
-      executedAt: m.recorded_at || m.created_at,
+      id: e.id,
+      actionId: e.id,
+      toolName: e.tool_name || String(e.operation_type || '').replace(/^tool\./, '') || 'unknown',
+      summary: e.summary,
+      entityType: e.entity_type || 'unknown',
+      entityId: e.entity_id ?? null,
+      undoOp: e.compensation_op ?? null,
+      undoPayload: e.compensation_payload ?? null,
+      undoSupported: Boolean(e.undoable) && e.review_status !== 'UNDONE',
+      undone: e.review_status === 'UNDONE',
+      undoneAt: e.review_status === 'UNDONE' ? e.reviewed_at : null,
+      conversationId: e.conversation_id ?? null,
+      sourceApp: 'nexus_lunar',
+      origin: e.origin,
+      model: e.model ?? null,
+      executedAt: e.occurred_at,
     };
+  }
+
+  const ASSISTANT_ORIGINS = ['USER_REQUEST', 'INFERRED_LLM', 'INFERRED_RULE', 'ENGINE'];
+
+  function requireActionLog() {
+    if (!actionLogService) throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'Bitácora no disponible.');
+    return actionLogService;
   }
 
   function recordAiAction({
@@ -652,122 +665,61 @@ export function createEcosystemHubService({
     undoOp = null,
     undoPayload = null,
     conversationId = null,
-    sourceApp = 'nexus_lunar',
-    origin = 'mcp',
+    since = null,
+    origin = null,
     model = null,
   } = {}) {
-    if (typeof toolName !== 'string' || !toolName.trim()) {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'toolName es obligatorio en recordAiAction.', {
-        field: 'toolName',
-      });
-    }
-    const cleanSummary = typeof summary === 'string' && summary.trim() ? summary.trim() : `Acción ${toolName.trim()}`;
-    const created = memoryService.createMemory({
-      information_type: 'FACT',
-      summary: cleanSummary,
-      content: JSON.stringify({ toolName, entityType, entityId, undoOp, undoPayload, origin, model }),
-      sensitivity: 'INTERNAL',
-      context: {
-        origin: 'ai_agent_action',
-        toolName: toolName.trim(),
-        entityType,
-        entityId,
-        undoOp,
-        undoPayload,
-        conversationId,
-        sourceApp,
-        originMethod: origin || 'mcp',
-        model: model || null,
-        status: 'executed',
-        undone: false,
-        undoneAt: null,
-      },
+    const entry = requireActionLog().recordToolAction({
+      toolName,
+      summary,
+      entityType,
+      entityId,
+      since,
+      compensationOp: undoOp,
+      compensationPayload: undoPayload,
+      // El origen lo da la operación en curso (asistente, pantalla…); los textos
+      // viejos como 'mcp' o 'morning_review' no son orígenes de la bitácora.
+      origin: ACTION_ORIGINS.includes(origin) ? origin : null,
+      conversationId,
+      model,
     });
-    return serializeAiActionRow(created);
+    return serializeAiActionRow(entry);
   }
 
   function listAiActions({ limit = 30 } = {}) {
     const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 30;
-    const all = memoryService.searchMemory({ origin: 'ai_agent_action', limit: Math.max(safeLimit, 400) }) || [];
-    return all
-      .filter((m) => m.context?.origin === 'ai_agent_action')
-      .sort((a, b) => String(b.recorded_at || b.created_at || '').localeCompare(String(a.recorded_at || a.created_at || '')))
+    return requireActionLog()
+      .list({ limit: safeLimit * 3 })
+      .filter((e) => !e.undo_of && (e.tool_name || ASSISTANT_ORIGINS.includes(e.origin)))
       .slice(0, safeLimit)
       .map(serializeAiActionRow);
   }
 
   async function undoAiAction(actionId, { executeOperationAsync } = {}) {
-    const current = memoryService.getMemory(actionId);
-    if (current.context?.origin !== 'ai_agent_action') {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `El registro ${actionId} no corresponde a una acción de IA.`);
-    }
-    if (current.context?.undone) {
-      throw new NexusError(ERROR_CODES.CONFLICT, `La acción ${actionId} ya fue deshecha previamente.`);
-    }
-    const undoOp = current.context?.undoOp;
-    const undoPayload = current.context?.undoPayload ?? {};
-    if (!undoOp) {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `La acción ${actionId} no tiene reversión registrada.`);
-    }
-    if (typeof executeOperationAsync !== 'function') {
-      throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'Dispatcher no disponible para deshacer acción de IA.');
-    }
-
-    const resp = await executeOperationAsync({
-      operation_type: undoOp,
-      payload: undoPayload,
-      source: { actor_type: 'USER', actor_id: 'undo-ui' },
-    });
-    if (!resp.success) {
-      const err = resp.errors?.[0];
-      throw new NexusError(
-        err?.code ?? ERROR_CODES.OPERATION_FAILED,
-        err?.description ?? `No se pudo deshacer la acción usando ${undoOp}.`,
-        { details: err }
-      );
-    }
-
-    const undoneAt = nowIso();
-    memoryService.updateMemory(
-      actionId,
-      {
-        context: {
-          ...current.context,
-          status: 'undone',
-          undone: true,
-          undoneAt,
-        },
-      },
-      { reason: `Usuario deshizo acción IA (${current.context.toolName})` }
-    );
-
-    if (current.context?.entityType === 'financial_transaction' && current.context?.entityId) {
+    const log = requireActionLog();
+    const entry = log.get ? log.get(actionId) : null;
+    const out = await log.undoAny(actionId, { origin: 'USER_DIRECT', executeOperationAsync });
+    // Un gasto que venía de un comprobante: el comprobante queda libre para volver a usarse
+    if (entry?.entity_type === 'financial_transaction' && entry.entity_id) {
       const linkedReceipts = (memoryService.searchMemory({ origin: 'VAULT_RECEIPT', limit: 500 }) || []).filter(
-        (m) => m.context?.recordedTxId === current.context.entityId
+        (m) => m.context?.recordedTxId === entry.entity_id
       );
       for (const rec of linkedReceipts) {
         memoryService.updateMemory(
           rec.id,
-          {
-            context: {
-              ...rec.context,
-              recordedTxId: null,
-              lastReversedTxId: current.context.entityId,
-            },
-          },
+          { context: { ...rec.context, recordedTxId: null, lastReversedTxId: entry.entity_id } },
           { reason: 'Desvinculado gasto tras deshacer acción en Bitácora' }
         );
       }
     }
-
     return {
       actionId,
-      toolName: current.context.toolName,
-      summary: current.summary,
+      toolName: entry?.tool_name ?? null,
+      summary: entry?.summary ?? null,
       undone: true,
-      undoneAt,
-      undoOp,
-      result: resp.result,
+      undoneAt: nowIso(),
+      undoOp: entry?.compensation_op ?? null,
+      result: out.result ?? out,
     };
   }
 

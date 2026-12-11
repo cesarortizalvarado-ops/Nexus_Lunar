@@ -909,6 +909,8 @@ export function createNexusMcpServer({ core }) {
     let summary = '';
     let entityType = 'record';
     let entityId = null;
+    // O-13: momento de inicio, para unir esta acción con la línea que el despachador ya anotó
+    const actionSince = core.clock?.nowIso ? core.clock.nowIso() : new Date().toISOString();
     let undoOp = null;
     let undoPayload = null;
 
@@ -1306,8 +1308,7 @@ export function createNexusMcpServer({ core }) {
           undoOp,
           undoPayload,
           conversationId: context.conversationId || safeArgs.conversationId || null,
-          sourceApp: 'nexus_ai_agent',
-          origin: context.origin || 'mcp',
+          since: actionSince,
           model: context.model || null,
         })
       : { id: null, undoSupported: false };

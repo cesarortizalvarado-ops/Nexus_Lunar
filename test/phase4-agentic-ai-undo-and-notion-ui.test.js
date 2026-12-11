@@ -251,7 +251,10 @@ test('Phase 4 · 2 — Chat agéntico con Ollama + MCP ejecuta escrituras, GET /
   // Confirmar que la tarea quedó CANCELLED y el registro de Aprendizaje quedó ARCHIVED (fuera de activos)
   const tasksAfterUndo = await apiJson(baseUrl, '/api/tasks');
   const revertedTask = tasksAfterUndo.json.data.find((task) => task.title === 'Pagar servicio de internet');
-  assert.equal(revertedTask.status, 'CANCELLED');
+  // O-13: una sola bitácora. Deshacer una tarea creada la manda a la papelera (se puede recuperar)
+  assert.equal(revertedTask, undefined);
+  const trash = await apiJson(baseUrl, '/api/trash');
+  assert.ok((trash.json.data ?? trash.json).some((t) => t.entity_type === 'task'), 'la tarea deshecha está en la papelera');
 
   const learnAfterUndo = await apiJson(baseUrl, '/api/domains/records?domain=learning');
   assert.equal(learnAfterUndo.json.data.some((r) => r.id === createdRec.id), false);

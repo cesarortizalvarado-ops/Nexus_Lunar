@@ -539,6 +539,7 @@ export function createNexusCore(configOverrides = {}) {
     dataDir: cfg.dataDir,
     filesDir: cfg.filesDir,
     ollamaRuntimeService,
+    actionLogService,
     clock,
   });
   // Purga aislada (R-19): solo accesible desde core.purgeService por la ruta dedicada de la UI
