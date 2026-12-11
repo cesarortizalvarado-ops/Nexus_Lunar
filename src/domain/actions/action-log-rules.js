@@ -2,7 +2,7 @@
 // Sin base de datos: orígenes, estados de revisión, catálogo de inferencias,
 // validación de una entrada y la regla de "deshacer en orden" (L-3).
 
-export const ACTION_ORIGINS = Object.freeze(['USER_DIRECT', 'USER_REQUEST', 'INFERRED_LLM', 'INFERRED_RULE', 'ENGINE', 'SYSTEM']);
+export const ACTION_ORIGINS = Object.freeze(['USER_DIRECT', 'USER_REQUEST', 'INFERRED_LLM', 'INFERRED_RULE', 'ENGINE', 'SYSTEM', 'EXTERNAL_AGENT']);
 export const INFERRED_ORIGINS = Object.freeze(['INFERRED_LLM', 'INFERRED_RULE']);
 export const REVIEW_STATUSES = Object.freeze(['UNREVIEWED', 'KEPT', 'MODIFIED', 'UNDONE']);
 
@@ -21,6 +21,7 @@ export const ORIGIN_LABELS = Object.freeze({
   INFERRED_RULE: 'Lo infirió una regla',
   ENGINE: 'Lo hizo el motor de la agenda',
   SYSTEM: 'Sistema',
+  EXTERNAL_AGENT: 'Llegó de un agente',
 });
 
 export function isInferredOrigin(origin) {

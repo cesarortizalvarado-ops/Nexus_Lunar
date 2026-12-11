@@ -345,6 +345,13 @@ export function createOperationRegistry(core) {
   // Fase B: política de salida por destino y por campo (lo de NUNCA no se puede activar)
   q('export.policy.get', 'system', () => core.exportPolicyService.get(), { bypassModuleCheck: true, description: 'Qué puede salir de la computadora, por destino y por campo.' });
   m('export.policy.set', 'system', 'UPDATE', req => core.exportPolicyService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  // Fase C: puente por carpetas con agentes externos
+  q('bridge.status', 'system', () => core.bridgeService.status(), { bypassModuleCheck: true, description: 'Carpeta del puente, pendientes y formato.' });
+  m('bridge.folder.set', 'system', 'UPDATE', req => core.bridgeService.setFolder(req.payload?.carpeta ?? null), { atomic: false, bypassModuleCheck: true });
+  m('bridge.process', 'system', 'EXECUTE', () => core.bridgeService.processInbox(), { atomic: false, bypassModuleCheck: true });
+  m('bridge.export', 'system', 'EXECUTE', req => core.bridgeService.exportPlan(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  q('bridge.quarantine.list', 'system', () => core.bridgeService.listQuarantine(), { bypassModuleCheck: true });
+  m('bridge.quarantine.resolve', 'system', 'UPDATE', req => core.bridgeService.resolveQuarantine(req.payload?.event_id, req.payload?.accion), { atomic: false, bypassModuleCheck: true });
   q('food.links.list', 'knowledge', () => core.foodPriceService.listLinks(), { description: 'Enlaces alimento de biblioteca ↔ producto comprado.' });
   q('food.prices.real', 'knowledge', req => core.foodPriceService.realPrices(req.payload.date || core.clock.todayDate()), { description: 'Precio real por kg de los alimentos enlazados (compras de los últimos 90 días).' });
   m('food.links.set', 'knowledge', 'CREATE', req => core.foodPriceService.setLink(req.payload));

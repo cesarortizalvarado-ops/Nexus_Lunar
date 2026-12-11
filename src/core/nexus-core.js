@@ -86,6 +86,7 @@ import { createExternalEventsRepository } from '../infrastructure/repositories/e
 import { createFoodPriceService } from '../application/knowledge/food-price-service.js';
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
+import { createBridgeService } from '../application/system/bridge-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -571,6 +572,19 @@ export function createNexusCore(configOverrides = {}) {
 
   let initialized = false;
 
+  // Fase B: qué puede salir de la computadora, por destino y por campo
+  const exportPolicyService = createExportPolicyService({ systemRepository, auditService });
+  // Fase C: puente por carpetas con agentes externos
+  const bridgeService = createBridgeService({
+    systemRepository,
+    externalEventsRepository,
+    exportPolicyService,
+    actionLogService,
+    nightSessionService,
+    taskService,
+    captureInbox: (input) => ecosystemHubService.captureInbox(input),
+    clock,
+  });
   const core = {
     config: cfg,
     clock,
@@ -644,8 +658,8 @@ export function createNexusCore(configOverrides = {}) {
     productivityLearner,
     syncBundleService,
     externalEventsRepository,
-    // Fase B: qué puede salir de la computadora, por destino y por campo
-    exportPolicyService: createExportPolicyService({ systemRepository, auditService }),
+    exportPolicyService,
+    bridgeService,
     ecosystemHubService,
     structuredSpacesService,
     purgeService,

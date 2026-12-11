@@ -291,6 +291,7 @@ const ACTION_FILTERS = [
   ['USER_DIRECT', 'Lo hiciste tú'],
   ['USER_REQUEST', 'Lo pediste al asistente'],
   ['ENGINE', 'Lo hizo el motor'],
+  ['EXTERNAL_AGENT', 'Llegó de un agente'],
 ];
 const REVIEW_LABELS = { UNREVIEWED: 'Sin revisar', KEPT: 'Lo dejaste', MODIFIED: 'Lo cambiaste', UNDONE: 'Deshecho' };
 function renderActionLogCard() {
@@ -347,6 +348,42 @@ async function loadActionLog() {
   ]);
   state.actionLogEntries = Array.isArray(entries) ? entries : [];
   state.trashItems = Array.isArray(trash) ? trash : [];
+}
+
+// Fase C: puente por carpetas con agentes externos
+function renderBridgeCard() {
+  const b = state.bridge;
+  if (!b) return '';
+  const q = Array.isArray(state.bridgeQuarantine) ? state.bridgeQuarantine : [];
+  return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🌉 Puente con agentes (Gemini Tasks, Meta Muse…)</h3>
+            <small>Eliges una carpeta (por ejemplo dentro de Google Drive de escritorio o una USB). Nexus solo escribe ahí y no se conecta a internet: la sincroniza Drive, rclone o tú</small>
+          </div>
+        </div>
+        <form id="bridge-folder-form" class="list-stack">
+          <label class="field"><span>Carpeta del puente (ruta completa)</span>
+            <input type="text" name="carpeta" value="${escapeHtml(b.carpeta ?? '')}" placeholder="/home/tu_usuario/Google Drive/NexusPuente">
+          </label>
+          <small class="muted">${b.carpeta ? (b.disponible ? `Conectada · ${b.pendientes} archivo(s) esperando en entrada/ · ${b.cuarentena} evento(s) en duda` : '⚠️ No se encuentra la carpeta. ¿Está conectada la unidad o Drive?') : 'Sin carpeta: el puente está apagado.'} Nexus crea dentro: entrada/, salida/, cuarentena/ y procesados/.</small>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary btn-sm">Guardar carpeta</button>
+            ${b.carpeta ? '<button type="button" class="btn btn-secondary btn-sm" data-bridge-process="1">Revisar entrada ahora</button><button type="button" class="btn btn-secondary btn-sm" data-bridge-export="1">Generar plan en salida/</button>' : ''}
+          </div>
+        </form>
+        ${q.length ? `
+        <div class="list-stack" style="margin-top:10px;">
+          <strong>En duda (tú decides)</strong>
+          ${q.map((e) => `
+            <div class="list-row" style="flex-wrap:wrap;gap:6px;">
+              <div style="flex:1;min-width:220px;"><strong>${escapeHtml(e.tipo)}</strong> de ${escapeHtml(e.origen)}<br><small class="muted">${escapeHtml(e.motivo ?? '')} · ${escapeHtml(JSON.stringify(e.datos ?? {}))}</small></div>
+              <button type="button" class="btn btn-secondary btn-sm" data-bridge-q="${escapeHtml(e.event_id)}" data-accion="aplicar">Aplicar</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-bridge-q="${escapeHtml(e.event_id)}" data-accion="descartar">Descartar</button>
+            </div>`).join('')}
+        </div>` : ''}
+      </article>`;
 }
 
 // Fase B: qué puede salir de la computadora, por destino y por dato
@@ -460,6 +497,7 @@ function renderPermissionsAndAuditCards() {
 
       ${renderInferencePolicyCard()}
       ${renderExportPolicyCard()}
+      ${renderBridgeCard()}
 
       ${renderActionLogCard()}
     </div>
@@ -635,6 +673,8 @@ export async function renderSystemView(contentEl) {
   ]);
   state.inferencePolicy = await apiFetch('/api/inference/policy').catch(() => []);
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
+  state.bridge = await apiFetch('/api/bridge').catch(() => null);
+  state.bridgeQuarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
   await loadActionLog();
   state.purgePreview = purgePreview;
   state.productionMode = productionMode || { enabled: false };
@@ -866,6 +906,31 @@ export async function handleSystemChange(e, rerender) {
 }
 
 export async function handleSystemClick(e, rerender) {
+  // Fase C: puente por carpetas
+  if (e.target.closest('[data-bridge-process]')) {
+    try {
+      const r = await apiFetch('/api/bridge/process', { method: 'POST', body: '{}' });
+      showToast(r.archivos ? `Leí ${r.archivos} archivo(s) de entrada/.` : 'No había nada nuevo en entrada/.', { type: 'ok' });
+    } catch (err) { showToast(`No se pudo revisar: ${err.message}`, { type: 'err' }); }
+    await rerender();
+    return true;
+  }
+  if (e.target.closest('[data-bridge-export]')) {
+    try {
+      const r = await apiFetch('/api/bridge/export', { method: 'POST', body: JSON.stringify({ dias: 3 }) });
+      showToast(`Plan de ${r.dias} día(s) guardado en salida/ (${r.bloques} bloques).`, { type: 'ok' });
+    } catch (err) { showToast(`No se generó: ${err.message}`, { type: 'err' }); }
+    return true;
+  }
+  const bq = e.target.closest('[data-bridge-q]');
+  if (bq) {
+    try {
+      await apiFetch('/api/bridge/quarantine', { method: 'PATCH', body: JSON.stringify({ event_id: bq.dataset.bridgeQ, accion: bq.dataset.accion }) });
+      showToast(bq.dataset.accion === 'aplicar' ? 'Aplicado.' : 'Descartado.', { type: 'ok' });
+    } catch (err) { showToast(`No se pudo: ${err.message}`, { type: 'err' }); }
+    await rerender();
+    return true;
+  }
   const sysTabBtn = e.target.closest('[data-system-tab]');
   if (sysTabBtn) {
     state.systemTab = sysTabBtn.dataset.systemTab;
@@ -1164,6 +1229,18 @@ export async function handleSystemSubmit(form, rerender) {
       }),
     });
     showToast(`Datos de prueba vaciados (${res.clearedRows} filas).`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'bridge-folder-form') {
+    const carpeta = String(new FormData(form).get('carpeta') ?? '').trim();
+    try {
+      await apiFetch('/api/bridge/folder', { method: 'PATCH', body: JSON.stringify({ carpeta: carpeta || null }) });
+      showToast(carpeta ? 'Carpeta del puente guardada.' : 'Puente apagado.', { type: 'ok' });
+    } catch (err) {
+      showToast(`No se guardó: ${err.message}`, { type: 'err' });
+    }
     await rerender();
     return true;
   }

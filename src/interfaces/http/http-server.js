@@ -519,6 +519,13 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'night.foodLog',
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
+  // Fase C: puente por carpetas
+  { method: 'GET', path: '/api/bridge', status: 200, operation_type: 'bridge.status' },
+  { method: 'PATCH', path: '/api/bridge/folder', status: 200, operation_type: 'bridge.folder.set', readBody: true },
+  { method: 'POST', path: '/api/bridge/process', status: 200, operation_type: 'bridge.process' },
+  { method: 'POST', path: '/api/bridge/export', status: 200, operation_type: 'bridge.export', readBody: true },
+  { method: 'GET', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.list' },
+  { method: 'PATCH', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.resolve', readBody: true },
   // Fase B: política de salida
   { method: 'GET', path: '/api/export-policy', status: 200, operation_type: 'export.policy.get' },
   { method: 'PATCH', path: '/api/export-policy', status: 200, operation_type: 'export.policy.set', readBody: true },

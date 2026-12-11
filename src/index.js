@@ -23,11 +23,27 @@ async function runAutoBuild() {
     console.error(`No se pudo armar el borrador automático: ${err.message}`);
   }
 }
-const autoBuildTimer = setInterval(runAutoBuild, 15 * 60 * 1000);
+// Fase C: si el usuario eligió carpeta de puente, se revisa la entrada y,
+// si la bandeja de salida está activa, se actualiza el plan en salida/.
+async function runBridge() {
+  try {
+    const st = core.bridgeService.status();
+    if (!st.carpeta || !st.disponible) return;
+    const res = await core.executeOperationAsync({ operation_type: 'bridge.process', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
+    if (res.success && res.result.archivos) console.log(`Puente: ${res.result.archivos} archivo(s) leído(s) de entrada/.`);
+    if (core.exportPolicyService.get().politica.destinos.bandeja_salida?.activo) {
+      await core.executeOperationAsync({ operation_type: 'bridge.export', payload: { dias: 3 }, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
+    }
+  } catch (err) {
+    console.error(`Puente: ${err.message}`);
+  }
+}
+const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
   runAutoBuild();
+  runBridge();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);
   console.log(`Base de datos: ${core.persistenceService.getDbPath()} (esquema v${version.schema_version})`);
