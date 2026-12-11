@@ -353,6 +353,9 @@ export function createOperationRegistry(core) {
   q('activity.list', 'personal', req => core.activityImportService.list(req.payload ?? {}), { bypassModuleCheck: true });
   m('activity.import.fit', 'personal', 'CREATE', req => core.activityImportService.importFit(req.payload ?? {}), { atomic: true, bypassModuleCheck: true });
   m('activity.import.activitywatch', 'personal', 'CREATE', req => core.activityImportService.importActivityWatch(req.payload ?? {}), { atomic: true, bypassModuleCheck: true });
+  q('backup.drive.status', 'system', () => core.driveBackupService.status(), { bypassModuleCheck: true, description: 'Estado del respaldo semanal a Drive.' });
+  m('backup.drive.configure', 'system', 'UPDATE', req => core.driveBackupService.configure(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, description: 'Activa o apaga el respaldo semanal a Drive y su destino.' });
+  m('backup.drive.run', 'system', 'EXECUTE', req => core.driveBackupService.tick({ forzar: req.payload?.forzar === true }), { async: true, atomic: false, bypassModuleCheck: true, description: 'Arma y sube ahora el respaldo a Drive.' });
   q('weather.get', 'system', () => core.weatherService.forecast({}), { bypassModuleCheck: true, description: 'Pronóstico guardado y avisos para actividades al aire libre.' });
   m('weather.location.set', 'system', 'UPDATE', req => core.weatherService.setLocation(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   m('weather.refresh', 'system', 'EXECUTE', () => core.weatherService.refresh(), { async: true, atomic: false, bypassModuleCheck: true });

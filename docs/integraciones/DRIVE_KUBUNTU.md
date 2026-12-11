@@ -103,3 +103,20 @@ Para que Gemini o Muse te entreguen el plan a una hora fija (por ejemplo, a las 
 3. El agente lo lee de `AsistentePersonal/NexusLunar/planes/diario/` a la hora que le pidas.
 
 Si cambias la hora del plan del día en Nexus, cambia también la línea `OnCalendar=*-*-* 05:40:00` en `~/.config/systemd/user/nexus-drive-sync.timer` y corre `systemctl --user daemon-reload`.
+
+## Respaldo semanal a Drive
+
+Es aparte de la carpeta `AsistentePersonal` y se activa en **Ajustes → Respaldos → Respaldo semanal a Drive**.
+
+- **No tienes que crear ninguna carpeta:** rclone crea `NexusLunar-Respaldos` en tu Drive la primera vez que sube algo.
+- **Debe quedar fuera de `AsistentePersonal`.** Esa carpeta se sincroniza en los dos sentidos: Drive bajaría los respaldos a tu computadora, y al borrar la copia local también se borraría de Drive. Nexus no acepta un destino dentro de `AsistentePersonal`.
+- **Cuándo:** cada vez que apruebas una semana. El servidor lo revisa cada 15 minutos.
+- **Qué incluye:** la base completa: planes mensual, quincenal, semanal y diarios, historial, bitácora y bibliotecas. No hace falta otro respaldo de los planes.
+- **Sin internet:** el archivo espera en `data/respaldo-pendiente/` (uno solo; el siguiente lo reemplaza) y se vuelve a intentar cada 15 minutos.
+- **Usa el mismo remoto `gdrive`** que configuraste en el paso 1. Si tu remoto tiene otro nombre, cámbialo en la tarjeta (por ejemplo `midrive:NexusLunar-Respaldos`).
+
+Para ver tus respaldos en Drive desde la terminal:
+
+```bash
+rclone ls gdrive:NexusLunar-Respaldos
+```

@@ -1,3 +1,4 @@
+import { createDriveBackupService } from '../application/system/drive-backup-service.js';
 import { createPiecePreferencesService } from '../application/personal/piece-preferences-service.js';
 import { createWeekAutoBuildService } from '../application/planning/week-auto-build-service.js';
 import { createConfig } from '../config.js';
@@ -119,7 +120,7 @@ const MODULE_DEFS = Object.freeze([
 ]);
 
 export function createNexusCore(configOverrides = {}) {
-  const { autoInit = true, nowFn, fetchFn = null, ...rawConfig } = configOverrides;
+  const { autoInit = true, nowFn, fetchFn = null, runRclone = undefined, ...rawConfig } = configOverrides;
   const cfg = createConfig(rawConfig);
   const clock = createClock({ timezone: cfg.timezone, nowFn });
 
@@ -591,6 +592,8 @@ export function createNexusCore(configOverrides = {}) {
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
   const activityImportService = createActivityImportService({ persistenceService, actionLogService, clock });
+  // Respaldo semanal a Drive (decisión del 2026-12-11)
+  const driveBackupService = createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir: cfg.dataDir, runRclone });
   const weatherService = createWeatherService({ systemRepository, exportPolicyService, nightSessionService, clock, fetchFn: fetchFn ?? globalThis.fetch });
   // Fase C: puente por carpetas con agentes externos
   const bridgeService = createBridgeService({
@@ -613,6 +616,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   const core = {
     config: cfg,
+    driveBackupService,
     piecePreferencesService,
     clock,
     dispatcher,

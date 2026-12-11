@@ -119,7 +119,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Borrador, no imposición.** El plan se adapta a mis condiciones, no al revés.
 - **Local-first:** mis datos personales viven en mi equipo.
 - **Lo esencial funciona sin IA y sin Internet:** agenda, registros, memoria, borrador, resumen matutino y sesión nocturna (como formulario).
-- **Respaldos solo cuando yo quiera y donde yo diga.** Nexus nunca respalda en automático ni guarda copias internas que ocupen espacio sin que yo lo sepa.
+- **Respaldos solo cuando yo quiera y donde yo diga.** Nexus nunca guarda respaldos en mi computadora ni copias internas que ocupen espacio sin que yo lo sepa. La única excepción automática es el respaldo semanal directo a Drive, que yo activo.
 - **Lo externo entra por contratos.** Lo que llega de otra app o de una IA externa se valida antes de entrar; si no cumple el contrato, se rechaza o queda en cuarentena, y nunca toca el plan aprobado.
 - **Distinguir lo que pasó de lo que se planeó, se supuso o se infirió.**
 - **El plan aprobado de la semana se conserva tal cual;** los cambios se registran aparte.
@@ -156,7 +156,8 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Flujo mínimo:** sábado por la noche borrador → revisión conversacional → aprobación; cada mañana resumen; cada noche sesión de lo real.
 - **Datos:** mientras se construye, persona ficticia. Mi base real se respalda y se guarda aparte, sin borrarla.
 - **Lo construido:** se conserva el flujo del Sábado como experiencia y la base técnica (seguridad, respaldos, auditoría). El núcleo de planificación se reescribe tomando lo mejor de los dos planificadores actuales. Los espacios se personalizan. El ecosistema y el router de modelos se mantienen.
-- **Respaldos:** solo cuando yo lo pido, en el archivo y la carpeta que yo elija (decisión del 2026-12-10). Restaurar se hace desde un archivo y antes pregunta si quiero respaldar lo actual.
+- **Respaldos:** a mano, cuando yo lo pido, en el archivo y la carpeta que yo elija (decisión del 2026-12-10). Restaurar se hace desde un archivo y antes pregunta si quiero respaldar lo actual.
+- **Respaldo semanal directo a Drive (decisión del 2026-12-11):** si lo activo, cada vez que apruebo una semana Nexus arma el respaldo completo (con todos los planes, el historial y la bitácora) y lo sube con rclone a una carpeta de Drive fuera de AsistentePersonal. La copia de mi computadora se borra en cuanto Drive confirma la subida. **Por qué:** los respaldos automáticos en el disco se acumulan, ocupan espacio y quedan en carpetas que no conozco; en Drive tengo espacio de sobra y sé dónde están. Así pierdo como máximo una semana si la computadora falla, y el plan aprobado de esa semana ya va dentro del respaldo. Sin internet, espera un solo archivo y el siguiente lo reemplaza; nunca se acumulan.
 
 **Decisiones del 2026-12-11:**
 

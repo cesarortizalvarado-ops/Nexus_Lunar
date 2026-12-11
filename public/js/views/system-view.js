@@ -654,6 +654,33 @@ function renderPermissionsAndAiQueueCards() {
   `;
 }
 
+// Respaldo semanal a Drive (decisión del 2026-12-11)
+function renderDriveBackupCard(tz) {
+  const d = state.driveBackup;
+  if (!d) return '';
+  const when = (iso) => (iso ? escapeHtml(formatLocalDateTime(iso, tz)) : '');
+  return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>☁️ Respaldo semanal a Drive</h3>
+            <small>Cada vez que apruebas una semana, Nexus arma el respaldo completo (con todos tus planes e historial) y lo sube con rclone a una carpeta de Drive <strong>fuera de AsistentePersonal</strong>. La copia de tu computadora se borra en cuanto Drive confirma la subida. Sin internet, espera <strong>uno solo</strong> y se vuelve a intentar cada 15 minutos.</small>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="drive-backup-run-btn" ${d.activo ? '' : 'disabled'}>Respaldar a Drive ahora</button>
+        </div>
+        <form id="drive-backup-form" class="field-row">
+          <label class="field" style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" name="activo" ${d.activo ? 'checked' : ''}> <span>Activar el respaldo semanal a Drive</span></label>
+          <label class="field"><span>Destino en rclone (remoto:carpeta)</span><input type="text" name="remoto" value="${escapeHtml(d.remoto)}" placeholder="gdrive:NexusLunar-Respaldos"></label>
+          <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+        </form>
+        <ul style="margin:8px 0 0;color:var(--text-secondary);font-size:13px;">
+          <li>${d.ultimo_subido ? `Último subido: <strong>${escapeHtml(d.ultimo_subido.archivo)}</strong> (${when(d.ultimo_subido.en)})` : 'Todavía no se ha subido ningún respaldo.'}</li>
+          ${d.pendiente ? `<li>Esperando conexión: <span class="mono">${escapeHtml(d.pendiente.archivo)}</span></li>` : ''}
+          ${d.ultimo_error ? `<li style="color:var(--warn, #f2c94c);">Último intento fallido (${when(d.ultimo_error.en)}): ${escapeHtml(d.ultimo_error.detalle)}</li>` : ''}
+        </ul>
+      </article>`;
+}
+
 export async function renderSystemView(contentEl) {
   const activeSysTab = state.systemTab || 'ai';
   const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, modelRouter, aiActionsLog, purgePreview, productionMode] = await Promise.all([
@@ -677,6 +704,7 @@ export async function renderSystemView(contentEl) {
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
   state.weather = await apiFetch('/api/weather').catch(() => null);
+  state.driveBackup = activeSysTab === 'backups' ? await apiFetch('/api/backups/drive').catch(() => null) : null;
   state.bridgeQuarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
   await loadActionLog();
   state.purgePreview = purgePreview;
@@ -732,7 +760,7 @@ export async function renderSystemView(contentEl) {
         <div class="card-head">
           <div>
             <h3>💾 Respaldar tus datos</h3>
-            <small>Nexus arma un solo archivo <span class="mono">.tar.gz</span> y te pregunta dónde guardarlo (tu Drive, otro disco, una USB). <strong>Nexus no guarda copias por su cuenta</strong> ni hace respaldos automáticos.</small>
+            <small>Nexus arma un solo archivo <span class="mono">.tar.gz</span> y te pregunta dónde guardarlo (tu Drive, otro disco, una USB). <strong>Nexus no guarda copias en tu computadora</strong>; lo único automático es el respaldo semanal a Drive, si lo activas abajo.</small>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="backup-now-btn">Respaldar ahora</button>
         </div>
@@ -746,6 +774,8 @@ export async function renderSystemView(contentEl) {
           </label>
         </div>
       </article>
+
+      ${renderDriveBackupCard(tz)}
 
       <article class="card">
         <div class="card-head">
@@ -1080,6 +1110,14 @@ export async function handleSystemClick(e, rerender) {
     return true;
   }
 
+  if (e.target.id === 'drive-backup-run-btn') {
+    e.target.disabled = true;
+    showToast('Armando y subiendo el respaldo a Drive…', { type: 'info' });
+    const r = await apiFetch('/api/backups/drive/run', { method: 'POST', body: JSON.stringify({ forzar: true }) });
+    showToast(r.hecho ? `Subido a Drive: ${r.archivo}` : r.motivo, { type: r.hecho ? 'ok' : 'err' });
+    await rerender();
+    return true;
+  }
   if (e.target.id === 'backup-now-btn') {
     const passphrase = document.getElementById('backup-passphrase-input')?.value || null;
     await backupNow({ passphrase });
@@ -1194,6 +1232,13 @@ export async function handleSystemClick(e, rerender) {
 }
 
 export async function handleSystemSubmit(form, rerender) {
+  if (form.id === 'drive-backup-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/backups/drive', { method: 'PATCH', body: JSON.stringify({ activo: fd.get('activo') === 'on', remoto: fd.get('remoto') }) });
+    showToast(fd.get('activo') === 'on' ? 'Respaldo semanal a Drive activado.' : 'Respaldo semanal a Drive apagado.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.id === 'ai-router-form') {
     const fd = new FormData(form);
     const res = await apiFetch('/api/ai/router', {

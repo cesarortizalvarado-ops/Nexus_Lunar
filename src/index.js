@@ -52,13 +52,23 @@ async function runWeather() {
     console.error(`Clima: ${err.message}`);
   }
 }
-const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); runWeather(); }, 15 * 60 * 1000);
+// Respaldo semanal a Drive: al aprobar una semana nueva; si no hubo internet, reintenta
+async function runDriveBackup() {
+  try {
+    const r = await core.driveBackupService.tick();
+    if (r.creado || r.hecho) console.log(`Respaldo a Drive: ${r.hecho ? `subido (${r.archivo})` : r.motivo}`);
+  } catch (err) {
+    console.error(`Respaldo a Drive: ${err.message}`);
+  }
+}
+const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); runWeather(); runDriveBackup(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
   runAutoBuild();
   runBridge();
   runWeather();
+  runDriveBackup();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);
   console.log(`Base de datos: ${core.persistenceService.getDbPath()} (esquema v${version.schema_version})`);

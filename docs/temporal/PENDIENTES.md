@@ -18,9 +18,9 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 ## 1. Decisiones que esperan al usuario
 
-1. **Respaldo mensual directo a Drive.** El usuario lo acepta solo si va directo a una carpeta especial de Drive (nunca al disco de la PC). Propuesta: Nexus recuerda el respaldo cada mes; si el usuario lo activa, lo escribe en `AsistentePersonal/Respaldos/` (que rclone sube) y borra la copia local al confirmar la subida. Falta decidir si se cifra con contraseña.
-2. **Semana real del 13 al 19 de diciembre (O-39):** sellada con el motor viejo. Aplica solo si vuelves a tu base real.
-3. **`VISION.md` dice "Respaldos: automático diario"**: contradice la decisión vigente (sin respaldos automáticos). Es tu documento; falta corregir esa línea.
+1. **Semana real del 13 al 19 de diciembre (O-39):** sellada con el motor viejo. Aplica solo si vuelves a tu base real.
+
+(Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
 
 ## 2. A medias
 
@@ -83,5 +83,5 @@ Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene s
 | 4 | Proyectos guardan horas por semana (migración v34) y llegan a la agenda; tipo "proyecto" en el puente | ✅ |
 | 5 | Inventario al final del armado: nada se pierde en silencio | ✅ |
 | 6 | Hábito en día no permitido; avisos con nombres, no códigos | ✅ |
-| 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ⏳ |
+| 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ✅ |
 | 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/`, documentos, VISION.md y push | ⏳ |
