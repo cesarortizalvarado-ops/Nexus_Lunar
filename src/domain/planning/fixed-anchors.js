@@ -33,12 +33,25 @@ export function fixedAnchorsFrom({ events = [], commitments = [], weekStart, toL
     if (!sIso || !eIso) continue;
     const start = toLocal(sIso);
     const end = toLocal(eIso);
-    if (!inWeek(start.date)) continue;
-    // Un evento que cruza la medianoche se recorta al final del día (la cuadrícula es por día)
+    const title = ev.title || 'Evento de calendario';
+    // Evento de todo el día (de 00:00 a 00:00 del día siguiente o más): es una nota
+    // del día, no ocupa horas. Antes ocupaba el día entero o se perdía.
+    if (start.time === '00:00' && end.date > start.date && end.time === '00:00') {
+      for (let d = start.date; d < end.date; d = addDays(d, 1)) {
+        if (inWeek(d)) out.push({ ...block({ id: `cal-${ev.id}-${d}`, title, kind: 'day_note', entityType: 'calendar_event', start: { date: d, time: '00:00' }, end: { date: d, time: '23:59' } }), allDay: true });
+      }
+      continue;
+    }
+    // Un evento que cruza la medianoche (una guardia nocturna) se parte en dos días
     const endSame = end.date === start.date ? end : { date: start.date, time: '23:59' };
-    if (toMin(endSame.time) <= toMin(start.time)) continue;
-    if (end.date !== start.date) skipped.push(`${ev.title ?? 'Evento'}: cruza la medianoche, se reservó hasta las 23:59.`);
-    out.push(block({ id: `cal-${ev.id}`, title: ev.title || 'Evento de calendario', kind: 'calendar_event', entityType: 'calendar_event', start, end: endSame }));
+    if (inWeek(start.date) && toMin(endSame.time) > toMin(start.time)) {
+      out.push(block({ id: `cal-${ev.id}`, title, kind: 'calendar_event', entityType: 'calendar_event', start, end: endSame }));
+    }
+    if (end.date === addDays(start.date, 1) && inWeek(end.date) && toMin(end.time) > 0) {
+      out.push(block({ id: `cal-${ev.id}-b`, title, kind: 'calendar_event', entityType: 'calendar_event', start: { date: end.date, time: '00:00' }, end }));
+    } else if (end.date > addDays(start.date, 1)) {
+      skipped.push(`${title}: dura más de un día; se reservó solo el primer día hasta las 23:59.`);
+    }
   }
 
   for (const c of commitments) {

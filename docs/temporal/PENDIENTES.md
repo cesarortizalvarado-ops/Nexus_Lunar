@@ -79,7 +79,7 @@ Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene s
 |---|---|---|
 | 1 | Quitar topes de repetición de comidas (3 por receta y 2 por favorita) | ✅ |
 | 2 | Sueño que no cruza medianoche (00:00–07:00 apartaba 24 h) | ✅ |
-| 3 | Eventos reales (citas, guardias, clases) ganan sobre sueño y trabajo; eventos de todo el día como nota | ⏳ |
+| 3 | Eventos reales (citas, guardias, clases) ganan sobre sueño y trabajo; eventos de todo el día como nota | ✅ |
 | 4 | Proyectos guardan horas por semana (migración v34) y llegan a la agenda | ⏳ |
 | 5 | Inventario al final del armado: nada se pierde en silencio | ⏳ |
 | 6 | Hábito en día no permitido; avisos con nombres, no códigos | ⏳ |

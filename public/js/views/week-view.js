@@ -8,7 +8,7 @@ import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 
 const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-const KIND_LABELS = {
+const KIND_LABELS = { day_note: 'Nota del día',
   exercise: 'Ejercicio', habit: 'Hábito', task: 'Tarea', project_work: 'Proyecto', meal_prep: 'Cocina',
   finance_action: 'Pago o ahorro', rest: 'Descanso', leisure: 'Tiempo libre', work: 'Trabajo', sleep: 'Sueño',
   calendar_event: 'Evento', meal: 'Comida', other: 'Otro', learning: 'Aprendizaje',
@@ -68,13 +68,13 @@ function renderWeekNav(weekStart) {
 }
 
 function renderBlock(b, draft) {
-  const editable = draft.estado === 'DRAFT' && !String(b.id).startsWith('anchor-');
+  const editable = draft.estado === 'DRAFT' && !String(b.id).startsWith('anchor-') && b.kind !== 'day_note';
   const editing = state.weekEditItem === b.id;
   const fijo = b.details?.fijado_por_usuario ? '<span class="badge badge-accent" title="Lo fijaste tú">fijo</span>' : '';
   return `
     <li class="week-block kind-${escapeHtml(b.kind)}">
       <div class="week-block-head">
-        <span class="week-block-time">${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}</span>
+        <span class="week-block-time">${b.kind === 'day_note' ? 'Todo el día' : `${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}`}</span>
         <strong>${escapeHtml(b.title)}</strong> ${fijo}
       </div>
       <small class="week-block-why">${escapeHtml(KIND_LABELS[b.kind] ?? b.kind)}${b.explanation ? ` · ${escapeHtml(b.explanation)}` : ''}</small>
@@ -169,6 +169,7 @@ function renderDeliverables(draft) {
   const costo = compras.reduce((acc, c) => acc + (c.dinero_centavos ?? 0), 0);
   return `
     <div class="week-deliverables">
+      ${(e.avisos_horario ?? []).length ? `<div class="card"><strong>Ajustes a tu horario de siempre</strong>${e.avisos_horario.map((t) => `<p class="muted">${escapeHtml(t)}</p>`).join('')}</div>` : ''}
       <details class="card" open>
         <summary><strong>Menú de la semana</strong></summary>
         ${(e.nutricion_avisos ?? []).map((t) => `<p class="muted">${escapeHtml(typeof t === 'string' ? t : t.texto ?? '')}</p>`).join('')}

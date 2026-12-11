@@ -85,10 +85,14 @@ test('H-35: eventos y compromisos con hora pasan a anclajes fijos en hora local'
     ['Entrega reporte', '2026-12-02T15:00:00', '2026-12-02T16:00:00'],
     ['Fiesta', '2026-12-05T22:00:00', '2026-12-05T23:59:00'],
   ]);
-  assert.match(avisos[0], /cruza la medianoche/);
+  // La segunda parte de la fiesta (00:00–02:00 del 6) cae en la semana siguiente: esa semana la toma
+  assert.deepEqual(avisos, []);
+  const siguiente = fixedAnchorsFrom({ weekStart: '2026-12-06', toLocal, events: [{ id: 'e4', title: 'Fiesta', start_at: '2026-12-06T04:00:00.000Z', end_at: '2026-12-06T08:00:00.000Z' }] });
+  assert.deepEqual(siguiente.fixed.map((f) => [f.startsAt, f.endsAt]), [['2026-12-06T00:00:00', '2026-12-06T02:00:00']]);
 });
 
-test('H-35: un evento que choca con el trabajo sale en "sin espacio" con su motivo', () => {
+// Decisión del 2026-12-11 (auditoría de perfiles): el evento real gana sobre el horario habitual
+test('H-35: un evento en horario de trabajo entra a la agenda y el trabajo de ese día se recorta, con aviso', () => {
   const draft = buildWeekDraft({
     weekStart: '2026-12-06',
     includeDefaultRest: false,
@@ -101,9 +105,10 @@ test('H-35: un evento que choca con el trabajo sale en "sin espacio" con su moti
       ],
     },
   });
-  const choque = draft.unplaced.find((u) => u.title === 'Dentista');
-  assert.ok(choque, 'el choque no se pierde en silencio');
-  assert.match(choque.reason, /Choca con otro horario fijo/);
+  assert.ok(!draft.unplaced.some((u) => u.title === 'Dentista'));
+  const dentista = draft.items.find((i) => i.title === 'Dentista');
+  assert.equal(dentista.startsAt, '2026-12-07T10:00:00');
+  assert.ok(draft.notices.some((n) => /Dentista ocupa parte de tu horario de trabajo/.test(n)), 'avisa el recorte');
   const clase = draft.items.find((i) => i.title === 'Clase');
   assert.equal(clase.startsAt, '2026-12-08T19:00:00');
   assert.equal(clase.flexibility, 'FIXED');

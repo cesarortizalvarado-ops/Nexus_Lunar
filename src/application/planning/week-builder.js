@@ -50,6 +50,39 @@ function isRangeFree(day, startSlot, slotCount) {
   return true;
 }
 
+// Libera las horas de sueño o trabajo habituales que ocupa un evento real.
+// Solo cede lo que es un anclaje de perfil; otro evento fijo no se toca.
+function yieldAnchorsTo(grid, day, startSlot, count) {
+  const ids = new Set();
+  for (let i = startSlot; i < Math.min(startSlot + count, day.slots.length); i += 1) if (day.slots[i].occupiedBy) ids.add(day.slots[i].occupiedBy);
+  const anchorItems = grid.items.filter((it) => ids.has(it.id) && it.sourceEntityType === 'anchor');
+  if (anchorItems.length !== ids.size) return [];
+  const trimmed = [];
+  for (const it of anchorItems) {
+    const owned = day.slots.map((sl, i) => (sl.occupiedBy === it.id ? i : -1)).filter((i) => i >= 0);
+    grid.items.splice(grid.items.indexOf(it), 1);
+    for (const i of owned) { day.slots[i].occupiedBy = null; day.slots[i].kind = null; }
+    const keep = owned.filter((i) => i < startSlot || i >= startSlot + count);
+    const runs = [];
+    for (const i of keep) {
+      const last = runs[runs.length - 1];
+      if (last && last[1] === i) last[1] = i + 1;
+      else runs.push([i, i + 1]);
+    }
+    runs.forEach(([a, b], k) => {
+      reserveSlots(grid, day.dayIndex, a, b - a, {
+        ...it,
+        id: runs.length > 1 ? `${it.id}-${k + 1}` : it.id,
+        startsAt: minutesToIso(day.date, a * grid.slotMinutes),
+        endsAt: minutesToIso(day.date, b * grid.slotMinutes),
+        explanation: `${it.explanation} (recortado por un evento)`,
+      });
+    });
+    trimmed.push(it.kind === 'sleep' ? 'horario de sueño' : 'horario de trabajo');
+  }
+  return [...new Set(trimmed)];
+}
+
 export function expandProfileAnchors(grid, anchors = {}) {
   const slotMin = grid.slotMinutes;
   const sleep = anchors.sleep || { start: '23:00', end: '06:00' };
@@ -158,9 +191,23 @@ export function expandProfileAnchors(grid, anchors = {}) {
     if (!s || !e) continue;
     const day = grid.days.find((d) => d.date === s.date);
     if (!day) continue;
+    // Nota de todo el día: se muestra, no ocupa horas
+    if (fx.allDay || fx.kind === 'day_note') {
+      grid.items.push({
+        id: fx.id, kind: 'day_note', title: fx.title, startsAt: fx.startsAt, endsAt: fx.endsAt, allDay: true,
+        priorityTier: 'ESSENTIAL', flexibility: 'FIXED', sourceArea: fx.source?.area || 'calendar',
+        sourceEntityType: fx.source?.entityType || 'calendar_event', sourceEntityId: fx.source?.entityId || fx.id,
+        explanation: 'Todo el día', details: fx.details || {},
+      });
+      continue;
+    }
     const startSlot = Math.floor(s.minutes / slotMin);
     const count = Math.max(1, Math.ceil((e.minutes - s.minutes) / slotMin));
-    // H-35: un evento fijo que choca con otro horario fijo no se pierde en silencio
+    // Un evento real (cita, guardia, clase, reunión) gana sobre el sueño y el trabajo
+    // de siempre: ese día el horario habitual se recorta y se avisa.
+    const trimmed = yieldAnchorsTo(grid, day, startSlot, count);
+    for (const t of trimmed) conflicts.push({ demandId: fx.id, title: fx.title, kind: 'anchor_trim', missingMinutes: 0, notice: true, reason: `${fx.title} ocupa parte de tu ${t} del ${s.date}; ese día se recortó.` });
+    // H-35: un evento fijo que choca con otro evento fijo no se pierde en silencio
     if (!isRangeFree(day, startSlot, count)) {
       conflicts.push({
         demandId: fx.id,
@@ -510,7 +557,8 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const learning = ctx.learning || null;
   const scaled = scaleDemands(collected, { load, learning, slotMinutes: mergedRules.slotMinutes });
   const learned = ctx.learned || (learning ? { slotSuccess: (kind, part) => learning.slotSuccess(kind, part) } : null);
-  const unplaced = [...anchorConflicts, ...placeDemands(grid, scaled.demands, mergedRules, learned)];
+  const notices = anchorConflicts.filter((c) => c.notice);
+  const unplaced = [...anchorConflicts.filter((c) => !c.notice), ...placeDemands(grid, scaled.demands, mergedRules, learned)];
   fillRemaining(grid, mergedRules);
 
   const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -534,6 +582,8 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
       : null,
     items,
     unplaced: [...lockWarnings, ...unplaced],
+    // Lo que un evento real recortó de tu sueño o trabajo habitual
+    notices: notices.map((n) => n.reason),
     // R-08: pagos, ahorro y fechas importantes del día (las fechas no ocupan horario)
     actions: datedActions,
     deliverables: {
