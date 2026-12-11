@@ -73,3 +73,34 @@ test('dos eventos reales que chocan entre sí siguen yendo a "sin espacio"', () 
   const draft = buildWeekDraft({ weekStart: WEEK, includeDefaultRest: false, anchors: { fixed } });
   assert.ok(draft.unplaced.some((u) => u.title === 'Cita B'));
 });
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createNexusCore } from '../../src/core/nexus-core.js';
+
+test('P-013: un proyecto con horas por semana se guarda y llega al borrador', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-proj-hours-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-03-27T18:00:00Z') });
+  try {
+    const run = async (operation_type, payload) => {
+      const r = await core.executeOperationAsync({ operation_type, payload, source: { actor_type: 'USER', actor_id: 'prueba' } });
+      assert.ok(r.success, JSON.stringify(r.errors));
+      return r.result;
+    };
+    await run('spaces.profile.save', { profile: { biometrics: { sex: 'female', birthDate: '2005-09-20', heightCm: 160, currentWeightKg: 58 }, employments: [{ type: 'fixed', title: 'Medio tiempo', workingHoursWindows: [], income: { amount: 1800, frequency: 'biweekly' } }], sleep: { start: '23:00', end: '06:00' } }, recordedAt: '2026-03-27T12:00:00-06:00' });
+    const p = await run('projects.create', { name: 'Proyecto final ficticio', status: 'ACTIVE', hoursPerWeek: 3 });
+    assert.equal(p.hours_per_week, 3);
+    const r = await core.executeOperationAsync({ operation_type: 'projects.create', payload: { name: 'X', hours_per_week: 200 }, source: { actor_type: 'USER', actor_id: 'prueba' } });
+    assert.equal(r.success, false, 'más de 80 h no se acepta');
+    const draft = await run('week.draft.build', { weekStart: WEEK });
+    const minutos = draft.bloques.filter((b) => b.source_entity_id === p.id || String(b.title).includes('Proyecto final ficticio')).reduce((acc, b) => acc + (Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000, 0);
+    const sinEspacio = draft.sin_espacio.some((u) => String(u.title).includes('Proyecto final ficticio'));
+    assert.ok(minutos === 180 || sinEspacio, `el proyecto aparece (${minutos} min) o se explica en sin espacio`);
+    const upd = await run('projects.update', { id: p.id, hours_per_week: 1 });
+    assert.equal(upd.hours_per_week, 1);
+  } finally {
+    core.close?.();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

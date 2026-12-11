@@ -33,7 +33,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 
 ## 3. Estado técnico
 
-- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v33), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
+- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v34), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
 - **Cómo instalar:** `cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && npm install`
 - **Cómo ejecutar:**
   - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`).

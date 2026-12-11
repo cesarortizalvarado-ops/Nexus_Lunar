@@ -84,6 +84,18 @@ export function validateProjectInput(input, partial = false) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `${f} debe ser YYYY-MM-DD.`, { field: f });
     }
   }
+  const h = projectHours(input);
+  if (h !== undefined && h !== null && !(Number.isFinite(h) && h >= 0 && h <= 80)) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Las horas por semana del proyecto deben ser un número entre 0 y 80.', { field: 'hours_per_week' });
+  }
+}
+
+/** Horas por semana del proyecto, con los nombres que llegan de la pantalla, el puente o las pruebas. */
+export function projectHours(input = {}) {
+  const v = input.hours_per_week ?? input.hoursPerWeek ?? input.weeklyHours;
+  if (v === undefined) return undefined;
+  if (v === null || v === '') return null;
+  return Number(v);
 }
 
 export function validateTaskInput(input, partial = false) {

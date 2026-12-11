@@ -26,7 +26,7 @@ export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawP
   const consumedTaskIds = new Set();
 
   for (const proj of activeProjects) {
-    const hoursPerWeek = Number(proj.hoursPerWeek ?? proj.weeklyHours ?? proj.weekly_hours ?? 0);
+    const hoursPerWeek = Number(proj.hours_per_week ?? proj.hoursPerWeek ?? proj.weeklyHours ?? proj.weekly_hours ?? 0);
     const projTasks = pendingTasks.filter((t) => t.project_id === proj.id);
     let tasksTotalMin = 0;
 

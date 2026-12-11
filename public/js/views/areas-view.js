@@ -265,6 +265,7 @@ export function renderProjectsTab() {
           <div class="field-row">
             <label class="field"><span>Inicio</span><input type="date" name="start_date"></label>
             <label class="field"><span>Objetivo</span><input type="date" name="target_date"></label>
+            <label class="field"><span>Horas por semana</span><input type="number" name="hours_per_week" min="0" max="80" step="0.5" placeholder="Ej. 3"></label>
           </div>
           <button type="submit" class="btn btn-primary btn-sm">Crear Proyecto</button>
         </form>
@@ -291,6 +292,7 @@ export function renderProjectsTab() {
                     </label>
                     <label class="field"><span>Inicio</span><input type="date" name="start_date" value="${escapeHtml(p.start_date || '')}"></label>
                     <label class="field"><span>Objetivo</span><input type="date" name="target_date" value="${escapeHtml(p.target_date || '')}"></label>
+                    <label class="field"><span>Horas por semana</span><input type="number" name="hours_per_week" min="0" max="80" step="0.5" value="${escapeHtml(p.hours_per_week ?? '')}"></label>
                   </div>
                   <div style="display:flex;gap:6px;">
                     <button type="submit" class="btn btn-primary btn-sm">Guardar Cambios</button>
@@ -730,6 +732,7 @@ export async function handleAreasSubmit(form, rerender) {
         name: fd.get('name'),
         ...(startDate ? { start_date: startDate } : {}),
         ...(targetDate ? { target_date: targetDate } : {}),
+        ...(fd.get('hours_per_week') ? { hours_per_week: Number(fd.get('hours_per_week')) } : {}),
       }),
     });
     showToast('Proyecto creado.', { type: 'ok' });
@@ -745,6 +748,7 @@ export async function handleAreasSubmit(form, rerender) {
         status: fd.get('status'),
         start_date: fd.get('start_date') || null,
         target_date: fd.get('target_date') || null,
+        hours_per_week: fd.get('hours_per_week') === '' ? null : Number(fd.get('hours_per_week')),
       }),
     });
     state.editingProjectId = null;

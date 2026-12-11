@@ -161,6 +161,19 @@ export function createBridgeV2Service({
         });
         return { id: r.entity_id, action_id: r.action_id, app_destino: datos.app_destino ?? null };
       }
+      if (tipo === 'proyecto') {
+        const r = actionLogService.record({ operation_type: 'bridge.project', entity_type: 'project', summary: `Llegó de ${quien}: proyecto "${datos.titulo}" (${datos.horas_semana} h/sem)`, origin: 'EXTERNAL_AGENT' }, () => {
+          const pr = projectService.createProject({
+            name: datos.titulo,
+            description: datos.descripcion ?? '',
+            status: 'ACTIVE',
+            target_date: datos.fecha_objetivo ?? null,
+            hours_per_week: datos.horas_semana,
+          });
+          return { entity_id: pr.id };
+        });
+        return { id: r.entity_id, action_id: r.action_id };
+      }
       if (tipo === 'gasto') {
         const cuenta = findAccount(datos.cuenta);
         const conceptos = datos.conceptos ?? [];

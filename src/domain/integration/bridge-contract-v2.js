@@ -22,6 +22,7 @@ export const BRIDGE_V2_TYPES = Object.freeze({
   nota: { texto: 'Nota para tu Bandeja de Entrada', campos: { texto: 'texto', area: 'texto?' } },
   tarea: { texto: 'Tarea nueva', campos: { titulo: 'texto', fecha_limite: 'fecha?', minutos_estimados: 'entero?', proyecto: 'texto?', notas: 'texto?' } },
   idea: { texto: 'Idea (proyecto en planeación)', campos: { titulo: 'texto', descripcion: 'texto?', app_destino: 'lista:music|animacion|motion|escuela?', area: 'texto?' } },
+  proyecto: { texto: 'Proyecto activo con horas por semana (entra a la agenda)', campos: { titulo: 'texto', horas_semana: 'numero', fecha_objetivo: 'fecha?', descripcion: 'texto?' } },
   gasto: { texto: 'Gasto o ticket', campos: { fecha: 'fecha', total: 'numero', comercio: 'texto?', categoria: 'texto?', cuenta: 'texto?', conceptos: 'conceptos?', notas: 'texto?' } },
   peso: { texto: 'Peso del día', campos: { fecha: 'fecha', kg: 'numero' } },
   actividad: { texto: 'Actividad del día', campos: { fecha: 'fecha', pasos: 'entero?', minutos_activos: 'entero?', kcal: 'numero?' } },
