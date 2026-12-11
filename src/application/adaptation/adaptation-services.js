@@ -10,7 +10,6 @@ export function createAdaptiveAnalysisService({
   workSessionService = null,
   observationService = null,
   habitService = null,
-  planningService = null,
   replenishmentService = null,
   transactionService = null,
   auditService = null,
@@ -459,18 +458,6 @@ export function createAdaptiveAnalysisService({
           applied_result: appliedResult,
         };
       });
-    },
-
-    comparePlanningResults(planId) {
-      if (!planningService) return null;
-      const plan = planningService.getPlan(planId);
-      const execs = executionService ? executionService.listExecutions({ from: plan.period_start, to: plan.period_end }) : [];
-      return {
-        plan_id: planId,
-        planned_items_count: plan.current_items.length,
-        recorded_executions_count: execs.length,
-        note: 'La comparación distingue lo planeado de lo ejecutado sin modificar retrospectivamente el plan (PLN-006).',
-      };
     },
   };
 }

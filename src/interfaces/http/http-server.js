@@ -381,26 +381,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'POST', path: '/api/knowledge/seed-starter', status: 201, operation_type: 'knowledge.seedStarter' },
 
   // Planificación y Adaptación
-  { method: 'GET', path: '/api/planning/plans', status: 200, operation_type: 'planning.plans.list' },
-  { method: 'POST', path: '/api/planning/weekly', status: 201, operation_type: 'planning.generateWeekly', readBody: true },
-  { method: 'POST', path: '/api/planning/daily', status: 201, operation_type: 'planning.agenda.daily', readBody: true },
-  {
-    method: 'GET',
-    path: '/api/planning/review',
-    status: 200,
-    operation_type: 'planning.dailyReview.get',
-    buildPayload: ({ url, core }) => ({ date: url.searchParams.get('date') ?? core.clock.todayDate() }),
-  },
-  {
-    method: 'POST',
-    path: '/api/planning/review',
-    status: 201,
-    operation_type: 'planning.dailyReview.generate',
-    readBody: true,
-    buildPayload: ({ url, body, core }) => ({
-      date: body?.date ?? url.searchParams.get('date') ?? core.clock.todayDate(),
-    }),
-  },
   { method: 'GET', path: '/api/adaptation/suggestions', status: 200, operation_type: 'adaptation.suggestions.list' },
 
   // Respaldos antiguos de la carpeta interna (R-6). Respaldar y restaurar van en rutas propias (abajo).

@@ -26,7 +26,6 @@ Dominios y acciones principales:
   inventory product|stock|replenishment [--name "..."] [--unit g] [<id> | --id <id>]
   libraries create|list|seed|import|export [--name "..."] [<id> | --id <id>] [--format MARKDOWN|CSV|JSON|XLSX] [--file path]
   doctor [--date YYYY-MM-DD]
-  planning weekly|daily|approve|review|close [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--date YYYY-MM-DD] [--proposal-id <id>]
   spaces snapshot|unpaid|pay [--date YYYY-MM-DD] [--name "..."] [--amount 100]
   dashboard habits|projects|calendar [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--date YYYY-MM-DD]
   copilot draft|chat --text "<texto>" [--id <conversation_id>] [--date YYYY-MM-DD]
@@ -260,15 +259,6 @@ export async function runCli(argv = process.argv.slice(2), configOverrides = {},
     }
     if (domain === 'doctor') {
       return await execOp('system.doctor', { referenceDate: values.date ?? core.clock.todayDate() });
-    }
-    if (domain === 'planning') {
-      if (action === 'weekly') return await execOp('planning.generateWeekly', { week_start: values.start, week_end: values.end });
-      if (action === 'daily') return await execOp('planning.agenda.daily', { date: values.date ?? core.clock.todayDate() });
-      if (action === 'approve') return await execOp('planning.proposals.accept', { id: values['proposal-id'] ?? targetId, authorizedBy: authorizer });
-      if (action === 'review') return await execOp('planning.dailyReview.generate', { date: values.date ?? core.clock.todayDate() });
-      if (action === 'close') return await execOp('planning.dailyReview.close', { date: values.date ?? core.clock.todayDate() });
-      usage(out);
-      return 2;
     }
     if (domain === 'adaptation') {
       if (action === 'patterns') return await execOp('adaptation.identifyPatterns');

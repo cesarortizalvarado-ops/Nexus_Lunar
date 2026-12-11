@@ -325,25 +325,17 @@ test('NL-INT-002 · Escenarios 5 y 8 — Compatibilidad con PlanningInputService
     const prodUnknown = core.productService.createProduct({ name: 'Sensor sin conteo', unit: 'unit', minimum_quantity: 2 });
 
     const snapBeforePlanningInputs = captureDatabaseSnapshot(roDb);
-    const constraints = core.planningInputService.identifyPlanningConstraints({
-      period_start: '2026-11-24T06:00:00.000Z',
-      period_end: '2026-11-25T05:59:59.999Z',
-    });
-    assert.equal(constraints.replenishment_alerts.length, 1);
-    assert.equal(constraints.replenishment_alerts[0].product_id, prodDepleted.id);
-    assert.equal(constraints.replenishment_alerts[0].cycle_status, 'NEEDS_REPLENISHMENT');
-
-    const planningInputs = core.planningInputService.collectPlanningInputs({
-      period_start: '2026-11-24T06:00:00.000Z',
-      period_end: '2026-11-25T05:59:59.999Z',
-    });
-    assert.equal(planningInputs.replenishment_alerts.length, 1);
-    assert.equal(planningInputs.replenishment_alerts.some(r => r.product_id === prodUnknown.id), false);
+    // H-49: la preagenda se retiró; las alertas de reabasto se leen del servicio que la alimentaba
+    const alerts = core.replenishmentService.getReplenishmentStatus({ onlyAlerts: true });
+    assert.equal(alerts.length, 1);
+    assert.equal(alerts[0].product_id, prodDepleted.id);
+    assert.equal(alerts[0].cycle_status, 'NEEDS_REPLENISHMENT');
+    assert.equal(alerts.some(r => r.product_id === prodUnknown.id), false);
 
     assertDatabaseSnapshotsEqual(
       captureDatabaseSnapshot(roDb),
       snapBeforePlanningInputs,
-      'PlanningInputService (identifyPlanningConstraints y collectPlanningInputs) no produce ninguna escritura en SQLite'
+      'Leer las alertas de reabasto no produce ninguna escritura en SQLite'
     );
 
     const observations = core.adaptiveAnalysisService.identifyPatterns();

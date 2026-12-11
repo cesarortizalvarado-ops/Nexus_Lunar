@@ -333,14 +333,6 @@ export function createOperationRegistry(core) {
   m('routines.completeExecution', 'routines', 'UPDATE', req => core.routineService.completeRoutineExecution(req.payload.execution_id, req.payload));
   m('routines.interruptExecution', 'routines', 'UPDATE', req => core.routineService.interruptRoutineExecution(req.payload.execution_id, req.payload));
 
-  // === PLANNING & DAILY REVIEW ===
-  q('planning.plans.list', 'planning', req => core.planningService.listPlans(req.payload));
-  q('planning.plans.get', 'planning', req => core.planningService.getPlan(req.payload.id));
-  q('planning.plans.history', 'planning', req => core.planningService.getPlanHistory(req.payload.id));
-  q('planning.proposals.get', 'planning', req => core.planningProposalService.getProposal(req.payload.id));
-  q('planning.proposals.compare', 'planning', req => core.planningProposalService.compareProposals(req.payload.proposal_a_id, req.payload.proposal_b_id));
-  q('planning.agenda.conflicts', 'planning', req => core.agendaService.getAgendaConflicts(req.payload.plan_id));
-  q('planning.dailyReview.get', 'planning', req => core.dailyReviewService.getDailySummary(req.payload?.date ?? core.clock.todayDate()));
   // === SESIÓN NOCTURNA (paso 9, F1.10; R-12, R-14) ===
   q('night.context', 'planning', req => core.nightSessionService.nightContext(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Plan del día con ajustes, lo que falta registrar e inferencias sin revisar.' });
   m('night.recordReality', 'planning', 'UPDATE', req => core.nightSessionService.recordReality(req.payload.date, req.payload));
@@ -396,16 +388,6 @@ export function createOperationRegistry(core) {
   // === RESUMEN MATUTINO (paso 10, F1.11; R-13) ===
   q('morning.brief.preview', 'planning', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi === true, store: false }), { async: true, sensitivity: 'SENSITIVE', description: 'Resumen matutino calculado por reglas, sin guardar (con useAi: true lo redacta la IA).' });
   m('morning.brief', 'planning', 'EXECUTE', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi !== false, store: true }), { async: true, atomic: false });
-
-  m('planning.agenda.daily', 'planning', 'CREATE', req => core.agendaService.generateDailyAgenda(req.payload));
-  m('planning.generateWeekly', 'planning', 'CREATE', req => core.agendaService.generateWeeklyAgenda(req.payload));
-  m('planning.proposals.present', 'planning', 'UPDATE', req => core.planningProposalService.presentProposal(req.payload.id));
-  m('planning.proposals.accept', 'planning', 'APPROVE', req => core.planningProposalService.acceptProposal(req.payload.id, req.payload));
-  m('planning.proposals.reject', 'planning', 'UPDATE', req => core.planningProposalService.rejectProposal(req.payload.id, req.payload));
-  m('planning.plans.supersede', 'planning', 'APPROVE', req => core.planningService.supersedePlanVersion(req.payload.plan_id, req.payload));
-  m('planning.agenda.rescheduleItem', 'planning', 'UPDATE', req => core.agendaService.rescheduleAgendaItem(req.payload.item_id, req.payload));
-  m('planning.dailyReview.generate', 'planning', 'CREATE', req => core.dailyReviewService.generateDailyReview(req.payload?.date ?? core.clock.todayDate()));
-  m('planning.dailyReview.close', 'planning', 'APPROVE', req => core.dailyReviewService.closeDay(req.payload?.date ?? core.clock.todayDate(), req.payload));
 
   // === ADAPTATION & PROACTIVITY ===
   q('adaptation.observations.list', 'adaptation', req => core.adaptiveAnalysisService.listObservations(req.payload));

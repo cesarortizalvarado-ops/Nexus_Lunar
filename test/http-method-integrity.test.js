@@ -231,7 +231,8 @@ function sendRawHttp(port, { method = 'GET', reqPath = '/health', headers = {}, 
 const isDirectTestEntry = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectTestEntry) {
-  test('NL-SEC-HTTP-001 · Casos 1 a 4 — Separación estricta GET (consulta pura) vs POST (generación explícita) en /api/planning/review y bloqueo cross-site', async () => {
+  // H-49: antes usaba la revisión diaria de la preagenda (retirada); ahora el borrador de la semana
+  test('NL-SEC-HTTP-001 · Casos 1 a 4 — Separación estricta GET (consulta pura) vs POST (generación explícita) en /api/week/draft y bloqueo cross-site', async () => {
     const dirs = makeTempDirs();
     const core = createNexusCore({
       dataDir: dirs.dataDir,
@@ -243,93 +244,62 @@ if (isDirectTestEntry) {
     const server = createCoreHttpServer(core);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address();
+    const planes = (week) => db.prepare('SELECT COUNT(*) AS c FROM week_plans WHERE week_start = ?').get(week).c;
 
     try {
-      // === Caso 2: GET sin revisión existente -> devuelve 404 NOT_FOUND y NO escribe en SQLite ===
+      // === Caso 2: GET sin borrador -> 404 NOT_FOUND y NO escribe en SQLite ===
       const beforeCase2 = captureDatabaseSnapshot(db);
-      assert.ok(beforeCase2.table_count >= 90, 'El snapshot debe cubrir todas las tablas de aplicación del esquema v17');
-      const resCase2 = await sendRawHttp(port, {
-        method: 'GET',
-        reqPath: '/api/planning/review?date=2026-11-25',
-      });
+      assert.ok(beforeCase2.table_count >= 90, 'El snapshot debe cubrir todas las tablas de aplicación');
+      const resCase2 = await sendRawHttp(port, { method: 'GET', reqPath: '/api/week/draft?weekStart=2026-12-06' });
       assert.equal(resCase2.statusCode, 404);
       assert.equal(resCase2.json?.error?.code, 'NOT_FOUND');
-      assert.equal(
-        db.prepare('SELECT * FROM daily_reviews WHERE review_date = ?').get('2026-11-25'),
-        undefined,
-        'Caso 2: GET nunca debe crear un registro en daily_reviews cuando no existe'
-      );
+      assert.equal(planes('2026-12-06'), 0, 'Caso 2: GET nunca debe crear un borrador');
       assertDatabaseSnapshotsEqual(captureDatabaseSnapshot(db), beforeCase2, 'Caso 2: ninguna tabla persistente debe alterarse en una consulta GET');
 
-      // === Caso 3: GET (y POST) con Origin externo y Sec-Fetch-Site: cross-site (reproducción exacta del reporte Kubuntu) ===
+      // === Caso 3: GET y POST con Origin externo y Sec-Fetch-Site: cross-site ===
       const beforeCase3 = captureDatabaseSnapshot(db);
       const resCase3Get = await sendRawHttp(port, {
         method: 'GET',
-        reqPath: '/api/planning/review?date=2026-11-26',
-        headers: {
-          Origin: 'https://evil-external.example',
-          'Sec-Fetch-Site': 'cross-site',
-        },
+        reqPath: '/api/week/draft?weekStart=2026-12-13',
+        headers: { Origin: 'https://evil-external.example', 'Sec-Fetch-Site': 'cross-site' },
       });
-      assert.notEqual(resCase3Get.statusCode, 200, 'Caso 3: nunca debe devolver 200 creando una revisión inexistente');
-      assert.equal(resCase3Get.statusCode, 404);
-      assert.equal(
-        db.prepare('SELECT COUNT(*) AS c FROM daily_reviews WHERE review_date = ?').get('2026-11-26').c,
-        0,
-        'Caso 3: una petición GET cross-site jamás produce creación en daily_reviews'
-      );
+      assert.notEqual(resCase3Get.statusCode, 200, 'Caso 3: nunca debe devolver 200 creando un borrador inexistente');
+      assert.equal(planes('2026-12-13'), 0, 'Caso 3: una petición GET cross-site jamás crea un borrador');
       assertDatabaseSnapshotsEqual(captureDatabaseSnapshot(db), beforeCase3, 'Caso 3: cero mutaciones persistentes tras GET cross-site');
 
-      // Verificar además que POST cross-site a /api/planning/review es bloqueado con 403 antes de mutar
       const resCase3Post = await sendRawHttp(port, {
         method: 'POST',
-        reqPath: '/api/planning/review',
-        headers: {
-          Origin: 'https://evil-external.example',
-          'Sec-Fetch-Site': 'cross-site',
-        },
-        body: { date: '2026-11-26' },
+        reqPath: '/api/week/draft',
+        headers: { Origin: 'https://evil-external.example', 'Sec-Fetch-Site': 'cross-site' },
+        body: { weekStart: '2026-12-13' },
       });
       assert.equal(resCase3Post.statusCode, 403);
       assert.equal(resCase3Post.json?.error?.code, 'PERMISSION_DENIED');
-      assert.equal(
-        db.prepare('SELECT COUNT(*) AS c FROM daily_reviews WHERE review_date = ?').get('2026-11-26').c,
-        0,
-        'Caso 3: POST cross-site rechazado sin crear revisión'
-      );
+      assert.equal(planes('2026-12-13'), 0, 'Caso 3: POST cross-site rechazado sin crear borrador');
       assertDatabaseSnapshotsEqual(captureDatabaseSnapshot(db), beforeCase3, 'Caso 3: POST cross-site bloqueado en frontera HTTP antes de tocar SQLite');
 
-      // === Caso 4: POST legítimo local crea explícitamente la revisión diaria ===
+      // === Caso 4: POST legítimo local crea explícitamente el borrador ===
       const resCase4 = await sendRawHttp(port, {
         method: 'POST',
-        reqPath: '/api/planning/review',
-        headers: {
-          Origin: `http://127.0.0.1:${port}`,
-          'Sec-Fetch-Site': 'same-origin',
-        },
-        body: { date: '2026-11-24' },
+        reqPath: '/api/week/draft',
+        headers: { Origin: `http://127.0.0.1:${port}`, 'Sec-Fetch-Site': 'same-origin' },
+        body: { weekStart: '2026-11-29' },
       });
       assert.equal(resCase4.statusCode, 201);
       assert.equal(resCase4.json?.metadata?.kind, 'MUTATION');
-      assert.equal(resCase4.json?.data?.review_date, '2026-11-24');
-      assert.equal(resCase4.json?.data?.status, 'OPEN');
+      assert.equal(resCase4.json?.data?.semana_inicio, '2026-11-29');
+      const persistedRow = db.prepare('SELECT * FROM week_plans WHERE week_start = ?').get('2026-11-29');
+      assert.ok(persistedRow, 'Caso 4: el borrador debe existir en SQLite tras POST explícito');
+      assert.equal(persistedRow.status, 'DRAFT');
 
-      const persistedRow = db.prepare('SELECT * FROM daily_reviews WHERE review_date = ?').get('2026-11-24');
-      assert.ok(persistedRow, 'Caso 4: el registro debe existir en SQLite tras POST explícito');
-      assert.equal(persistedRow.status, 'OPEN');
-
-      // === Caso 1: GET legítimo sobre revisión existente -> devuelve 200 QUERY sin modificar SQLite ===
+      // === Caso 1: GET legítimo sobre un borrador existente -> 200 QUERY sin modificar SQLite ===
       const beforeCase1 = captureDatabaseSnapshot(db);
-      const resCase1 = await sendRawHttp(port, {
-        method: 'GET',
-        reqPath: '/api/planning/review?date=2026-11-24',
-      });
+      const resCase1 = await sendRawHttp(port, { method: 'GET', reqPath: '/api/week/draft?weekStart=2026-11-29' });
       assert.equal(resCase1.statusCode, 200);
       assert.equal(resCase1.json?.metadata?.kind, 'QUERY');
-      assert.equal(resCase1.json?.data?.id, persistedRow.id);
-      assert.equal(resCase1.json?.data?.review_date, '2026-11-24');
-      assert.equal(resCase1.json?.data?.status, 'OPEN');
-      assertDatabaseSnapshotsEqual(captureDatabaseSnapshot(db), beforeCase1, 'Caso 1: consultar una revisión existente no altera ninguna columna ni añade auditoría');
+      assert.equal(resCase1.json?.data?.plan_id, persistedRow.id);
+      assert.equal(resCase1.json?.data?.semana_inicio, '2026-11-29');
+      assertDatabaseSnapshotsEqual(captureDatabaseSnapshot(db), beforeCase1, 'Caso 1: consultar un borrador existente no altera ninguna columna ni añade auditoría');
     } finally {
       await new Promise(resolve => server.close(resolve));
       core.shutdown();
@@ -375,11 +345,11 @@ if (isDirectTestEntry) {
       // 1. Intentar ejecutar una operación MUTATION mediante GET -> rechazado con 405 antes de invocar el handler
       const getMutation1 = await sendRawHttp(port, {
         method: 'GET',
-        reqPath: '/api/operations?operation_type=planning.dailyReview.generate&payload=%7B%22date%22%3A%222026-11-28%22%7D',
+        reqPath: '/api/operations?operation_type=week.draft.build&payload=%7B%22weekStart%22%3A%222026-12-06%22%7D',
       });
       assert.equal(getMutation1.statusCode, 405);
       assert.equal(getMutation1.json?.error?.code, 'VALIDATION_ERROR');
-      assert.equal(db.prepare('SELECT COUNT(*) AS c FROM daily_reviews WHERE review_date = ?').get('2026-11-28').c, 0);
+      assert.equal(db.prepare('SELECT COUNT(*) AS c FROM week_plans WHERE week_start = ?').get('2026-12-06').c, 0);
 
       const getMutation2 = await sendRawHttp(port, {
         method: 'GET',
@@ -409,7 +379,7 @@ if (isDirectTestEntry) {
 
       // Validación directa de ruta REST POST contra una operación QUERY (rpcEnvelope: false)
       assert.throws(
-        () => assertHttpMethodOperationCompatibility('POST', core.operations.getOperationSpec('planning.dailyReview.get'), { rpcEnvelope: false }),
+        () => assertHttpMethodOperationCompatibility('POST', core.operations.getOperationSpec('week.draft.get'), { rpcEnvelope: false }),
         err => err.statusCode === 405 && err.code === 'VALIDATION_ERROR'
       );
 

@@ -63,8 +63,6 @@ import { createPurgeService } from '../application/system/purge-service.js';
 import { createStructuredSpacesService } from '../application/spaces/structured-spaces-service.js';
 import { createHabitService } from '../application/habits/habit-service.js';
 import { createRoutineService } from '../application/routines/routine-service.js';
-import { createPlanningEngine } from '../application/planning/planning-engine.js';
-import { createPlanningInputService, createPlanningService, createPlanningProposalService, createAgendaService, createDailyReviewService } from '../application/planning/planning-services.js';
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
 import { createProductivityLearner } from '../application/planning/productivity-learner.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
@@ -104,7 +102,7 @@ const MODULE_DEFS = Object.freeze([
   { id: 'knowledge', name: 'Bibliotecas de Conocimiento', dependencies: ['persistence', 'memory'], capabilities: ['libraries', 'documents', 'import_md_csv_json', 'xlsx_contract'] },
   { id: 'habits', name: 'Hábitos', dependencies: ['persistence', 'personal'], capabilities: ['habits', 'occurrences', 'revisions', 'statistics'] },
   { id: 'routines', name: 'Rutinas', dependencies: ['persistence', 'personal', 'habits'], capabilities: ['routines', 'steps', 'executions', 'revisions'] },
-  { id: 'planning', name: 'Planificación Determinista', dependencies: ['personal', 'time', 'execution', 'habits', 'routines'], capabilities: ['weekly_preagenda', 'daily_agenda', 'versioning', 'daily_review'] },
+  { id: 'planning', name: 'Planificación Determinista', dependencies: ['personal', 'time', 'execution', 'habits', 'routines'], capabilities: ['week_builder', 'week_draft', 'seal', 'night_session', 'morning_brief'] },
   { id: 'adaptation', name: 'Adaptación y Proactividad', dependencies: ['planning', 'execution', 'habits'], capabilities: ['patterns', 'suggestions', 'proactivity'] },
   { id: 'ai_prepared', name: 'Infraestructura IA Preparada', dependencies: ['persistence', 'memory', 'knowledge', 'planning'], optional: true, capabilities: ['contracts_only_no_llm'] },
 ]);
@@ -287,35 +285,7 @@ export function createNexusCore(configOverrides = {}) {
   const habitService = createHabitService({ habitRoutineRepository: habitRoutineRepo, transactionService, auditService, clock });
   const routineService = createRoutineService({ habitRoutineRepository: habitRoutineRepo, habitService, transactionService, auditService, clock });
 
-  const planningInputService = createPlanningInputService({
-    goalService,
-    projectService,
-    taskService,
-    activityService,
-    habitService,
-    routineService,
-    calendarService,
-    commitmentService,
-    availabilityService,
-    financialTransactionService,
-    financialCommitmentService,
-    replenishmentService,
-    relationService,
-    personalRepository: personalRepo,
-    clock,
-  });
-  const planningEngine = createPlanningEngine({ clock });
-  const planningService = createPlanningService({ planningRepository: planningRepo, transactionService, auditService, clock });
-  const planningProposalService = createPlanningProposalService({
-    planningRepository: planningRepo,
-    planningInputService,
-    planningEngine,
-    planningService,
-    transactionService,
-    clock,
-  });
-  const agendaService = createAgendaService({ planningService, planningProposalService, planningRepository: planningRepo, clock });
-  const dailyReviewService = createDailyReviewService({ planningRepository: planningRepo, executionService, habitService, routineService, clock });
+  // H-49: la preagenda anterior (planning-engine y planning-services) se retiró; la agenda la arma week-builder
   const specializedSpacesService = createSpecializedSpacesService({
     repository: specializedSpacesRepo,
     // H-32: el peso del registro del día también cuenta como actualización
@@ -339,7 +309,6 @@ export function createNexusCore(configOverrides = {}) {
     workSessionService,
     observationService,
     habitService,
-    planningService,
     replenishmentService,
     transactionService,
     auditService,
@@ -660,12 +629,6 @@ export function createNexusCore(configOverrides = {}) {
     localVoiceService,
     habitService,
     routineService,
-    planningInputService,
-    planningEngine,
-    planningService,
-    planningProposalService,
-    agendaService,
-    dailyReviewService,
     specializedSpacesService,
     wellbeingService,
     dashboardAggregatorService,
