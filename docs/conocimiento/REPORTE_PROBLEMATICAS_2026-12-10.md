@@ -4,7 +4,7 @@
 **Para:** equipo técnico
 **Alcance:** todo el trabajo hecho después de `AUDITORIAFINAL01/02` (9 de diciembre de 2026): qué se construyó y por qué (sección 1.2), qué decidió el dueño y qué cambió eso en el código (sección 1.3), los problemas encontrados y cómo se resolvieron (secciones 2 a 4), y todo lo que queda pendiente (sección 7). En detalle: lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-46) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-50) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 46 |
-| Resueltos y con prueba automática | 42 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-46); H-15 descartado al revisarlo |
+| Hallazgos registrados | 50 |
+| Resueltos y con prueba automática | 46 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-50); H-15 descartado al revisarlo |
 | Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
-| Observaciones menores | 45 (sección 4; O-18, O-28, O-35, O-42 y O-45 ya resueltas) |
+| Observaciones menores | 45 (sección 4; O-18, O-28, O-35, O-37 (en parte), O-42 y O-45 ya resueltas) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **245 pruebas, 0 fallas**; semana de prueba F1.14: **49 de 49 ✅, R-01 a R-19 completos**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **246 pruebas, 0 fallas**; semana de prueba F1.14: **49 de 49 ✅, R-01 a R-19 completos**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -27,10 +27,10 @@ Estado de la suite al cierre: **245 pruebas, 0 fallas**; semana de prueba F1.14:
 | Pregunta | Respuesta |
 |---|---|
 | ¿Se modificó código? | **Sí.** Cada hallazgo resuelto cambió código y agregó o ajustó su prueba automática. La columna "Solución aplicada" de cada tabla dice qué se cambió, y la columna "Commit" dice dónde |
-| ¿Se hizo commit? | **Sí.** 48 commits desde la auditoría (contando el de esta versión del reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
-| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 48 commits adelante de `origin/main`. En total cambiaron unos 205 archivos (≈ 23,300 líneas agregadas y 3,700 quitadas) |
+| ¿Se hizo commit? | **Sí.** 53 commits desde la auditoría (contando el de esta versión del reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
+| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 53 commits adelante de `origin/main`. En total cambiaron unos 215 archivos (≈ 23,700 líneas agregadas y 5,900 quitadas) |
 | ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
-| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (245 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (246 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
 | ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ## 1.2 Qué se construyó y por qué
@@ -193,6 +193,19 @@ La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se re
 |---|---|---|---|---|
 | **H-46** | `POST /api/week/draft/approve` aprobaba y **sellaba** la semana sin el token de la pantalla. La prueba lo encontró: la llamada "sin token" selló la semana | Cualquier programa de la computadora podía aprobar tu semana, aunque R-03 dice que solo tú apruebas | La ruta exige el token de la interfaz (`uiOnly`); la pantalla ya lo manda. El chat sigue necesitando la frase de aprobación del usuario | `4ea5959` |
 
+### 2.4f Errores señalados por los documentos de convergencia (resueltos)
+
+El dueño compartió cinco documentos de expertos externos sobre integrar Nexus con un ecosistema híbrido (Gemini Tasks, Meta Muse, Drive, Tasker). Se revisaron en el código los errores que señalaban. Estos cuatro eran reales y se corrigieron. Los demás (idempotencia del buzón móvil, interruptor único de salida de datos, cobertura de la purga) quedan para el trabajo de integración, si se aprueba.
+
+| Id | Problema | Impacto | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-48** | `src/index.js` detenía un temporizador de respaldos diarios que ya no existe (quedó al quitar los respaldos automáticos, R-1). **Error introducido en este trabajo** | Al apagar con Ctrl+C, Nexus lanzaba un error y no cerraba bien la base | Se quitó la línea. Prueba nueva `test/server-shutdown.test.js`: arranca el servidor, manda Ctrl+C y comprueba salida limpia | `7131d23` |
+| **H-47** | Inicio, Salud Mental, Salud Física y Nutrición guardaban el sueño y la comida como notas sueltas (`memory_records`), y el ánimo del check-in en `mood_entries`. La agenda lee `daily_checkins` y `reality_entries` | Lo que el usuario registraba en esas pantallas no llegaba a la semana de alivio ni a la cuenta real de comida: **se perdía en silencio** (el mismo patrón de la sección 3). La semana de prueba no lo vio porque solo usó "Cerrar el día" | El sueño (con calidad 1–5) y el ánimo van al registro del día; la comida de Nutrición, a lo que pasó, fuera del menú, con sus kcal estimadas. Las pantallas y el aviso de descanso insuficiente leen de esas tablas. Rutas nuevas: `PATCH /api/night/checkin`, `PATCH /api/night/reality`, `GET /api/night/checkins` y `GET /api/night/food-log` | `ec4a8e0` |
+| **H-49** | La "preagenda" anterior (`planning-engine.js` y `planning-services.js`) seguía activa con 16 operaciones, 5 rutas `/api/planning/*` y el comando de terminal `planning` (era O-37) | Una segunda forma de armar la agenda, contra la regla de un solo motor. Ninguna pantalla la usaba | Se quitaron los dos archivos, las operaciones, las rutas y el comando. Las tablas antiguas se quedan en la base sin tocar. La prueba de seguridad HTTP pasa a usar `/api/week/draft` | `ba45136` |
+| **H-50** | La prueba F1.1 copiaba la base **real** (`data/real/db/nexus-lunar.sqlite`) | Usaba datos personales en una prueba y fallaba en una instalación limpia | Ahora arma, en una carpeta temporal, una base v21 con una semana sellada ficticia y comprueba la migración hasta v27 | `6418a32` |
+
+**Datos antiguos:** las notas de sueño y comida que ya estuvieran en `memory_records` no se copiaron a las tablas nuevas. Con Demo 40 no hay ninguna. Con datos reales habría que decidir si se migran.
+
 ### 2.5 Modelo de datos (abiertos, esperan decisión)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
@@ -254,7 +267,7 @@ La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se re
 | O-31 | Las preferencias del contrato (`preferences.dislikedIngredients`, nombres libres) no se cruzan con `dislikedFoods` (ids de la biblioteca) que usa el menú | Unificar al definir el modelo de gustos (ligado a H-2 a H-5) |
 | O-35 | **Resuelta en parte** (`ca99943`, `24334d3`): las bibliotecas de piezas ya se importan, exportan, crean y borran desde la app. Queda que la semilla base (`knowledge.seedStarter`, 15 recetas como documentos) no alimenta el menú | Convertir la semilla base a piezas, o retirarla |
 | O-36 | Quedan dos aprendizajes: el de la agenda (`week-signals-service`, paso 7) y el de la tarjeta "Aprendizaje de horarios productivos" en Crecimiento (`productivity-learner`, con ejecuciones genéricas y señales de otras apps). Al de Crecimiento solo se le quitó la lectura de baselines | Unificarlos: que la tarjeta muestre el aprendizaje de la agenda y sume las señales de otras apps |
-| O-37 | Sin uso tras el retiro, pero con pruebas propias: `clinical-nutrition-filter.js`, `recipe-nutrition-service.js` y `pantry-planner-service.js`. También `planning-engine.js` (la "preagenda" diaria) es otro planificador anterior que sigue activo | Decidir si se borran o se integran; revisar si la preagenda contradice el plan del día |
+| O-37 | **Resuelta en parte** (`ba45136`, H-49): la preagenda se retiró. Siguen sin uso tras el retiro, con pruebas propias: `clinical-nutrition-filter.js`, `recipe-nutrition-service.js` y `pantry-planner-service.js` | Decidir si se borran o se integran; revisar si la preagenda contradice el plan del día |
 | O-38 | Detalle de H-34: `missed_with_reason` no distingue "el horario no me funciona" de "pasó algo externo" | Agregar un campo de causa (horario / externa) en "Cerrar el día" y excluir las externas del aprendizaje |
 | O-39 | **Dato real:** la base real tiene una semana sellada con el motor anterior (13 al 19 de diciembre de 2026). Al abrir la app, la migración la copia como semana **aprobada**: el armado del sábado no hará borrador para esa semana y se verá el plan viejo | Que el dueño decida si se conserva como está o si, con respaldo, se deja esa semana sin plan para que Nexus arme una nueva |
 | O-40 | Desde la app se crean alimentos, recetas y ejercicios; rutinas, tablas, fórmulas y perfiles de meta solo se agregan importando un archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
@@ -272,7 +285,7 @@ La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se re
 
 Es el punto más importante para planear lo que sigue:
 
-1. **`buildWeekDraft` es el único motor de la semana** (pasos 11a y 11b, y el retiro de O-28): vista "Semana", chat, rutas HTTP, herramientas del asistente, diagnóstico y sincronización móvil. Se cerró el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). Queda otro planificador anterior, la "preagenda" diaria (O-37).
+1. **`buildWeekDraft` es el único motor de la semana** (pasos 11a y 11b, y el retiro de O-28): vista "Semana", chat, rutas HTTP, herramientas del asistente, diagnóstico y sincronización móvil. Se cerró el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). La "preagenda" diaria anterior también se retiró (H-49).
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
 3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". La bitácora nueva y la papelera ya tienen pantalla en Ajustes (F-5); la vieja del asistente sigue escribiendo por dentro (O-13, O-19).
 4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
@@ -325,7 +338,12 @@ Es el punto más importante para planear lo que sigue:
 | `0fda00a` | Importar una versión nueva no puede quitar datos que otra biblioteca usa (O-42) |
 | `4ea5959` | Semana de prueba F1.14: R-01 a R-19 por pantalla y chat (48 de 48 ✅); aprobar exige el token de la pantalla (H-46) |
 | `b7ed5f1` | La noche pregunta "¿sigue la molestia?" y el plan solo cuida las zonas que siguen (O-45) |
-| (este) | Este reporte: secciones 1.2, 1.3 y 7 (solo documentos) |
+| `9a43fc9` | Este reporte: secciones 1.2, 1.3 y 7 (solo documentos) |
+| `7131d23` | Apagar con Ctrl+C ya no falla (H-48) |
+| `ec4a8e0` | Sueño, ánimo y comidas de las pantallas llegan a la agenda (H-47) |
+| `ba45136` | Retiro de la preagenda anterior: un solo motor de agenda (H-49, O-37) |
+| `6418a32` | F1.1 usa una base antigua ficticia, no datos reales (H-50) |
+| (este) | Este reporte: sección 2.4f y pendientes de la integración (solo documentos) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
 
@@ -342,6 +360,19 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 | H-34 | Una ausencia por algo externo (emergencia) cuenta como falla en el aprendizaje | Dato nuevo "causa externa" al cerrar el día (O-38) |
 | O-39 | La semana real del 13 al 19 de diciembre quedó sellada por el motor anterior | Dejarla, o vaciarla (con respaldo antes) para que Nexus arme una nueva |
 | `VISION.md` §10 | Dice "Respaldos: automático diario", contra la decisión R-1 a R-6 | El dueño corrige esa línea |
+
+**Integración con el ecosistema híbrido (documentos de convergencia):** el análisis está hecho y no se construyó nada. Antes de empezar, el dueño debe decidir:
+
+| Qué decidir | Propuesta |
+|---|---|
+| Enfoque | Capa opcional alrededor de Nexus; Nexus sigue siendo la única fuente de verdad y funciona igual sin ella |
+| Ollama local | Conservarlo (el plan de convergencia propone apagarlo por defecto) |
+| Cuenta de Google para los agentes | Una cuenta de prueba primero, para comprobar que Gemini Tasks o Muse pueden leer y escribir JSON en una carpeta de Drive |
+| Qué sale de la computadora | Lista explícita campo por campo; ejercicio y comidas en forma general; nunca salud clínica ni finanzas |
+| Mes y quincena | Vistas calculadas desde la semana, archivadas al cerrar; falta la regla de día de pago |
+| `VISION.md` | Actualizarlo si se adopta el ecosistema (lo redacta el dueño) |
+
+Errores probables que señalan los documentos y que se revisarán al empezar: el buzón móvil no evita duplicados (`event_id`), la salida de datos depende de un solo interruptor general y la purga usa una lista fija de tablas.
 
 **Mejoras anotadas, sin empezar (amplían el alcance):**
 
