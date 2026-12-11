@@ -584,7 +584,7 @@ export function createNexusCore(configOverrides = {}) {
   // Fase B: qué puede salir de la computadora, por destino y por campo
   const exportPolicyService = createExportPolicyService({ systemRepository, auditService });
   // Fase D: mes y quincena calculados desde las semanas
-  const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, clock });
+  const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
   const activityImportService = createActivityImportService({ persistenceService, actionLogService, clock });
@@ -604,6 +604,8 @@ export function createNexusCore(configOverrides = {}) {
     financialTransactionService,
     financialAccountService,
     activityImportService,
+    // R5: mes y quincena hacia adelante en NexusLunar/planes/
+    periodPublisher: (opts) => periodViewService.publishOutlook(opts),
     runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),
   });
   const core = {

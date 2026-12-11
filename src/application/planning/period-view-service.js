@@ -3,12 +3,15 @@
 // lee del archivo (no cambia aunque después se edite algo).
 
 import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { monthOutlook, quincenaOutlook } from '../../domain/planning/period-outlook.js';
+import { addDaysIso as addDays } from '../../domain/planning/dated-actions.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { DEFAULT_PAYDAYS, periodBounds, summarizePeriod, validatePaydays, weekStartsCovering } from '../../domain/planning/periods.js';
 
 const MODULE_ID = 'finance';
 
-export function createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, clock }) {
+export function createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService = null, clock }) {
   const db = () => persistenceService.getDatabase();
 
   function paydays() {
@@ -50,8 +53,116 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     return findArchive(resumen.clave);
   }
 
+  // R5: lo que viene en el mes o la quincena (no se archiva: cambia si cambian tus datos)
+  function outlook({ tipo = 'mes', fecha = null } = {}) {
+    const date = fecha || clock.todayDate();
+    let bounds;
+    try {
+      bounds = periodBounds(tipo, date, paydays());
+    } catch (err) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, err.message, { field: 'tipo' });
+    }
+    const weeks = weekStartsCovering(bounds.desde, bounds.hasta);
+    const acciones = datedActionsService ? weeks.flatMap((w) => datedActionsService.planWeek(w).acciones ?? []) : [];
+    const hoy = clock.todayDate();
+    if (tipo === 'mes') return { tipo, ...monthOutlook({ bounds, acciones, hoy }) };
+    const profile = specializedSpacesService?.getSnapshot?.()?.profile ?? {};
+    const ingresos = (Array.isArray(profile.employments) ? profile.employments : [])
+      .filter((e) => e?.income)
+      .map((e) => ({ nombre: e.title ?? 'Trabajo', amount: e.income.amount, frequency: e.income.frequency }));
+    return {
+      tipo,
+      ...quincenaOutlook({
+        bounds,
+        acciones,
+        pagos_fijos: datedActionsService?.readInputs(weeks[0]).pagos_fijos ?? [],
+        ingresos,
+        presupuesto_comida_semanal_centavos: Number.isInteger(profile.weeklyFoodBudgetMinor) ? profile.weeklyFoodBudgetMinor : null,
+        hoy,
+      }),
+    };
+  }
+
+  // R5: publicar mes y quincena (actual y siguiente) en la carpeta del puente,
+  // solo con lo que permite la política de salida.
+  const pesos = (c) => `$${(c / 100).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
+  const GENERIC = { pago: 'Pago', pago_vencido: 'Pago vencido', ahorro: 'Ahorro', fecha_importante: 'Fecha importante' };
+  function redact(o, allowed) {
+    const montos = allowed.has('finanzas.montos');
+    const titulos = allowed.has('agenda.titulos');
+    const ev = (e) => ({ fecha: e.fecha, tipo: e.tipo, titulo: titulos ? e.titulo : GENERIC[e.tipo], ...(montos && e.monto_centavos !== null ? { monto: e.monto_centavos / 100 } : {}) });
+    const base = {
+      formato: 'nexus-plan/1',
+      alcance: o.tipo === 'mes' ? 'mensual' : 'quincenal',
+      desde: o.desde,
+      hasta: o.hasta,
+      eventos: o.eventos.map(ev),
+      nota: 'Calculado por Nexus (inteligencia determinista). Solo para leer; los cambios se piden con una captura.',
+    };
+    if (o.tipo === 'mes') {
+      return { ...base, ...(montos ? { totales: { pagos: o.totales.pagos_centavos / 100, ahorro: o.totales.ahorro_centavos / 100 } } : {}), fechas_importantes: o.totales.fechas_importantes };
+    }
+    const sinMontos = (a) => `El ${a.fecha} aparta para ${titulos ? a.para : 'un pago'}${a.vence ? ` (vence el ${a.vence})` : ' (prorrateo anual)'}.`;
+    return {
+      ...base,
+      cobro: { fecha: o.cobro.fecha, ...(montos ? { monto: o.cobro.monto_centavos === null ? null : o.cobro.monto_centavos / 100 } : {}) },
+      apartados: o.apartados.map((a) => ({
+        fecha: a.fecha,
+        para: titulos ? a.para : 'Pago',
+        vence: a.vence,
+        tipo: a.tipo,
+        ...(montos ? { monto: a.monto_centavos / 100, explicacion: a.explicacion } : { explicacion: sinMontos(a) }),
+      })),
+      ...(montos
+        ? { ahorro: o.ahorro_centavos / 100, comida: o.comida_centavos === null ? null : o.comida_centavos / 100, margen_libre: o.margen_libre_centavos === null ? null : o.margen_libre_centavos / 100 }
+        : {}),
+      avisos: montos ? o.avisos : o.avisos.filter((x) => !x.includes('$')),
+    };
+  }
+  function markdown(j) {
+    const L = [`# ${j.alcance === 'mensual' ? 'Mes' : 'Quincena'} del ${j.desde} al ${j.hasta}`, '', `> ${j.nota}`, ''];
+    if (j.cobro) L.push(`**Cobro:** ${j.cobro.fecha}${j.cobro.monto !== undefined ? ` · ${j.cobro.monto === null ? 'sin dato' : pesos(j.cobro.monto * 100)}` : ''}`, '');
+    if (j.apartados?.length) {
+      L.push('## Apartar', '');
+      for (const a of j.apartados) L.push(`- ${a.explicacion}`);
+      L.push('');
+    }
+    if (j.margen_libre !== undefined) L.push(`**Margen libre:** ${j.margen_libre === null ? 'sin dato' : pesos(j.margen_libre * 100)}`, '');
+    if (j.eventos.length) {
+      L.push('## Fechas', '');
+      for (const e of j.eventos) L.push(`- ${e.fecha} · ${e.titulo}${e.monto !== undefined ? ` · ${pesos(e.monto * 100)}` : ''}`);
+      L.push('');
+    }
+    if (j.avisos?.length) {
+      L.push('## Avisos', '');
+      for (const a of j.avisos) L.push(`- ${a}`);
+      L.push('');
+    }
+    return `${L.join('\n')}\n`;
+  }
+  function publishOutlook({ allowed, dir, writeIfChanged }) {
+    const escritos = [];
+    const hoy = clock.todayDate();
+    const mes = periodBounds('mes', hoy, paydays());
+    const q = periodBounds('quincena', hoy, paydays());
+    const targets = [
+      ['mensual', 'mes', hoy], ['mensual', 'mes', addDays(mes.hasta, 1)],
+      ['quincenal', 'quincena', hoy], ['quincenal', 'quincena', addDays(q.hasta, 1)],
+    ];
+    for (const [carpeta, tipo, fecha] of targets) {
+      const j = redact(outlook({ tipo, fecha }), allowed);
+      const nombre = tipo === 'mes' ? `mes_${j.desde.slice(0, 7)}` : `quincena_${j.desde}`;
+      const base = path.join(dir(carpeta), nombre);
+      if (writeIfChanged(`${base}.json`, `${JSON.stringify(j, null, 2)}\n`)) escritos.push(`${carpeta}/${nombre}.json`);
+      if (writeIfChanged(`${base}.md`, markdown(j))) escritos.push(`${carpeta}/${nombre}.md`);
+    }
+    return escritos;
+  }
+
   return {
     paydays,
+    outlook,
+    publishOutlook,
 
     setPaydays(list) {
       const errs = validatePaydays(list);

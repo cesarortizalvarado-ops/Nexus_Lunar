@@ -12,19 +12,22 @@ const PAYDAY_TEXT = (p) => p.map((d) => (d === 'ultimo' ? 'último día' : `día
 export async function renderPeriodSubMode() {
   const tipo = state.periodTipo ?? 'mes';
   const fecha = state.periodFecha ?? '';
-  const [p, pay] = await Promise.all([
-    apiFetch(`/api/periods?tipo=${tipo}${fecha ? `&fecha=${encodeURIComponent(fecha)}` : ''}`).catch((err) => ({ error: err.message })),
+  const q = `tipo=${tipo}${fecha ? `&fecha=${encodeURIComponent(fecha)}` : ''}`;
+  const [p, pay, o] = await Promise.all([
+    apiFetch(`/api/periods?${q}`).catch((err) => ({ error: err.message })),
     apiFetch('/api/periods/paydays').catch(() => ({ paydays: [15, 'ultimo'] })),
+    apiFetch(`/api/periods/outlook?${q}`).catch(() => null),
   ]);
   if (p.error) return `<article class="card"><p>No se pudo calcular: ${escapeHtml(p.error)}</p></article>`;
   const a = p.agenda;
   const tipos = Object.entries(a.por_tipo).sort((x, y) => y[1].planeados - x[1].planeados);
   return `
-    <article class="card">
+    ${o ? renderOutlook(o) : ''}
+    <article class="card" style="margin-top:14px;">
       <div class="card-head">
         <div>
           <h3>${tipo === 'mes' ? '🗓 Mes' : '💵 Quincena'}: ${escapeHtml(p.desde)} a ${escapeHtml(p.hasta)}</h3>
-          <small>Se calcula de tus semanas aprobadas y de lo que registraste. ${p.archivado ? `Cerrado y archivado (huella ${escapeHtml(p.archivado.sha256.slice(0, 12))}…): ya no cambia.` : 'En curso: se archiva solo cuando termine.'}</small>
+          <small>Cómo va: se calcula de tus semanas aprobadas y de lo que registraste. ${p.archivado ? `Cerrado y archivado (huella ${escapeHtml(p.archivado.sha256.slice(0, 12))}…): ya no cambia.` : 'En curso: se archiva solo cuando termine.'}</small>
         </div>
       </div>
       <form id="period-nav-form" class="field-row" style="align-items:flex-end;">
@@ -58,6 +61,43 @@ export async function renderPeriodSubMode() {
         <label class="field"><span>Días (separados por coma; "ultimo" = último día del mes)</span><input type="text" name="paydays" value="${escapeHtml(pay.paydays.join(', '))}"></label>
         <div><button type="submit" class="btn btn-primary btn-sm">Guardar</button></div>
       </form>
+    </article>`;
+}
+
+// R5: lo que viene (mes: fechas y pagos; quincena: cobro, apartados y margen)
+const EVENT_ICON = { pago: '💳', pago_vencido: '⚠️', ahorro: '🏦', fecha_importante: '🎂' };
+const cents = (c) => (c === null || c === undefined ? 'sin dato' : money(c));
+function renderOutlook(o) {
+  const eventos = o.eventos.length
+    ? o.eventos.map((e) => `<div class="list-row"><span style="flex:1;">${EVENT_ICON[e.tipo] ?? '•'} ${escapeHtml(e.fecha)} · ${escapeHtml(e.titulo)}</span>${e.monto_centavos !== null && e.tipo !== 'fecha_importante' ? `<small>${money(e.monto_centavos)}</small>` : ''}</div>`).join('')
+    : '<small class="muted">Nada con fecha en este periodo.</small>';
+  if (o.tipo === 'mes') {
+    return `
+    <article class="card">
+      <div class="card-head"><div><h3>🔭 Lo que viene en el mes</h3><small>Vista lejana: pagos, suscripciones, ahorro y fechas importantes, cada uno en su día. La semana usa estos mismos datos.</small></div></div>
+      <div class="stats-grid">
+        <div class="stat-box"><span>PAGOS</span><strong>${money(o.totales.pagos_centavos)}</strong></div>
+        <div class="stat-box"><span>AHORRO</span><strong>${money(o.totales.ahorro_centavos)}</strong></div>
+        <div class="stat-box"><span>FECHAS</span><strong>${o.totales.fechas_importantes}</strong><small>cumpleaños y fechas importantes</small></div>
+      </div>
+      <div class="list-stack" style="margin-top:12px;">${eventos}</div>
+    </article>`;
+  }
+  return `
+    <article class="card">
+      <div class="card-head"><div><h3>🔭 Presupuesto de la quincena</h3><small>Del cobro del ${escapeHtml(o.cobro.fecha)} al siguiente día de pago: cuánto apartar, para qué y cuánto queda libre.</small></div></div>
+      <div class="stats-grid">
+        <div class="stat-box"><span>ENTRA</span><strong>${cents(o.cobro.monto_centavos)}</strong><small>${escapeHtml(o.cobro.partes.map((x) => x.nota).join(' · ') || 'sin ingreso en tu perfil')}</small></div>
+        <div class="stat-box"><span>APARTAR</span><strong>${money(o.apartados.reduce((s, a) => s + a.monto_centavos, 0))}</strong><small>${o.apartados.length} pago(s)</small></div>
+        <div class="stat-box"><span>AHORRO + COMIDA</span><strong>${money(o.ahorro_centavos + (o.comida_centavos ?? 0))}</strong><small>comida ${cents(o.comida_centavos)}</small></div>
+        <div class="stat-box"><span>LIBRE</span><strong>${cents(o.margen_libre_centavos)}</strong></div>
+      </div>
+      ${o.avisos.length ? `<div class="alert-banner warn" style="margin-top:12px;"><span>${o.avisos.map(escapeHtml).join(' ')}</span></div>` : ''}
+      <div class="list-stack" style="margin-top:12px;">
+        <strong>Apartar el ${escapeHtml(o.cobro.fecha)}</strong>
+        ${o.apartados.map((a) => `<div class="list-row"><span style="flex:1;">${escapeHtml(a.explicacion)}</span><small>${a.tipo === 'prorrateo' ? 'prorrateo' : a.tipo === 'vencido' ? 'vencido' : ''}</small></div>`).join('') || '<small class="muted">No vence nada en esta quincena.</small>'}
+      </div>
+      <div class="list-stack" style="margin-top:12px;"><strong>Fechas de la quincena</strong>${eventos}</div>
     </article>`;
 }
 
