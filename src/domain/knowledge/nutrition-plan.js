@@ -199,6 +199,12 @@ export function planNutritionWeek(input) {
   const semanaTipo = get(semanaTipoId);
   if (!semanaTipo) return missing('semana_tipo', `No existe ${semanaTipoId}.`);
   const recetas = [...piezas.values()].filter((p) => p.tipo === 'receta');
+  // Textos para la persona: nombres, no códigos internos (auditoría I-12)
+  const rn = (id) => piezas.get(id)?.nombre ?? String(id ?? '').replace(/^receta\./, '').replace(/_/g, ' ');
+  const DIA_TXT = { domingo: 'Domingo', lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado' };
+  const MOM_TXT = { desayuno: 'desayuno', colacion_manana: 'colación de la mañana', comida: 'comida', colacion_tarde: 'colación de la tarde', cena: 'cena' };
+  const dt = (d) => DIA_TXT[d] ?? d;
+  const mt = (m) => MOM_TXT[m] ?? String(m).replace(/_/g, ' ');
   const alimentos = new Map([...piezas.values()].filter((p) => p.tipo === 'alimento').map((p) => [p.id, p]));
   // R4: preferencias por pieza (las listas viejas de "no me gusta" cuentan como "nunca")
   const prefMap = new Map(Object.entries(persona.preferencias ?? {}).filter(([, n]) => n !== 'neutral'));
@@ -238,19 +244,19 @@ export function planNutritionWeek(input) {
       // R4: si solo queda algo "mejor evitar", se usa y se avisa
       if (!elegida && receta && avoided(receta)) {
         use(original, 1);
-        avisos.push(`${nombre} · ${momento}: se dejó ${original} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
+        avisos.push(`${dt(nombre)} · ${mt(momento)}: se dejó ${rn(original)} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
         return { momento, receta: original, porcion: 1 };
       }
       if (!elegida) {
         [elegida] = candidatesFor(momento, [], { permitirEvitar: true }).sort(sorter);
-        if (elegida) avisos.push(`${nombre} · ${momento}: se usó ${elegida.id} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
+        if (elegida) avisos.push(`${dt(nombre)} · ${mt(momento)}: se usó ${rn(elegida.id)} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
       }
       if (!elegida) {
-        avisos.push(`${nombre} · ${momento}: no hay receta disponible (${original} ${motivo}).`);
+        avisos.push(`${dt(nombre)} · ${mt(momento)}: no hay receta disponible (${rn(original)}: ${motivo}).`);
         return { momento, receta: null, porcion: 0 };
       }
       use(elegida.id, 1);
-      ajustes.push({ tipo: receta && (disliked(receta) || avoided(receta)) ? 'gusto' : 'repeticion', dia: nombre, momento, de: original, a: elegida.id, texto: `${original} → ${elegida.id}: ${motivo}.` });
+      ajustes.push({ tipo: receta && (disliked(receta) || avoided(receta)) ? 'gusto' : 'repeticion', dia: nombre, momento, de: original, a: elegida.id, texto: `${dt(nombre)} · ${mt(momento)}: ${rn(original)} → ${rn(elegida.id)} (${motivo}).` });
       return { momento, receta: elegida.id, porcion: 1, cambio: { de: original, motivo } };
     });
     return { fecha: addDays(weekStart, d), dia: nombre, tipo_dia: tipoDia, comidas };
@@ -318,11 +324,11 @@ export function planNutritionWeek(input) {
       });
       }
       if (!best) break;
-      if (avoided(best.cand)) avisos.push(`${dia.dia}: se usó ${best.cand.id} aunque la marcaste "mejor evitar", para llegar a la proteína.`);
+      if (avoided(best.cand)) avisos.push(`${dt(dia.dia)}: se usó ${rn(best.cand.id)} aunque la marcaste "mejor evitar", para llegar a la proteína.`);
       const comida = dia.comidas[best.index];
       use(comida.receta, -1);
       use(best.cand.id, 1);
-      ajustes.push({ tipo: 'cambio_receta_proteina', decision: 'D-2', dia: dia.dia, momento: comida.momento, de: comida.receta, a: best.cand.id, texto: `${dia.dia}: ${comida.receta} → ${best.cand.id} para llegar a la proteína.` });
+      ajustes.push({ tipo: 'cambio_receta_proteina', decision: 'D-2', dia: dia.dia, momento: comida.momento, de: comida.receta, a: best.cand.id, texto: `${dt(dia.dia)}: ${rn(comida.receta)} → ${rn(best.cand.id)} para llegar a la proteína.` });
       comida.cambio = { de: comida.cambio?.de ?? comida.receta, motivo: 'falta proteína (D-2)' };
       comida.receta = best.cand.id;
       dia.comidas.forEach((c) => { c.porcion = 1; });
@@ -359,7 +365,7 @@ export function planNutritionWeek(input) {
           if (after < before && proteinOk(t) && energyOk(t)) {
             use(comida.receta, -1);
             use(cand.id, 1);
-            ajustes.push({ tipo: 'cambio_receta_presupuesto', dia: dia.dia, momento: comida.momento, de: comida.receta, a: cand.id, texto: `${dia.dia}: ${comida.receta} → ${cand.id} para no pasar el presupuesto.` });
+            ajustes.push({ tipo: 'cambio_receta_presupuesto', dia: dia.dia, momento: comida.momento, de: comida.receta, a: cand.id, texto: `${dt(dia.dia)}: ${rn(comida.receta)} → ${rn(cand.id)} para no pasar el presupuesto.` });
             trial[index].cambio = { de: comida.cambio?.de ?? comida.receta, motivo: 'presupuesto' };
             dia.comidas = trial;
             done = true;
@@ -411,7 +417,7 @@ export function planNutritionWeek(input) {
     sinDatos.push({ dato: 'costo_semana', motivo: `Sin precio de ${sinPrecio.join(', ')}; el costo conocido es ${Math.round(semana.dinero_centavos.valor_conocido)} centavos.` });
   }
   if (presupuesto !== null && knownCost() > presupuesto) {
-    avisos.push(`El menú se pasa del presupuesto (${Math.round(knownCost())} de ${presupuesto} centavos) aun después de cambiar recetas: no se sacrificó la proteína ni la energía.`);
+    avisos.push(`El menú se pasa del presupuesto ($${(Math.round(knownCost()) / 100).toFixed(2)} de $${(presupuesto / 100).toFixed(2)}) aun después de cambiar recetas: no se sacrificó la proteína ni la energía.`);
   }
 
   const compras = new Map();

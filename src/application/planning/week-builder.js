@@ -326,6 +326,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
       for (const day of grid.days) {
         if (demand.dueDate && day.date > demand.dueDate) continue;
         if (demand.notBefore && day.date < demand.notBefore) continue;
+        if (demand.onlyDays?.length && !demand.onlyDays.includes(day.dayIndex)) continue;
         for (let s = 0; s <= grid.slotsPerDay - slotCount; s += 1) {
           const startMin = s * slotMin;
           const endMin = startMin + slotCount * slotMin;

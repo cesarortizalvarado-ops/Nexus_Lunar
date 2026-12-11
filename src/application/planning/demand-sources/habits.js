@@ -88,6 +88,7 @@ export function collectHabitDemands({ habits = [] } = {}) {
         session: { min: sessionMin, ideal: sessionMin, max: Math.max(sessionMin, 60) },
         preferredParts: partOf(start),
         preferredDays: dias, // H-10
+        onlyDays: dias, // auditoría P-140: un hábito de lunes a viernes nunca sale en domingo
         preferredStart: h.preferred_time_window?.start ?? h.reminder_time ?? null, // H-12
         energy: 'low',
         priorityTier: 'IMPORTANT',

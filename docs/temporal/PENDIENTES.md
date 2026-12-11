@@ -82,6 +82,6 @@ Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene s
 | 3 | Eventos reales (citas, guardias, clases) ganan sobre sueño y trabajo; eventos de todo el día como nota | ✅ |
 | 4 | Proyectos guardan horas por semana (migración v34) y llegan a la agenda; tipo "proyecto" en el puente | ✅ |
 | 5 | Inventario al final del armado: nada se pierde en silencio | ✅ |
-| 6 | Hábito en día no permitido; avisos con nombres, no códigos | ⏳ |
+| 6 | Hábito en día no permitido; avisos con nombres, no códigos | ✅ |
 | 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ⏳ |
 | 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/`, documentos, VISION.md y push | ⏳ |

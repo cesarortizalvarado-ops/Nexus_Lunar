@@ -120,3 +120,25 @@ test('inventario: una tarea que no cabe en las horas de su proyecto sale en "sin
   assert.match(maqueta.reason, /horas por semana del proyecto "Canción"/);
   assert.ok(draft.notices.some((n) => n.includes('"Huerto" no tiene horas por semana')));
 });
+
+test('P-140: un hábito de lunes a viernes nunca sale en sábado ni domingo, aunque esos días estén libres', () => {
+  const draft = buildWeekDraft({
+    weekStart: WEEK, includeDefaultRest: false,
+    anchors: { sleep: { start: '23:00', end: '06:00' }, work: { days: [1, 2, 3, 4, 5], start: '07:00', end: '22:00' } },
+    habits: [{ id: 'h1', name: 'Leer certificación', status: 'ACTIVE', target_minutes: 30, frequency: { type: 'SPECIFIC_DAYS', weekdays: [1, 2, 3, 4, 5] } }],
+  });
+  const dias = itemsOf(draft).filter((b) => b.title === 'Leer certificación').map((b) => new Date(`${b.startsAt.slice(0, 10)}T12:00:00Z`).getUTCDay());
+  assert.ok(dias.every((d) => d >= 1 && d <= 5), `días: ${dias}`);
+});
+
+import { planNutritionWeek } from '../../src/domain/knowledge/nutrition-plan.js';
+import { readKnowledgeFolder } from '../../src/infrastructure/knowledge/library-files.js';
+import { collectLibraryPieces } from '../../src/domain/knowledge/library-validator.js';
+
+test('I-12: los avisos del menú muestran nombres, no códigos internos', () => {
+  const piezas = new Map(collectLibraryPieces(readKnowledgeFolder(path.resolve('conocimiento-demo')).archivos).map(({ pieza }) => [pieza.id, pieza]));
+  const p = planNutritionWeek({ piezas, perfil: 'perfil.bajar_grasa_conservando_musculo', semana_inicio: '2026-12-06', persona: { sexo: 'hombre', fecha_nacimiento: '1986-06-20', estatura_cm: 175, nivel_vida_diaria: 'sedentario', presupuesto_comida_semana_centavos: 40000, preferencias: { 'receta.huevo_frijoles_tortilla': 'nunca' } }, registros_peso: [{ fecha: '2026-12-05', peso_kg: 78.8 }] });
+  const textos = [...p.avisos, ...p.ajustes.map((a) => a.texto ?? '')];
+  assert.ok(textos.length > 0);
+  for (const t of textos) assert.doesNotMatch(t, /receta\.|alimento\.|colacion_|centavos/, t);
+});
