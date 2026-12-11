@@ -6,7 +6,9 @@ const runtimeTimezone =
   Intl.DateTimeFormat().resolvedOptions().timeZone ??
   'UTC';
 const core = createNexusCore({ timezone: runtimeTimezone });
-const server = createCoreHttpServer(core);
+// O-46: en la app real, todo cambio de datos por HTTP exige el token de la ventana
+// (salvo las rutas de otros programas locales, ver MACHINE_MUTATION_ROUTES).
+const server = createCoreHttpServer(core, { requireUiToken: true });
 
 // R-1: Nexus ya no hace respaldos automáticos. El usuario respalda desde
 // Ajustes → Respaldos y guarda el archivo donde quiera.

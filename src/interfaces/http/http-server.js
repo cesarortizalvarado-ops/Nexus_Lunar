@@ -1054,6 +1054,11 @@ async function readJsonBody(req, { maxBytes = 1048576 } = {}) {
   }
 }
 
+// O-46: rutas que cambian datos y que NO vienen de la pantalla, sino de otro
+// programa local (sincronización móvil, apps del ecosistema). No llevan el token
+// de la ventana; siguen limitadas a 127.0.0.1 por assertLocalHttpSecurity.
+export const MACHINE_MUTATION_ROUTES = Object.freeze(['POST /api/sync/push', 'POST /api/ecosystem/push']);
+
 export function createCoreHttpServer(core, options = {}) {
   const uiSessionToken = options.uiSessionToken || randomBytes(24).toString('hex');
 
@@ -1427,6 +1432,7 @@ export function createCoreHttpServer(core, options = {}) {
       if (
         (m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE') &&
         options.requireUiToken === true &&
+        !MACHINE_MUTATION_ROUTES.includes(`${m} ${p}`) &&
         !hasValidUiToken(req)
       ) {
         return sendJson(res, 403, {
