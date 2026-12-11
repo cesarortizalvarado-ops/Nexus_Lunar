@@ -3,14 +3,14 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v33, 293 pruebas).
+Actualizado: 2026-12-11 (esquema v34, 311 pruebas).
 
 ---
 
 ## 1. Stack
 
 - **Node.js 24** (ESM), sin framework ni compilación.
-- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 27 migraciones, esquema v33.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 28 migraciones, esquema v34.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
 - **Interfaz:** HTML, CSS y JavaScript nativos en `public/`.
 - **Pruebas:** `node:test` (`npm test`), siempre en carpetas temporales.

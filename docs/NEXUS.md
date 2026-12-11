@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-11 (base de datos v33, 293 pruebas).
+Actualizado: 2026-12-11 (base de datos v34, 311 pruebas).
 
 ---
 
@@ -38,7 +38,9 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
   - **semana de alivio** si dormiste mal, tu ánimo bajó o tu cumplimiento cayó (carga al 70 %), con sus razones;
   - **aprendizaje:** cuánto tardas de verdad, qué franjas te funcionan, sugerencias ("¿lectura solo en fin de semana?");
   - las ausencias por algo externo no cuentan como falla.
-- **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida.
+- **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
+- **Eventos reales:** una cita, clase, reunión o guardia gana sobre tu sueño o trabajo habitual; ese día se recorta y se avisa en "Ajustes a tu horario de siempre". Un evento de todo el día sale como nota y no ocupa horas.
+- **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo.
 
 ## 4. Pantallas
 
@@ -90,7 +92,8 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 ## 7. Datos, respaldos y purga
 
 - Todo vive en tu computadora: `data/db/nexus-lunar.sqlite`.
-- **Nexus nunca respalda solo.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
+- **Nexus nunca guarda respaldos en tu computadora.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
+- **Respaldo semanal a Drive (opcional, apagado al inicio):** al aprobar cada semana, Nexus sube el respaldo completo con rclone a `NexusLunar-Respaldos` en tu Drive (fuera de AsistentePersonal) y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
 - Antes de borrar o reemplazar datos, Nexus pregunta si quieres respaldar y dónde.
 - **La purga total** solo la puedes hacer tú desde Ajustes. Ni la IA ni otros programas tienen acceso.
 

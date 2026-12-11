@@ -231,6 +231,27 @@ El dueño compartió cinco documentos de expertos externos sobre integrar Nexus 
 
 Además se cerraron los tres abiertos de la sección 2.5 (H-4, H-5, H-34) y las observaciones O-13, O-19, O-38, O-40, O-41, O-43, O-44 y O-46 (sección 4).
 
+### 2.4h Auditoría de 8 perfiles ficticios (`pruebas-perfiles/`, 2026-12-11)
+
+Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turnos, músico, adulto mayor, corredor, instalación vacía y persona sobrecargada) y revisó 6 semanas de cada una con 13 reglas (I-1 a I-13). Primer resultado: 151 hallazgos. Se volvió a correr sobre el código actual (los mismos 151) y se corrigió la causa de cada patrón. **Resultado final: 620 reglas aprobadas y 4 fallas**, todas del corredor (ver H-62).
+
+| Id | Problema | Impacto | Estado | Solución aplicada | Commit |
+|---|---|---|---|---|---|
+| **H-54** | El armado suponía que el sueño siempre cruza la medianoche (23:00–06:00). Con sueño de 00:00 a 07:00 apartaba también de 00:00 a 24:00 | **La semana quedaba llena de "sueño"**: no entraban clases, tareas ni pagos (39 hallazgos del perfil estudiante) | Resuelto | Si el sueño no cruza la medianoche (o es de día tras un turno), se aparta solo ese tramo | `d14e8b7` |
+| **H-55** | Un evento real (cita, clase, reunión, guardia) que caía en el horario habitual de sueño o trabajo se iba a "sin espacio"; una guardia nocturna se cortaba a las 23:59 y un evento de todo el día ocupaba o perdía el día | Guardias, reuniones en horario de oficina y clases quedaban fuera de la agenda | Resuelto (**decisión del dueño**: el evento real gana) | El evento entra; el sueño o el trabajo de ese día se recorta y se avisa en "Ajustes a tu horario de siempre". La guardia se parte en los dos días. El evento de todo el día es una nota (`day_note`) que no ocupa horas. Dos eventos reales que chocan siguen en "sin espacio" | `9e95e31` |
+| **H-56** | Las horas por semana de un proyecto no tenían dónde guardarse (la tabla `personal_projects` no tenía la columna), aunque el armado las pedía | **Todo proyecto con horas desaparecía de la agenda sin aviso** (I-3 en 7 de 8 perfiles). Mismo patrón que H-7, H-18 y H-21 | Resuelto | Migración v34 `hours_per_week` (0 a 80); formulario de proyectos y tipo nuevo `proyecto` en el puente | `2f8b8ed` |
+| **H-57** | Una tarea de un proyecto que ya no cabía en las horas por semana del proyecto, o cuyo proyecto no estaba activo, no generaba demanda ni aviso | Tareas que se perdían en silencio | Resuelto | **Revisión de inventario** al final de cada armado (`src/domain/planning/inventory.js`): toda demanda no colocada sin motivo, y toda tarea pendiente sin demanda, va a "sin espacio" con su motivo; proyectos activos sin horas ni tareas se avisan | `b219050` |
+| **H-58** | Un hábito con días fijos (lunes a viernes) se colocaba en otro día si sus días estaban llenos; `preferredDays` solo sumaba puntos | Hábitos en días no permitidos | Resuelto | Campo `onlyDays` (estricto) en el contrato de demandas; los hábitos con días fijos lo usan | `8ad68e4` |
+| **H-59** | Los avisos y ajustes del menú mostraban códigos internos (`receta.tacos_pollo`, `colacion_manana`, "centavos") | Textos que la persona no entiende (I-12) | Resuelto | Nombres de receta, día y comida; montos en pesos. Prueba que falla si aparece un código | `8ad68e4` |
+| **H-60** | Las alergias del perfil (`allergies`) no llegaban al armado del menú | **El menú del adulto mayor incluía leche descremada siendo alérgico.** Grave por salud | Resuelto | Las alergias cuentan como preferencia "nunca", que no se relaja | `71bbf55` |
+| **H-61** | En semana de alivio cada pendiente se reducía al 85 % y se redondeaba hacia abajo al bloque de 30 min | Un pendiente de 30 min quedaba en 0 y desaparecía (trámites, contactos) | Resuelto | Nunca baja de un bloque | `71bbf55` |
+| **H-62** | En 2 días de cada semana el menú del corredor queda 7 % a 14 % abajo de su meta de energía aunque las porciones ya están al máximo de la receta (1.5) | El día no llega a la meta y antes no se avisaba | **Parcial** | Ahora el borrador lo avisa. **Falta:** cambiar a recetas con más energía cuando las porciones no alcanzan (igual que ya se hace para la proteína, D-2) | `71bbf55` |
+| **H-63** | Los topes de 3 usos por receta y 2 por favorita impedían repetir la misma comida toda la semana | Contra la decisión del dueño (semana estandarizada, cocinar el domingo) y causa de comidas vacías con bibliotecas chicas | Resuelto (**decisión del dueño**) | Sin topes: la semana tipo se respeta; una comida solo cambia por preferencia o por una meta | `74afb20`, `cb83d1b` |
+
+Ajustes al revisor de la auditoría (`pruebas-perfiles/comun.js`), por decisiones del dueño: las notas de todo el día no cuentan como choque, y el trabajo partido por un evento real cuenta como respetado.
+
+Sobre el informe del otro modelo: dijo que `npm test` fallaba en 31 de 73 archivos. En este equipo pasan todas (311 pruebas); lo más probable es un límite de su entorno. Su auditoría se hizo antes de las bibliotecas por área, pero sus hallazgos se reprodujeron igual con el código nuevo.
+
 ### 2.5 Modelo de datos (resueltos en el plan A–G)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
@@ -394,6 +415,9 @@ Es el punto más importante para planear lo que sigue:
 | `9e48282` | Pruebas de aceptación de la fase G |
 | `ecefffb` | Encabezados con guion bajo en la importación de actividad (H-53; el mensaje dice H-49) |
 | (este) | Este reporte y CLAUDE.md al cierre del plan A–G (solo documentos) |
+| `74afb20`, `cb83d1b` | Sin topes de repetición de comidas (H-63) |
+| `d14e8b7`, `9e95e31`, `2f8b8ed`, `b219050`, `8ad68e4`, `71bbf55` | Auditoría de 8 perfiles: H-54 a H-62 |
+| `3e036a5` | Respaldo semanal directo a Drive con rclone; VISION.md actualizado |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
 
@@ -401,15 +425,13 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 
 ## 7. Pendientes (todo junto)
 
-Al cierre del plan A–G no queda ningún hallazgo abierto. Lo pendiente es esto:
+Al cierre de la auditoría de perfiles (2026-12-11) queda abierto **H-62** (parcial: cambiar a recetas con más energía). Lo demás pendiente es esto:
 
 **Esperan una decisión del dueño:**
 
 | Id | Qué falta decidir | Propuesta |
 |---|---|---|
 | O-39 | La semana real del 13 al 19 de diciembre quedó sellada por el motor anterior | Dejarla, o vaciarla (con respaldo antes) para que Nexus arme una nueva |
-| `VISION.md` §10 | Dice "Respaldos: automático diario", contra la decisión R-1 a R-6 | El dueño corrige esa línea. Si adopta el ecosistema como capa opcional, también conviene describirlo ahí |
-| Agentes externos | No se pudo comprobar desde aquí si Gemini Tasks y Meta Muse **escriben** archivos en Drive o solo los leen | Probarlo con una cuenta de Google de prueba siguiendo `docs/integraciones/GUIA_INTEGRACIONES.md` §2.4. Si solo leen, el puente funciona en un sentido (Nexus → agente) |
 
 **Observaciones menores abiertas** (sección 4, cada una con su propuesta): las que no dicen "Resuelta". Las nuevas de este cierre son O-47 a O-50.
 
@@ -417,7 +439,7 @@ Al cierre del plan A–G no queda ningún hallazgo abierto. Lo pendiente es esto
 - Ollama real redactando el resumen de la mañana y conversando en la noche.
 - Open-Meteo real (la prueba simula sus respuestas, incluidos error 500 y respuesta basura).
 - Archivos reales de un banco, de Google Takeout (Fit) y de ActivityWatch: los formatos se tomaron de su documentación pública; un archivo real puede traer columnas con otro nombre. Nexus avisa qué no entendió y no carga nada que no entienda.
-- rclone o Insync sincronizando la carpeta del puente.
+- rclone o Insync sincronizando la carpeta del puente, y `rclone moveto` del respaldo semanal a Drive (la prueba simula rclone; no se activó en el equipo del dueño para no subir datos ficticios a su Drive real).
 
 **Mejoras anotadas, sin empezar (amplían el alcance):**
 

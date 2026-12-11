@@ -14,12 +14,12 @@
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
+        "ok": true,
         "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
       },
       {
@@ -55,7 +55,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (842265030874…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (e7d6441dfd7f…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -84,12 +84,265 @@
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
+        "ok": [
+          {
+            "fecha": "2026-03-08",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-09",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-10",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-11",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-12",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-13",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-14",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          }
+        ],
         "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
       },
       {
@@ -125,7 +378,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (7024df09b314…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (5013106d2692…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -154,12 +407,265 @@
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
+        "ok": [
+          {
+            "fecha": "2026-03-15",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-16",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-17",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-18",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-19",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-20",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-21",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          }
+        ],
         "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
       },
       {
@@ -195,7 +701,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (387b7fa18a63…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (917c0ae697f3…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -224,12 +730,265 @@
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
+        "ok": [
+          {
+            "fecha": "2026-03-22",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-23",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-24",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-25",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-26",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-27",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-28",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          }
+        ],
         "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
       },
       {
@@ -265,7 +1024,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (92a0e64bb6b1…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (733f8ed97a0c…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -289,18 +1048,271 @@
       },
       {
         "regla": "I-2",
-        "ok": false,
-        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Día sin clases ficticio 2026-04-01 00:00); 14 bloques de sueño."
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
-        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+        "ok": [
+          {
+            "fecha": "2026-03-29",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-30",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-31",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-01",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-02",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-03",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-04",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
       },
       {
         "regla": "I-5",
@@ -335,7 +1347,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (3b3d1d4612c0…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (6aeb551c0d78…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -364,12 +1376,265 @@
       },
       {
         "regla": "I-3",
-        "ok": false,
-        "detalle": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos"
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 5 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
       },
       {
         "regla": "I-4",
-        "ok": false,
+        "ok": [
+          {
+            "fecha": "2026-04-05",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-06",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-07",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-08",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-09",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.avena_platano_yogur",
+                "nombre": "Avena con plátano y yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1.15
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.15
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1.15
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.sopa_verduras_pollo",
+                "nombre": "Sopa de verduras con pollo",
+                "porcion": 1.15
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-10",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_brocoli_cocido",
+                "nombre": "Pollo con brócoli cocido y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-11",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.yogur_fresa_avena",
+                "nombre": "Yogur griego con fresa y avena",
+                "porcion": 1.05
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.pollo_arroz_calabacita",
+                "nombre": "Pollo con arroz y calabacita",
+                "porcion": 1.05
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.panela_jitomate",
+                "nombre": "Queso panela con jitomate",
+                "porcion": 1.05
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.tacos_pollo",
+                "nombre": "Tacos de pollo con aguacate",
+                "porcion": 1.05
+              }
+            ]
+          }
+        ],
         "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
       },
       {
@@ -405,7 +1670,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (4f7bc08caf5e…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (1a5b6a7e7a29…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",

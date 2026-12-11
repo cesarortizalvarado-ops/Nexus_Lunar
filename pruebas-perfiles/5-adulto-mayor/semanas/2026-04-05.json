@@ -6,13 +6,13 @@
     "hasta": "2026-04-11"
   },
   "borrador_completo": {
-    "plan_id": "1b787495-8be9-4345-acc3-da56aeed2a5b",
+    "plan_id": "245173ea-6804-459a-932f-33ff0dc09268",
     "semana_inicio": "2026-04-05",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "533445573f1bf8d2ca68a722821b861d61e75fd30826525822e551bb75ce05d1",
+    "sello": "141dfd22caf117bed5dea42a68fa0d4335192e4a224ee2d9783a5db9d9180d7e",
     "restricciones": [
       {
         "date": "2026-04-07",
@@ -52,12 +52,6 @@
         "details": {
           "recetas": [
             {
-              "receta": "receta.avena_platano_yogur",
-              "nombre": "Avena con plátano y yogur griego",
-              "veces": 1,
-              "minutos_activo": 5
-            },
-            {
               "receta": "receta.lentejas_verduras_arroz",
               "nombre": "Lentejas con verduras y arroz",
               "veces": 2,
@@ -82,13 +76,8 @@
               "minutos_activo": 15
             }
           ],
-          "minutos_activo": 70,
+          "minutos_activo": 65,
           "cocinar_el_dia": [
-            {
-              "receta": "receta.avena_platano_yogur",
-              "dia": "jueves",
-              "dias_refrigerador": 2
-            },
             {
               "receta": "receta.pollo_brocoli_cocido",
               "dia": "viernes",
@@ -103,52 +92,69 @@
           "sin_datos": [],
           "demand_id": "meal_prep:2026-04-05"
         },
-        "explanation": "Preparar Avena con plátano y yogur griego (×1), Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 70 min activos."
+        "explanation": "Preparar Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 65 min activos."
       },
       {
-        "id": "space:ad1fea77-059a-4e84-8ddd-ed83773fc85e#1",
-        "db_id": "2026-04-05:v3:space:ad1fea77-059a-4e84-8ddd-ed83773fc85e#1",
+        "id": "project:dea54663-b9bd-4335-acd6-e4dcb030a201#1",
+        "db_id": "2026-04-05:v3:project:dea54663-b9bd-4335-acd6-e4dcb030a201#1",
+        "kind": "project_work",
+        "title": "Avance: Ordenar documentos médicos ficticios",
+        "starts_at": "2026-04-05T07:30:00",
+        "ends_at": "2026-04-05T08:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "dea54663-b9bd-4335-acd6-e4dcb030a201",
+        "details": {
+          "demand_id": "project:dea54663-b9bd-4335-acd6-e4dcb030a201"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (1 h/sem)"
+      },
+      {
+        "id": "space:1729ef0c-d8e2-4870-8623-669b23d2fdd3#1",
+        "db_id": "2026-04-05:v3:space:1729ef0c-d8e2-4870-8623-669b23d2fdd3#1",
         "kind": "admin",
         "title": "Revisar calendario de medicamentos ficticios",
-        "starts_at": "2026-04-05T07:30:00",
-        "ends_at": "2026-04-05T08:00:00",
+        "starts_at": "2026-04-05T08:30:00",
+        "ends_at": "2026-04-05T09:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "ad1fea77-059a-4e84-8ddd-ed83773fc85e",
+        "source_entity_id": "1729ef0c-d8e2-4870-8623-669b23d2fdd3",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "obligation",
-          "demand_id": "space:ad1fea77-059a-4e84-8ddd-ed83773fc85e"
+          "demand_id": "space:1729ef0c-d8e2-4870-8623-669b23d2fdd3"
         },
         "explanation": "Hogar: dedicas 30 min por semana a \"Revisar calendario de medicamentos ficticios\"."
       },
       {
-        "id": "space:cd07cf84-6158-4c64-b463-9a3ca510df77#1",
-        "db_id": "2026-04-05:v3:space:cd07cf84-6158-4c64-b463-9a3ca510df77#1",
+        "id": "space:225b77d6-e46d-402c-be37-4e731f7162d9#1",
+        "db_id": "2026-04-05:v3:space:225b77d6-e46d-402c-be37-4e731f7162d9#1",
         "kind": "social",
         "title": "Llamar a familiar de apoyo",
-        "starts_at": "2026-04-05T08:00:00",
-        "ends_at": "2026-04-05T08:30:00",
+        "starts_at": "2026-04-05T09:00:00",
+        "ends_at": "2026-04-05T09:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "cd07cf84-6158-4c64-b463-9a3ca510df77",
+        "source_entity_id": "225b77d6-e46d-402c-be37-4e731f7162d9",
         "details": {
           "espacio": "social",
           "tipo_elemento": "person",
-          "demand_id": "space:cd07cf84-6158-4c64-b463-9a3ca510df77"
+          "demand_id": "space:225b77d6-e46d-402c-be37-4e731f7162d9"
         },
         "explanation": "Relaciones: dedicas 30 min por semana a \"Llamar a familiar de apoyo\"."
       },
       {
-        "id": "fill-leisure-2026-04-05-17",
-        "db_id": "2026-04-05:v3:fill-leisure-2026-04-05-17",
+        "id": "fill-leisure-2026-04-05-19",
+        "db_id": "2026-04-05:v3:fill-leisure-2026-04-05-19",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-04-05T08:30:00",
+        "starts_at": "2026-04-05T09:30:00",
         "ends_at": "2026-04-05T12:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -191,8 +197,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "dated:pago_vencido:4759c409-3c9c-445d-a6cb-6e397e1138bc:2026-03-31#1",
-        "db_id": "2026-04-05:v3:dated:pago_vencido:4759c409-3c9c-445d-a6cb-6e397e1138bc:2026-03-31#1",
+        "id": "dated:pago_vencido:1feb9ba7-553b-4d77-bd48-184919af6bac:2026-03-31#1",
+        "db_id": "2026-04-05:v3:dated:pago_vencido:1feb9ba7-553b-4d77-bd48-184919af6bac:2026-03-31#1",
         "kind": "finance_action",
         "title": "Pagar Pago de prueba de Adulto mayor ficticio de 68 años (vencido)",
         "starts_at": "2026-04-05T18:00:00",
@@ -201,19 +207,19 @@
         "flexibility": "FLEXIBLE",
         "source_area": "finance",
         "source_entity_type": "pago_unico",
-        "source_entity_id": "4759c409-3c9c-445d-a6cb-6e397e1138bc",
+        "source_entity_id": "1feb9ba7-553b-4d77-bd48-184919af6bac",
         "details": {
           "tipo": "pago_vencido",
           "monto_centavos": 32000,
           "vence": "2026-03-31",
           "periodo": null,
-          "demand_id": "dated:pago_vencido:4759c409-3c9c-445d-a6cb-6e397e1138bc:2026-03-31"
+          "demand_id": "dated:pago_vencido:1feb9ba7-553b-4d77-bd48-184919af6bac:2026-03-31"
         },
         "explanation": "Pago de prueba de Adulto mayor ficticio de 68 años ($320) venció el martes 31 de marzo y sigue pendiente. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#1",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#1",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#1",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#1",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-05T18:30:00",
@@ -222,9 +228,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -337,8 +343,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#2",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#2",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#2",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#2",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-06T18:00:00",
@@ -347,9 +353,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -431,8 +437,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#3",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#3",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#3",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#3",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-07T18:00:00",
@@ -441,9 +447,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -577,8 +583,8 @@
         "explanation": "Servicios del hogar ($2,100) vence el viernes 10 de abril. El aviso sale 2 días antes. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#4",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#4",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#4",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#4",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-08T18:30:00",
@@ -587,9 +593,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -671,8 +677,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#5",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#5",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#5",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#5",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-09T18:00:00",
@@ -681,9 +687,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -796,8 +802,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#6",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#6",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#6",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#6",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-10T18:00:00",
@@ -806,9 +812,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -890,8 +896,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#7",
-        "db_id": "2026-04-05:v3:habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77#7",
+        "id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#7",
+        "db_id": "2026-04-05:v3:habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c#7",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-04-11T18:00:00",
@@ -900,9 +906,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "afc9ae6c-ea8b-411f-8f24-8893a73a3a77",
+        "source_entity_id": "3b5326c2-c54a-4efc-96b8-d66e7230f59c",
         "details": {
-          "demand_id": "habit:afc9ae6c-ea8b-411f-8f24-8893a73a3a77"
+          "demand_id": "habit:3b5326c2-c54a-4efc-96b8-d66e7230f59c"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -998,33 +1004,33 @@
           "comidas": [
             {
               "momento": "desayuno",
-              "receta": "receta.avena_platano_yogur",
-              "nombre": "Avena con plátano y yogur griego",
-              "porcion": 1.2
+              "receta": "receta.chilaquiles_horneados_pollo",
+              "nombre": "Chilaquiles horneados con pollo",
+              "porcion": 1.15
             },
             {
               "momento": "colacion_manana",
               "receta": "receta.manzana_cacahuate",
               "nombre": "Manzana con cacahuate",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "comida",
               "receta": "receta.lentejas_verduras_arroz",
               "nombre": "Lentejas con verduras y arroz",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "colacion_tarde",
               "receta": "receta.papaya_yogur",
               "nombre": "Papaya con yogur griego",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "cena",
               "receta": "receta.sopa_verduras_pollo",
               "nombre": "Sopa de verduras con pollo",
-              "porcion": 1.2
+              "porcion": 1.15
             }
           ]
         },
@@ -1040,8 +1046,8 @@
             },
             {
               "momento": "colacion_manana",
-              "receta": "receta.licuado_proteina_platano",
-              "nombre": "Licuado de leche, plátano y proteína",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
               "porcion": 1
             },
             {
@@ -1106,33 +1112,33 @@
           "comidas": [
             {
               "momento": "desayuno",
-              "receta": "receta.avena_platano_yogur",
-              "nombre": "Avena con plátano y yogur griego",
-              "porcion": 1.2
+              "receta": "receta.chilaquiles_horneados_pollo",
+              "nombre": "Chilaquiles horneados con pollo",
+              "porcion": 1.15
             },
             {
               "momento": "colacion_manana",
               "receta": "receta.manzana_cacahuate",
               "nombre": "Manzana con cacahuate",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "comida",
               "receta": "receta.lentejas_verduras_arroz",
               "nombre": "Lentejas con verduras y arroz",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "colacion_tarde",
               "receta": "receta.papaya_yogur",
               "nombre": "Papaya con yogur griego",
-              "porcion": 1.2
+              "porcion": 1.15
             },
             {
               "momento": "cena",
               "receta": "receta.sopa_verduras_pollo",
               "nombre": "Sopa de verduras con pollo",
-              "porcion": 1.2
+              "porcion": 1.15
             }
           ]
         },
@@ -1148,8 +1154,8 @@
             },
             {
               "momento": "colacion_manana",
-              "receta": "receta.licuado_proteina_platano",
-              "nombre": "Licuado de leche, plátano y proteína",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
               "porcion": 1
             },
             {
@@ -1213,12 +1219,13 @@
         {
           "alimento": "alimento.aceite_oliva",
           "nombre": "Aceite de oliva",
-          "gramos": 74,
+          "gramos": 85,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 1476,
+          "dinero_centavos": 1696,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.huevo_frijoles_tortilla",
             "receta.lentejas_verduras_arroz",
             "receta.omelette_espinaca_pan",
@@ -1241,10 +1248,10 @@
         {
           "alimento": "alimento.arroz_blanco_crudo",
           "nombre": "Arroz blanco crudo",
-          "gramos": 405,
+          "gramos": 401,
           "piezas": null,
-          "rinde_cocido_g": 1134,
-          "dinero_centavos": 1215,
+          "rinde_cocido_g": 1123,
+          "dinero_centavos": 1203,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.lentejas_verduras_arroz",
@@ -1255,13 +1262,12 @@
         {
           "alimento": "alimento.avena_hojuelas",
           "nombre": "Avena en hojuelas",
-          "gramos": 183,
+          "gramos": 103,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 824,
+          "dinero_centavos": 464,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
-            "receta.avena_platano_yogur",
             "receta.yogur_fresa_avena"
           ]
         },
@@ -1280,10 +1286,10 @@
         {
           "alimento": "alimento.cacahuate_natural",
           "nombre": "Cacahuate natural",
-          "gramos": 48,
+          "gramos": 46,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 432,
+          "dinero_centavos": 414,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.manzana_cacahuate"
@@ -1292,10 +1298,10 @@
         {
           "alimento": "alimento.calabacita",
           "nombre": "Calabacita",
-          "gramos": 713,
+          "gramos": 703,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 2494,
+          "dinero_centavos": 2459,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.pollo_arroz_calabacita",
@@ -1305,12 +1311,13 @@
         {
           "alimento": "alimento.cebolla",
           "nombre": "Cebolla blanca",
-          "gramos": 246,
+          "gramos": 287,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 689,
+          "dinero_centavos": 804,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.lentejas_verduras_arroz",
             "receta.pollo_arroz_calabacita",
             "receta.sopa_verduras_pollo",
@@ -1344,10 +1351,10 @@
         {
           "alimento": "alimento.fresa",
           "nombre": "Fresa",
-          "gramos": 315,
+          "gramos": 515,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 1890,
+          "dinero_centavos": 3090,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.yogur_fresa_avena"
@@ -1382,29 +1389,17 @@
         {
           "alimento": "alimento.jitomate",
           "nombre": "Jitomate",
-          "gramos": 1014,
+          "gramos": 1274,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 3042,
+          "dinero_centavos": 3822,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.huevo_frijoles_tortilla",
             "receta.lentejas_verduras_arroz",
             "receta.panela_jitomate",
             "receta.sopa_verduras_pollo"
-          ]
-        },
-        {
-          "alimento": "alimento.leche_descremada",
-          "nombre": "Leche descremada",
-          "gramos": 740,
-          "piezas": null,
-          "rinde_cocido_g": null,
-          "dinero_centavos": 1924,
-          "precio_fuente": "fuente.ficticio_demo",
-          "recetas": [
-            "receta.avena_platano_yogur",
-            "receta.licuado_proteina_platano"
           ]
         },
         {
@@ -1422,10 +1417,10 @@
         {
           "alimento": "alimento.lenteja_cocida",
           "nombre": "Lenteja cocida",
-          "gramos": 600,
+          "gramos": 575,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 2700,
+          "dinero_centavos": 2588,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.lentejas_verduras_arroz"
@@ -1434,10 +1429,10 @@
         {
           "alimento": "alimento.manzana",
           "nombre": "Manzana",
-          "gramos": 432,
+          "gramos": 414,
           "piezas": 3,
           "rinde_cocido_g": null,
-          "dinero_centavos": 1944,
+          "dinero_centavos": 1863,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.manzana_cacahuate"
@@ -1446,10 +1441,10 @@
         {
           "alimento": "alimento.muslo_pollo_crudo",
           "nombre": "Muslo de pollo sin piel crudo",
-          "gramos": 288,
+          "gramos": 276,
           "piezas": null,
-          "rinde_cocido_g": 207,
-          "dinero_centavos": 2160,
+          "rinde_cocido_g": 199,
+          "dinero_centavos": 2070,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.sopa_verduras_pollo"
@@ -1494,10 +1489,10 @@
         {
           "alimento": "alimento.papa",
           "nombre": "Papa blanca cruda",
-          "gramos": 240,
+          "gramos": 230,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 720,
+          "dinero_centavos": 690,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.sopa_verduras_pollo"
@@ -1506,10 +1501,10 @@
         {
           "alimento": "alimento.papaya",
           "nombre": "Papaya",
-          "gramos": 480,
+          "gramos": 460,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 1200,
+          "dinero_centavos": 1150,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.papaya_yogur"
@@ -1518,40 +1513,16 @@
         {
           "alimento": "alimento.pechuga_pollo_cruda",
           "nombre": "Pechuga de pollo cruda",
-          "gramos": 1151,
+          "gramos": 1381,
           "piezas": null,
-          "rinde_cocido_g": 863,
-          "dinero_centavos": 14957,
+          "rinde_cocido_g": 1035,
+          "dinero_centavos": 17947,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.pollo_arroz_calabacita",
             "receta.pollo_brocoli_cocido",
             "receta.tacos_pollo"
-          ]
-        },
-        {
-          "alimento": "alimento.platano",
-          "nombre": "Plátano",
-          "gramos": 440,
-          "piezas": 4,
-          "rinde_cocido_g": null,
-          "dinero_centavos": 1100,
-          "precio_fuente": "fuente.ficticio_demo",
-          "recetas": [
-            "receta.avena_platano_yogur",
-            "receta.licuado_proteina_platano"
-          ]
-        },
-        {
-          "alimento": "alimento.proteina_suero_polvo",
-          "nombre": "Proteína de suero en polvo",
-          "gramos": 60,
-          "piezas": null,
-          "rinde_cocido_g": null,
-          "dinero_centavos": null,
-          "precio_fuente": "fuente.ficticio_demo",
-          "recetas": [
-            "receta.licuado_proteina_platano"
           ]
         },
         {
@@ -1569,12 +1540,13 @@
         {
           "alimento": "alimento.queso_panela",
           "nombre": "Queso panela",
-          "gramos": 312,
+          "gramos": 381,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 4368,
+          "dinero_centavos": 5334,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.omelette_espinaca_pan",
             "receta.panela_jitomate"
           ]
@@ -1582,12 +1554,13 @@
         {
           "alimento": "alimento.tortilla_maiz",
           "nombre": "Tortilla de maíz",
-          "gramos": 653,
-          "piezas": 22,
+          "gramos": 860,
+          "piezas": 29,
           "rinde_cocido_g": null,
-          "dinero_centavos": 1566,
+          "dinero_centavos": 2063,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
+            "receta.chilaquiles_horneados_pollo",
             "receta.huevo_frijoles_tortilla",
             "receta.quesadillas_champinon_frijol",
             "receta.tacos_pollo"
@@ -1596,13 +1569,12 @@
         {
           "alimento": "alimento.yogur_griego_natural",
           "nombre": "Yogur griego natural bajo en grasa",
-          "gramos": 1350,
+          "gramos": 1375,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 12150,
+          "dinero_centavos": 12375,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
-            "receta.avena_platano_yogur",
             "receta.papaya_yogur",
             "receta.yogur_fresa_avena"
           ]
@@ -1610,10 +1582,10 @@
         {
           "alimento": "alimento.zanahoria",
           "nombre": "Zanahoria",
-          "gramos": 384,
+          "gramos": 368,
           "piezas": null,
           "rinde_cocido_g": null,
-          "dinero_centavos": 768,
+          "dinero_centavos": 736,
           "precio_fuente": "fuente.ficticio_demo",
           "recetas": [
             "receta.lentejas_verduras_arroz",
@@ -1623,7 +1595,7 @@
       ],
       "nutricion_avisos": [
         "Peso usado: 74 kg (tendencia de tus pesos de la última semana).",
-        "El gasto base pasó de 1892 a 1875 kcal/día con tu peso y comida reales de 20 días."
+        "El gasto base pasó de 1892 a 1861 kcal/día con tu peso y comida reales de 20 días."
       ],
       "nutricion_sin_datos": [
         {
@@ -1633,16 +1605,12 @@
         {
           "dato": "viernes.fibra_g",
           "motivo": "Sin datos en receta.quesadillas_champinon_frijol."
-        },
-        {
-          "dato": "costo_semana",
-          "motivo": "Sin precio de alimento.proteina_suero_polvo; el costo conocido es 69741 centavos."
         }
       ],
       "nutricion_metas": {
-        "energia_kcal_dia": 1992.3428571428572,
+        "energia_kcal_dia": 1978.3428571428572,
         "proteina_g_dia": 103.6,
-        "fibra_g_dia": 27.892799999999998,
+        "fibra_g_dia": 27.6968,
         "tolerancia_pct": 5,
         "presupuesto_centavos_semana": 125000
       },
@@ -1680,7 +1648,7 @@
           "desde": "2026-04-05",
           "origen": {
             "tipo": "pago_unico",
-            "id": "4759c409-3c9c-445d-a6cb-6e397e1138bc",
+            "id": "1feb9ba7-553b-4d77-bd48-184919af6bac",
             "nombre": "Pago de prueba de Adulto mayor ficticio de 68 años"
           },
           "explicacion": "Pago de prueba de Adulto mayor ficticio de 68 años ($320) venció el martes 31 de marzo y sigue pendiente."
@@ -1736,11 +1704,12 @@
       "ajustes_por_carga": [],
       "faltantes": [
         "Horario de trabajo del perfil: no hay; la semana no reserva trabajo."
-      ]
+      ],
+      "avisos_horario": []
     },
     "sin_espacio": [
       {
-        "demandId": "task:33315594-9539-4270-b1c0-e2f0cc82ca8a",
+        "demandId": "task:8e7eb6b8-7ea7-413a-8f3f-059d52040172",
         "title": "Preparar preguntas para consulta",
         "kind": "task",
         "missingMinutes": 60,
@@ -1755,21 +1724,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "1b787495-8be9-4345-acc3-da56aeed2a5b",
+        "week_plan_id": "245173ea-6804-459a-932f-33ff0dc09268",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "1b787495-8be9-4345-acc3-da56aeed2a5b",
+        "week_plan_id": "245173ea-6804-459a-932f-33ff0dc09268",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "1b787495-8be9-4345-acc3-da56aeed2a5b",
+        "week_plan_id": "245173ea-6804-459a-932f-33ff0dc09268",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -1784,8 +1753,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "533445573f1bf8d2ca68a722821b861d61e75fd30826525822e551bb75ce05d1",
-    "recalculado": "533445573f1bf8d2ca68a722821b861d61e75fd30826525822e551bb75ce05d1"
+    "sello": "141dfd22caf117bed5dea42a68fa0d4335192e4a224ee2d9783a5db9d9180d7e",
+    "recalculado": "141dfd22caf117bed5dea42a68fa0d4335192e4a224ee2d9783a5db9d9180d7e"
   },
   "reglas": [
     {
@@ -1800,12 +1769,265 @@
     },
     {
       "regla": "I-3",
-      "ok": false,
-      "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      "ok": true,
+      "detalle": "1 tareas, 1 proyectos con horas y 2 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
     },
     {
       "regla": "I-4",
-      "ok": false,
+      "ok": [
+        {
+          "fecha": "2026-04-05",
+          "dia": "domingo",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.05
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.05
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.05
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-06",
+          "dia": "lunes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.chilaquiles_horneados_pollo",
+              "nombre": "Chilaquiles horneados con pollo",
+              "porcion": 1.15
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.manzana_cacahuate",
+              "nombre": "Manzana con cacahuate",
+              "porcion": 1.15
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.lentejas_verduras_arroz",
+              "nombre": "Lentejas con verduras y arroz",
+              "porcion": 1.15
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.papaya_yogur",
+              "nombre": "Papaya con yogur griego",
+              "porcion": 1.15
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.sopa_verduras_pollo",
+              "nombre": "Sopa de verduras con pollo",
+              "porcion": 1.15
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-07",
+          "dia": "martes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.omelette_espinaca_pan",
+              "nombre": "Omelette de espinaca con pan integral",
+              "porcion": 1
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_brocoli_cocido",
+              "nombre": "Pollo con brócoli cocido y arroz",
+              "porcion": 1
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.nuez_naranja",
+              "nombre": "Nuez y naranja",
+              "porcion": 1
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.quesadillas_champinon_frijol",
+              "nombre": "Quesadillas con champiñón y frijol",
+              "porcion": 1
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-08",
+          "dia": "miercoles",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.05
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.05
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.05
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-09",
+          "dia": "jueves",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.chilaquiles_horneados_pollo",
+              "nombre": "Chilaquiles horneados con pollo",
+              "porcion": 1.15
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.manzana_cacahuate",
+              "nombre": "Manzana con cacahuate",
+              "porcion": 1.15
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.lentejas_verduras_arroz",
+              "nombre": "Lentejas con verduras y arroz",
+              "porcion": 1.15
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.papaya_yogur",
+              "nombre": "Papaya con yogur griego",
+              "porcion": 1.15
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.sopa_verduras_pollo",
+              "nombre": "Sopa de verduras con pollo",
+              "porcion": 1.15
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-10",
+          "dia": "viernes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.omelette_espinaca_pan",
+              "nombre": "Omelette de espinaca con pan integral",
+              "porcion": 1
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_brocoli_cocido",
+              "nombre": "Pollo con brócoli cocido y arroz",
+              "porcion": 1
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.nuez_naranja",
+              "nombre": "Nuez y naranja",
+              "porcion": 1
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.quesadillas_champinon_frijol",
+              "nombre": "Quesadillas con champiñón y frijol",
+              "porcion": 1
+            }
+          ]
+        },
+        {
+          "fecha": "2026-04-11",
+          "dia": "sabado",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.05
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.05
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.05
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.05
+            }
+          ]
+        }
+      ],
       "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
     },
     {
@@ -1815,13 +2037,13 @@
     },
     {
       "regla": "I-6",
-      "ok": false,
-      "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      "ok": true,
+      "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
     },
     {
       "regla": "I-7",
       "ok": true,
-      "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      "detalle": "Compra conocida: 74692 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
     },
     {
       "regla": "I-8",
@@ -1841,7 +2063,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (533445573f1b…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (141dfd22caf1…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
@@ -1859,11 +2081,11 @@
     "diferencias": []
   },
   "metricas": {
-    "horas_despiertas_con_bloque_pct": 8.93,
-    "minutos_ocupados_despiertos": 600,
+    "horas_despiertas_con_bloque_pct": 9.82,
+    "minutos_ocupados_despiertos": 660,
     "minutos_despiertos_disponibles": 6720,
     "pendientes_sin_espacio": 1,
-    "diferencia_compra_presupuesto_centavos": 53457
+    "diferencia_compra_presupuesto_centavos": 50308
   },
   "caso": {
     "historia": false,

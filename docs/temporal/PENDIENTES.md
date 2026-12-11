@@ -24,6 +24,8 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 ## 2. A medias
 
+- **H-62 (energía del menú):** cuando las porciones al máximo no alcanzan la meta de energía, el borrador ya lo avisa, pero todavía no cambia a recetas con más energía (como ya hace con la proteína). Es lo único que falla en la auditoría de 8 perfiles (corredor).
+
 | Tema | Qué pasa hoy |
 |---|---|
 | **Dos formas de guardar los espacios (R-22)** | Los "elementos" (`space_items`) alimentan la agenda; los "registros de dominio" viejos (notas en `memory_records`) no llegan a nada |
@@ -84,4 +86,4 @@ Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene s
 | 5 | Inventario al final del armado: nada se pierde en silencio | ✅ |
 | 6 | Hábito en día no permitido; avisos con nombres, no códigos | ✅ |
 | 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ✅ |
-| 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/`, documentos, VISION.md y push | ⏳ |
+| 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/` (151 → 4 hallazgos), documentos, VISION.md y push | ✅ |

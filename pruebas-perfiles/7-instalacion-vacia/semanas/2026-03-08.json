@@ -6,13 +6,13 @@
     "hasta": "2026-03-14"
   },
   "borrador_completo": {
-    "plan_id": "9a26ca4a-5ece-43cf-81a3-8109ae116f89",
+    "plan_id": "ba8c92e2-1e23-4f53-9d74-dffad7aaf4f7",
     "semana_inicio": "2026-03-08",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "d7e3eee2bd444dc7840d9e6dccd456c82a596dd2334aa05fd2e973de78ef7af4",
+    "sello": "b34e61db83292e342c815eb9ba21db384a82c6c368980259fa8d2a276524d68a",
     "restricciones": [
       {
         "date": "2026-03-10",
@@ -625,7 +625,8 @@
         "Horario de sueño del perfil: se usa 23:00 a 06:00.",
         "Horario de trabajo del perfil: no hay; la semana no reserva trabajo.",
         "Meta corporal del perfil: no hay; sin menú ni rutina."
-      ]
+      ],
+      "avisos_horario": []
     },
     "sin_espacio": [],
     "cambio": "Restricción: 2026-03-10 Nada después de las 21:00",
@@ -636,21 +637,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "9a26ca4a-5ece-43cf-81a3-8109ae116f89",
+        "week_plan_id": "ba8c92e2-1e23-4f53-9d74-dffad7aaf4f7",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "9a26ca4a-5ece-43cf-81a3-8109ae116f89",
+        "week_plan_id": "ba8c92e2-1e23-4f53-9d74-dffad7aaf4f7",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "9a26ca4a-5ece-43cf-81a3-8109ae116f89",
+        "week_plan_id": "ba8c92e2-1e23-4f53-9d74-dffad7aaf4f7",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -665,8 +666,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "d7e3eee2bd444dc7840d9e6dccd456c82a596dd2334aa05fd2e973de78ef7af4",
-    "recalculado": "d7e3eee2bd444dc7840d9e6dccd456c82a596dd2334aa05fd2e973de78ef7af4"
+    "sello": "b34e61db83292e342c815eb9ba21db384a82c6c368980259fa8d2a276524d68a",
+    "recalculado": "b34e61db83292e342c815eb9ba21db384a82c6c368980259fa8d2a276524d68a"
   },
   "reglas": [
     {
@@ -722,7 +723,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (d7e3eee2bd44…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (b34e61db8329…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

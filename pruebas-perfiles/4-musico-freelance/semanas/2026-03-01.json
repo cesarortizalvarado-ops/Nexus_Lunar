@@ -6,13 +6,13 @@
     "hasta": "2026-03-07"
   },
   "borrador_completo": {
-    "plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+    "plan_id": "a2438971-1cab-412f-b27e-bc458570817a",
     "semana_inicio": "2026-03-01",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e",
+    "sello": "b0ddd9a6c5d1daa4daac03cfb780dbf507c548af8ee8ee55425e009139f5e2f1",
     "restricciones": [
       {
         "date": "2026-03-03",
@@ -23,11 +23,11 @@
     ],
     "bloques": [
       {
-        "id": "anchor-sleep-am-2026-03-01",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-01",
+        "id": "anchor-sleep-2026-03-01",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-01",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-01T00:00:00",
+        "starts_at": "2026-03-01T01:00:00",
         "ends_at": "2026-03-01T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -38,26 +38,244 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-01",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-01",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-01T01:00:00",
-        "ends_at": "2026-03-02T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
-        "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "id": "task:4bbe4ee8-ef38-41aa-abae-8a0417fc43da#1",
+        "db_id": "2026-03-01:v3:task:4bbe4ee8-ef38-41aa-abae-8a0417fc43da#1",
+        "kind": "task",
+        "title": "Grabar voces guía",
+        "starts_at": "2026-03-01T08:00:00",
+        "ends_at": "2026-03-01T09:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "tasks",
+        "source_entity_type": "personal_task",
+        "source_entity_id": "4bbe4ee8-ef38-41aa-abae-8a0417fc43da",
+        "details": {
+          "demand_id": "task:4bbe4ee8-ef38-41aa-abae-8a0417fc43da"
+        },
+        "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "anchor-sleep-am-2026-03-02",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-02",
+        "id": "task:ff4fbe94-614e-438a-928e-4071061be238#1",
+        "db_id": "2026-03-01:v3:task:ff4fbe94-614e-438a-928e-4071061be238#1",
+        "kind": "task",
+        "title": "Enviar mezcla al cliente",
+        "starts_at": "2026-03-01T09:00:00",
+        "ends_at": "2026-03-01T10:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "tasks",
+        "source_entity_type": "personal_task",
+        "source_entity_id": "ff4fbe94-614e-438a-928e-4071061be238",
+        "details": {
+          "demand_id": "task:ff4fbe94-614e-438a-928e-4071061be238"
+        },
+        "explanation": "Tarea pendiente sin proyecto asignado"
+      },
+      {
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#1",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#1",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-01T10:00:00",
+        "ends_at": "2026-03-01T11:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
+      },
+      {
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#2",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#2",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-01T11:00:00",
+        "ends_at": "2026-03-01T12:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#1",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#1",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T12:00:00",
+        "ends_at": "2026-03-01T13:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#2",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#2",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T13:00:00",
+        "ends_at": "2026-03-01T14:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#3",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#3",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T14:00:00",
+        "ends_at": "2026-03-01T15:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#4",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#4",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T15:00:00",
+        "ends_at": "2026-03-01T16:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#5",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#5",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T16:00:00",
+        "ends_at": "2026-03-01T17:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6#6",
+        "db_id": "2026-03-01:v3:space:0b2cffc0-e161-40d4-ad3f-111751c388e6#6",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-01T17:00:00",
+        "ends_at": "2026-03-01T18:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "0b2cffc0-e161-40d4-ad3f-111751c388e6",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:0b2cffc0-e161-40d4-ad3f-111751c388e6"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "rest:evening-disconnect#1",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#1",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-01T18:00:00",
+        "ends_at": "2026-03-01T18:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "space:77e5fe14-0b99-4590-9708-146390b900b0#1",
+        "db_id": "2026-03-01:v3:space:77e5fe14-0b99-4590-9708-146390b900b0#1",
+        "kind": "reading",
+        "title": "Estudiar mezcla de audio",
+        "starts_at": "2026-03-01T18:30:00",
+        "ends_at": "2026-03-01T19:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "learning",
+        "source_entity_type": "space_item",
+        "source_entity_id": "77e5fe14-0b99-4590-9708-146390b900b0",
+        "details": {
+          "espacio": "learning",
+          "tipo_elemento": "resource",
+          "demand_id": "space:77e5fe14-0b99-4590-9708-146390b900b0"
+        },
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
+      },
+      {
+        "id": "fill-rest-2026-03-01-39",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-01-39",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-01T19:30:00",
+        "ends_at": "2026-03-01T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-02",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-02",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-02T00:00:00",
+        "starts_at": "2026-03-02T01:00:00",
         "ends_at": "2026-03-02T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -68,26 +286,233 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-02",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-02",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-02T01:00:00",
-        "ends_at": "2026-03-03T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
-        "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#3",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#3",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-02T08:00:00",
+        "ends_at": "2026-03-02T09:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "anchor-sleep-am-2026-03-03",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-03",
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#4",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#4",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-02T09:00:00",
+        "ends_at": "2026-03-02T10:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
+      },
+      {
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#5",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#5",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-02T10:00:00",
+        "ends_at": "2026-03-02T11:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
+      },
+      {
+        "id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#6",
+        "db_id": "2026-03-01:v3:goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec#6",
+        "kind": "project_work",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "starts_at": "2026-03-02T11:00:00",
+        "ends_at": "2026-03-02T12:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "goals",
+        "source_entity_type": "goal",
+        "source_entity_id": "6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec",
+        "details": {
+          "demand_id": "goal:6b90c6db-776c-4a4b-8f1c-d67bf3d9a9ec"
+        },
+        "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
+      },
+      {
+        "id": "training:2026-03-01:1#1",
+        "db_id": "2026-03-01:v3:training:2026-03-01:1#1",
+        "kind": "exercise",
+        "title": "Cuerpo completo A",
+        "starts_at": "2026-03-02T12:00:00",
+        "ends_at": "2026-03-02T13:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "exercise",
+        "source_entity_type": "knowledge_rutina",
+        "source_entity_id": "rutina.cuerpo_completo_a",
+        "details": {
+          "rutina": "rutina.cuerpo_completo_a",
+          "rutina_semanal": "rutina.semana_cuerpo_completo_aba",
+          "dia_sugerido": "lunes",
+          "met": 4.7,
+          "ajustada_por_dolor": false,
+          "intensidad": {
+            "objetivo_entrenamiento": "hipertrofia",
+            "rep_min": 6,
+            "rep_max": 12,
+            "reserva_min": 1,
+            "reserva_max": 3,
+            "descanso_s_min": 60,
+            "descanso_s_max": 120
+          },
+          "demand_id": "training:2026-03-01:1"
+        },
+        "explanation": "Rutina Cuerpo completo A (60 min). Al menos 48 h entre sesiones del mismo músculo."
+      },
+      {
+        "id": "space:77e5fe14-0b99-4590-9708-146390b900b0#2",
+        "db_id": "2026-03-01:v3:space:77e5fe14-0b99-4590-9708-146390b900b0#2",
+        "kind": "reading",
+        "title": "Estudiar mezcla de audio",
+        "starts_at": "2026-03-02T13:00:00",
+        "ends_at": "2026-03-02T14:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "learning",
+        "source_entity_type": "space_item",
+        "source_entity_id": "77e5fe14-0b99-4590-9708-146390b900b0",
+        "details": {
+          "espacio": "learning",
+          "tipo_elemento": "resource",
+          "demand_id": "space:77e5fe14-0b99-4590-9708-146390b900b0"
+        },
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
+      },
+      {
+        "id": "space:9baa66a1-1f13-4c36-9652-818325479366#1",
+        "db_id": "2026-03-01:v3:space:9baa66a1-1f13-4c36-9652-818325479366#1",
+        "kind": "project_work",
+        "title": "Cliente de producción eventual",
+        "starts_at": "2026-03-02T14:00:00",
+        "ends_at": "2026-03-02T15:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "career",
+        "source_entity_type": "space_item",
+        "source_entity_id": "9baa66a1-1f13-4c36-9652-818325479366",
+        "details": {
+          "espacio": "career",
+          "tipo_elemento": "opportunity",
+          "demand_id": "space:9baa66a1-1f13-4c36-9652-818325479366"
+        },
+        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
+      },
+      {
+        "id": "space:9baa66a1-1f13-4c36-9652-818325479366#2",
+        "db_id": "2026-03-01:v3:space:9baa66a1-1f13-4c36-9652-818325479366#2",
+        "kind": "project_work",
+        "title": "Cliente de producción eventual",
+        "starts_at": "2026-03-02T15:00:00",
+        "ends_at": "2026-03-02T16:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "career",
+        "source_entity_type": "space_item",
+        "source_entity_id": "9baa66a1-1f13-4c36-9652-818325479366",
+        "details": {
+          "espacio": "career",
+          "tipo_elemento": "opportunity",
+          "demand_id": "space:9baa66a1-1f13-4c36-9652-818325479366"
+        },
+        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
+      },
+      {
+        "id": "space:e9477332-326e-465f-8681-ec1b78c76bcd#1",
+        "db_id": "2026-03-01:v3:space:e9477332-326e-465f-8681-ec1b78c76bcd#1",
+        "kind": "admin",
+        "title": "Respaldar proyecto de audio ficticio",
+        "starts_at": "2026-03-02T16:00:00",
+        "ends_at": "2026-03-02T16:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "home_logistics",
+        "source_entity_type": "space_item",
+        "source_entity_id": "e9477332-326e-465f-8681-ec1b78c76bcd",
+        "details": {
+          "espacio": "home_logistics",
+          "tipo_elemento": "maintenance",
+          "demand_id": "space:e9477332-326e-465f-8681-ec1b78c76bcd"
+        },
+        "explanation": "Hogar: dedicas 30 min por semana a \"Respaldar proyecto de audio ficticio\"."
+      },
+      {
+        "id": "fill-leisure-2026-03-02-33",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-02-33",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-02T16:30:00",
+        "ends_at": "2026-03-02T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "rest:evening-disconnect#2",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#2",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-02T18:00:00",
+        "ends_at": "2026-03-02T18:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-02-37",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-02-37",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-02T18:30:00",
+        "ends_at": "2026-03-02T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-03",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-03",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-03T00:00:00",
+        "starts_at": "2026-03-03T01:00:00",
         "ends_at": "2026-03-03T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -98,26 +523,126 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-03",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-03",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-03T01:00:00",
-        "ends_at": "2026-03-04T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
-        "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "id": "project:1dfb1dcd-fdda-4301-8516-976af802125f#1",
+        "db_id": "2026-03-01:v3:project:1dfb1dcd-fdda-4301-8516-976af802125f#1",
+        "kind": "project_work",
+        "title": "Avance: Mezcla de canción ficticia",
+        "starts_at": "2026-03-03T08:00:00",
+        "ends_at": "2026-03-03T09:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "1dfb1dcd-fdda-4301-8516-976af802125f",
+        "details": {
+          "demand_id": "project:1dfb1dcd-fdda-4301-8516-976af802125f"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
       {
-        "id": "anchor-sleep-am-2026-03-04",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-04",
+        "id": "project:1dfb1dcd-fdda-4301-8516-976af802125f#2",
+        "db_id": "2026-03-01:v3:project:1dfb1dcd-fdda-4301-8516-976af802125f#2",
+        "kind": "project_work",
+        "title": "Avance: Mezcla de canción ficticia",
+        "starts_at": "2026-03-03T09:30:00",
+        "ends_at": "2026-03-03T11:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "1dfb1dcd-fdda-4301-8516-976af802125f",
+        "details": {
+          "demand_id": "project:1dfb1dcd-fdda-4301-8516-976af802125f"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
+      },
+      {
+        "id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7#1",
+        "db_id": "2026-03-01:v3:project:e318527b-d2c6-4925-bd72-38f03ca073a7#1",
+        "kind": "project_work",
+        "title": "Avance: Producción de EP Luna",
+        "starts_at": "2026-03-03T11:00:00",
+        "ends_at": "2026-03-03T12:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "e318527b-d2c6-4925-bd72-38f03ca073a7",
+        "details": {
+          "demand_id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
+      },
+      {
+        "id": "leisure:sunday-recharge#1",
+        "db_id": "2026-03-01:v3:leisure:sunday-recharge#1",
+        "kind": "leisure",
+        "title": "Ocio y recarga de domingo",
+        "starts_at": "2026-03-03T12:30:00",
+        "ends_at": "2026-03-03T14:30:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "sunday_recharge",
+        "details": {
+          "demand_id": "leisure:sunday-recharge"
+        },
+        "explanation": "Tiempo de descanso intencional de fin de semana"
+      },
+      {
+        "id": "fill-leisure-2026-03-03-29",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-03-29",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-03T14:30:00",
+        "ends_at": "2026-03-03T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "rest:evening-disconnect#3",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#3",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-03T18:00:00",
+        "ends_at": "2026-03-03T18:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-03-37",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-03-37",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-03T18:30:00",
+        "ends_at": "2026-03-03T21:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-04",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-04",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-04T00:00:00",
+        "starts_at": "2026-03-04T01:00:00",
         "ends_at": "2026-03-04T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -128,26 +653,140 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-04",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-04",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-04T01:00:00",
-        "ends_at": "2026-03-05T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
-        "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7#2",
+        "db_id": "2026-03-01:v3:project:e318527b-d2c6-4925-bd72-38f03ca073a7#2",
+        "kind": "project_work",
+        "title": "Avance: Producción de EP Luna",
+        "starts_at": "2026-03-04T08:00:00",
+        "ends_at": "2026-03-04T09:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "e318527b-d2c6-4925-bd72-38f03ca073a7",
+        "details": {
+          "demand_id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
       },
       {
-        "id": "anchor-sleep-am-2026-03-05",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-05",
+        "id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7#3",
+        "db_id": "2026-03-01:v3:project:e318527b-d2c6-4925-bd72-38f03ca073a7#3",
+        "kind": "project_work",
+        "title": "Avance: Producción de EP Luna",
+        "starts_at": "2026-03-04T09:30:00",
+        "ends_at": "2026-03-04T11:00:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "e318527b-d2c6-4925-bd72-38f03ca073a7",
+        "details": {
+          "demand_id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
+      },
+      {
+        "id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7#4",
+        "db_id": "2026-03-01:v3:project:e318527b-d2c6-4925-bd72-38f03ca073a7#4",
+        "kind": "project_work",
+        "title": "Avance: Producción de EP Luna",
+        "starts_at": "2026-03-04T11:00:00",
+        "ends_at": "2026-03-04T12:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "projects",
+        "source_entity_type": "personal_project",
+        "source_entity_id": "e318527b-d2c6-4925-bd72-38f03ca073a7",
+        "details": {
+          "demand_id": "project:e318527b-d2c6-4925-bd72-38f03ca073a7"
+        },
+        "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
+      },
+      {
+        "id": "training:2026-03-01:2#1",
+        "db_id": "2026-03-01:v3:training:2026-03-01:2#1",
+        "kind": "exercise",
+        "title": "Cuerpo completo B",
+        "starts_at": "2026-03-04T12:30:00",
+        "ends_at": "2026-03-04T13:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "exercise",
+        "source_entity_type": "knowledge_rutina",
+        "source_entity_id": "rutina.cuerpo_completo_b",
+        "details": {
+          "rutina": "rutina.cuerpo_completo_b",
+          "rutina_semanal": "rutina.semana_cuerpo_completo_aba",
+          "dia_sugerido": "miercoles",
+          "met": 4.171428571428571,
+          "ajustada_por_dolor": false,
+          "intensidad": {
+            "objetivo_entrenamiento": "hipertrofia",
+            "rep_min": 6,
+            "rep_max": 12,
+            "reserva_min": 1,
+            "reserva_max": 3,
+            "descanso_s_min": 60,
+            "descanso_s_max": 120
+          },
+          "demand_id": "training:2026-03-01:2"
+        },
+        "explanation": "Rutina Cuerpo completo B (60 min). Al menos 48 h entre sesiones del mismo músculo."
+      },
+      {
+        "id": "fill-leisure-2026-03-04-27",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-04-27",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-04T13:30:00",
+        "ends_at": "2026-03-04T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "rest:evening-disconnect#4",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#4",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-04T18:00:00",
+        "ends_at": "2026-03-04T18:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-04-37",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-04-37",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-04T18:30:00",
+        "ends_at": "2026-03-04T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-05",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-05",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-05T00:00:00",
+        "starts_at": "2026-03-05T01:00:00",
         "ends_at": "2026-03-05T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -158,26 +797,79 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-05",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-05",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-05T01:00:00",
-        "ends_at": "2026-03-06T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
+        "id": "fill-leisure-2026-03-05-16",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-05-16",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-05T08:00:00",
+        "ends_at": "2026-03-05T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
         "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "anchor-sleep-am-2026-03-06",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-06",
+        "id": "dated:pago:Renta de estudio:2026-03#1",
+        "db_id": "2026-03-01:v3:dated:pago:Renta de estudio:2026-03#1",
+        "kind": "finance_action",
+        "title": "Pagar Renta de estudio",
+        "starts_at": "2026-03-05T18:00:00",
+        "ends_at": "2026-03-05T18:30:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "finance",
+        "source_entity_type": "pago_fijo",
+        "source_entity_id": "Renta de estudio",
+        "details": {
+          "tipo": "pago",
+          "monto_centavos": 580000,
+          "vence": "2026-03-07",
+          "periodo": "2026-03",
+          "demand_id": "dated:pago:Renta de estudio:2026-03"
+        },
+        "explanation": "Renta de estudio ($5,800) vence el sábado 7 de marzo. El aviso sale 2 días antes. Nexus solo lo recuerda; el pago lo haces tú."
+      },
+      {
+        "id": "rest:evening-disconnect#5",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#5",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-05T18:30:00",
+        "ends_at": "2026-03-05T19:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-05-38",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-05-38",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-05T19:00:00",
+        "ends_at": "2026-03-05T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-06",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-06",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-06T00:00:00",
+        "starts_at": "2026-03-06T01:00:00",
         "ends_at": "2026-03-06T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -188,26 +880,125 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-06",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-06",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-06T01:00:00",
-        "ends_at": "2026-03-07T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
+        "id": "fill-leisure-2026-03-06-16",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-06-16",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-06T08:00:00",
+        "ends_at": "2026-03-06T12:30:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
         "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "anchor-sleep-am-2026-03-07",
-        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-07",
+        "id": "training:2026-03-01:3#1",
+        "db_id": "2026-03-01:v3:training:2026-03-01:3#1",
+        "kind": "exercise",
+        "title": "Cuerpo completo A",
+        "starts_at": "2026-03-06T12:30:00",
+        "ends_at": "2026-03-06T13:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "exercise",
+        "source_entity_type": "knowledge_rutina",
+        "source_entity_id": "rutina.cuerpo_completo_a",
+        "details": {
+          "rutina": "rutina.cuerpo_completo_a",
+          "rutina_semanal": "rutina.semana_cuerpo_completo_aba",
+          "dia_sugerido": "viernes",
+          "met": 4.7,
+          "ajustada_por_dolor": false,
+          "intensidad": {
+            "objetivo_entrenamiento": "hipertrofia",
+            "rep_min": 6,
+            "rep_max": 12,
+            "reserva_min": 1,
+            "reserva_max": 3,
+            "descanso_s_min": 60,
+            "descanso_s_max": 120
+          },
+          "demand_id": "training:2026-03-01:3"
+        },
+        "explanation": "Rutina Cuerpo completo A (60 min). Al menos 48 h entre sesiones del mismo músculo."
+      },
+      {
+        "id": "fill-leisure-2026-03-06-27",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-06-27",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-06T13:30:00",
+        "ends_at": "2026-03-06T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "dated:ahorro:Impuestos de freelance:2026-03-06#1",
+        "db_id": "2026-03-01:v3:dated:ahorro:Impuestos de freelance:2026-03-06#1",
+        "kind": "finance_action",
+        "title": "Impuestos de freelance: $250",
+        "starts_at": "2026-03-06T18:00:00",
+        "ends_at": "2026-03-06T18:30:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "finance",
+        "source_entity_type": "regla_ahorro",
+        "source_entity_id": "Impuestos de freelance",
+        "details": {
+          "tipo": "ahorro",
+          "monto_centavos": 25000,
+          "vence": "2026-03-06",
+          "periodo": null,
+          "demand_id": "dated:ahorro:Impuestos de freelance:2026-03-06"
+        },
+        "explanation": "Según tu regla de ahorro, deposita $250 el viernes 6 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
+      },
+      {
+        "id": "rest:evening-disconnect#6",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#6",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-06T18:30:00",
+        "ends_at": "2026-03-06T19:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-06-38",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-06-38",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-06T19:00:00",
+        "ends_at": "2026-03-06T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "anchor-sleep-2026-03-07",
+        "db_id": "2026-03-01:v3:anchor-sleep-2026-03-07",
         "kind": "sleep",
         "title": "Descanso nocturno",
-        "starts_at": "2026-03-07T00:00:00",
+        "starts_at": "2026-03-07T01:00:00",
         "ends_at": "2026-03-07T08:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FIXED",
@@ -218,19 +1009,68 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "anchor-sleep-pm-2026-03-07",
-        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-07",
-        "kind": "sleep",
-        "title": "Descanso nocturno",
-        "starts_at": "2026-03-07T01:00:00",
-        "ends_at": "2026-03-08T00:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FIXED",
-        "source_area": "health",
-        "source_entity_type": "anchor",
-        "source_entity_id": "sleep",
+        "id": "fill-leisure-2026-03-07-16",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-07-16",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-07T08:00:00",
+        "ends_at": "2026-03-07T18:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
         "details": {},
-        "explanation": "Anclaje fijo de sueño"
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
+      },
+      {
+        "id": "habit:185273e8-36ae-4044-979e-7f8c980ae82c#1",
+        "db_id": "2026-03-01:v3:habit:185273e8-36ae-4044-979e-7f8c980ae82c#1",
+        "kind": "habit",
+        "title": "Revisar ingresos y gastos",
+        "starts_at": "2026-03-07T18:00:00",
+        "ends_at": "2026-03-07T18:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "habits",
+        "source_entity_type": "nl_habit",
+        "source_entity_id": "185273e8-36ae-4044-979e-7f8c980ae82c",
+        "details": {
+          "demand_id": "habit:185273e8-36ae-4044-979e-7f8c980ae82c"
+        },
+        "explanation": "Hábito: 1 sesión por semana los días 6 (30 min)."
+      },
+      {
+        "id": "rest:evening-disconnect#7",
+        "db_id": "2026-03-01:v3:rest:evening-disconnect#7",
+        "kind": "rest",
+        "title": "Desconexión y descanso vespertino",
+        "starts_at": "2026-03-07T18:30:00",
+        "ends_at": "2026-03-07T19:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "wellbeing_rule",
+        "source_entity_id": "evening_disconnect",
+        "details": {
+          "demand_id": "rest:evening-disconnect"
+        },
+        "explanation": "Espacio diario protegido para bajar activación antes de dormir"
+      },
+      {
+        "id": "fill-rest-2026-03-07-38",
+        "db_id": "2026-03-01:v3:fill-rest-2026-03-07-38",
+        "kind": "rest",
+        "title": "Desconexión y relajación",
+        "starts_at": "2026-03-07T19:00:00",
+        "ends_at": "2026-03-07T23:00:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "rest",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       }
     ],
     "entregables": {
@@ -330,115 +1170,10 @@
       "faltantes": [
         "Horario de trabajo del perfil: no hay; la semana no reserva trabajo.",
         "Nutrición: peso_kg (No hay ningún peso registrado.)"
-      ]
+      ],
+      "avisos_horario": []
     },
-    "sin_espacio": [
-      {
-        "demandId": "dated:ahorro:Impuestos de freelance:2026-03-06",
-        "title": "Impuestos de freelance: $250",
-        "kind": "finance_action",
-        "missingMinutes": 30,
-        "reason": "Sin espacio disponible entre 2026-03-06 y 2026-03-06"
-      },
-      {
-        "demandId": "dated:pago:Renta de estudio:2026-03",
-        "title": "Pagar Renta de estudio",
-        "kind": "finance_action",
-        "missingMinutes": 30,
-        "reason": "Sin espacio disponible entre 2026-03-05 y 2026-03-07"
-      },
-      {
-        "demandId": "task:304d8ac0-4719-4fa2-929b-3f4ee3dd9913",
-        "title": "Grabar voces guía",
-        "kind": "task",
-        "missingMinutes": 60,
-        "reason": "Sin espacio disponible antes de 2026-04-04"
-      },
-      {
-        "demandId": "task:8c88c70e-362a-4b66-8485-74592328c8ad",
-        "title": "Enviar mezcla al cliente",
-        "kind": "task",
-        "missingMinutes": 60,
-        "reason": "Sin espacio disponible antes de 2026-04-10"
-      },
-      {
-        "demandId": "goal:7b087f7d-40ec-4508-9c82-f86a3f5c068c",
-        "title": "Meta: Publicar un sencillo ficticio",
-        "kind": "project_work",
-        "missingMinutes": 360,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "habit:d765660b-a667-494f-943b-2623ff94762b",
-        "title": "Revisar ingresos y gastos",
-        "kind": "habit",
-        "missingMinutes": 30,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "training:2026-03-01:1",
-        "title": "Cuerpo completo A",
-        "kind": "exercise",
-        "missingMinutes": 60,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "training:2026-03-01:2",
-        "title": "Cuerpo completo B",
-        "kind": "exercise",
-        "missingMinutes": 60,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "training:2026-03-01:3",
-        "title": "Cuerpo completo A",
-        "kind": "exercise",
-        "missingMinutes": 60,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "rest:evening-disconnect",
-        "title": "Desconexión y descanso vespertino",
-        "kind": "rest",
-        "missingMinutes": 210,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "space:00501f57-6a63-4f35-9fb8-f25585c35393",
-        "title": "Estudiar mezcla de audio",
-        "kind": "reading",
-        "missingMinutes": 120,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "space:313bbd62-161c-4f14-ac95-61ffd4875906",
-        "title": "Respaldar proyecto de audio ficticio",
-        "kind": "admin",
-        "missingMinutes": 30,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "space:83f0d9b9-f2e1-4f87-b612-436b9d385567",
-        "title": "Cliente de producción eventual",
-        "kind": "project_work",
-        "missingMinutes": 120,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "space:e853da0c-a010-41be-86d7-3e3b5545e5b9",
-        "title": "EP Luna: edición y master",
-        "kind": "creative",
-        "missingMinutes": 360,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      },
-      {
-        "demandId": "leisure:sunday-recharge",
-        "title": "Ocio y recarga de domingo",
-        "kind": "leisure",
-        "missingMinutes": 120,
-        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
-      }
-    ],
+    "sin_espacio": [],
     "cambio": "Restricción: 2026-03-03 Nada después de las 21:00",
     "diferencias": {
       "agregados": [],
@@ -447,21 +1182,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "week_plan_id": "a2438971-1cab-412f-b27e-bc458570817a",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "week_plan_id": "a2438971-1cab-412f-b27e-bc458570817a",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "week_plan_id": "a2438971-1cab-412f-b27e-bc458570817a",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -476,28 +1211,28 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e",
-    "recalculado": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e"
+    "sello": "b0ddd9a6c5d1daa4daac03cfb780dbf507c548af8ee8ee55425e009139f5e2f1",
+    "recalculado": "b0ddd9a6c5d1daa4daac03cfb780dbf507c548af8ee8ee55425e009139f5e2f1"
   },
   "reglas": [
     {
       "regla": "I-1",
-      "ok": false,
-      "detalle": "Descanso nocturno / Descanso nocturno (2026-03-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-04T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-07T00:00:00)"
+      "ok": true,
+      "detalle": "No hay bloques que se empalmen."
     },
     {
       "regla": "I-2",
-      "ok": false,
-      "detalle": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      "ok": true,
+      "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
     },
     {
       "regla": "I-3",
-      "ok": false,
-      "detalle": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia"
+      "ok": true,
+      "detalle": "2 tareas, 2 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
     },
     {
       "regla": "I-4",
-      "ok": false,
+      "ok": true,
       "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
     },
     {
@@ -523,7 +1258,7 @@
     {
       "regla": "I-9",
       "ok": true,
-      "detalle": "0 bloques de ejercicio; sin molestia previa activa."
+      "detalle": "3 bloques de ejercicio; sin molestia previa activa."
     },
     {
       "regla": "I-10",
@@ -533,7 +1268,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (28f149073a59…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (b0ddd9a6c5d1…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
@@ -551,10 +1286,10 @@
     "diferencias": []
   },
   "metricas": {
-    "horas_despiertas_con_bloque_pct": 0,
-    "minutos_ocupados_despiertos": 0,
+    "horas_despiertas_con_bloque_pct": 26.89,
+    "minutos_ocupados_despiertos": 1920,
     "minutos_despiertos_disponibles": 7140,
-    "pendientes_sin_espacio": 15,
+    "pendientes_sin_espacio": 0,
     "diferencia_compra_presupuesto_centavos": null
   },
   "caso": {

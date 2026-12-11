@@ -1,102 +1,6 @@
 [
   {
     "id": "P-001",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-01"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-01.json, reglas de 2026-03-01",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-002",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-01"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-01.json, reglas de 2026-03-01",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-003",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-08"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-08.json, reglas de 2026-03-08",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-004",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-08"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-08.json, reglas de 2026-03-08",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-005",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-15"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-006",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-15"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-007",
     "severidad": "media",
     "perfil": "6-corredor-maraton",
     "regla": "I-6",
@@ -112,39 +16,7 @@
     "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
   },
   {
-    "id": "P-008",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-22"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-22.json, reglas de 2026-03-22",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-009",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-22"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-22.json, reglas de 2026-03-22",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-010",
+    "id": "P-002",
     "severidad": "media",
     "perfil": "6-corredor-maraton",
     "regla": "I-6",
@@ -160,39 +32,7 @@
     "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
   },
   {
-    "id": "P-011",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-29"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-29.json, reglas de 2026-03-29",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-012",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-03-29"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
-    "evidencia": "6-corredor-maraton/semanas/2026-03-29.json, reglas de 2026-03-29",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-013",
+    "id": "P-003",
     "severidad": "media",
     "perfil": "6-corredor-maraton",
     "regla": "I-6",
@@ -208,39 +48,7 @@
     "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
   },
   {
-    "id": "P-014",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-3",
-    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-04-05"
-    ],
-    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
-    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
-    "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
-    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-015",
-    "severidad": "grave",
-    "perfil": "6-corredor-maraton",
-    "regla": "I-4",
-    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
-    "pasos": [
-      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
-      "revisar semana 2026-04-05"
-    ],
-    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
-    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
-    "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
-    "sospecha": "src/application/planning/week-inputs-service.js",
-    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
-  },
-  {
-    "id": "P-016",
+    "id": "P-004",
     "severidad": "media",
     "perfil": "6-corredor-maraton",
     "regla": "I-6",
@@ -250,7 +58,7 @@
       "revisar semana 2026-04-05"
     ],
     "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
-    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-04-06: 2531 kcal frente a 2954 kcal; 2026-04-09: 2531 kcal frente a 2954 kcal); 5 comidas por día.",
+    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-04-06: 2531 kcal frente a 2945 kcal; 2026-04-09: 2531 kcal frente a 2945 kcal); 5 comidas por día.",
     "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
     "sospecha": "src/domain/knowledge/nutrition-plan.js",
     "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
