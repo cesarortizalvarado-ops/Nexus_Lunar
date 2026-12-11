@@ -72,7 +72,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 - **Una biblioteca, un área de vida**, elegida de una lista cerrada (General, Agenda, Metas, Finanzas, Salud física, Nutrición, Salud mental, Aprendizaje, Creativo, Hogar, Trabajo, Vida y relaciones).
 - Se administran en el menú **📚 Bibliotecas**: crear, editar, importar (`.nexuslib` o `.json`), exportar, borrar y cambiar el área. Cada espacio muestra solo las de su área, para consultar sus datos, textos, imágenes y videos.
 - **Tus preferencias por pieza:** junto a cada alimento, receta, ejercicio y rutina eliges Favorita, Neutral, Mejor evitar o Nunca. Son tuyas, no de la biblioteca, y quedan en la bitácora con deshacer.
-  - **Favorita:** se elige primero al cambiar una comida, como máximo 2 veces por semana.
+  - **Favorita:** gana siempre que haya que cambiar una comida. No hay tope de repeticiones: tu semana tipo se respeta aunque repita la misma comida los 7 días; una comida solo cambia por una preferencia o por una meta (proteína, presupuesto).
   - **Mejor evitar:** solo se usa si no hay otra opción o si hace falta para llegar a la proteína; Nexus lo avisa.
   - **Nunca:** no se usa jamás, sin pedir motivo. Si un alimento es "nunca", tampoco salen las recetas que lo llevan. Un ejercicio "nunca" se cambia por otro del mismo músculo.
 - Cada biblioteca lleva una **etiqueta**: Ficticia, En construcción, Datos propios o Verificada. Avisa, nunca bloquea.

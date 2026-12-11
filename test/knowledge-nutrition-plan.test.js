@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
 import { collectLibraryPieces } from '../src/domain/knowledge/library-validator.js';
-import { MAX_RECIPE_USES_PER_WEEK, ageOn, planNutritionWeek } from '../src/domain/knowledge/nutrition-plan.js';
+import { ageOn, planNutritionWeek } from '../src/domain/knowledge/nutrition-plan.js';
 import { lookupTableRow } from '../src/domain/knowledge/table-lookup.js';
 
 // Bibliotecas FICTICIAS (conocimiento-demo) y persona ficticia Demo 40.
@@ -54,9 +54,6 @@ test('plan — P7: nada que no le guste y ninguna receta más de 3 veces', () =>
   assert.ok(!usadas.includes('receta.pollo_brocoli_cocido'));
   assert.ok(usadas.every((id) => !piezas.get(id).ingredientes.some((i) => i.alimento === 'alimento.atun_agua_lata')));
   assert.ok(p.ajustes.some((a) => a.tipo === 'gusto' && a.de === 'receta.pollo_brocoli_cocido'));
-  const usos = {};
-  usadas.forEach((id) => { usos[id] = (usos[id] ?? 0) + 1; });
-  assert.ok(Math.max(...Object.values(usos)) <= MAX_RECIPE_USES_PER_WEEK, JSON.stringify(usos));
   assert.equal(meals(p).length, 35);
 });
 

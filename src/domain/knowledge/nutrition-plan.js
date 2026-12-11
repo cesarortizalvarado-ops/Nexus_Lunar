@@ -10,7 +10,7 @@
 //        gustos y repeticiones → porciones → proteína (D-2) → presupuesto.
 // Nunca supone un dato: si falta, lo dice (regla 5).
 
-import { MAX_FAVORITE_USES_PER_WEEK, recipePreference } from '../personal/piece-preferences.js';
+import { recipePreference } from '../personal/piece-preferences.js';
 import {
   calibracionGasto,
   gastoBaseDiario,
@@ -25,7 +25,9 @@ import { lookupTableRow } from './table-lookup.js';
 
 export const WEEK_DAY_NAMES = Object.freeze(['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']);
 // Requisito de producto F1.6: ninguna receta más de 3 veces por semana.
-export const MAX_RECIPE_USES_PER_WEEK = 3;
+// Sin tope de repeticiones (decisión del 2026-12-11): la semana tipo se respeta
+// aunque repita la misma comida los 7 días. Una comida solo cambia por una
+// preferencia (nunca / mejor evitar) o por una meta (proteína, presupuesto).
 export const PORTION_STEP = 0.05;
 const MAX_PROTEIN_SWAPS_PER_DAY = 5;
 const MAX_BUDGET_SWAPS = 30;
@@ -213,17 +215,16 @@ export function planNutritionWeek(input) {
   const use = (id, delta) => uses.set(id, (uses.get(id) ?? 0) + delta);
   // "mejor evitar" solo entra si se pide (no hay otra opción o hace falta para una meta)
   const candidatesFor = (momento, exclude = [], { permitirEvitar = false } = {}) =>
-    recetas.filter((r) => r.momento.includes(momento) && !disliked(r) && (permitirEvitar || !avoided(r)) && (uses.get(r.id) ?? 0) < MAX_RECIPE_USES_PER_WEEK && !exclude.includes(r.id));
+    recetas.filter((r) => r.momento.includes(momento) && !disliked(r) && (permitirEvitar || !avoided(r)) && !exclude.includes(r.id));
   // Favoritas primero, mientras no pasen de 2 usos en la semana
-  const rank = (r) => (pref(r) === 'favorita' && (uses.get(r.id) ?? 0) < MAX_FAVORITE_USES_PER_WEEK ? 0 : 1);
+  const rank = (r) => (pref(r) === 'favorita' ? 0 : 1);
 
   const dias = WEEK_DAY_NAMES.map((nombre, d) => {
     const tipoDia = semanaTipo.asignacion[nombre];
     const comidas = semanaTipo.momentos.map((momento) => {
       const original = semanaTipo.dias_tipo[tipoDia][momento];
       const receta = get(original);
-      const tooMany = (uses.get(original) ?? 0) >= MAX_RECIPE_USES_PER_WEEK;
-      if (receta && !disliked(receta) && !avoided(receta) && !tooMany) {
+      if (receta && !disliked(receta) && !avoided(receta)) {
         use(original, 1);
         return { momento, receta: original, porcion: 1 };
       }
@@ -233,9 +234,9 @@ export function planNutritionWeek(input) {
         Math.abs((totalsOf(a.id).energia_kcal ?? 0) - energiaOriginal) - Math.abs((totalsOf(b.id).energia_kcal ?? 0) - energiaOriginal) ||
         a.id.localeCompare(b.id);
       let [elegida] = candidatesFor(momento).sort(sorter);
-      const motivo = !receta ? 'no existe en la biblioteca' : disliked(receta) ? 'no te gusta' : avoided(receta) ? 'la marcaste "mejor evitar"' : `ya se usó ${MAX_RECIPE_USES_PER_WEEK} veces`;
+      const motivo = !receta ? 'no existe en la biblioteca' : disliked(receta) ? 'no te gusta' : 'la marcaste "mejor evitar"';
       // R4: si solo queda algo "mejor evitar", se usa y se avisa
-      if (!elegida && receta && avoided(receta) && !tooMany) {
+      if (!elegida && receta && avoided(receta)) {
         use(original, 1);
         avisos.push(`${nombre} · ${momento}: se dejó ${original} aunque la marcaste "mejor evitar": no hay otra receta para ese momento.`);
         return { momento, receta: original, porcion: 1 };

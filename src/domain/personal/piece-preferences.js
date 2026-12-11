@@ -4,7 +4,7 @@
 // (`piecePreferences: { "<id de pieza>": "favorita" | "evitar" | "nunca" }`).
 // Lo que no se marca cuenta como "neutral" sin guardarse.
 //
-//   favorita      se prefiere al elegir (como máximo 2 veces por semana, para que haya variedad)
+//   favorita      gana siempre que haya que reemplazar algo (sin tope de repeticiones)
 //   neutral       normal
 //   evitar        solo se usa si no hay otra opción o si hace falta para una meta
 //                 (por ejemplo, llegar a la proteína); Nexus dice cuándo la usó
@@ -18,7 +18,6 @@ export const PREFERENCE_LEVELS = Object.freeze({
   evitar: 'Mejor evitar',
   nunca: 'Nunca',
 });
-export const MAX_FAVORITE_USES_PER_WEEK = 2;
 
 const PIECE_ID = /^[a-z_]+\.[a-z0-9_.-]+$/;
 

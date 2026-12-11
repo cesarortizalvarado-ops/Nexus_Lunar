@@ -40,7 +40,7 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 | Proyectos sin etapas | Una canción con letra → borrador → producción → final no se puede seguir por etapas |
 | Meta de peso sin límite de ritmo | El déficit es fijo por objetivo; no hay tope de kg por semana ni fecha meta |
 | Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios; no hay IMC |
-| Preferencias por pieza (R4, lo que falta) | Falta la variedad por días desde el último uso (investigación D); el asistente y el puente todavía no pueden marcar preferencias (solo la pantalla) |
+| Preferencias por pieza (R4, lo que falta) | El asistente y el puente todavía no pueden marcar preferencias (solo la pantalla). La variedad por días se descartó: solo contaría si el usuario crea una meta de variedad |
 | Precios de tickets (H-5) | Los conceptos de un ticket todavía no ajustan el precio de los alimentos de la lista de compras |
 | Sin manifiesto de entradas | El borrador no muestra qué datos leyó, cuántos y cuáles ignoró. El patrón "dato que se pierde en silencio" apareció 6 veces (H-7, H-11, H-18, H-21, H-28, H-52) |
 
@@ -70,3 +70,18 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 - `docs/temporal/peticiones/PETICION_EXPERTOS_ESPACIOS.md`: investigación por espacio (respuestas en `docs/temporal/expertos/`).
 - `docs/temporal/peticiones/PETICION_PRUEBAS_PERFILES.md`: pruebas con 8 perfiles para otro modelo.
 - `docs/integraciones/INSTRUCCIONES_AGENTES.md`: memoria de Gemini y Muse y puente versión 2.
+
+## Plan en curso (2026-12-11): auditoría de perfiles y respaldo semanal
+
+Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene su commit.
+
+| # | Paso | Estado |
+|---|---|---|
+| 1 | Quitar topes de repetición de comidas (3 por receta y 2 por favorita) | ✅ |
+| 2 | Sueño que no cruza medianoche (00:00–07:00 apartaba 24 h) | ⏳ |
+| 3 | Eventos reales (citas, guardias, clases) ganan sobre sueño y trabajo; eventos de todo el día como nota | ⏳ |
+| 4 | Proyectos guardan horas por semana (migración v34) y llegan a la agenda | ⏳ |
+| 5 | Inventario al final del armado: nada se pierde en silencio | ⏳ |
+| 6 | Hábito en día no permitido; avisos con nombres, no códigos | ⏳ |
+| 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ⏳ |
+| 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/`, documentos, VISION.md y push | ⏳ |

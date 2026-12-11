@@ -119,3 +119,16 @@ test('Demo 40: marcar, ver, deshacer y que el armado lo tome en cuenta', async (
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('sin tope de repeticiones: la semana tipo puede repetir la misma comida los 7 días', () => {
+  const p = menu({});
+  const conteo = {};
+  for (const id of recetasDe(p)) conteo[id] = (conteo[id] ?? 0) + 1;
+  // La semana tipo demo repite recetas; ninguna se cambia solo por repetirse
+  assert.ok(!p.ajustes.some((a) => /ya se usó/.test(a.texto ?? '')), 'no hay cambios por repetición');
+  // Con un desayuno favorito y los demás en "nunca", sale ese desayuno toda la semana
+  const desayunos = [...piezas.values()].filter((r) => r.tipo === 'receta' && r.momento.includes('desayuno')).map((r) => r.id);
+  const prefs = Object.fromEntries(desayunos.map((id) => [id, id === CHILAQUILES ? 'favorita' : 'nunca']));
+  const q = menu(prefs);
+  assert.ok(q.dias.every((d) => d.comidas.find((c) => c.momento === 'desayuno').receta === CHILAQUILES));
+});
