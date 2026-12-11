@@ -92,3 +92,9 @@ test('puente — entrada, cuarentena, repetidos, bitácora "llegó de un agente"
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('kit de integraciones — el ejemplo de entrada de la guía pasa el contrato', () => {
+  const doc = JSON.parse(fs.readFileSync(new URL('../docs/integraciones/ejemplos/entrada-ejemplo.json', import.meta.url), 'utf8'));
+  assert.equal(validateEnvelope(doc).ok, true);
+  for (const ev of doc.eventos) assert.equal(classifyEvent(ev, { hoy: '2026-12-08' }).estado, 'valido', JSON.stringify(ev));
+});

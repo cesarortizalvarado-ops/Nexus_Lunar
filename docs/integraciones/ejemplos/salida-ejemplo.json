@@ -1,0 +1,19 @@
+{
+  "formato": "nexus-puente-salida/1",
+  "tipo": "plan",
+  "generado_en": "2026-12-08T20:00:00.000Z",
+  "desde": "2026-12-08",
+  "hasta": "2026-12-10",
+  "campos": ["agenda.horarios", "menu.comidas"],
+  "dias": [
+    {
+      "fecha": "2026-12-08",
+      "bloques": [
+        { "inicio": "2026-12-08T06:40:00", "fin": "2026-12-08T07:00:00", "tipo": "meal", "titulo": "Omelette de espinaca con pan integral" },
+        { "inicio": "2026-12-08T09:00:00", "fin": "2026-12-08T17:00:00", "tipo": "work" },
+        { "inicio": "2026-12-08T18:00:00", "fin": "2026-12-08T19:00:00", "tipo": "exercise" },
+        { "inicio": "2026-12-08T20:00:00", "fin": "2026-12-08T20:15:00", "tipo": "privado" }
+      ]
+    }
+  ]
+}

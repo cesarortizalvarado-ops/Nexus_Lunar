@@ -1,0 +1,24 @@
+{
+  "formato": "nexus-puente/1",
+  "origen": "gemini_tasks",
+  "enviado_en": "2026-12-08T19:30:00Z",
+  "eventos": [
+    {
+      "event_id": "gt-2026-12-08-001",
+      "tipo": "captura",
+      "ocurrio_en": "2026-12-08T19:10:00Z",
+      "datos": { "texto": "Recordar comprar focos para la cocina", "area": "home_logistics" }
+    },
+    {
+      "event_id": "gt-2026-12-08-002",
+      "tipo": "tarea",
+      "datos": { "titulo": "Llamar al plomero", "fecha_limite": "2026-12-12", "notas": "Fuga en el baño" }
+    },
+    {
+      "event_id": "gt-2026-12-08-003",
+      "tipo": "realidad",
+      "ocurrio_en": "2026-12-08T18:45:00Z",
+      "datos": { "fecha": "2026-12-08", "titulo": "Caminata de 30 minutos", "estado": "completed", "minutos": 30 }
+    }
+  ]
+}

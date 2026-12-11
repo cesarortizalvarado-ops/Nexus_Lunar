@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus-puente/1",
+  "title": "Archivo de entrada del puente de Nexus Lunar",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formato", "origen", "eventos"],
+  "properties": {
+    "formato": { "const": "nexus-puente/1" },
+    "origen": { "type": "string", "pattern": "^[a-z0-9_]{2,40}$" },
+    "enviado_en": { "type": "string" },
+    "eventos": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "datos"],
+        "properties": {
+          "event_id": { "type": "string", "maxLength": 150 },
+          "tipo": { "enum": ["captura", "tarea", "realidad"] },
+          "ocurrio_en": { "type": "string" },
+          "datos": { "type": "object" }
+        },
+        "allOf": [
+          { "if": { "properties": { "tipo": { "const": "captura" } } }, "then": { "properties": { "datos": { "additionalProperties": false, "required": ["texto"], "properties": { "texto": { "type": "string", "maxLength": 2000 }, "area": { "type": "string" } } } } } },
+          { "if": { "properties": { "tipo": { "const": "tarea" } } }, "then": { "properties": { "datos": { "additionalProperties": false, "required": ["titulo"], "properties": { "titulo": { "type": "string", "maxLength": 2000 }, "fecha_limite": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "notas": { "type": "string" } } } } } },
+          { "if": { "properties": { "tipo": { "const": "realidad" } } }, "then": { "properties": { "datos": { "additionalProperties": false, "required": ["fecha", "titulo", "estado"], "properties": { "fecha": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "titulo": { "type": "string" }, "estado": { "enum": ["completed", "partial", "missed", "missed_with_reason", "postponed", "cancelled"] }, "minutos": { "type": "integer", "minimum": 0, "maximum": 1440 }, "notas": { "type": "string" } } } } } }
+        ]
+      }
+    }
+  }
+}
