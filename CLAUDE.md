@@ -13,7 +13,7 @@ Este archivo se lee al inicio de cada sesión. Es corto a propósito.
 - `docs/NEXUS.md`: qué hace Nexus hoy, pantalla por pantalla.
 - `docs/ARQUITECTURA.md`: cómo está hecho el código. Úsalo para decidir **cómo** construir lo que pide `VISION.md`.
 - `docs/bibliotecas/`: formato de las bibliotecas, plantillas y guías.
-- `docs/integraciones/`: contrato del puente con agentes externos, banco, actividad y clima.
+- `docs/integraciones/`: contrato del puente con agentes externos, instrucciones de memoria para Gemini y Muse, banco, actividad y clima.
 - `docs/pruebas/`: la persona ficticia Demo 40 y los informes de las semanas de prueba.
 - `AGENTS.md`: las mismas reglas, resumidas para otros agentes de programación.
 

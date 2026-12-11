@@ -24,7 +24,7 @@ Encontrados al revisar qué lee el armado de la semana (2026-12-11):
 | Tareas sin dependencias | Una tarea B que depende de A se puede agendar antes que A |
 | Proyectos sin etapas | Una canción con letra → borrador → producción → final no se puede seguir por etapas |
 | Meta de peso sin límite de ritmo | El déficit es fijo por objetivo; no hay tope de kg por semana ni fecha meta |
-| Sin IMC ni datos clínicos | No hay presión, glucosa, triglicéridos ni otros seguimientos opcionales |
+| Datos clínicos a medias | Existe un panel clínico en el perfil (glucosa, colesterol, triglicéridos, presión) con rangos fijos en el código (`clinical-reference-library.js`), pero solo lo usa el motor viejo de espacios especializados; el menú nuevo no lo toma en cuenta. No hay IMC |
 | Preferencias por pieza | Solo existe "no me gusta"; falta preferida / neutral / mejor evitar |
 | Registros de dominio | Ver R-22 arriba |
 | Sin manifiesto de entradas | El borrador no muestra qué datos leyó, cuántos y cuáles ignoró. El patrón "dato que se pierde en silencio" apareció 6 veces (H-7, H-11, H-18, H-21, H-28, H-52) |
@@ -44,7 +44,13 @@ Encontrados al revisar qué lee el armado de la semana (2026-12-11):
 3. **Bibliotecas centralizadas** con etiquetas por espacio (propuesta del 2026-12-11).
 4. **Probar Gemini Tasks y Meta Muse** con una cuenta de prueba: ¿pueden escribir en Drive o solo leer?
 
-## 5. Propuestas a planear
+## 5. Peticiones entregadas
+
+- `docs/temporal/peticiones/PETICION_EXPERTOS_ESPACIOS.md`: investigación por espacio para los expertos.
+- `docs/temporal/peticiones/PETICION_PRUEBAS_PERFILES.md`: pruebas con 8 perfiles para otro modelo.
+- `docs/integraciones/INSTRUCCIONES_AGENTES.md`: memoria de Gemini y Muse y puente versión 2.
+
+## 6. Propuestas a planear
 
 - Auditoría profunda de la agenda determinista (manifiesto de entradas, invariantes, varias personas ficticias).
 - Biblioteca central con etiquetas por espacio y preferencias personales por pieza.
