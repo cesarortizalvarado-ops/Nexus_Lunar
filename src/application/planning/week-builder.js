@@ -56,7 +56,29 @@ export function expandProfileAnchors(grid, anchors = {}) {
   const wakeMin = hhmmToMinutes(sleep.end || '06:00');
   const sleepMin = hhmmToMinutes(sleep.start || '23:00');
 
+  // Sueño que no cruza la medianoche (00:00–07:00, o de día tras un turno):
+  // se aparta solo ese tramo. Antes se apartaban 24 h y la semana quedaba llena.
+  const crossesMidnight = sleepMin >= wakeMin;
   for (const day of grid.days) {
+    if (!crossesMidnight) {
+      const startSlot = Math.floor(sleepMin / slotMin);
+      const count = Math.max(1, Math.ceil(wakeMin / slotMin) - startSlot);
+      reserveSlots(grid, day.dayIndex, startSlot, count, {
+        id: `anchor-sleep-${day.date}`,
+        kind: 'sleep',
+        title: 'Descanso nocturno',
+        startsAt: minutesToIso(day.date, startSlot * slotMin),
+        endsAt: minutesToIso(day.date, (startSlot + count) * slotMin),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        sourceArea: 'health',
+        sourceEntityType: 'anchor',
+        sourceEntityId: 'sleep',
+        explanation: 'Anclaje fijo de sueño',
+        details: {},
+      });
+      continue;
+    }
     if (wakeMin > 0) {
       const count = Math.ceil(wakeMin / slotMin);
       reserveSlots(grid, day.dayIndex, 0, count, {
