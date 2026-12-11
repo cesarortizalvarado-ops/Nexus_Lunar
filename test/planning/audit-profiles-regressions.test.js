@@ -157,3 +157,57 @@ test('P-5: las alergias del perfil cuentan como "nunca"', () => {
   const prefs = effectivePreferences({ allergies: ['alimento.leche_descremada'], piecePreferences: { 'alimento.leche_descremada': 'favorita' } });
   assert.equal(prefs.get('alimento.leche_descremada'), 'nunca');
 });
+
+test('C2 dependencias: B que depende de A va después de A; si A no cabe, B espera con su motivo', () => {
+  const tasks = [
+    { id: 'b', title: 'Producir la canción', status: 'PENDING', estimated_duration_minutes: 60, priority_id: 'prio_high' },
+    { id: 'a', title: 'Escribir la letra', status: 'PENDING', estimated_duration_minutes: 60, priority_id: 'prio_low' },
+  ];
+  const dependencies = [{ origin_entity_type: 'task', origin_entity_id: 'b', target_entity_type: 'task', target_entity_id: 'a' }];
+  const d = buildWeekDraft({ weekStart: WEEK, tasks, dependencies });
+  const a = itemsOf(d).find((i) => i.demandId === 'task:a');
+  const b = itemsOf(d).find((i) => i.demandId === 'task:b');
+  assert.ok(a && b, JSON.stringify(d.unplaced));
+  assert.ok(b.startsAt >= a.endsAt, `${a.startsAt} → ${b.startsAt}`);
+  // Si A ya terminó, B no espera
+  const sinA = buildWeekDraft({ weekStart: WEEK, tasks: [tasks[0], { ...tasks[1], status: 'DONE' }], dependencies });
+  assert.ok(itemsOf(sinA).some((i) => i.demandId === 'task:b'));
+  // Si A no cabe en la semana, B espera con su motivo
+  const llena = buildWeekDraft({ weekStart: WEEK, tasks: [tasks[0], { ...tasks[1], due_date: '2026-03-28' }], dependencies });
+  const espera = llena.unplaced.find((u) => u.demandId === 'task:b');
+  assert.match(espera?.reason ?? '', /Espera a que termines antes: Escribir la letra/);
+});
+
+test('C2 etapas: el proyecto guarda sus etapas, el bloque dice la etapa y una etapa atorada más de 14 días pide destrabar', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-proj-stages-'));
+  let now = new Date('2026-03-01T18:00:00Z');
+  const core = createNexusCore({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => now });
+  try {
+    const run = async (operation_type, payload) => {
+      const r = await core.executeOperationAsync({ operation_type, payload, source: { actor_type: 'USER', actor_id: 'prueba' } });
+      assert.ok(r.success, JSON.stringify(r.errors));
+      return r.result;
+    };
+    await run('spaces.profile.save', { profile: { biometrics: { sex: 'female', birthDate: '2005-09-20', heightCm: 160, currentWeightKg: 58 }, employments: [{ type: 'fixed', title: 'Medio tiempo', workingHoursWindows: [], income: { amount: 1800, frequency: 'biweekly' } }], sleep: { start: '23:00', end: '06:00' } }, recordedAt: '2026-03-01T12:00:00-06:00' });
+    const p = await run('projects.create', { name: 'Canción ficticia', status: 'ACTIVE', hours_per_week: 2, stages: 'Letra\nBorrador\nProducción\nFinal' });
+    assert.deepEqual(JSON.parse(p.stages_json), ['Letra', 'Borrador', 'Producción', 'Final']);
+    assert.equal(p.current_stage, 0);
+    assert.equal(p.stage_since, '2026-03-01');
+    now = new Date('2026-03-27T18:00:00Z');
+    const draft = await run('week.draft.build', { weekStart: WEEK });
+    assert.ok(draft.bloques.some((b) => /Canción ficticia — etapa: Letra \(1 de 4\)/.test(b.title)), 'el bloque dice la etapa');
+    assert.ok(draft.bloques.some((b) => /Destrabar: Canción ficticia \(Letra\)/.test(b.title)), 'la etapa atorada pide un bloque corto');
+    const entradas = draft.entregables.entradas;
+    assert.equal(entradas.proyectos, 1, 'el manifiesto cuenta lo que leyó');
+    assert.equal(entradas.proyectos_con_horas, 1);
+    assert.ok(entradas.bloques_colocados > 0);
+    const avanzado = await run('projects.stage', { id: p.id, etapa: 1 });
+    assert.equal(avanzado.current_stage, 1);
+    assert.equal(avanzado.stage_since, '2026-03-27');
+    const r = await core.executeOperationAsync({ operation_type: 'projects.stage', payload: { id: p.id, etapa: 9 }, source: { actor_type: 'USER', actor_id: 'prueba' } });
+    assert.equal(r.success, false, 'una etapa que no existe se rechaza');
+  } finally {
+    core.close?.();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

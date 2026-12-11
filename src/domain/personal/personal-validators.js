@@ -1,3 +1,4 @@
+import { parseStages, validateStages } from './project-stages.js';
 import {
   GOAL_STATUSES,
   PROJECT_STATUSES,
@@ -83,6 +84,11 @@ export function validateProjectInput(input, partial = false) {
     if (input[f] !== undefined && input[f] !== null && !isValidDate(input[f])) {
       throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `${f} debe ser YYYY-MM-DD.`, { field: f });
     }
+  }
+  const etapas = parseStages(input.stages ?? input.etapas);
+  if (etapas !== undefined) {
+    const errs = validateStages(etapas, input.current_stage ?? input.etapa_actual ?? null);
+    if (errs.length) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, errs.join(' '), { field: 'stages' });
   }
   const h = projectHours(input);
   if (h !== undefined && h !== null && !(Number.isFinite(h) && h >= 0 && h <= 80)) {

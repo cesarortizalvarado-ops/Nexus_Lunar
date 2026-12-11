@@ -132,6 +132,7 @@ export function createOperationRegistry(core) {
   q('projects.progress', 'personal', req => core.projectService.getProjectProgress(req.payload.id));
   m('projects.create', 'personal', 'CREATE', req => core.projectService.createProject(req.payload));
   m('projects.update', 'personal', 'UPDATE', req => core.projectService.updateProject(req.payload.id, req.payload));
+  m('projects.stage', 'personal', 'UPDATE', req => core.projectService.setProjectStage(req.payload.id, req.payload.etapa));
   m('projects.changeStatus', 'personal', 'UPDATE', req => core.projectService.changeProjectStatus(req.payload.id, req.payload.status, req.payload));
   m('projects.relateGoal', 'personal', 'UPDATE', req => core.projectService.relateGoal(req.payload.project_id, req.payload.goal_id));
   m('projects.relateTask', 'personal', 'UPDATE', req => core.projectService.relateTask(req.payload.project_id, req.payload.task_id));

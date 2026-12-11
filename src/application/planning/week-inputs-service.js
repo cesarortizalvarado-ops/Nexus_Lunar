@@ -126,6 +126,8 @@ export function createWeekInputsService({
         sexo: SEX[profile.sex] ?? profile.sex ?? null,
         fecha_nacimiento: profile.birthDate ?? null,
         estatura_cm: profile.heightCm ?? null,
+        peso_meta_kg: profile.targetWeightKg ?? null,
+        fecha_meta: profile.targetDate ?? null,
         nivel_vida_diaria: profile.dailyLifeLevel ?? null,
         nivel_entrenamiento: profile.trainingLevel ?? 'principiante',
         presupuesto_comida_semana_centavos: profile.weeklyFoodBudgetMinor ?? null,
@@ -183,13 +185,38 @@ export function createWeekInputsService({
 
     // Fase F: lo que piden los espacios de vida (cursos, mantenimiento, trámites, contactos, citas)
     let spaceDemands = [];
+    let spaceItemCount = 0;
     if (listSpaceItems) {
-      const sp = spaceDemandsForWeek({ items: listSpaceItems() ?? [], weekStart });
+      const spaceItems = listSpaceItems() ?? [];
+      spaceItemCount = spaceItems.length;
+      const sp = spaceDemandsForWeek({ items: spaceItems, weekStart });
       spaceDemands = sp.demands;
       if (sp.anchors.length) anchors.fixed = [...(anchors.fixed ?? []), ...sp.anchors].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
       faltantes.push(...sp.avisos);
     }
+    const dependencies = personalRepository.listAllDependencies ? personalRepository.listAllDependencies('task') : [];
+    // C2: manifiesto de entradas. Qué leyó el armado y cuánto, para que ningún dato
+    // se pierda en silencio (el patrón de H-7, H-11, H-18, H-21, H-28 y H-52).
+    const fixedList = anchors.fixed ?? [];
+    const manifiesto = {
+      perfil: { sueno: Boolean(profile.sleep), trabajo: profile.work.length, estatura: Boolean(profile.heightCm), peso_meta: profile.targetWeightKg ?? null },
+      eventos: fixedList.filter((f) => f.source?.entityType === 'calendar_event').length,
+      compromisos: fixedList.filter((f) => f.source?.entityType === 'commitment').length,
+      habitos: habits.length,
+      metas: goals.length,
+      proyectos: projects.length,
+      proyectos_con_horas: projects.filter((p) => Number(p.hours_per_week ?? 0) > 0).length,
+      tareas: tasks.length,
+      dependencias: dependencies.length,
+      elementos_de_espacios: spaceItemCount,
+      pendientes_de_espacios: spaceDemands.length,
+      piezas_de_biblioteca: pieceList.length,
+      menu: Boolean(nutritionPlan?.ok),
+      rutina: Boolean(trainingPlan),
+      pagos_y_fechas: Array.isArray(datedActions?.acciones) ? datedActions.acciones.length : 0,
+    };
     return {
+      manifiesto,
       ctx: {
         weekStart,
         anchors,
@@ -198,6 +225,7 @@ export function createWeekInputsService({
         goals,
         projects,
         tasks,
+        dependencies,
         nutritionPlan,
         trainingPlan,
         datedActions,

@@ -2,6 +2,25 @@ import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { PROJECT_TRANSITIONS, assertTransition, projectHours, validateProjectInput } from '../../domain/personal/personal-validators.js';
 
+import { parseStages } from '../../domain/personal/project-stages.js';
+
+// C2: etapas del proyecto. Cambiar de etapa reinicia la fecha de inicio de la etapa.
+function stageFields(input, current, now) {
+  const etapas = parseStages(input.stages ?? input.etapas);
+  const rawCur = input.current_stage ?? input.etapa_actual;
+  const stages_json = etapas !== undefined ? JSON.stringify(etapas) : current?.stages_json ?? '[]';
+  const n = JSON.parse(stages_json).length;
+  let current_stage = current?.current_stage ?? (n ? 0 : null);
+  if (rawCur !== undefined) current_stage = rawCur === null || rawCur === '' ? null : Number(rawCur);
+  if (n === 0) current_stage = null;
+  else if (current_stage === null) current_stage = 0;
+  if (n && !(Number.isInteger(current_stage) && current_stage >= 0 && current_stage < n)) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `La etapa debe ser un número entre 0 y ${n - 1}.`, { field: 'current_stage' });
+  }
+  const changed = !current || current_stage !== (current.current_stage ?? null) || stages_json !== (current.stages_json ?? '[]');
+  return { stages_json, current_stage, stage_since: n === 0 ? null : changed ? now.slice(0, 10) : current.stage_since ?? now.slice(0, 10) };
+}
+
 export function createProjectService({ personalRepository, taskService = null, auditService = null, clock = null }) {
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
@@ -19,6 +38,7 @@ export function createProjectService({ personalRepository, taskService = null, a
         start_date: input.start_date ?? null,
         target_date: input.target_date ?? null,
         hours_per_week: projectHours(input) ?? null,
+        ...stageFields(input, null, now),
         completed_at: null,
         created_at: now,
         updated_at: now,
@@ -61,6 +81,7 @@ export function createProjectService({ personalRepository, taskService = null, a
         start_date: patch.start_date !== undefined ? patch.start_date : current.start_date,
         target_date: patch.target_date !== undefined ? patch.target_date : current.target_date,
         hours_per_week: projectHours(patch) !== undefined ? projectHours(patch) : current.hours_per_week ?? null,
+        ...stageFields(patch, current, now),
         completed_at: nextStatus === 'COMPLETED' ? (current.completed_at ?? now) : current.completed_at,
         updated_at: now,
         archived_at: nextStatus === 'ARCHIVED' ? (current.archived_at ?? now) : current.archived_at,
@@ -68,6 +89,11 @@ export function createProjectService({ personalRepository, taskService = null, a
       personalRepository.updateProject(updated);
       auditService?.recordChange({ entity_type: 'project', entity_id: id, operation_type: 'project.update', previous_state: current, new_state: updated });
       return updated;
+    },
+
+    // C2: pasar a otra etapa (desde la pantalla, el asistente o el puente)
+    setProjectStage(id, etapa) {
+      return this.updateProject(id, { current_stage: etapa });
     },
 
     changeProjectStatus(id, status) {

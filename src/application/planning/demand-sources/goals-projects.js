@@ -1,3 +1,4 @@
+import { STAGE_RULES, stageStatus } from '../../../domain/personal/project-stages.js';
 import { makeDemand } from '../../../domain/planning/demand-contract.js';
 
 // H-18: la base guarda estados en mayúscula (ACTIVE, PENDING), la duración en
@@ -15,17 +16,70 @@ function normalizeTask(t) {
   };
 }
 
-export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawProjects = [], tasks: rawTasks = [] } = {}) {
+// C2: B depende de A (entity_dependencies: origen B, destino A). Solo cuentan
+// los prerrequisitos que siguen pendientes; lo terminado ya no detiene nada.
+function prereqMap(dependencies, pendingIds) {
+  const map = new Map();
+  for (const d of dependencies) {
+    if ((d.origin_entity_type ?? 'task') !== 'task' || (d.target_entity_type ?? 'task') !== 'task') continue;
+    const b = String(d.origin_entity_id);
+    const a = String(d.target_entity_id);
+    if (!pendingIds.has(a)) continue;
+    if (!map.has(b)) map.set(b, []);
+    map.get(b).push(a);
+  }
+  return map;
+}
+
+// Orden en que los prerrequisitos van primero (estable; sin ciclos por regla del servicio)
+function topoOrder(tasks, prereqs) {
+  const byId = new Map(tasks.map((t) => [String(t.id), t]));
+  const out = [];
+  const seen = new Set();
+  const visit = (t) => {
+    const id = String(t.id);
+    if (seen.has(id)) return;
+    seen.add(id);
+    for (const a of prereqs.get(id) ?? []) if (byId.has(a)) visit(byId.get(a));
+    out.push(t);
+  };
+  for (const t of tasks) visit(t);
+  return out;
+}
+
+export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawProjects = [], tasks: rawTasks = [], dependencies = [], today = null } = {}) {
   const demands = [];
   const goals = rawGoals.map((g) => ({ ...g, status: lower(g.status) }));
   const projects = rawProjects.map((p) => ({ ...p, status: lower(p.status) }));
   const tasks = rawTasks.map(normalizeTask);
   const activeProjects = projects.filter((p) => !p.status || ['active', 'in_progress', 'planning'].includes(p.status));
-  const pendingTasks = tasks.filter((t) => !t.status || ['pending', 'preparation', 'in_progress'].includes(t.status));
+  const pendingUnordered = tasks.filter((t) => !t.status || ['pending', 'preparation', 'in_progress'].includes(t.status));
+  const prereqs = prereqMap(dependencies, new Set(pendingUnordered.map((t) => String(t.id))));
+  const pendingTasks = topoOrder(pendingUnordered, prereqs);
+  const titleOf = new Map(pendingUnordered.map((t) => [String(t.id), t.title || t.name || 'Tarea']));
+  const afterOf = (task) => (prereqs.get(String(task.id)) ?? []).map((a) => `task:${a}`);
+  const waitDetails = (task) => ((prereqs.get(String(task.id)) ?? []).length ? { espera_a: prereqs.get(String(task.id)).map((a) => titleOf.get(a)) } : {});
 
   const consumedTaskIds = new Set();
 
   for (const proj of activeProjects) {
+    // C2: etapa actual y etapa atorada (más de 14 días) → bloque corto para destrabar
+    const etapa = stageStatus(proj, today);
+    const etapaTxt = etapa ? ` — etapa: ${etapa.nombre} (${etapa.actual + 1} de ${etapa.etapas.length})` : '';
+    if (etapa?.atorada) {
+      demands.push(makeDemand({
+        id: `project-unstick:${proj.id}`,
+        kind: 'project_work',
+        title: `Destrabar: ${proj.name || proj.title || 'Proyecto'} (${etapa.nombre})`,
+        source: { area: proj.area || 'projects', entityType: 'personal_project', entityId: String(proj.id) },
+        minutesPerWeek: STAGE_RULES.minutosDestrabar,
+        sessionsPerWeek: 1,
+        session: { min: STAGE_RULES.minutosDestrabar, ideal: STAGE_RULES.minutosDestrabar, max: STAGE_RULES.minutosDestrabar },
+        priorityTier: 'IMPORTANT',
+        explanation: `La etapa "${etapa.nombre}" lleva ${etapa.dias_en_etapa} días sin avanzar; un bloque corto para destrabarla.`,
+        details: { etapa: etapa.nombre, dias_en_etapa: etapa.dias_en_etapa },
+      }));
+    }
     const hoursPerWeek = Number(proj.hours_per_week ?? proj.hoursPerWeek ?? proj.weeklyHours ?? proj.weekly_hours ?? 0);
     const projTasks = pendingTasks.filter((t) => t.project_id === proj.id);
     let tasksTotalMin = 0;
@@ -42,6 +96,8 @@ export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawP
         demands.push(
           makeDemand({
             id: `task:${task.id}`,
+            after: afterOf(task),
+            details: waitDetails(task),
             kind: 'task',
             title: task.title || task.name || 'Tarea de proyecto',
             source: { area: proj.area || 'projects', entityType: 'personal_task', entityId: String(task.id) },
@@ -61,7 +117,7 @@ export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawP
           makeDemand({
             id: `project:${proj.id}`,
             kind: 'project_work',
-            title: `Avance: ${proj.name || proj.title || 'Proyecto'}`,
+            title: `Avance: ${proj.name || proj.title || 'Proyecto'}${etapaTxt}`,
             source: { area: proj.area || 'projects', entityType: 'personal_project', entityId: String(proj.id) },
             minutesPerWeek: remainingMin,
             session: { min: 30, ideal: Math.min(90, remainingMin), max: 120 },
@@ -78,6 +134,8 @@ export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawP
         demands.push(
           makeDemand({
             id: `task:${task.id}`,
+            after: afterOf(task),
+            details: waitDetails(task),
             kind: 'task',
             title: task.title || task.name || 'Tarea',
             source: { area: proj.area || 'projects', entityType: 'personal_task', entityId: String(task.id) },
@@ -98,6 +156,8 @@ export function collectGoalProjectDemands({ goals: rawGoals = [], projects: rawP
     demands.push(
       makeDemand({
         id: `task:${task.id}`,
+            after: afterOf(task),
+            details: waitDetails(task),
         kind: 'task',
         title: task.title || task.name || 'Tarea pendiente',
         source: { area: 'tasks', entityType: 'personal_task', entityId: String(task.id) },

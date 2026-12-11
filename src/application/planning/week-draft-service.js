@@ -80,6 +80,7 @@ function deliverablesFrom(ctx, draft, faltantes) {
           fibra_g_dia: n.metas.fibra_g_dia?.valor ?? null,
           tolerancia_pct: n.metas.energia_kcal_dia?.tolerancia_pct ?? 5,
           presupuesto_centavos_semana: n.metas.dinero_centavos_semana?.valor ?? null,
+          imc: n.metas.imc ? { valor: n.metas.imc.valor, clase: n.metas.imc.clase } : null,
         }
       : null,
     rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,
@@ -127,7 +128,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
     const locked = plan.current_version > 0
       ? repo.listItems(plan.id, plan.current_version).filter((it) => it.details?.fijado_por_usuario).map(toLocked)
       : [];
-    const { ctx, faltantes } = weekInputsService.readInputs(weekStart);
+    const { ctx, faltantes, manifiesto = null } = weekInputsService.readInputs(weekStart);
     const draft = buildWeekDraft({ ...ctx, timezone: plan.timezone, lockedItems: locked, blocked: blockedFrom(plan.constraints) });
     const version = plan.current_version + 1;
     repo.saveVersion(plan, {
@@ -135,7 +136,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
       items: draft.items.map(fromBuilder),
       origin,
       summary,
-      deliverables: { ...deliverablesFrom(ctx, draft, faltantes), avisos_horario: draft.notices ?? [], holgura: draft.capacity ?? null },
+      deliverables: { ...deliverablesFrom(ctx, draft, faltantes), avisos_horario: draft.notices ?? [], holgura: draft.capacity ?? null, entradas: manifiesto ? { ...manifiesto, bloques_colocados: draft.items.filter((i) => i.demandId).length, sin_espacio: draft.unplaced.length } : null },
       unplaced: draft.unplaced,
       load: draft.load,
       at,

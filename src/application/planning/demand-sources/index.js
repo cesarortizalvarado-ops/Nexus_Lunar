@@ -10,6 +10,8 @@ export function collectAllDemands(ctx = {}, rules = {}) {
     goals: ctx.goals || [],
     projects: ctx.projects || [],
     tasks: ctx.tasks || [],
+    dependencies: ctx.dependencies || [],
+    today: ctx.weekStart || null,
   });
   const fromHabits = collectHabitDemands({ habits: ctx.habits || [] });
   const fromSpaces = collectSpaceDemands({ spaceItems: ctx.spaceItems || [] });

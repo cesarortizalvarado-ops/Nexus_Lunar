@@ -1,3 +1,4 @@
+import { imc, paceBalance } from './body-metrics.js';
 // Plan de nutrición de la semana (paso 5a de docs/pruebas/DEMO40.md, F1.6).
 //
 // Inteligencia determinista: sin IA, sin base de datos y sin reloj. Recibe las
@@ -146,6 +147,20 @@ export function planNutritionWeek(input) {
     if (!row) return missing('balance_energia', `La tabla ${objEnergia.tabla} no tiene fila para "${objEnergia.objetivo_tabla}".`);
     balance = row[objEnergia.usa ?? 'ideal'];
     balanceOrigen = { tabla: objEnergia.tabla, fila: row };
+  }
+  // C2: ritmo máximo de cambio de peso y, si hay, peso y fecha meta
+  {
+    const r = paceBalance({ balance, pesoKg: peso, metaKg: persona.peso_meta_kg ?? null, fechaMeta: persona.fecha_meta ?? null, hoy: input.semana_inicio });
+    if (r.balance !== balance) {
+      ajustes.push({ tipo: 'ritmo_peso', texto: `Balance ${Math.round(balance)} → ${Math.round(r.balance)} kcal/día por el ritmo de cambio de peso.` });
+      balance = r.balance;
+      balanceOrigen = { ...balanceOrigen, ritmo: r.ritmo, peso_meta_kg: persona.peso_meta_kg ?? null, fecha_meta: persona.fecha_meta ?? null };
+    }
+    avisos.push(...r.avisos);
+  }
+  {
+    const i = imc(peso, persona.estatura_cm);
+    if (i) metas.imc = { valor: i.valor, clase: i.clase, origen: origen({ formula: 'IMC = peso / estatura²', fuente: 'OMS', nota: 'referencia de población, no diagnóstico' }) };
   }
   // K-3: en semana de alivio no hay déficit (mantenimiento); el superávit no cambia
   const carga = input.carga ?? null;

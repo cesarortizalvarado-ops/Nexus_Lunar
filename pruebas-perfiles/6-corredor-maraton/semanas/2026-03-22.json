@@ -6,13 +6,13 @@
     "hasta": "2026-03-28"
   },
   "borrador_completo": {
-    "plan_id": "dcb65734-18f3-426d-a05a-b6a3b85296d5",
+    "plan_id": "a4314c7d-f405-4b74-b8ea-9fe94984cd8c",
     "semana_inicio": "2026-03-22",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "11cb87b365a221cb926f3f91ebeb09fdc70dc5b79c4d173b46c6dd999040289d",
+    "sello": "0e454e46d6c221b4f7599338aabfca775c09b78ad0808a7cea109434d816075a",
     "restricciones": [
       {
         "date": "2026-03-24",
@@ -53,8 +53,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "cal-7143011b-7716-456c-a4ee-58ce4e620928",
-        "db_id": "2026-03-22:v3:cal-7143011b-7716-456c-a4ee-58ce4e620928",
+        "id": "cal-a37c81da-2716-4898-94b8-a8563b8802d9",
+        "db_id": "2026-03-22:v3:cal-a37c81da-2716-4898-94b8-a8563b8802d9",
         "kind": "calendar_event",
         "title": "Carrera larga ficticia",
         "starts_at": "2026-03-22T07:00:00",
@@ -63,7 +63,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-7143011b-7716-456c-a4ee-58ce4e620928",
+        "source_entity_id": "cal-a37c81da-2716-4898-94b8-a8563b8802d9",
         "details": {},
         "explanation": "Evento fijo"
       },
@@ -130,8 +130,8 @@
         "explanation": "Preparar Avena con plátano y yogur griego (×1), Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1): 55 min activos."
       },
       {
-        "id": "task:9a309e12-97c8-47bc-8880-2bb95e4037fb#1",
-        "db_id": "2026-03-22:v3:task:9a309e12-97c8-47bc-8880-2bb95e4037fb#1",
+        "id": "task:45760167-7258-449d-af1f-80b79d90cade#1",
+        "db_id": "2026-03-22:v3:task:45760167-7258-449d-af1f-80b79d90cade#1",
         "kind": "task",
         "title": "Revisar ruta de carrera",
         "starts_at": "2026-03-22T10:00:00",
@@ -140,15 +140,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "9a309e12-97c8-47bc-8880-2bb95e4037fb",
+        "source_entity_id": "45760167-7258-449d-af1f-80b79d90cade",
         "details": {
-          "demand_id": "task:9a309e12-97c8-47bc-8880-2bb95e4037fb"
+          "demand_id": "task:45760167-7258-449d-af1f-80b79d90cade"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#1",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#1",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#1",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#1",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-22T11:00:00",
@@ -157,15 +157,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "space:4a9abe86-42b1-4399-867b-ccba539986d2#1",
-        "db_id": "2026-03-22:v3:space:4a9abe86-42b1-4399-867b-ccba539986d2#1",
+        "id": "space:2df8040e-63b7-4d73-86e7-9ca96ac3cb79#1",
+        "db_id": "2026-03-22:v3:space:2df8040e-63b7-4d73-86e7-9ca96ac3cb79#1",
         "kind": "social",
         "title": "Caminata de recuperación con amistades",
         "starts_at": "2026-03-22T12:00:00",
@@ -174,17 +174,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "4a9abe86-42b1-4399-867b-ccba539986d2",
+        "source_entity_id": "2df8040e-63b7-4d73-86e7-9ca96ac3cb79",
         "details": {
           "espacio": "social",
           "tipo_elemento": "plan",
-          "demand_id": "space:4a9abe86-42b1-4399-867b-ccba539986d2"
+          "demand_id": "space:2df8040e-63b7-4d73-86e7-9ca96ac3cb79"
         },
         "explanation": "Relaciones: dedicas 60 min por semana a \"Caminata de recuperación con amistades\"."
       },
       {
-        "id": "space:d4a4d6ca-a604-4b78-8112-c93d81074fd6#1",
-        "db_id": "2026-03-22:v3:space:d4a4d6ca-a604-4b78-8112-c93d81074fd6#1",
+        "id": "space:73138190-7d11-4f9e-a5d0-d680cc78a43b#1",
+        "db_id": "2026-03-22:v3:space:73138190-7d11-4f9e-a5d0-d680cc78a43b#1",
         "kind": "learning",
         "title": "Técnica de carrera",
         "starts_at": "2026-03-22T13:00:00",
@@ -193,17 +193,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "d4a4d6ca-a604-4b78-8112-c93d81074fd6",
+        "source_entity_id": "73138190-7d11-4f9e-a5d0-d680cc78a43b",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:d4a4d6ca-a604-4b78-8112-c93d81074fd6"
+          "demand_id": "space:73138190-7d11-4f9e-a5d0-d680cc78a43b"
         },
         "explanation": "Aprendizaje: dedicas 120 min por semana a \"Técnica de carrera\"."
       },
       {
-        "id": "space:d4a4d6ca-a604-4b78-8112-c93d81074fd6#2",
-        "db_id": "2026-03-22:v3:space:d4a4d6ca-a604-4b78-8112-c93d81074fd6#2",
+        "id": "space:73138190-7d11-4f9e-a5d0-d680cc78a43b#2",
+        "db_id": "2026-03-22:v3:space:73138190-7d11-4f9e-a5d0-d680cc78a43b#2",
         "kind": "learning",
         "title": "Técnica de carrera",
         "starts_at": "2026-03-22T14:00:00",
@@ -212,11 +212,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "d4a4d6ca-a604-4b78-8112-c93d81074fd6",
+        "source_entity_id": "73138190-7d11-4f9e-a5d0-d680cc78a43b",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:d4a4d6ca-a604-4b78-8112-c93d81074fd6"
+          "demand_id": "space:73138190-7d11-4f9e-a5d0-d680cc78a43b"
         },
         "explanation": "Aprendizaje: dedicas 120 min por semana a \"Técnica de carrera\"."
       },
@@ -315,8 +315,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#2",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#2",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#2",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#2",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-23T06:30:00",
@@ -325,15 +325,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#3",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#3",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#3",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#3",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-23T07:30:00",
@@ -342,15 +342,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#4",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#4",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#4",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#4",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-23T08:30:00",
@@ -359,9 +359,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
@@ -463,8 +463,8 @@
         "explanation": "Según tu regla de ahorro, deposita $180 el lunes 23 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c#1",
-        "db_id": "2026-03-22:v3:habit:5faa33fd-99c7-403b-902a-b49b301cad4c#1",
+        "id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#1",
+        "db_id": "2026-03-22:v3:habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#1",
         "kind": "habit",
         "title": "Movilidad después de correr",
         "starts_at": "2026-03-23T18:30:00",
@@ -473,9 +473,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5faa33fd-99c7-403b-902a-b49b301cad4c",
+        "source_entity_id": "b1a0a299-04c3-4c4c-857c-1513e1b8f9c7",
         "details": {
-          "demand_id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c"
+          "demand_id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -542,8 +542,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#5",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#5",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#5",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#5",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-24T06:30:00",
@@ -552,15 +552,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#6",
-        "db_id": "2026-03-22:v3:goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2#6",
+        "id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7#6",
+        "db_id": "2026-03-22:v3:goal:1439c7af-816c-4324-9513-fb99fc6d78c7#6",
         "kind": "project_work",
         "title": "Meta: Completar maratón ficticio",
         "starts_at": "2026-03-24T07:30:00",
@@ -569,15 +569,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "e0246fc3-825c-41f0-a55d-54d56fbe64d2",
+        "source_entity_id": "1439c7af-816c-4324-9513-fb99fc6d78c7",
         "details": {
-          "demand_id": "goal:e0246fc3-825c-41f0-a55d-54d56fbe64d2"
+          "demand_id": "goal:1439c7af-816c-4324-9513-fb99fc6d78c7"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#1",
-        "db_id": "2026-03-22:v3:project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#1",
+        "id": "project:d4dd367c-101b-4947-b63c-86d23090e517#1",
+        "db_id": "2026-03-22:v3:project:d4dd367c-101b-4947-b63c-86d23090e517#1",
         "kind": "project_work",
         "title": "Avance: Plan de entrenamiento para maratón",
         "starts_at": "2026-03-24T08:30:00",
@@ -586,9 +586,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "07a57cba-fcaf-465a-810e-0bb3dc8bcc7b",
+        "source_entity_id": "d4dd367c-101b-4947-b63c-86d23090e517",
         "details": {
-          "demand_id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b"
+          "demand_id": "project:d4dd367c-101b-4947-b63c-86d23090e517"
         },
         "explanation": "Presupuesto semanal restante del proyecto (4 h/sem)"
       },
@@ -700,8 +700,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "cal-a0f430ea-4455-4be4-ad92-73ce5fad2849",
-        "db_id": "2026-03-22:v3:cal-a0f430ea-4455-4be4-ad92-73ce5fad2849",
+        "id": "cal-c4edfdc3-2104-4c3d-8a7a-4c3725b2588c",
+        "db_id": "2026-03-22:v3:cal-c4edfdc3-2104-4c3d-8a7a-4c3725b2588c",
         "kind": "calendar_event",
         "title": "Entrenamiento de velocidad",
         "starts_at": "2026-03-25T06:30:00",
@@ -710,13 +710,13 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-a0f430ea-4455-4be4-ad92-73ce5fad2849",
+        "source_entity_id": "cal-c4edfdc3-2104-4c3d-8a7a-4c3725b2588c",
         "details": {},
         "explanation": "Evento fijo"
       },
       {
-        "id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#2",
-        "db_id": "2026-03-22:v3:project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#2",
+        "id": "project:d4dd367c-101b-4947-b63c-86d23090e517#2",
+        "db_id": "2026-03-22:v3:project:d4dd367c-101b-4947-b63c-86d23090e517#2",
         "kind": "project_work",
         "title": "Avance: Plan de entrenamiento para maratón",
         "starts_at": "2026-03-25T07:30:00",
@@ -725,15 +725,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "07a57cba-fcaf-465a-810e-0bb3dc8bcc7b",
+        "source_entity_id": "d4dd367c-101b-4947-b63c-86d23090e517",
         "details": {
-          "demand_id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b"
+          "demand_id": "project:d4dd367c-101b-4947-b63c-86d23090e517"
         },
         "explanation": "Presupuesto semanal restante del proyecto (4 h/sem)"
       },
       {
-        "id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#3",
-        "db_id": "2026-03-22:v3:project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b#3",
+        "id": "project:d4dd367c-101b-4947-b63c-86d23090e517#3",
+        "db_id": "2026-03-22:v3:project:d4dd367c-101b-4947-b63c-86d23090e517#3",
         "kind": "project_work",
         "title": "Avance: Plan de entrenamiento para maratón",
         "starts_at": "2026-03-25T09:00:00",
@@ -742,9 +742,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "07a57cba-fcaf-465a-810e-0bb3dc8bcc7b",
+        "source_entity_id": "d4dd367c-101b-4947-b63c-86d23090e517",
         "details": {
-          "demand_id": "project:07a57cba-fcaf-465a-810e-0bb3dc8bcc7b"
+          "demand_id": "project:d4dd367c-101b-4947-b63c-86d23090e517"
         },
         "explanation": "Presupuesto semanal restante del proyecto (4 h/sem)"
       },
@@ -794,8 +794,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c#2",
-        "db_id": "2026-03-22:v3:habit:5faa33fd-99c7-403b-902a-b49b301cad4c#2",
+        "id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#2",
+        "db_id": "2026-03-22:v3:habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#2",
         "kind": "habit",
         "title": "Movilidad después de correr",
         "starts_at": "2026-03-25T18:00:00",
@@ -804,9 +804,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5faa33fd-99c7-403b-902a-b49b301cad4c",
+        "source_entity_id": "b1a0a299-04c3-4c4c-857c-1513e1b8f9c7",
         "details": {
-          "demand_id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c"
+          "demand_id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -904,8 +904,8 @@
         "explanation": "Rutina Pierna 1 (60 min). Al menos 48 h entre sesiones del mismo músculo."
       },
       {
-        "id": "space:24f6c4fa-bc58-4c2b-a210-2f45190e437d#1",
-        "db_id": "2026-03-22:v3:space:24f6c4fa-bc58-4c2b-a210-2f45190e437d#1",
+        "id": "space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf#1",
+        "db_id": "2026-03-22:v3:space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf#1",
         "kind": "project_work",
         "title": "Cierre semanal de proyecto laboral",
         "starts_at": "2026-03-26T07:30:00",
@@ -914,17 +914,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "24f6c4fa-bc58-4c2b-a210-2f45190e437d",
+        "source_entity_id": "ecbb5ab3-5612-4710-985e-ac76ab5bbacf",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:24f6c4fa-bc58-4c2b-a210-2f45190e437d"
+          "demand_id": "space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Cierre semanal de proyecto laboral\"."
       },
       {
-        "id": "space:24f6c4fa-bc58-4c2b-a210-2f45190e437d#2",
-        "db_id": "2026-03-22:v3:space:24f6c4fa-bc58-4c2b-a210-2f45190e437d#2",
+        "id": "space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf#2",
+        "db_id": "2026-03-22:v3:space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf#2",
         "kind": "project_work",
         "title": "Cierre semanal de proyecto laboral",
         "starts_at": "2026-03-26T08:30:00",
@@ -933,11 +933,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "24f6c4fa-bc58-4c2b-a210-2f45190e437d",
+        "source_entity_id": "ecbb5ab3-5612-4710-985e-ac76ab5bbacf",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:24f6c4fa-bc58-4c2b-a210-2f45190e437d"
+          "demand_id": "space:ecbb5ab3-5612-4710-985e-ac76ab5bbacf"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Cierre semanal de proyecto laboral\"."
       },
@@ -1155,8 +1155,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c#3",
-        "db_id": "2026-03-22:v3:habit:5faa33fd-99c7-403b-902a-b49b301cad4c#3",
+        "id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#3",
+        "db_id": "2026-03-22:v3:habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7#3",
         "kind": "habit",
         "title": "Movilidad después de correr",
         "starts_at": "2026-03-27T18:00:00",
@@ -1165,9 +1165,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5faa33fd-99c7-403b-902a-b49b301cad4c",
+        "source_entity_id": "b1a0a299-04c3-4c4c-857c-1513e1b8f9c7",
         "details": {
-          "demand_id": "habit:5faa33fd-99c7-403b-902a-b49b301cad4c"
+          "demand_id": "habit:b1a0a299-04c3-4c4c-857c-1513e1b8f9c7"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -1996,7 +1996,11 @@
         "proteina_g_dia": 110.4,
         "fibra_g_dia": 38.36336,
         "tolerancia_pct": 5,
-        "presupuesto_centavos_semana": 140000
+        "presupuesto_centavos_semana": 140000,
+        "imc": {
+          "valor": 21.3,
+          "clase": "normal"
+        }
       },
       "rutina": {
         "rutina_semanal": "rutina.semana_torso_pierna",
@@ -2074,11 +2078,35 @@
         "porcentaje": 35,
         "tope_pct": 75,
         "aviso": null
+      },
+      "entradas": {
+        "perfil": {
+          "sueno": true,
+          "trabajo": 1,
+          "estatura": true,
+          "peso_meta": null
+        },
+        "eventos": 2,
+        "compromisos": 0,
+        "habitos": 1,
+        "metas": 1,
+        "proyectos": 1,
+        "proyectos_con_horas": 1,
+        "tareas": 1,
+        "dependencias": 0,
+        "elementos_de_espacios": 5,
+        "pendientes_de_espacios": 4,
+        "piezas_de_biblioteca": 144,
+        "menu": true,
+        "rutina": true,
+        "pagos_y_fechas": 1,
+        "bloques_colocados": 32,
+        "sin_espacio": 1
       }
     },
     "sin_espacio": [
       {
-        "demandId": "space:65357e0e-ce66-4b27-91aa-b3e7a66ac952",
+        "demandId": "space:3b5849e6-6fd0-49f8-82fd-901e3bb64ffb",
         "title": "Revisar tenis de correr",
         "kind": "admin",
         "missingMinutes": 15,
@@ -2142,21 +2170,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "dcb65734-18f3-426d-a05a-b6a3b85296d5",
+        "week_plan_id": "a4314c7d-f405-4b74-b8ea-9fe94984cd8c",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "dcb65734-18f3-426d-a05a-b6a3b85296d5",
+        "week_plan_id": "a4314c7d-f405-4b74-b8ea-9fe94984cd8c",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "dcb65734-18f3-426d-a05a-b6a3b85296d5",
+        "week_plan_id": "a4314c7d-f405-4b74-b8ea-9fe94984cd8c",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -2171,8 +2199,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "11cb87b365a221cb926f3f91ebeb09fdc70dc5b79c4d173b46c6dd999040289d",
-    "recalculado": "11cb87b365a221cb926f3f91ebeb09fdc70dc5b79c4d173b46c6dd999040289d"
+    "sello": "0e454e46d6c221b4f7599338aabfca775c09b78ad0808a7cea109434d816075a",
+    "recalculado": "0e454e46d6c221b4f7599338aabfca775c09b78ad0808a7cea109434d816075a"
   },
   "reglas": [
     {
@@ -2481,7 +2509,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (11cb87b365a2…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (0e454e46d6c2…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

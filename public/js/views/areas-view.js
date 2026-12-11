@@ -266,6 +266,7 @@ export function renderProjectsTab() {
             <label class="field"><span>Inicio</span><input type="date" name="start_date"></label>
             <label class="field"><span>Objetivo</span><input type="date" name="target_date"></label>
             <label class="field"><span>Horas por semana</span><input type="number" name="hours_per_week" min="0" max="80" step="0.5" placeholder="Ej. 3"></label>
+            <label class="field"><span>Etapas (una por línea, opcional)</span><textarea name="stages" rows="3" placeholder="Letra&#10;Borrador&#10;Producción&#10;Final"></textarea></label>
           </div>
           <button type="submit" class="btn btn-primary btn-sm">Crear Proyecto</button>
         </form>
@@ -293,6 +294,8 @@ export function renderProjectsTab() {
                     <label class="field"><span>Inicio</span><input type="date" name="start_date" value="${escapeHtml(p.start_date || '')}"></label>
                     <label class="field"><span>Objetivo</span><input type="date" name="target_date" value="${escapeHtml(p.target_date || '')}"></label>
                     <label class="field"><span>Horas por semana</span><input type="number" name="hours_per_week" min="0" max="80" step="0.5" value="${escapeHtml(p.hours_per_week ?? '')}"></label>
+                    <label class="field"><span>Etapas (una por línea)</span><textarea name="stages" rows="3">${escapeHtml((() => { try { return JSON.parse(p.stages_json ?? '[]').join('\n'); } catch { return ''; } })())}</textarea></label>
+                    ${(() => { let et = []; try { et = JSON.parse(p.stages_json ?? '[]'); } catch {} return et.length ? `<label class="field"><span>Etapa actual</span><select name="current_stage">${et.map((e, i) => `<option value="${i}" ${p.current_stage === i ? 'selected' : ''}>${i + 1}. ${escapeHtml(e)}</option>`).join('')}</select></label>` : ''; })()}
                   </div>
                   <div style="display:flex;gap:6px;">
                     <button type="submit" class="btn btn-primary btn-sm">Guardar Cambios</button>
@@ -733,6 +736,7 @@ export async function handleAreasSubmit(form, rerender) {
         ...(startDate ? { start_date: startDate } : {}),
         ...(targetDate ? { target_date: targetDate } : {}),
         ...(fd.get('hours_per_week') ? { hours_per_week: Number(fd.get('hours_per_week')) } : {}),
+        ...(String(fd.get('stages') ?? '').trim() ? { stages: String(fd.get('stages')) } : {}),
       }),
     });
     showToast('Proyecto creado.', { type: 'ok' });
@@ -749,6 +753,8 @@ export async function handleAreasSubmit(form, rerender) {
         start_date: fd.get('start_date') || null,
         target_date: fd.get('target_date') || null,
         hours_per_week: fd.get('hours_per_week') === '' ? null : Number(fd.get('hours_per_week')),
+        ...(fd.has('stages') ? { stages: String(fd.get('stages') ?? '') } : {}),
+        ...(fd.has('current_stage') ? { current_stage: Number(fd.get('current_stage')) } : {}),
       }),
     });
     state.editingProjectId = null;

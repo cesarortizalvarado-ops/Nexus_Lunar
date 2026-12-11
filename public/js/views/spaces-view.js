@@ -251,6 +251,12 @@ export function renderBiometricsAndClinicalCards(snap) {
           </label>
           <button type="submit" class="btn btn-primary">Actualizar Peso</button>
         </form>
+        <form id="weight-goal-form" class="field-row" style="align-items:end; margin-top:10px;">
+          <label class="field"><span>Peso meta (kg, opcional)</span><input type="number" name="targetWeightKg" step="0.1" min="20" max="500" value="${escapeHtml(profile.biometrics.targetWeightKg ?? '')}"></label>
+          <label class="field"><span>Fecha meta (opcional)</span><input type="date" name="targetDate" value="${escapeHtml(profile.biometrics.targetDate ?? '')}"></label>
+          <button type="submit" class="btn btn-secondary">Guardar meta</button>
+        </form>
+        <small class="muted">Nexus limita el ritmo a 1 % de tu peso por semana al bajar (0.5 % al subir) y te dice cuándo llegarías.</small>
       </article>
 
       <article class="card">
@@ -544,6 +550,16 @@ export async function handleSpacesSubmit(form, rerender) {
       body: JSON.stringify({ currentWeightKg: Number(fd.get('currentWeightKg')) }),
     });
     showToast('Peso biométrico actualizado.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'weight-goal-form') {
+    await apiFetch('/api/spaces/biometrics', {
+      method: 'PATCH',
+      body: JSON.stringify({ targetWeightKg: fd.get('targetWeightKg') ? Number(fd.get('targetWeightKg')) : null, targetDate: fd.get('targetDate') || null }),
+    });
+    showToast('Meta de peso guardada.', { type: 'ok' });
     await rerender();
     return true;
   }

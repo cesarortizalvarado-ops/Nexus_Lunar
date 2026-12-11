@@ -49,6 +49,8 @@ export function planningProfile(profile = {}) {
     birthDate: b.birthDate ?? p.birthDate ?? null,
     heightCm: b.heightCm ?? p.heightCm ?? null,
     weightKg: b.currentWeightKg ?? p.weightKg ?? null,
+    targetWeightKg: b.targetWeightKg ?? p.targetWeightKg ?? null,
+    targetDate: b.targetDate ?? p.targetDate ?? null,
     work,
     workDays: [...new Set(work.flatMap((w) => w.days))].sort((a, b2) => a - b2),
     sleep: p.sleep?.start && p.sleep?.end ? p.sleep : null,

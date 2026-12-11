@@ -313,8 +313,35 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
     if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
     return a.id.localeCompare(b.id);
   });
+  // C2: lo que depende de otra demanda va después de ella (orden estable)
+  const byId = new Map(sorted.map((d) => [d.id, d]));
+  const ordered = [];
+  const seenIds = new Set();
+  const visit = (d) => {
+    if (seenIds.has(d.id)) return;
+    seenIds.add(d.id);
+    for (const a of d.after ?? []) if (byId.has(a)) visit(byId.get(a));
+    ordered.push(d);
+  };
+  for (const d of sorted) visit(d);
+  const endById = new Map(); // demanda → fin absoluto (min) de su última sesión
+  const doneIds = new Set(); // demandas colocadas por completo
 
-  for (const demand of sorted) {
+  for (const demand of ordered) {
+    // C2: si un prerrequisito no quedó completo en la semana, esta espera
+    const waits = (demand.after ?? []).filter((a) => !doneIds.has(a));
+    if (waits.length) {
+      const names = waits.map((a) => byId.get(a)?.title ?? demand.details?.espera_a?.join(', ') ?? a);
+      unplaced.push({
+        demandId: demand.id,
+        title: demand.title,
+        kind: demand.kind,
+        missingMinutes: Math.round(Number(demand.minutesPerWeek || 0)),
+        reason: `Espera a que termines antes: ${[...new Set(names)].join(', ')}`,
+      });
+      continue;
+    }
+    const minAbsStart = Math.max(0, ...(demand.after ?? []).map((a) => endById.get(a) ?? 0));
     let remaining = Math.round(Number(demand.minutesPerWeek || 0));
     let ideal = Math.max(slotMin, Math.round((demand.session?.ideal ?? 60) / slotMin) * slotMin);
     let minSession = Math.max(slotMin, Math.round((demand.session?.min ?? 30) / slotMin) * slotMin);
@@ -353,6 +380,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
           if (startMin < wakeMin || endMin > sleepMin) continue;
           if (!isRangeFree(day, s, slotCount)) continue;
           if (violatesMinGap(grid, demand, day.dayIndex, startMin, placedByKey)) continue;
+          if (day.dayIndex * 1440 + startMin < minAbsStart) continue;
 
           const sc = scoreSlot(day, startMin, demand, rules, learned);
           if (!best || sc > best.score) {
@@ -404,7 +432,9 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
 
       remaining -= slotCount * slotMin;
       plannedMin += slotCount * slotMin;
+      endById.set(demand.id, Math.max(endById.get(demand.id) ?? 0, absMin + slotCount * slotMin));
     }
+    if (!noSpace && remaining < slotMin) doneIds.add(demand.id);
 
     // H-8: los minutos que no llenan un bloque no se pierden en silencio
     if (!noSpace && remaining > 0) {

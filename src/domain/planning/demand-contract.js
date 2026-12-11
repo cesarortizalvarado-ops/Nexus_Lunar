@@ -49,6 +49,7 @@ export function makeDemand({
   preferredParts = [],
   preferredDays = [],
   onlyDays = [],
+  after = [],
   preferredStart = null,
   energy = 'medium',
   priorityTier = 'IMPORTANT',
@@ -117,6 +118,8 @@ export function makeDemand({
     preferredDays: Object.freeze(Array.isArray(preferredDays) ? preferredDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : []),
     // Días permitidos (estricto): fuera de ellos la demanda no se coloca (hábitos con días fijos)
     onlyDays: Object.freeze(Array.isArray(onlyDays) ? onlyDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : []),
+    // C2: demandas que deben terminar antes (tareas que dependen de otras)
+    after: Object.freeze(Array.isArray(after) ? after.map(String) : []),
     // Hora preferida de inicio (HH:MM); el armado prefiere los bloques cercanos
     preferredStart: typeof preferredStart === 'string' && /^\d{1,2}:\d{2}$/.test(preferredStart) ? preferredStart : null,
     minGapHours: Math.max(0, Number(minGapHours || 0)),

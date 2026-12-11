@@ -6,13 +6,13 @@
     "hasta": "2026-04-04"
   },
   "borrador_completo": {
-    "plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
+    "plan_id": "6b6d674c-a223-49cc-a724-687527804594",
     "semana_inicio": "2026-03-29",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d",
+    "sello": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6",
     "restricciones": [
       {
         "date": "2026-03-31",
@@ -633,6 +633,30 @@
         "porcentaje": 5,
         "tope_pct": 75,
         "aviso": null
+      },
+      "entradas": {
+        "perfil": {
+          "sueno": false,
+          "trabajo": 0,
+          "estatura": false,
+          "peso_meta": null
+        },
+        "eventos": 0,
+        "compromisos": 0,
+        "habitos": 0,
+        "metas": 0,
+        "proyectos": 0,
+        "proyectos_con_horas": 0,
+        "tareas": 0,
+        "dependencias": 0,
+        "elementos_de_espacios": 0,
+        "pendientes_de_espacios": 0,
+        "piezas_de_biblioteca": 144,
+        "menu": false,
+        "rutina": false,
+        "pagos_y_fechas": 0,
+        "bloques_colocados": 8,
+        "sin_espacio": 0
       }
     },
     "sin_espacio": [],
@@ -644,21 +668,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
+        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
+        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
+        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -673,8 +697,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d",
-    "recalculado": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d"
+    "sello": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6",
+    "recalculado": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6"
   },
   "reglas": [
     {
@@ -730,7 +754,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (d85dc5bf9cf1…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (c9ac8c6ac54c…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

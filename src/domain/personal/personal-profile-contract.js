@@ -114,12 +114,17 @@ export function validateBiometrics(biometrics) {
     );
   }
 
-  return {
-    birthDate,
-    heightCm: round2(heightCm),
-    currentWeightKg: round2(currentWeightKg),
-    sex,
-  };
+  // C2: peso y fecha meta, opcionales
+  const out = { birthDate, heightCm: round2(heightCm), currentWeightKg: round2(currentWeightKg), sex };
+  if (biometrics.targetWeightKg !== undefined && biometrics.targetWeightKg !== null && biometrics.targetWeightKg !== '') {
+    const t = Number(biometrics.targetWeightKg);
+    if (!Number.isFinite(t) || t < 20 || t > 500) {
+      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'biometrics.targetWeightKg debe ser un peso entre 20 y 500 kg.', { field: 'biometrics.targetWeightKg' });
+    }
+    out.targetWeightKg = round2(t);
+  }
+  if (biometrics.targetDate) out.targetDate = normalizeIsoDateOnly(biometrics.targetDate, 'biometrics.targetDate');
+  return out;
 }
 
 function validateWorkingHoursWindows(windows, fieldPrefix = 'employment') {

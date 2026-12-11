@@ -82,9 +82,9 @@ export function createPersonalRepository(persistenceService) {
     // Projects
     insertProject(p) {
       persistenceService.getDatabase().prepare(`
-        INSERT INTO personal_projects (id, name, description, purpose, priority_id, status, start_date, target_date, completed_at, created_at, updated_at, archived_at, hours_per_week)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(p.id, p.name, p.description, p.purpose, p.priority_id, p.status, p.start_date, p.target_date, p.completed_at, p.created_at, p.updated_at, p.archived_at, p.hours_per_week ?? null);
+        INSERT INTO personal_projects (id, name, description, purpose, priority_id, status, start_date, target_date, completed_at, created_at, updated_at, archived_at, hours_per_week, stages_json, current_stage, stage_since)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(p.id, p.name, p.description, p.purpose, p.priority_id, p.status, p.start_date, p.target_date, p.completed_at, p.created_at, p.updated_at, p.archived_at, p.hours_per_week ?? null, p.stages_json ?? '[]', p.current_stage ?? null, p.stage_since ?? null);
       return p;
     },
 
@@ -103,9 +103,9 @@ export function createPersonalRepository(persistenceService) {
 
     updateProject(p) {
       persistenceService.getDatabase().prepare(`
-        UPDATE personal_projects SET name=?, description=?, purpose=?, priority_id=?, status=?, start_date=?, target_date=?, completed_at=?, updated_at=?, archived_at=?, hours_per_week=?
+        UPDATE personal_projects SET name=?, description=?, purpose=?, priority_id=?, status=?, start_date=?, target_date=?, completed_at=?, updated_at=?, archived_at=?, hours_per_week=?, stages_json=?, current_stage=?, stage_since=?
         WHERE id=?
-      `).run(p.name, p.description, p.purpose, p.priority_id, p.status, p.start_date, p.target_date, p.completed_at, p.updated_at, p.archived_at, p.hours_per_week ?? null, p.id);
+      `).run(p.name, p.description, p.purpose, p.priority_id, p.status, p.start_date, p.target_date, p.completed_at, p.updated_at, p.archived_at, p.hours_per_week ?? null, p.stages_json ?? '[]', p.current_stage ?? null, p.stage_since ?? null, p.id);
       return p;
     },
 

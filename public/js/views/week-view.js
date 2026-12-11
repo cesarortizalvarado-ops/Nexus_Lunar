@@ -13,6 +13,7 @@ const KIND_LABELS = { day_note: 'Nota del día',
   finance_action: 'Pago o ahorro', rest: 'Descanso', leisure: 'Tiempo libre', work: 'Trabajo', sleep: 'Sueño',
   calendar_event: 'Evento', meal: 'Comida', other: 'Otro', learning: 'Aprendizaje',
 };
+const ENTRADAS_LABELS = { eventos: 'Eventos del calendario', compromisos: 'Compromisos con hora', habitos: 'Hábitos activos', metas: 'Metas activas', proyectos: 'Proyectos', proyectos_con_horas: 'Proyectos con horas por semana', tareas: 'Tareas pendientes', dependencias: 'Dependencias entre tareas', elementos_de_espacios: 'Elementos de tus espacios', pendientes_de_espacios: 'Pendientes que salieron de tus espacios', piezas_de_biblioteca: 'Datos de bibliotecas', pagos_y_fechas: 'Pagos y fechas', bloques_colocados: 'Bloques colocados', sin_espacio: 'Sin espacio' };
 const REALITY_OPTIONS = [
   ['completed', 'Hecho'], ['partial', 'A medias'], ['off_schedule', 'Hecho a otra hora'],
   ['missed_with_reason', 'No se hizo (con motivo)'], ['missed', 'No se hizo'], ['postponed', 'Pospuesto'], ['cancelled', 'Cancelado'],
@@ -170,9 +171,11 @@ function renderDeliverables(draft) {
   return `
     <div class="week-deliverables">
       ${e.holgura ? `<p class="muted">Carga de la semana: ${e.holgura.porcentaje} % de tus horas libres (${Math.round(e.holgura.planeadas_min / 60)} h de ${Math.round(e.holgura.disponibles_min / 60)} h). Lo complementario se detiene en ${e.holgura.tope_pct} % para dejar holgura.</p>` : ''}
+      ${e.entradas ? `<details class="week-notice"><summary>Qué leyó Nexus para armar esta semana</summary><ul>${Object.entries(ENTRADAS_LABELS).map(([k, l]) => `<li>${escapeHtml(l)}: ${escapeHtml(String(e.entradas[k] ?? 0))}</li>`).join('')}<li>Horario de sueño: ${e.entradas.perfil?.sueno ? 'sí' : 'no (se usó 23:00 a 06:00)'}; horarios de trabajo: ${escapeHtml(String(e.entradas.perfil?.trabajo ?? 0))}</li><li>Menú: ${e.entradas.menu ? 'sí' : 'no'}; rutina: ${e.entradas.rutina ? 'sí' : 'no'}</li></ul></details>` : ''}
       ${(e.avisos_horario ?? []).length ? `<div class="card"><strong>Ajustes a tu horario y avisos de la semana</strong>${e.avisos_horario.map((t) => `<p class="muted">${escapeHtml(t)}</p>`).join('')}</div>` : ''}
       <details class="card" open>
         <summary><strong>Menú de la semana</strong></summary>
+        ${e.nutricion_metas ? `<p class="muted">Meta del día: ${Math.round(e.nutricion_metas.energia_kcal_dia ?? 0)} kcal, ${Math.round(e.nutricion_metas.proteina_g_dia ?? 0)} g de proteína${e.nutricion_metas.imc ? ` · IMC ${escapeHtml(String(e.nutricion_metas.imc.valor))} (${escapeHtml(e.nutricion_metas.imc.clase)}, referencia OMS; no es diagnóstico)` : ''}.</p>` : ''}
         ${(e.nutricion_avisos ?? []).map((t) => `<p class="muted">${escapeHtml(typeof t === 'string' ? t : t.texto ?? '')}</p>`).join('')}
         ${menu.length ? `<div class="week-menu">${menu.map((d) => `
           <div><h4>${escapeHtml(dayLabel(d.fecha))}</h4><ul>${d.comidas.map((c) => `<li><small>${escapeHtml(MOMENTO_LABELS[c.momento] ?? c.momento)}:</small> ${escapeHtml(c.nombre ?? c.receta)}${c.porcion && c.porcion !== 1 ? ` ×${escapeHtml(c.porcion)}` : ''}</li>`).join('')}</ul></div>`).join('')}</div>` : '<p class="muted">Sin menú: revisa los datos que faltan.</p>'}
