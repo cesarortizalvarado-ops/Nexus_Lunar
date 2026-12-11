@@ -25,6 +25,13 @@ export const DEMO40 = Object.freeze({
   goalChangeWeek: 15,
   budgetWeeklyMinor: 120000,
   knowledgeDir: 'conocimiento-demo',
+  // R3: una biblioteca por área de vida, en orden de carga (cada una puede usar las anteriores)
+  libraries: Object.freeze([
+    { slug: 'demo-general', dir: 'general', area: 'general', nombre: 'General (ficticia)', descripcion: 'Fuente ficticia y diccionario de unidades que usan las demás.' },
+    { slug: 'demo-salud-fisica', dir: 'salud-fisica', area: 'health', nombre: 'Salud física (ficticia)', descripcion: 'Músculos, ejercicios, rutinas y reglas de entrenamiento inventadas.' },
+    { slug: 'demo-nutricion', dir: 'nutricion', area: 'nutrition', nombre: 'Nutrición (ficticia)', descripcion: 'Alimentos, recetas, menú tipo, metas del cuerpo y reglas de nutrición inventadas.' },
+    { slug: 'demo-agenda', dir: 'agenda', area: 'agenda', nombre: 'Agenda (ficticia)', descripcion: 'Reglas del armado de la semana, la noche, el aprendizaje y las inferencias.' },
+  ]),
 });
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
@@ -110,11 +117,19 @@ export function seedDemo40Database({
     const nowIso = nowFn().toISOString();
 
     // 0. Bibliotecas ficticias dentro de la base (tabla knowledge_pieces)
-    const libraryLoad = core.knowledgeLibraryService.loadLibrary({
-      library: DEMO40.knowledgeDir,
-      archivos: loadDemoLibraries.archivos,
-    });
-    if (!libraryLoad.ok) throw new Error(`La biblioteca demo no pasó la carga: ${libraryLoad.errores[0]?.mensaje}`);
+    // R3: una biblioteca por área; cada una se valida con las anteriores como contexto
+    const libraryLoad = { nuevas: 0 };
+    const contexto = [];
+    for (const def of DEMO40.libraries) {
+      const archivos = loadDemoLibraries.archivos.filter((a) => a.archivo.startsWith(`${def.dir}/`)).map((a) => ({ ...a, archivo: a.archivo.slice(def.dir.length + 1) }));
+      const r = core.knowledgeLibraryService.loadLibrary({ library: def.slug, archivos, contexto });
+      if (!r.ok) throw new Error(`La biblioteca demo "${def.slug}" no pasó la carga: ${r.errores[0]?.mensaje}`);
+      libraryLoad.nuevas += r.nuevas;
+      contexto.push(...archivos.map((a) => ({ ...a, archivo: `${def.dir}/${a.archivo}` })));
+      const id = core.libraryCatalogService.catalog().find((l) => l.slug === def.slug).id;
+      core.libraryCatalogService.setArea(id, def.area);
+      db.prepare('UPDATE knowledge_libraries SET name = ?, description = ? WHERE id = ?').run(def.nombre, def.descripcion, id);
+    }
 
     // 1. Perfil y datos personales (persona ficticia)
     // H-21: perfil con el contrato de la app (biometrics y workingHoursWindows);
@@ -142,7 +157,6 @@ export function seedDemo40Database({
       // El atún lo dijo desde el inicio; el brócoli cocido Nexus debe aprenderlo (P7).
       dislikedFoods: ['alimento.atun_agua_lata'],
       dislikedRecipes: [],
-      knowledgeLibrary: DEMO40.knowledgeDir,
       bodyGoalHistory: [
         { from: DEMO40.historyStart, profile: 'perfil.bajar_grasa_conservando_musculo' },
         { from: addDaysIso(DEMO40.historyStart, (DEMO40.goalChangeWeek - 1) * 7), profile: 'perfil.ganar_musculo' },

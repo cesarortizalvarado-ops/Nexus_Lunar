@@ -1364,6 +1364,22 @@ export function createCoreHttpServer(core, options = {}) {
         if (upload) fs.rmSync(upload.dir, { recursive: true, force: true });
       }
     }
+    // R3: lista cerrada de áreas y cambio de área de una biblioteca
+    if (m === 'GET' && p === '/api/knowledge/catalog/areas') {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.areas', payload: {}, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    const areaSet = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/area$/);
+    if (m === 'PATCH' && areaSet) {
+      if (forbiddenWithoutUiToken(req, res, 'cambiar el área de una biblioteca')) return true;
+      const body = await readJsonBody(req);
+      const resp = await executeHttpOperation('PATCH', { operation_type: 'knowledge.catalog.area.set', payload: { id: decodeURIComponent(areaSet[1]), area: body?.area ?? null }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
     if (m === 'GET' && p === '/api/knowledge/catalog') {
       const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.list', payload: { space: url.searchParams.get('space') || null }, source: src });
       if (!resp.success) { sendOpError(resp); return true; }
@@ -1371,7 +1387,7 @@ export function createCoreHttpServer(core, options = {}) {
       return true;
     }
     const one = p.match(/^\/api\/knowledge\/catalog\/([^/]+)$/);
-    if (m === 'GET' && one && one[1] !== 'inspect' && one[1] !== 'import') {
+    if (m === 'GET' && one && one[1] !== 'inspect' && one[1] !== 'import' && one[1] !== 'areas') {
       const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.catalog.get', payload: { id: decodeURIComponent(one[1]) }, source: src });
       if (!resp.success) { sendOpError(resp); return true; }
       sendJson(res, 200, { data: resp.result });
@@ -1402,8 +1418,9 @@ export function createCoreHttpServer(core, options = {}) {
       const importing = p.endsWith('/import');
       if (forbiddenWithoutUiToken(req, res, importing ? 'importar una biblioteca' : 'revisar una biblioteca')) return true;
       const overrides = {};
-      const spacesHeader = decodeHeader('x-nexus-spaces');
-      if (spacesHeader) overrides.espacios = spacesHeader.split(',').map((x) => x.trim()).filter(Boolean);
+      // R3: el área la elige el usuario de la lista; si no, la dice la ficha o su contenido
+      const areaHeader = decodeHeader('x-nexus-area');
+      if (areaHeader) overrides.area = areaHeader.trim();
       const isJson = String(req.headers['content-type'] || '').startsWith('application/json');
       let upload = null;
       try {

@@ -278,6 +278,8 @@ export function createOperationRegistry(core) {
   m('knowledge.documents.update', 'knowledge', 'UPDATE', req => core.knowledgeDocumentService.updateDocument(req.payload.id, req.payload), { sensitivity: 'INTERNAL' });
   // Catálogo único de bibliotecas (L-1 a L-6). Borrar es acceso exclusivo del usuario (ventana con token).
   q('knowledge.catalog.list', 'knowledge', req => core.libraryCatalogService.catalog({ space: req.payload?.space ?? null }), { sensitivity: 'INTERNAL' });
+  q('knowledge.catalog.areas', 'knowledge', () => core.libraryCatalogService.areas(), { sensitivity: 'INTERNAL' });
+  m('knowledge.catalog.area.set', 'knowledge', 'UPDATE', req => core.libraryCatalogService.setArea(req.payload.id, req.payload.area), { atomic: false, sensitivity: 'INTERNAL' });
   q('knowledge.catalog.get', 'knowledge', req => core.libraryCatalogService.describe(req.payload.id), { sensitivity: 'INTERNAL' });
   q('knowledge.catalog.inspect', 'knowledge', req => core.libraryCatalogService.inspectImport(req.payload.source, req.payload.overrides ?? {}), { sensitivity: 'INTERNAL' });
   m('knowledge.catalog.import', 'knowledge', 'CREATE', req => core.libraryCatalogService.importLibrary(req.payload.source, req.payload.overrides ?? {}), { atomic: false, sensitivity: 'INTERNAL' });

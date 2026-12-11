@@ -9,10 +9,12 @@ import { FORMULA_REGISTRY, seriesPorGrupo, sumaComposicion } from '../src/domain
 // Bibliotecas FICTICIAS de la prueba de punta a punta (docs/pruebas/DEMO40.md §4).
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const demo = readKnowledgeFolder(path.join(repoRoot, 'conocimiento-demo'));
-const content = (name) => demo.archivos.find((f) => f.archivo === name).contenido;
+// R3: la demo vive en carpetas por área (general/, salud-fisica/, nutricion/, agenda/)
+const content = (name) => demo.archivos.find((f) => f.archivo === name || f.archivo.endsWith(`/${name}`)).contenido;
+const all = (name, key) => demo.archivos.filter((f) => f.archivo.endsWith(name)).flatMap((f) => f.contenido[key] ?? []);
 const nutricion = content('nutricion.json');
 const ejercicio = content('ejercicio.json');
-const tablas = content('tablas.json').tablas;
+const tablas = all('tablas.json', 'tablas');
 const alimentos = new Map(nutricion.alimentos.map((a) => [a.id, a]));
 const ejercicios = new Map(ejercicio.ejercicios.map((e) => [e.id, e]));
 const rutinas = new Map(ejercicio.rutinas.map((r) => [r.id, r]));
@@ -31,7 +33,7 @@ test('demo — la carpeta conocimiento-demo pasa el validador sin errores', () =
 });
 
 test('demo — todas las fórmulas del registro están documentadas con casos de prueba', () => {
-  const ids = content('formulas.json').formulas.map((f) => f.id).sort();
+  const ids = all('formulas.json', 'formulas').map((f) => f.id).sort();
   assert.deepEqual(ids, Object.keys(FORMULA_REGISTRY).sort());
 });
 

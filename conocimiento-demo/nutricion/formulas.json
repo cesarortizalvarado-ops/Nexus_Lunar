@@ -1,0 +1,156 @@
+{
+  "id": "biblioteca.formulas_nutricion_demo",
+  "version": 1,
+  "nota": "Las 10 fórmulas del registro (src/domain/knowledge/formulas.js) con casos de prueba de la persona ficticia Demo 40.",
+  "formulas": [
+    {
+      "id": "formula.balance_semanal_energia_v1",
+      "tipo": "formula",
+      "nombre": "Meta de energía diaria desde el balance semanal",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#metaEnergiaDiaria",
+      "expresion_legible": "(gasto_base_kcal × 7 + Σ kcal_sesion + balance_diario × 7) / 7",
+      "entradas": {
+        "gasto_base_kcal": {
+          "unidad": "kcal"
+        },
+        "kcal_sesiones_semana": {
+          "unidad": "kcal"
+        },
+        "balance_diario": {
+          "unidad": "kcal",
+          "sale_de": "tabla.balance_energia_por_objetivo"
+        }
+      },
+      "salida": {
+        "nombre": "meta_energia_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "gasto_base_kcal": 2062.5,
+            "kcal_sesiones_semana": 1033.2,
+            "balance_diario": -400
+          },
+          "esperado": 1810.1,
+          "tolerancia": 0.01,
+          "nota": "3 sesiones de 344.4 kcal en neto"
+        }
+      ]
+    },
+    {
+      "id": "formula.suma_composicion_v1",
+      "tipo": "formula",
+      "nombre": "Totales de una receta",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#sumaComposicion",
+      "expresion_legible": "para cada magnitud: Σ (aporta_por_100g × gramos / 100); dinero: Σ (centavos_por_kg × gramos / 1000)",
+      "entradas": {
+        "receta": {
+          "tipo": "receta"
+        }
+      },
+      "salida": {
+        "nombre": "totales_receta",
+        "magnitudes": [
+          "energia_kcal",
+          "proteina_g",
+          "carbohidratos_g",
+          "grasa_g",
+          "fibra_g",
+          "dinero_centavos"
+        ]
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "receta": "receta.pollo_arroz_calabacita"
+          },
+          "esperado": {
+            "energia_kcal": 494.38,
+            "proteina_g": 40.03,
+            "fibra_g": 2.62,
+            "dinero_centavos": 2851
+          },
+          "tolerancia": 0.5
+        },
+        {
+          "entradas": {
+            "receta": "receta.quesadillas_champinon_frijol"
+          },
+          "esperado": {
+            "fibra_g": null
+          },
+          "nota": "Trampa: el champiñón no tiene fibra, así que la receta tampoco"
+        },
+        {
+          "entradas": {
+            "receta": "receta.licuado_proteina_platano"
+          },
+          "esperado": {
+            "dinero_centavos": null
+          },
+          "nota": "Trampa: la proteína en polvo no tiene precio"
+        }
+      ]
+    },
+    {
+      "id": "formula.calibracion_gasto_v1",
+      "tipo": "formula",
+      "nombre": "Gasto real estimado desde lo comido y el cambio de peso",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#calibracionGasto",
+      "expresion_legible": "consumo_promedio_kcal_dia − (cambio_tendencia_kg × kcal_por_kg / dias)",
+      "entradas": {
+        "consumo_promedio_kcal_dia": {
+          "unidad": "kcal"
+        },
+        "cambio_tendencia_kg": {
+          "unidad": "kg"
+        },
+        "dias": {
+          "unidad": "dias",
+          "minimo_desde": "tabla.energia_por_kg_cambio"
+        },
+        "kcal_por_kg": {
+          "unidad": "kcal_por_kg",
+          "sale_de": "tabla.energia_por_kg_cambio"
+        }
+      },
+      "salida": {
+        "nombre": "gasto_real_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "consumo_promedio_kcal_dia": 1800,
+            "cambio_tendencia_kg": 0,
+            "dias": 21,
+            "kcal_por_kg": 7700
+          },
+          "esperado": 1800,
+          "nota": "Patrón P4: peso estancado"
+        },
+        {
+          "entradas": {
+            "consumo_promedio_kcal_dia": 2000,
+            "cambio_tendencia_kg": -0.6,
+            "dias": 14,
+            "kcal_por_kg": 7700
+          },
+          "esperado": 2330
+        }
+      ]
+    }
+  ]
+}

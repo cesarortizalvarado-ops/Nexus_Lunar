@@ -17,7 +17,7 @@ import {
 } from './js/views/extended-space-view.js';
 import { handleAreasChange, handleAreasClick, handleAreasSubmit } from './js/views/areas-view.js';
 import { handleSpacesChange, handleSpacesClick, handleSpacesSubmit } from './js/views/spaces-view.js';
-import { handleSpaceLibrariesClick, handleSpaceLibrariesSubmit } from './js/views/space-libraries-widget.js';
+import { handleSpaceLibrariesClick, handleSpaceLibrariesSubmit, renderLibrariesView } from './js/views/space-libraries-widget.js';
 import { handlePlanChange, handlePlanClick, handlePlanSubmit, renderPlanView } from './js/views/plan-view.js';
 import { handleSystemChange, handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
 
@@ -30,6 +30,7 @@ const VIEW_META = {
   growth: { label: 'METAS Y HÁBITOS', title: 'Metas, Objetivos y Hábitos' },
   plan: { label: 'AGENDA SEMANAL', title: 'Agenda Semanal y Calendario' },
   system: { label: 'AJUSTES', title: 'Sistema, Modelos IA y Respaldos' },
+  libraries: { label: 'BIBLIOTECAS', title: 'Bibliotecas de conocimiento' },
   learning: { label: 'APRENDIZAJE', title: EXTENDED_SPACE_META.learning.title },
   creative: { label: 'CREATIVO Y CONTENIDO', title: EXTENDED_SPACE_META.creative.title },
   home_logistics: { label: 'HOGAR Y DOCUMENTOS', title: EXTENDED_SPACE_META.home_logistics.title },
@@ -38,7 +39,7 @@ const VIEW_META = {
 };
 
 const VIEW_ORDER = ['dashboard', 'growth', 'plan', 'finance', 'health', 'nutrition', 'mental', 'system'];
-const VIEW_ALIASES = { areas: 'growth', spaces: 'health', libraries: 'nutrition' };
+const VIEW_ALIASES = { areas: 'growth', spaces: 'health' };
 
 const shellEl = document.getElementById('app-shell');
 const contentEl = document.getElementById('view-content');
@@ -130,6 +131,7 @@ async function renderCurrentView() {
     else if (state.currentView === 'growth') await renderGrowthView(contentEl);
     else if (state.currentView === 'plan') await renderPlanView(contentEl);
     else if (state.currentView === 'system') await renderSystemView(contentEl);
+    else if (state.currentView === 'libraries') await renderLibrariesView(contentEl);
     else if (EXTENDED_SPACE_META[state.currentView]) await renderExtendedSpaceView(state.currentView, contentEl);
     syncSpacesNav();
     updatePlanSaturdayBadge();

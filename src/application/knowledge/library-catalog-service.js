@@ -22,6 +22,9 @@ import {
   mediaKindForName,
   normalizeSpaces,
   slugify,
+  LIBRARY_AREAS,
+  inferLibraryArea,
+  resolveLibraryArea,
 } from '../../domain/knowledge/library-catalog.js';
 
 export const DOC_TYPES = new Set(['MARKDOWN', 'TEXT', 'JSON', 'CSV', 'LIST', 'LINK', 'MEDIA']);
@@ -121,11 +124,11 @@ export function createLibraryCatalogService({
     const now = clock.nowIso();
     for (const { library } of piecesRepo.listLibraries()) {
       if (db().prepare('SELECT 1 FROM knowledge_libraries WHERE slug = ?').get(library)) continue;
-      const types = [...new Set(piecesRepo.listCurrent({ library }).map((r) => r.piece_type))];
+      const types = piecesRepo.listCurrent({ library }).map((r) => r.piece_type);
       db().prepare(`
         INSERT INTO knowledge_libraries (id, name, description, category, version, status, created_at, updated_at, slug, spaces_json, origin)
         VALUES (?, ?, '', 'datos', 1, 'ACTIVE', ?, ?, ?, ?, 'carpeta')
-      `).run(`lib_${library}`, library, now, now, library, JSON.stringify(inferLibrarySpaces(types)));
+      `).run(`lib_${library}`, library, now, now, library, JSON.stringify([inferLibraryArea(types)]));
     }
   }
 
@@ -138,12 +141,16 @@ export function createLibraryCatalogService({
   function summarize(row) {
     const pieces = row.slug ? piecesRepo.listCurrent({ library: row.slug }).map((r) => r.content) : [];
     const docs = db().prepare("SELECT COUNT(*) AS n FROM knowledge_documents WHERE library_id = ? AND status = 'ACTIVE'").get(row.id).n;
+    // R3: una biblioteca, un área (las fichas viejas con varios espacios se resuelven por su contenido)
+    const area = resolveLibraryArea({ espacios: parseSpaces(row), pieceTypes: pieces.map((p) => p.tipo) }).area;
     return {
       id: row.id,
       slug: row.slug ?? null,
       nombre: row.name,
       descripcion: row.description ?? '',
-      espacios: parseSpaces(row),
+      area,
+      area_texto: LIBRARY_AREAS[area],
+      espacios: [area],
       origen: row.origin ?? 'creada',
       categoria: row.category,
       datos: pieces.filter((p) => !['fuente', 'diccionario'].includes(p.tipo)).length,
@@ -251,13 +258,18 @@ export function createLibraryCatalogService({
       if (declarada && declarada !== etiqueta.codigo) {
         avisos.push({ archivo: 'biblioteca.json', pieza: null, regla: 'etiqueta', mensaje: `La ficha dice "${read.ficha.etiqueta.texto ?? declarada}", pero sus datos indican "${etiqueta.texto}". Se muestra "${etiqueta.texto}".` });
       }
-      const espacios = normalizeSpaces(overrides.espacios ?? read.ficha.espacios ?? []);
+      const decision = resolveLibraryArea({ area: overrides.area ?? read.ficha.area ?? null, espacios: overrides.espacios ?? read.ficha.espacios ?? null, pieceTypes: pieces.map((p) => p.tipo) });
+      if (decision.error) errores.push({ archivo: 'biblioteca.json', pieza: null, regla: 'area', mensaje: decision.error });
+      if (decision.aviso) avisos.push({ archivo: 'biblioteca.json', pieza: null, regla: 'area', mensaje: decision.aviso });
+      const area = decision.area ?? 'general';
       return {
         ok: errores.length === 0,
         nombre,
         slug,
         descripcion: String(overrides.descripcion ?? read.ficha.descripcion ?? ''),
-        espacios: espacios.length ? espacios : inferLibrarySpaces(pieces.map((p) => p.tipo)),
+        area,
+        area_texto: LIBRARY_AREAS[area],
+        espacios: [area],
         etiqueta,
         datos: pieces.filter((p) => !['fuente', 'diccionario'].includes(p.tipo)).length,
         por_tipo: countPieceTypes(pieces),
@@ -285,7 +297,22 @@ export function createLibraryCatalogService({
       ensureCatalogRows();
       const rows = db().prepare("SELECT * FROM knowledge_libraries WHERE status = 'ACTIVE' ORDER BY name COLLATE NOCASE").all();
       const list = rows.map(summarize);
-      return space ? list.filter((l) => l.espacios.includes(space)) : list;
+      return space ? list.filter((l) => l.area === space) : list;
+    },
+
+    // R3: cambiar el área de una biblioteca (lista cerrada)
+    setArea(id, area) {
+      ensureCatalogRows();
+      const row = getRow(id);
+      const d = resolveLibraryArea({ area });
+      if (d.error || !area) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, d.error ?? 'Elige un área.', { field: 'area' });
+      db().prepare('UPDATE knowledge_libraries SET spaces_json = ?, updated_at = ? WHERE id = ?').run(JSON.stringify([area]), clock.nowIso(), row.id);
+      auditService?.recordOperation?.({ operation_type: 'knowledge.library.area', entity_type: 'KnowledgeLibrary', entity_id: row.id, source_id: 'USER_UI', outcome: 'SUCCESS', reason: `Área de "${row.name}": ${LIBRARY_AREAS[area]}` });
+      return summarize(getRow(id));
+    },
+
+    areas() {
+      return Object.entries(LIBRARY_AREAS).map(([codigo, texto]) => ({ codigo, texto }));
     },
 
     describe(id) {
@@ -349,7 +376,7 @@ export function createLibraryCatalogService({
           nombre: row.name,
           slug,
           descripcion: row.description ?? '',
-          espacios: info.espacios,
+          area: info.area,
           etiqueta: { codigo: info.etiqueta.codigo, texto: info.etiqueta.texto },
           exportada_en: clock.nowIso(),
         },

@@ -1,0 +1,112 @@
+{
+  "id": "biblioteca.tablas_agenda_demo",
+  "version": 1,
+  "nota": "FICTICIO. Valores razonables para probar que el motor lee y usa las tablas; los reales saldrán de la investigación (lista I-01 a I-34).",
+  "tablas": [
+    {
+      "id": "tabla.reglas_alivio",
+      "tipo": "tabla",
+      "nombre": "Cuándo una semana es de alivio",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "sueno_min_h": 6,
+          "penal_sueno": 0.15,
+          "animo_max": 2,
+          "penal_animo": 0.15,
+          "adherencia_ejercicio_min": 0.5,
+          "caida_adherencia_min": 0.25,
+          "penal_adherencia": 0.1,
+          "factor_min": 0.6,
+          "dias_minimos_datos": 3
+        }
+      ],
+      "nota": "Decisión K-1 (valores ficticios). El sueño y el ánimo son promedios de los 7 días anteriores; el ejercicio penaliza solo si lo habitual era cumplir al menos 50 % y cayó 25 puntos o más (hallazgo H-13). Sin datos suficientes, una señal no penaliza."
+    },
+    {
+      "id": "tabla.reglas_aprendizaje",
+      "tipo": "tabla",
+      "nombre": "Cómo aprende Nexus de la diferencia entre plan y realidad",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "min_muestras": 4,
+          "multiplicador_min": 0.5,
+          "multiplicador_max": 2,
+          "multiplicador_cambio_min": 0.1,
+          "cronico_max": 0.3,
+          "semanas_historial": 8
+        }
+      ],
+      "nota": "Decisiones K-4 y K-5 (valores ficticios). Con menos de 4 registros no se aprende nada; el multiplicador se acota entre 0.5× y 2×; algo cumplido menos de 30 % se sugiere cambiar."
+    },
+    {
+      "id": "tabla.reglas_noche",
+      "tipo": "tabla",
+      "nombre": "Reglas de la sesión nocturna para ajustar el día siguiente",
+      "version": 2,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "sueno_corto_h": 5,
+          "factor_acortar": 0.5,
+          "rechazos_para_inferir": 3,
+          "sueno_sugerir_h": 6
+        }
+      ],
+      "nota": "Valores ficticios de demostración (decisiones N-3 y N-5 del paso 9); sueno_sugerir_h por el hallazgo H-25."
+    },
+    {
+      "id": "tabla.reglas_inferencia",
+      "tipo": "tabla",
+      "nombre": "Cuándo una inferencia se aplica, se destaca o solo se menciona",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "min_casos": 6,
+          "aplicar_desde": 0.7,
+          "destacar_desde": 0.4
+        }
+      ],
+      "nota": "Valores ficticios de demostración (decisión I-1 del paso 12)."
+    },
+    {
+      "id": "tabla.reglas_armado",
+      "tipo": "tabla",
+      "nombre": "Cuándo Nexus arma solo el borrador de la semana siguiente",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "reglas",
+      "busca_por": [],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "dia_semana": 6,
+          "hora": "21:00",
+          "rescate_domingo": true
+        }
+      ],
+      "nota": "Valores ficticios de demostración (decisión T-6 del paso 13). dia_semana: 0 domingo … 6 sábado."
+    }
+  ]
+}

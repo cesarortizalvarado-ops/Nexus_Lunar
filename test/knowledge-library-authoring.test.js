@@ -1,5 +1,6 @@
 // L-2, L-3: crear bibliotecas desde cero, con datos para Nexus y contenido para ti
 // (textos, listas, enlaces, imágenes y videos), y que viajen completas en .nexuslib.
+import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -184,7 +185,7 @@ test('O-42: importar una versión nueva que quita un dato usado por otra bibliot
 test('O-40/O-41: rutina, tabla y dato avanzado desde la app; editar sin quitar (misma id, versión siguiente)', () =>
   withCore((core) => {
     const demoDir = path.resolve('conocimiento-demo');
-    const archivos = fs.readdirSync(demoDir).filter((f) => f.endsWith('.json')).map((f) => ({ archivo: f, contenido: JSON.parse(fs.readFileSync(path.join(demoDir, f), 'utf8')) }));
+    const archivos = readKnowledgeFolder(demoDir).archivos;
     core.knowledgeLibraryService.loadLibrary({ library: 'conocimiento-demo', archivos });
     const a = core.libraryAuthoringService;
     const lib = a.createLibrary({ nombre: 'Entrenamiento propio (ficticia)', espacios: ['health'], confianza: 'ficticio' });

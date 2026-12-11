@@ -22,9 +22,10 @@ function labelBadge(etiqueta) {
 }
 
 function contentSummary(item) {
-  const parts = Object.entries(item.por_tipo ?? {})
-    .filter(([t]) => !['fuente', 'diccionario'].includes(t))
-    .map(([t, n]) => `${n} ${TYPE_NAMES[t] ?? t}`);
+  const tipos = Object.entries(item.por_tipo ?? {});
+  // Las fuentes y el diccionario solo se cuentan si la biblioteca no trae otra cosa (p. ej. "General")
+  const visibles = tipos.filter(([t]) => !['fuente', 'diccionario'].includes(t));
+  const parts = (visibles.length ? visibles : tipos).map(([t, n]) => `${n} ${t === 'fuente' ? (n === 1 ? 'fuente' : 'fuentes') : TYPE_NAMES[t] ?? t}`);
   if (item.documentos) parts.push(`${item.documentos} documento(s) para ti`);
   return parts.join(' · ') || 'Vacía';
 }
@@ -52,8 +53,11 @@ export function classifyLibraryKind(lib) {
 
 export function filterLibrariesForSpace(spaceId, libraries = state.libraries) {
   const re = SPACE_KEYWORDS[spaceId];
+  // R3: la sección central (Bibliotecas) muestra todas
+  if (spaceId === 'all') return [...(libraries || [])];
   return (libraries || []).filter((lib) => {
-    // L-1: la ficha del catálogo dice en qué espacios se muestra
+    // R3: cada biblioteca pertenece a un área; un espacio muestra solo las de su área
+    if (lib?.area) return lib.area === spaceId;
     if (Array.isArray(lib?.espacios) && lib.espacios.length > 0) return lib.espacios.includes(spaceId);
     const cat = String(lib?.category || '').toLowerCase();
     if (cat.includes(`:${spaceId}`) || cat === spaceId) return true;
@@ -126,17 +130,17 @@ export function renderSpaceSubTabs(spaceId, activeTab = 'progress', counts = {})
 
 export function renderSpaceLibrariesSection(
   spaceId,
-  { spaceTitle = 'este espacio', allowFoodForm = false, allowSeedMx = false } = {}
+  { spaceTitle = 'este espacio', allowSeedMx = false } = {}
 ) {
+  const central = spaceId === 'all';
   const spaceLibs = filterLibrariesForSpace(spaceId, state.libraries);
   const openedLib = spaceLibs.find((l) => l.id === state.openedSpaceLibraryId) || null;
-  const formatOpts = (state.knowledgeFormats || ['MARKDOWN', 'JSON', 'CSV', 'XLSX'])
-    .map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`)
-    .join('');
+  const banner = (lib) => (lib.etiqueta
+    ? `<div class="alert-banner ${lib.etiqueta.codigo === 'ficticia' ? 'warn' : ''}" style="margin-bottom:12px;"><span><strong>${escapeHtml(lib.etiqueta.texto)}:</strong> ${escapeHtml(lib.etiqueta.aviso)} ${escapeHtml(lib.etiqueta.motivo ?? '')}</span></div>`
+    : '');
 
-  if (openedLib) {
-    const libDocs = (state.libraryDocuments || []).filter((d) => d.library_id === openedLib.id);
-    const kind = classifyLibraryKind(openedLib);
+  // Espacio: solo consulta (R3). Importar, crear, editar y borrar se hace en Bibliotecas.
+  if (!central && openedLib) {
     return `
       <article class="card">
         <div class="card-head">
@@ -145,73 +149,93 @@ export function renderSpaceLibrariesSection(
             <small>${escapeHtml(openedLib.description || 'Sin descripción corta')} · ${escapeHtml(contentSummary(openedLib))}</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-lib-export="${escapeHtml(openedLib.id)}">⬇ Exportar</button>
-            <button type="button" class="btn btn-danger btn-sm" data-lib-delete="${escapeHtml(openedLib.id)}">Borrar biblioteca</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(spaceId)}">✦ Agregar con IA</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Administrar en Bibliotecas</button>
             <button type="button" class="btn btn-secondary btn-sm" id="space-lib-back-btn">← Volver al resumen</button>
           </div>
         </div>
-        ${
-          openedLib.etiqueta
-            ? `<div class="alert-banner ${openedLib.etiqueta.codigo === 'ficticia' ? 'warn' : ''}" style="margin-bottom:12px;"><span><strong>${escapeHtml(openedLib.etiqueta.texto)}:</strong> ${escapeHtml(openedLib.etiqueta.aviso)} ${escapeHtml(openedLib.etiqueta.motivo ?? '')}</span></div>`
-            : ''
-        }
+        ${banner(openedLib)}
+        ${renderContentReadOnly(state.openedLibraryDetail)}
+        ${renderPiecesBlock(state.openedLibraryDetail, null)}
+      </article>`;
+  }
+  if (!central) {
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Bibliotecas de ${escapeHtml(spaceTitle)}</h3>
+            <small>Solo las bibliotecas del área ${escapeHtml(spaceTitle)}. Ábrelas para consultar su información, imágenes y videos. Para importar, crear, editar o borrar, ve a Bibliotecas.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Administrar en Bibliotecas</button>
+          </div>
+        </div>
+        ${spaceLibs.length > 0
+          ? `<div class="grid-2" style="margin-bottom:14px;">${spaceLibs.map(libraryCard).join('')}</div>`
+          : `<div class="alert-banner warn"><span>Todavía no hay bibliotecas del área ${escapeHtml(spaceTitle)}. Impórtala o créala en Bibliotecas y elige esta área.</span></div>`}
+      </article>`;
+  }
+
+  // Sección central: administrar
+  if (openedLib) {
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>${escapeHtml(openedLib.name)} ${labelBadge(openedLib.etiqueta)}</h3>
+            <small>${escapeHtml(openedLib.area_texto ?? '')} · ${escapeHtml(openedLib.description || 'Sin descripción corta')} · ${escapeHtml(contentSummary(openedLib))}</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-lib-export="${escapeHtml(openedLib.id)}">⬇ Exportar</button>
+            <button type="button" class="btn btn-danger btn-sm" data-lib-delete="${escapeHtml(openedLib.id)}">Borrar biblioteca</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(openedLib.area ?? 'general')}">✦ Agregar con IA</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="space-lib-back-btn">← Volver a Bibliotecas</button>
+          </div>
+        </div>
+        ${banner(openedLib)}
+        <form id="lib-area-form" class="field-row" data-lib-id="${escapeHtml(openedLib.id)}" style="margin-bottom:12px;align-items:flex-end;">
+          <label class="field"><span>Área de vida (dónde se muestra)</span><select name="area" required>${areaOptions(openedLib.area)}</select></label>
+          <div><button type="submit" class="btn btn-secondary btn-sm">Guardar área</button></div>
+        </form>
         ${renderPiecesBlock(state.openedLibraryDetail, openedLib.id)}
         ${renderAddDataBlock(openedLib.id)}
         ${renderContentBlock(state.openedLibraryDetail, openedLib.id)}
         ${renderRulesBlock()}
-      </article>
-    `;
+      </article>`;
   }
 
+  const byArea = new Map();
+  for (const lib of spaceLibs) {
+    const k = lib.area ?? 'general';
+    if (!byArea.has(k)) byArea.set(k, []);
+    byArea.get(k).push(lib);
+  }
+  const ordered = (state.libraryAreas ?? []).filter((a) => byArea.has(a.codigo));
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>Bibliotecas de ${escapeHtml(spaceTitle)}</h3>
-          <small>Resumen limpio de bibliotecas de este espacio. Abre cualquiera para consultar, editar o importar información.</small>
+          <h3>Bibliotecas</h3>
+          <small>Aquí se importan, crean, exportan y borran. Cada biblioteca pertenece a un área de vida y se ve, solo para consulta, en el espacio de esa área.</small>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" data-lib-import="${escapeHtml(spaceId)}">⬆ Importar biblioteca</button>
-          ${allowSeedMx ? '<button type="button" class="btn btn-secondary btn-sm" id="space-lib-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>' : ''}
-          <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(spaceId)}">✦ Crear / llenar con IA</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <label class="field" style="min-width:220px;"><span>Área al importar</span><select id="lib-import-area">${areaOptions(state.libraryImportArea ?? '', { empty: 'La que diga su ficha' })}</select></label>
+          <button type="button" class="btn btn-primary btn-sm" data-lib-import="all">⬆ Importar biblioteca</button>
+          ${allowSeedMx ? '<button type="button" class="btn btn-secondary btn-sm" id="space-lib-seed-btn">Cargar Semilla MX</button>' : ''}
         </div>
       </div>
-
-      ${
-        spaceLibs.length > 0
-          ? `
-        <div class="grid-2" style="margin-bottom:14px;">
-          ${spaceLibs
-            .map((lib) => {
-              return `
-              <div class="library-summary-card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                  <strong>${escapeHtml(lib.name)}</strong>
-                  ${labelBadge(lib.etiqueta)}
-                </div>
-                <p style="margin:6px 0 4px;font-size:12px;color:var(--text-secondary);">
-                  ${escapeHtml(lib.description || 'Información de referencia reutilizable para el motor determinista y la IA.')}
-                </p>
-                <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">${escapeHtml(contentSummary(lib))}</p>
-                <button type="button" class="btn btn-secondary btn-sm" data-open-space-lib="${escapeHtml(lib.id)}">Abrir biblioteca →</button>
-              </div>
-            `;
-            })
-            .join('')}
-        </div>
-      `
-          : `<div class="alert-banner warn" style="margin-bottom:14px;"><span>Aún no hay bibliotecas creadas específicamente para ${escapeHtml(spaceTitle)}. Crea la primera abajo o pídele ayuda a la IA.</span></div>`
-      }
-
+      ${spaceLibs.length === 0 ? '<div class="alert-banner warn" style="margin-bottom:14px;"><span>Todavía no hay bibliotecas. Importa una o crea la primera abajo.</span></div>' : ''}
+      ${ordered.map((a) => `
+        <div class="eyebrow" style="margin:10px 0 6px;">${escapeHtml(a.texto)} (${byArea.get(a.codigo).length})</div>
+        <div class="grid-2" style="margin-bottom:8px;">${byArea.get(a.codigo).map(libraryCard).join('')}</div>`).join('')}
       <details class="collapsible">
-        <summary>＋ Crear biblioteca en ${escapeHtml(spaceTitle)}</summary>
+        <summary>＋ Crear biblioteca</summary>
         <form id="space-lib-create-form" class="list-stack" style="margin-top:10px;">
-          <input type="hidden" name="space_id" value="${escapeHtml(spaceId)}" />
           <div class="field-row">
             <label class="field"><span>Nombre *</span><input type="text" name="name" required maxlength="80" placeholder="Ej. Recetas de mi casa"></label>
-            <label class="field"><span>Descripción corta</span><input type="text" name="description" maxlength="300" placeholder="Para qué sirve"></label>
+            <label class="field"><span>Área de vida *</span><select name="area" required>${areaOptions('', { empty: '— Elige un área —' })}</select></label>
           </div>
+          <label class="field"><span>Descripción corta</span><input type="text" name="description" maxlength="300" placeholder="Para qué sirve"></label>
           <div class="field-row">
             <label class="field"><span>¿De dónde salen sus datos?</span>
               <select name="confianza">
@@ -226,8 +250,16 @@ export function renderSpaceLibrariesSection(
           <div><button type="submit" class="btn btn-primary btn-sm">Crear biblioteca</button></div>
         </form>
       </details>
+      ${renderRulesBlock()}
     </article>
   `;
+}
+
+// R3: sección central del menú
+export async function renderLibrariesView(contentEl) {
+  await loadSpaceLibraries('all');
+  if (!state.libraryAreas) state.libraryAreas = await apiFetch('/api/knowledge/catalog/areas').catch(() => []);
+  contentEl.innerHTML = `<section class="view-stack">${renderSpaceLibrariesSection('all')}</section>`;
 }
 
 const MOMENT_LABELS = { desayuno: 'Desayuno', colacion_am: 'Colación mañana', comida: 'Comida', colacion_pm: 'Colación tarde', cena: 'Cena' };
@@ -366,7 +398,7 @@ function renderAddDataBlock(libId) {
     </div>`;
 }
 
-function renderContentItem(c) {
+function renderContentItem(c, readOnly = false) {
   const media = `/api/knowledge/content/${encodeURIComponent(c.id)}/media`;
   let body = '';
   if (c.tipo === 'LINK') body = `<a href="${escapeHtml(c.contenido)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.contenido)}</a>`;
@@ -383,7 +415,36 @@ function renderContentItem(c) {
         <strong>${escapeHtml(c.titulo)}</strong>${pieza ? ` <small style="color:var(--text-muted);">· sobre ${escapeHtml(pieza)}</small>` : ''}
         ${nota}${body}
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" data-content-remove="${escapeHtml(c.id)}" aria-label="Quitar ${escapeHtml(c.titulo)}">Quitar</button>
+      ${readOnly ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-content-remove="${escapeHtml(c.id)}" aria-label="Quitar ${escapeHtml(c.titulo)}">Quitar</button>`}
+    </div>`;
+}
+
+// R3: en los espacios, el contenido se consulta (texto, listas, imágenes, videos) sin editar
+function renderContentReadOnly(detail) {
+  const contenido = detail?.contenido ?? [];
+  if (!contenido.length) return '';
+  return `
+    <div class="eyebrow" style="margin:4px 0 6px;">Contenido para ti</div>
+    <div class="list-stack" style="margin-bottom:14px;">${contenido.map((c) => renderContentItem(c, true)).join('')}</div>`;
+}
+
+function areaOptions(selected = '', { empty = null } = {}) {
+  const areas = state.libraryAreas ?? [];
+  return `${empty !== null ? `<option value="">${escapeHtml(empty)}</option>` : ''}${areas.map((a) => `<option value="${escapeHtml(a.codigo)}" ${a.codigo === selected ? 'selected' : ''}>${escapeHtml(a.texto)}</option>`).join('')}`;
+}
+
+function libraryCard(lib) {
+  return `
+    <div class="library-summary-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <strong>${escapeHtml(lib.name)}</strong>
+        ${labelBadge(lib.etiqueta)}
+      </div>
+      <p style="margin:6px 0 4px;font-size:12px;color:var(--text-secondary);">
+        ${escapeHtml(lib.description || 'Información de referencia reutilizable para el motor determinista y la IA.')}
+      </p>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">${escapeHtml(contentSummary(lib))}</p>
+      <button type="button" class="btn btn-secondary btn-sm" data-open-space-lib="${escapeHtml(lib.id)}">Abrir biblioteca →</button>
     </div>`;
 }
 
@@ -485,9 +546,9 @@ async function readImportSelection(files) {
   return { json: { files: list, nombre: files[0].name.replace(/\.json$/i, '') }, label: files.map((f) => f.name).join(', ') };
 }
 
-async function postImport(url, selection, spaces) {
+async function postImport(url, selection, area = null) {
   const headers = { 'x-nexus-ui-token': uiToken() };
-  if (spaces?.length) headers['x-nexus-spaces'] = encodeURIComponent(spaces.join(','));
+  if (area) headers['x-nexus-area'] = encodeURIComponent(area);
   const init = selection.binary
     ? { method: 'POST', headers: { ...headers, 'content-type': 'application/octet-stream' }, body: selection.binary }
     : { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(selection.json) };
@@ -510,7 +571,10 @@ async function importLibraryFlow(spaceId, rerender) {
   const files = await pickFiles({ accept: '.nexuslib,.json,application/json', multiple: true });
   if (files.length === 0) return;
   const selection = await readImportSelection(files);
-  const prev = await postImport('/api/knowledge/catalog/inspect', selection);
+  // R3: el área la elige el usuario de la lista; si no, la que dice la ficha
+  const area = document.getElementById('lib-import-area')?.value || null;
+  state.libraryImportArea = area;
+  const prev = await postImport('/api/knowledge/catalog/inspect', selection, area);
   if (!prev.ok) {
     await askChoice({
       title: 'No se puede importar',
@@ -519,13 +583,13 @@ async function importLibraryFlow(spaceId, rerender) {
     });
     return;
   }
-  const espacios = [...new Set([...(prev.espacios ?? []), spaceId])];
   const choice = await askChoice({
     title: `Importar "${prev.nombre}"`,
     message: `
       <p>Vas a importar una biblioteca <strong>${escapeHtml(prev.etiqueta.texto.toLowerCase())}</strong>. ${escapeHtml(prev.etiqueta.aviso)}</p>
       <p style="color:var(--text-muted);font-size:13px;">${escapeHtml(prev.etiqueta.motivo ?? '')}</p>
       <p>Trae: ${escapeHtml(contentSummary(prev))}.</p>
+      <p>Área: <strong>${escapeHtml(prev.area_texto ?? prev.area ?? '')}</strong>. Se verá en el espacio de esa área.</p>
       ${prev.reemplaza ? `<p><strong>Ya tienes una biblioteca con este nombre corto (${escapeHtml(prev.slug)}).</strong> Se actualizará con lo que trae este archivo.</p>` : ''}
       ${prev.avisos?.length ? `<details><summary>${prev.avisos.length} aviso(s)</summary>${problemList(prev.avisos)}</details>` : ''}
       <p>Tú decides si la usas.</p>`,
@@ -535,7 +599,7 @@ async function importLibraryFlow(spaceId, rerender) {
     ],
   });
   if (choice !== 'si') return;
-  const r = await postImport('/api/knowledge/catalog/import', selection, espacios);
+  const r = await postImport('/api/knowledge/catalog/import', selection, area);
   if (!r.importada) {
     showToast(r.errores?.[0]?.mensaje ?? 'No se pudo importar.', { type: 'err' });
     return;
@@ -675,13 +739,25 @@ export async function handleSpaceLibrariesClick(e, rerender) {
 
 export async function handleSpaceLibrariesSubmit(form, rerender) {
   const fd = new FormData(form);
+  if (form.id === 'lib-area-form') {
+    const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(form.dataset.libId)}/area`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', 'x-nexus-ui-token': uiToken() },
+      body: JSON.stringify({ area: fd.get('area') }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) showToast(`No se cambió: ${body?.error?.description ?? res.status}`, { type: 'err' });
+    else showToast(`Ahora se ve en: ${body.data.area_texto}.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.id === 'space-lib-create-form') {
     const created = await apiFetch('/api/knowledge/catalog', {
       method: 'POST',
       body: JSON.stringify({
         nombre: fd.get('name'),
         descripcion: String(fd.get('description') || '').trim(),
-        espacios: [fd.get('space_id')],
+        area: fd.get('area') || null,
         confianza: fd.get('confianza') || null,
         fuenteNombre: fd.get('fuente_nombre') || '',
         fuenteEnlace: fd.get('fuente_enlace') || '',

@@ -6,19 +6,22 @@
 - Formato de cada pieza: [docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md](../docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md).
 - Usa los **mismos ids** que tendrán las bibliotecas reales (decisión E-3), pero vive en otra carpeta: nunca se mezclan.
 
-| Archivo | Contenido |
-|---|---|
-| `magnitudes.json` | Diccionario de cantidades (copia del de las plantillas) |
-| `fuentes.json` | Solo la fuente ficticia |
-| `nutricion.json` | 42 alimentos, 23 recetas y una semana tipo de 5 comidas |
-| `ejercicio.json` | 12 músculos, 19 ejercicios, 7 rutinas, 3 semanas de rutina y la regla de progresión |
-| `tablas.json` | 12 tablas de requerimientos |
-| `formulas.json` | Las 10 fórmulas del registro, con casos de prueba de la persona ficticia |
-| `perfiles-meta.json` | Bajar grasa conservando músculo, mantener y ganar músculo |
+## Una biblioteca por área (R3)
+
+Cada subcarpeta es una biblioteca con su área de vida. Se cargan **en este orden**, porque cada una nombra datos de las anteriores:
+
+| Orden | Carpeta | Biblioteca (slug) | Área | Contenido |
+|---|---|---|---|---|
+| 1 | `general/` | `demo-general` | General | Fuente ficticia y diccionario de cantidades (`magnitudes.json`) |
+| 2 | `salud-fisica/` | `demo-salud-fisica` | Salud física | 12 músculos, 19 ejercicios, 8 rutinas, 3 semanas de rutina, la regla de progresión, 5 tablas y 7 fórmulas de entrenamiento y gasto |
+| 3 | `nutricion/` | `demo-nutricion` | Nutrición | 42 alimentos, 23 recetas, una semana tipo de 5 comidas, 3 perfiles de meta, 7 tablas y 3 fórmulas de nutrición |
+| 4 | `agenda/` | `demo-agenda` | Agenda y planeación | 5 tablas de reglas: alivio, aprendizaje, noche, inferencias y armado |
+
+`npm run seed:demo40` las carga así y les pone su área.
 
 **Trampas a propósito** (para comprobar la regla "Sin datos"): el champiñón no tiene fibra, la proteína en polvo no tiene precio, y el día C de la semana tipo trae una receta que a la persona de prueba no le gusta.
 
-Para revisarla:
+Para revisarlas todas juntas:
 
 ```bash
 npm run conocimiento:validar -- conocimiento-demo

@@ -13,7 +13,7 @@ const repoRoot = process.cwd();
 const demo = readKnowledgeFolder(path.join(repoRoot, 'conocimiento-demo')).archivos;
 const plantillas = readKnowledgeFolder(path.join(repoRoot, 'docs', 'bibliotecas', 'plantillas')).archivos;
 const copy = () => structuredClone(demo);
-const fileOf = (files, name) => files.find((f) => f.archivo === name).contenido;
+const fileOf = (files, name) => files.find((f) => f.archivo === name || f.archivo.endsWith(`/${name}`)).contenido;
 
 function withCore(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-k-loader-'));

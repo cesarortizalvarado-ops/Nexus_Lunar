@@ -52,8 +52,11 @@ test('L-1/L-4: exportar → borrar → importar deja la biblioteca igual, con su
     const [item] = svc.catalog();
     assert.equal(item.slug, 'demo');
     assert.equal(item.etiqueta.codigo, 'ficticia', 'la demo se etiqueta Ficticia, sin bloquearse');
-    assert.deepEqual(item.espacios.sort(), ['health', 'nutrition']);
+    // R3: una biblioteca, un área (la demo completa tiene más piezas de nutrición)
+    assert.equal(item.area, 'nutrition');
+    assert.deepEqual(item.espacios, ['nutrition']);
     assert.equal(svc.catalog({ space: 'nutrition' }).length, 1);
+    assert.equal(svc.catalog({ space: 'health' }).length, 0, 'ya no aparece en todos los espacios');
     assert.equal(svc.catalog({ space: 'finance' }).length, 0);
     const before = hashes(core, 'demo');
 
@@ -81,7 +84,7 @@ test('L-1/L-4: exportar → borrar → importar deja la biblioteca igual, con su
     assert.deepEqual(hashes(core, 'demo'), before, 'las piezas vuelven idénticas');
     const again = svc.catalog()[0];
     assert.equal(again.origen, 'importada');
-    assert.deepEqual(again.espacios.sort(), ['health', 'nutrition']);
+    assert.equal(again.area, 'nutrition');
 
     // Volver a importar la misma: se reconoce y no duplica
     const twice = svc.importLibrary({ filePath: saved });
@@ -116,7 +119,7 @@ test('L-6: un archivo dañado o con formato incompatible se rechaza y no carga n
 
     // Alguien editó un dato a mano: la huella no coincide
     expectRejected(repack((d) => {
-      const f = path.join(d, 'datos', 'nutricion.json');
+      const f = path.join(d, 'datos', 'nutricion', 'nutricion.json');
       fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('"Huevo entero"', '"Huevo editado"'));
     }, 'editada.nexuslib'), /huella no coincide/);
     // Un archivo agregado que no está en la ficha
@@ -135,9 +138,10 @@ test('L-6: un archivo dañado o con formato incompatible se rechaza y no carga n
     fs.writeFileSync(junk, 'no soy una biblioteca');
     expectRejected(junk, /no es una biblioteca/i);
     // JSON suelto con estructura copiada pero mal hecha: receta que nombra un alimento inexistente
-    const bad = JSON.parse(JSON.stringify(demo.find((f) => f.archivo === 'nutricion.json').contenido));
+    const NUT = 'nutricion/nutricion.json';
+    const bad = JSON.parse(JSON.stringify(demo.find((f) => f.archivo === NUT).contenido));
     bad.recetas[0].ingredientes[0].alimento = 'alimento.no_existe';
-    const loose = svc.importLibrary({ jsonFiles: [...demo.filter((f) => f.archivo !== 'nutricion.json').map((f) => ({ nombre: f.archivo, contenido: JSON.stringify(f.contenido) })), { nombre: 'nutricion.json', contenido: JSON.stringify(bad) }] }, { nombre: 'Copia mal hecha' });
+    const loose = svc.importLibrary({ jsonFiles: [...demo.filter((f) => f.archivo !== NUT).map((f) => ({ nombre: f.archivo.replace('/', '-'), contenido: JSON.stringify(f.contenido) })), { nombre: 'nutricion.json', contenido: JSON.stringify(bad) }] }, { nombre: 'Copia mal hecha' });
     assert.equal(loose.importada, false);
     assert.ok(loose.errores.some((e) => e.regla === 'referencia'));
     assert.equal(core.knowledgeLibraryService.listPieces({}).length, 0);
@@ -175,7 +179,7 @@ test('HTTP: catálogo, exportar con token, revisar e importar el archivo y borra
     const base = `http://127.0.0.1:${server.address().port}`;
     const tok = { 'x-nexus-ui-token': server.uiSessionToken };
     try {
-      const list = await (await fetch(`${base}/api/knowledge/catalog?space=health`)).json();
+      const list = await (await fetch(`${base}/api/knowledge/catalog?space=nutrition`)).json();
       assert.equal(list.data.length, 1);
       const id = list.data[0].id;
       assert.equal((await fetch(`${base}/api/knowledge/catalog/${id}/export`, { method: 'POST' })).status, 403);

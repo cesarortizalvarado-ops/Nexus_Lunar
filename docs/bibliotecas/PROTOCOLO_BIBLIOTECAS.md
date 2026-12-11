@@ -412,6 +412,15 @@ Tus gustos y tus registros **no van en las bibliotecas**. Viven en la base de da
    Si una pieza cambia, sube su `version`: la anterior se conserva porque un plan ya aprobado puede estar usándola. Cambiar el contenido sin subir la versión es un error.
 5. Escribes la guía humana de cada tema en `guias/`.
 
+### 10.1 Una biblioteca, un área de vida (R3, 11 de diciembre de 2026)
+
+- Toda biblioteca pertenece a **una sola área de vida**, elegida de una lista cerrada (no se escribe a mano): General, Agenda y planeación, Metas y hábitos, Finanzas, Salud física, Nutrición, Salud mental, Aprendizaje, Creativo, Hogar/vehículos/documentos, Trabajo, Vida y relaciones.
+- En la ficha del archivo `.nexuslib` va como `"area": "nutrition"` (el código de la lista). Las fichas viejas con `espacios: [...]` se siguen aceptando: con un solo espacio se usa ese; con varios, Nexus elige por el contenido y avisa.
+- **General** es para lo que usan varias áreas (fuentes y diccionario de cantidades). Se importa **primero**, porque las demás la nombran.
+- Las bibliotecas se administran en el menú **📚 Bibliotecas** (importar, crear, exportar, borrar, cambiar el área). Cada espacio muestra **solo** las de su área, para consultar.
+- Un mismo dato (`id`) vive en una sola biblioteca. Si dos áreas lo necesitan, va en la del área dueña o en General.
+- La etiqueta por pieza (preferencia: favorita, neutral, mejor evitar, nunca) está **pendiente (R4)**.
+
 **Qué investigar y cómo:** la [lista de investigación de fase 1](INVESTIGACION_BIBLIOTECAS_FASE1.md) trae las preguntas (I-01 a I-34), las fuentes candidatas y un formato de prompt para investigación profunda.
 
 **Para empezar, basta con:** ~30 alimentos, 10–15 recetas que cubran los 5 momentos del día, ~12 ejercicios (6 grandes y 6 complementarios), las tablas de proteína, agua, fibra y series, y 3 perfiles (bajar grasa, mantener, ganar músculo).

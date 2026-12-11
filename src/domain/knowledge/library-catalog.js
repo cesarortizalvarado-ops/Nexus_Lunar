@@ -26,6 +26,52 @@ const SPACES_BY_TYPE = Object.freeze({
 
 export const KNOWN_SPACES = Object.freeze(['finance', 'health', 'nutrition', 'mental', 'growth', 'learning', 'home_logistics', 'creative', 'career', 'social']);
 
+// R3: etiqueta general de cada biblioteca = el ÁREA DE VIDA a la que pertenece.
+// Lista cerrada (sin texto libre, para evitar errores de escritura). Una biblioteca, un área.
+// "general" y "agenda" no son espacios del menú: sus bibliotecas se ven en la sección Bibliotecas.
+export const LIBRARY_AREAS = Object.freeze({
+  general: 'General (la usan varias áreas)',
+  agenda: 'Agenda y planeación',
+  growth: 'Metas y hábitos',
+  finance: 'Finanzas',
+  health: 'Salud física',
+  nutrition: 'Nutrición',
+  mental: 'Salud mental',
+  learning: 'Aprendizaje',
+  creative: 'Creativo',
+  home_logistics: 'Hogar, vehículos y documentos',
+  career: 'Trabajo',
+  social: 'Vida y relaciones',
+});
+
+/** Área más probable según los tipos de pieza (la de más piezas); si no se sabe, "general". */
+export function inferLibraryArea(pieceTypes = []) {
+  const votes = new Map();
+  for (const t of pieceTypes) for (const s of SPACES_BY_TYPE[t] ?? []) votes.set(s, (votes.get(s) ?? 0) + 1);
+  if (votes.size === 0) return 'general';
+  return [...votes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+}
+
+/**
+ * Decide el área de una biblioteca.
+ * area: la que dice la ficha o eligió el usuario; espacios: ficha vieja (lista).
+ * Devuelve { area } o { error }; con fichas viejas de varios espacios, { area, aviso }.
+ */
+export function resolveLibraryArea({ area = null, espacios = null, pieceTypes = [] } = {}) {
+  if (area !== null && area !== undefined && area !== '') {
+    if (!Object.hasOwn(LIBRARY_AREAS, area)) return { error: `Área desconocida: "${area}". Usa una de: ${Object.keys(LIBRARY_AREAS).join(', ')}.` };
+    return { area };
+  }
+  const list = Array.isArray(espacios) ? [...new Set(espacios.filter((s) => Object.hasOwn(LIBRARY_AREAS, s)))] : [];
+  if (list.length === 1) return { area: list[0] };
+  const inferred = inferLibraryArea(pieceTypes);
+  if (list.length > 1) {
+    const elegida = list.includes(inferred) ? inferred : list[0];
+    return { area: elegida, aviso: `La ficha decía varios espacios (${list.join(', ')}); ahora cada biblioteca pertenece a una sola área: ${LIBRARY_AREAS[elegida]}. Puedes cambiarla en Bibliotecas.` };
+  }
+  return { area: inferred };
+}
+
 function sourcesOf(piece) {
   const list = [];
   if (typeof piece.fuente === 'string') list.push(piece.fuente);

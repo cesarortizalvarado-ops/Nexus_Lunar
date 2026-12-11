@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { CONFIDENCE_LEVELS, LOAD_LEVELS, LOAD_ZONES, PIECE_PREFIXES, PIECE_STATES } from '../../domain/knowledge/library-validator.js';
-import { MEDIA_RULES, MIME_BY_EXT, normalizeSpaces, slugify } from '../../domain/knowledge/library-catalog.js';
+import { MEDIA_RULES, MIME_BY_EXT, normalizeSpaces, resolveLibraryArea, slugify } from '../../domain/knowledge/library-catalog.js';
 import { piecesToFiles } from './library-catalog-service.js';
 
 const MEAL_MOMENTS = ['desayuno', 'colacion_am', 'comida', 'colacion_pm', 'cena'];
@@ -291,8 +291,11 @@ export function createLibraryAuthoringService({
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     },
 
-    createLibrary({ nombre, descripcion = '', espacios = [], confianza = null, fuenteNombre = '', fuenteEnlace = '' } = {}) {
+    createLibrary({ nombre, descripcion = '', area = null, espacios = [], confianza = null, fuenteNombre = '', fuenteEnlace = '' } = {}) {
       const name = text(nombre, 'nombre', { max: 80 });
+      // R3: el área sale de una lista cerrada; sin área, la del espacio desde donde se creó
+      const decision = resolveLibraryArea({ area, espacios: normalizeSpaces(espacios) });
+      if (decision.error) throw bad(decision.error, 'area');
       let slug = slugify(name);
       for (let i = 2; db().prepare('SELECT 1 FROM knowledge_libraries WHERE slug = ?').get(slug) || piecesRepo.listCurrent({ library: slug }).length; i += 1) {
         slug = `${slugify(name).slice(0, 44)}-${i}`;
@@ -305,7 +308,7 @@ export function createLibraryAuthoringService({
         db().prepare(`
           INSERT INTO knowledge_libraries (id, name, description, category, version, status, created_at, updated_at, slug, spaces_json, origin)
           VALUES (?, ?, ?, 'datos', 1, 'ACTIVE', ?, ?, ?, ?, 'creada')
-        `).run(id, name, text(descripcion, 'descripcion', { required: false, max: 300 }), now, now, slug, JSON.stringify(normalizeSpaces(espacios)));
+        `).run(id, name, text(descripcion, 'descripcion', { required: false, max: 300 }), now, now, slug, JSON.stringify([decision.area]));
         if (confianza) {
           const fuente = {
             id: `fuente.${idPart(slug)}`,

@@ -78,7 +78,10 @@ test('Demo 40 — los bloques usan piezas que existen en conocimiento-demo', () 
   assert.ok(eaten.every((id) => libraryIds.has(id)));
   // La biblioteca demo también quedó cargada dentro de la base (v23)
   assert.equal(result.knowledgePiecesLoaded, libraryIds.size); // incluye el diccionario de cantidades
-  assert.equal(one("SELECT COUNT(*) AS n FROM knowledge_pieces WHERE is_current = 1 AND library = 'conocimiento-demo'").n, libraryIds.size);
+  // R3: cuatro bibliotecas, una por área
+  assert.equal(one("SELECT COUNT(*) AS n FROM knowledge_pieces WHERE is_current = 1 AND library LIKE 'demo-%'").n, libraryIds.size);
+  const areas = all('SELECT slug, spaces_json FROM knowledge_libraries ORDER BY slug').map((r) => [r.slug, JSON.parse(r.spaces_json)]);
+  assert.deepEqual(areas, [['demo-agenda', ['agenda']], ['demo-general', ['general']], ['demo-nutricion', ['nutrition']], ['demo-salud-fisica', ['health']]]);
   const profile = JSON.parse(one('SELECT profile_json FROM specialized_spaces_profile').profile_json);
   assert.ok(profile.bodyGoalHistory.every((g) => libraryIds.has(g.profile)));
   assert.ok(profile.dislikedFoods.every((id) => libraryIds.has(id)));

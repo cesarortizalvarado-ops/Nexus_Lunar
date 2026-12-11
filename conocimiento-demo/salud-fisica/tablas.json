@@ -1,0 +1,191 @@
+{
+  "id": "biblioteca.tablas_salud_demo",
+  "version": 1,
+  "nota": "FICTICIO. Valores razonables para probar que el motor lee y usa las tablas; los reales saldrán de la investigación (lista I-01 a I-34).",
+  "tablas": [
+    {
+      "id": "tabla.factor_vida_diaria",
+      "tipo": "tabla",
+      "nombre": "Factor de vida diaria (sin ejercicio)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "multiplicador",
+      "busca_por": [
+        "nivel_vida_diaria"
+      ],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "nivel_vida_diaria": "sedentario",
+          "valor": 1.2
+        },
+        {
+          "nivel_vida_diaria": "ligero",
+          "valor": 1.3
+        },
+        {
+          "nivel_vida_diaria": "moderado",
+          "valor": 1.4
+        },
+        {
+          "nivel_vida_diaria": "alto",
+          "valor": 1.5
+        }
+      ],
+      "nota": "Solo vida diaria y trabajo: el ejercicio se suma aparte, en neto."
+    },
+    {
+      "id": "tabla.ritmo_cambio_peso",
+      "tipo": "tabla",
+      "nombre": "Cambio de peso semanal razonable",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "pct_peso_por_semana",
+      "busca_por": [
+        "objetivo"
+      ],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "objetivo": "bajar_grasa_conservando_musculo",
+          "min": -1.0,
+          "max": -0.25
+        },
+        {
+          "objetivo": "mantener_activo",
+          "min": -0.25,
+          "max": 0.25
+        },
+        {
+          "objetivo": "ganar_musculo",
+          "min": 0.1,
+          "max": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tabla.series_semanales_por_grupo",
+      "tipo": "tabla",
+      "nombre": "Series efectivas por semana y grupo muscular",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "series_por_semana",
+      "busca_por": [
+        "tamano_musculo",
+        "nivel"
+      ],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "tamano_musculo": "grande",
+          "nivel": "principiante",
+          "min": 10,
+          "max": 20
+        },
+        {
+          "tamano_musculo": "mediano",
+          "nivel": "principiante",
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tamano_musculo": "pequeno",
+          "nivel": "principiante",
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tamano_musculo": "grande",
+          "nivel": "intermedio",
+          "min": 12,
+          "max": 22
+        },
+        {
+          "tamano_musculo": "mediano",
+          "nivel": "intermedio",
+          "min": 6,
+          "max": 14
+        },
+        {
+          "tamano_musculo": "pequeno",
+          "nivel": "intermedio",
+          "min": 6,
+          "max": 14
+        }
+      ],
+      "nota": "Cuenta 1 por serie al músculo principal y 0.5 al complementario. Los músculos chicos reciben mucho trabajo indirecto."
+    },
+    {
+      "id": "tabla.intensidad_por_objetivo",
+      "tipo": "tabla",
+      "nombre": "Repeticiones, reserva y descanso por objetivo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "rango",
+      "busca_por": [
+        "objetivo_entrenamiento"
+      ],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "objetivo_entrenamiento": "fuerza",
+          "rep_min": 3,
+          "rep_max": 6,
+          "reserva_min": 1,
+          "reserva_max": 3,
+          "descanso_s_min": 120,
+          "descanso_s_max": 240
+        },
+        {
+          "objetivo_entrenamiento": "hipertrofia",
+          "rep_min": 6,
+          "rep_max": 12,
+          "reserva_min": 1,
+          "reserva_max": 3,
+          "descanso_s_min": 60,
+          "descanso_s_max": 120
+        },
+        {
+          "objetivo_entrenamiento": "resistencia",
+          "rep_min": 12,
+          "rep_max": 20,
+          "reserva_min": 2,
+          "reserva_max": 4,
+          "descanso_s_min": 30,
+          "descanso_s_max": 60
+        }
+      ]
+    },
+    {
+      "id": "tabla.frecuencia_y_recuperacion",
+      "tipo": "tabla",
+      "nombre": "Sesiones por músculo y descanso entre ellas",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "unidad_valor": "sesiones_por_semana",
+      "busca_por": [
+        "nivel"
+      ],
+      "si_no_hay_fila": "sin_datos",
+      "filas": [
+        {
+          "nivel": "principiante",
+          "min": 2,
+          "max": 3,
+          "descanso_min_h": 48
+        },
+        {
+          "nivel": "intermedio",
+          "min": 2,
+          "max": 3,
+          "descanso_min_h": 48
+        }
+      ]
+    }
+  ]
+}
