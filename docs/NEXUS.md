@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-11 (base de datos v33, 282 pruebas).
+Actualizado: 2026-12-11 (base de datos v33, 288 pruebas).
 
 ---
 
@@ -45,7 +45,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 | Pantalla | Qué tiene hoy |
 |---|---|
 | **Inicio** | Tu día, calendario, resultados de tareas de fondo |
-| **Agenda Semanal** | Semana (borrador, edición, aprobación, 3 capas, cerrar el día), Mes y quincena, Horarios fijos, Fechas importantes |
+| **Agenda Semanal** | Semana (borrador, edición, aprobación, 3 capas, cerrar el día), Mes y quincena (lo que viene y cómo va), Horarios fijos, Fechas importantes |
 | **Finanzas** | Cuentas, movimientos, presupuestos, pagos, bóveda de tickets, importar estado de cuenta (CSV) |
 | **Salud Física** | Registros, entrenamiento, importar pasos (Google Fit / Health Connect / ActivityWatch) |
 | **Nutrición** | Alimentos, recetas, despensa, menú |
@@ -53,8 +53,9 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 | **Metas y Hábitos** | Metas, proyectos, tareas, hábitos |
 | **Aprendizaje, Creativo, Hogar, Trabajo, Vida y Ocio** | Elementos del espacio (cursos, proyectos, mantenimientos, trámites, contactos, citas) que alimentan la agenda |
 | **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, inferencias, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
+| **📚 Bibliotecas** | Todas las bibliotecas agrupadas por área de vida: importar, crear, exportar, borrar y cambiar el área |
 
-Cada espacio tiene su pestaña **📚 Bibliotecas**.
+Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área.
 
 ## 5. Asistente de IA
 
@@ -68,11 +69,20 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**.
 
 Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, tablas de reglas y fórmulas, cada uno con su fuente.
 
-- Se crean, editan, importan (`.nexuslib` o `.json`), exportan y borran desde cualquier espacio.
+- **Una biblioteca, un área de vida**, elegida de una lista cerrada (General, Agenda, Metas, Finanzas, Salud física, Nutrición, Salud mental, Aprendizaje, Creativo, Hogar, Trabajo, Vida y relaciones).
+- Se administran en el menú **📚 Bibliotecas**: crear, editar, importar (`.nexuslib` o `.json`), exportar, borrar y cambiar el área. Cada espacio muestra solo las de su área, para consultar sus datos, textos, imágenes y videos.
+- La preferencia por pieza (favorita, neutral, mejor evitar, nunca) está pendiente (R4).
 - Cada biblioteca lleva una **etiqueta**: Ficticia, En construcción, Datos propios o Verificada. Avisa, nunca bloquea.
 - Un archivo dañado o con formato incompatible se rechaza completo, diciendo qué falla.
 - No se puede borrar ni reemplazar algo que otra biblioteca usa.
 - Formato: `docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md`.
+
+## 6.1 Mes y quincena
+
+- **Mes:** vista lejana de lo que viene: pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día.
+- **Quincena:** presupuesto entre un día de pago y el siguiente: cuánto entra, cuánto apartar y para qué ("el 15 aparta $450 porque el 20 se paga Internet"), los pagos anuales prorrateados, el ahorro, la comida y lo que queda libre. Si no hay ingreso en tu perfil, dice "sin dato".
+- La semana usa los mismos pagos y fechas, así que mes, quincena y semana nunca se contradicen.
+- Abajo sigue el resumen de cómo va el periodo, que se archiva cuando termina.
 
 ## 7. Datos, respaldos y purga
 
@@ -85,7 +95,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 | Conexión | Qué hace | Qué nunca hace |
 |---|---|---|
-| **Puente por carpetas** (Gemini Tasks, Meta Muse u otro agente) | Lee notas, tareas y lo que hiciste desde `entrada/`; deja el plan de los próximos días en `salida/` | Aprobar o cambiar la semana sellada; sacar datos de salud, finanzas o ánimo |
+| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; sacar montos, salud, ánimo o notas personales |
 | **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |

@@ -164,10 +164,24 @@ Cada plan va en dos archivos: `.json` (`nexus-plan/1`, para el agente) y `.md` (
 |---|---|---|
 | **Diario** | Cada mañana y cuando cambia el plan del día | Bloques con `bloque_id`, hora y título; ajustes y su motivo; menú del día; avisos (sueño corto, clima, molestias) |
 | **Semanal** | Al crear o cambiar el borrador y al aprobarlo | Agenda por día, menú, lista de compras, rutina, fechas importantes; dice si es borrador (y su versión) o semana aprobada |
-| **Quincenal** | Al empezar cada quincena (según tus días de pago) | Semanas que toca, fechas importantes, avance de metas; montos solo si los permites |
-| **Mensual** | El primer día del mes y al cerrarlo | Semanas del mes y su estado, fechas importantes, cumplimiento, descanso y avance de metas |
+| **Quincenal** | La actual y la siguiente, cuando algo cambia (Nexus revisa cada 15 minutos) | Día de cobro, qué apartar y para qué pago, ahorro y fechas importantes; sin montos |
+| **Mensual** | El mes actual y el siguiente, cuando algo cambia | Pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día; sin montos |
 
-**Lo que nunca sale**, aunque lo pidas al agente: salud clínica, ánimo, molestias, notas privadas y, salvo que lo permitas en Ajustes → "Qué sale de tu computadora", montos y cuentas. Los bloques de esas áreas salen solo como "privado" con su horario.
+**Lo que nunca sale**, aunque lo pidas al agente: salud clínica, ánimo, molestias, notas privadas, montos y cuentas. Los títulos (nombres de pagos, personas y bloques) salen solo si los permites en Ajustes → "Qué sale de tu computadora". Los bloques de esas áreas salen solo como "privado" con su horario.
+
+## 5.1 Planes quincenal y mensual (los escribe Nexus)
+
+En `NexusLunar/planes/quincenal/quincena_AAAA-MM-DD.json` (la fecha es el primer día) y `NexusLunar/planes/mensual/mes_AAAA-MM.json`, formato `nexus-plan/1`, con su versión `.md` para leer. Nexus publica el periodo actual y el siguiente, y solo reescribe si algo cambió.
+
+| Campo | Qué es |
+|---|---|
+| `alcance` | `mensual` o `quincenal` |
+| `desde`, `hasta` | Días que cubre |
+| `eventos` | Cada pago, ahorro y fecha importante en su día (`fecha`, `tipo`, `titulo`) |
+| `cobro` (quincena) | El día de pago que abre la quincena |
+| `apartados` (quincena) | Qué apartar ese día y para qué (`para`, `vence`, `tipo`: completo, vencido o prorrateo) con su `explicacion` |
+
+**Los montos nunca salen** de la computadora del usuario. Sin el permiso de títulos, los nombres salen como "Pago" o "Fecha importante". Úsalos para recordarle al usuario a su hora ("hoy es día de pago: aparta para Internet, vence el 20"), nunca para cambiar nada: los cambios se piden con una captura.
 
 ## 6. Acuses
 

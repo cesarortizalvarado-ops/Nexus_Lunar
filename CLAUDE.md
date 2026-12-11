@@ -40,7 +40,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
-- **Cómo correr pruebas:** `npm test` (282 pruebas, usan carpetas temporales). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
+- **Cómo correr pruebas:** `npm test` (288 pruebas, usan carpetas temporales). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
 - **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.

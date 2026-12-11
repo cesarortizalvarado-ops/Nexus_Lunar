@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v33, 282 pruebas).
+Actualizado: 2026-12-11 (esquema v33, 288 pruebas).
 
 ---
 
@@ -29,7 +29,7 @@ Actualizado: 2026-12-11 (esquema v33, 282 pruebas).
 | `public/` | Interfaz web (vistas en `public/js/views/`) | — |
 | `test/` | Pruebas | Solo datos ficticios |
 | `scripts/` | Semillas demo, simulador, respaldos, bibliotecas | — |
-| `conocimiento-demo/` | Biblioteca ficticia de las pruebas (141 piezas) | — |
+| `conocimiento-demo/` | 4 bibliotecas ficticias por área (general, salud física, nutrición, agenda; 141 piezas) | — |
 | `docs/` | Documentación vigente; `docs/temporal/` se borra al terminar Nexus | — |
 | `data/` | Datos personales | No se versiona; las pruebas nunca la tocan |
 
@@ -60,7 +60,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 - **Noche:** `night-session-service.js` (contexto, cierre, comidas, ajustes para mañana, molestias que siguen o ya no).
 - **Mañana:** `morning-brief-service.js` + `src/domain/planning/morning-brief.js`. La IA solo redacta; se revisa que no cambie horas ni cifras.
-- **Mes y quincena:** `period-view-service.js`, calculado desde las semanas y archivado al cerrar el periodo.
+- **Mes y quincena:** `period-view-service.js`. Cómo va: calculado desde las semanas y archivado al cerrar. Lo que viene (R5): `src/domain/planning/period-outlook.js`, con las mismas acciones con fecha de la semana (`dated-actions.js`); operación `period.outlook`.
 
 ## 6. Bitácora, inferencias y seguridad
 
@@ -71,7 +71,9 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 ## 7. Bibliotecas
 
-- Piezas en `knowledge_pieces` (v23) y catálogo en `knowledge_libraries`.
+- Piezas en `knowledge_pieces` (v23) y catálogo en `knowledge_libraries`. Un `piece_id` vive en una sola biblioteca.
+- **Área de vida (R3):** `LIBRARY_AREAS` y `resolveLibraryArea` en `src/domain/knowledge/library-catalog.js`; se guarda como `spaces_json = [área]`. La ficha `.nexuslib` lleva `area`. Operaciones `knowledge.catalog.areas` y `knowledge.catalog.area.set`; al importar, la cabecera `x-nexus-area`.
+- **Pantalla:** menú Bibliotecas (`renderLibrariesView` en `space-libraries-widget.js`) administra; los espacios solo consultan las de su área.
 - Tipos: alimento, receta, ejercicio, músculo, rutina, rutina semanal, tabla, fórmula, fuente, perfil de meta, entre otros.
 - **Validación** completa al importar: `src/domain/knowledge/library-validator.js`.
 - **Fórmulas:** la pieza describe la fórmula y trae casos de prueba; el cálculo vive en `src/domain/knowledge/formulas.js` y se comprueba contra esos casos.
@@ -80,7 +82,8 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 ## 8. Conexiones externas
 
-- **Puente por carpetas:** `bridge-service.js` y el contrato `src/domain/integration/bridge-contract.js` (`nexus-puente/1`). Lo nuevo puede quedar aplicado, en cuarentena, rechazado o repetido.
+- **Puente por carpetas:** `bridge-service.js`. Versión 2 (vigente): `bridge-v2-service.js` y `src/domain/integration/bridge-contract-v2.js` (`nexus-puente/2`, `nexus-real-diario/1`, `nexus-plan/1`, `nexus-acuse/1`) sobre `AsistentePersonal/` (`AGemini/`, `AMuse/`, `NexusLunar/`). La versión 1 (`entrada/`, `salida/`) sigue si existe la carpeta. Lo nuevo queda aplicado, en cuarentena, rechazado o repetido; lo del agente queda en la bitácora como "llegó de un agente".
+- **Publicación:** plan diario (hoy y mañana), semanal (esta y la siguiente), quincenal y mensual (actual y siguiente), solo con lo que permite la política. Sincronización con Drive: `docs/integraciones/DRIVE_KUBUNTU.md` (rclone).
 - **Qué sale:** `export-policy-service.js`. Salud clínica, ánimo, finanzas y notas privadas nunca salen.
 - **Clima:** `weather-service.js` (Open-Meteo). **Banco y actividad:** `src/integration/importers/`.
 - Guía y esquemas: `docs/integraciones/`.
