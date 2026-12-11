@@ -40,6 +40,11 @@ function paydaysAround(date, paydays) {
   return [...new Set(out)].sort();
 }
 
+// C3: días de pago entre dos fechas (inclusive)
+export function paydaysBetween(desde, hasta, paydays = DEFAULT_PAYDAYS) {
+  return paydaysAround(desde, paydays).concat(paydaysAround(hasta, paydays)).filter((d) => d >= desde && d <= hasta).filter((d, i, a) => a.indexOf(d) === i).sort();
+}
+
 // Límites del periodo que contiene la fecha.
 //   mes:      del día 1 al último
 //   quincena: del día siguiente a un pago hasta el siguiente pago (inclusive)

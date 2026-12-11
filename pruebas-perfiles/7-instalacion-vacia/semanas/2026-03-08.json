@@ -6,13 +6,13 @@
     "hasta": "2026-03-14"
   },
   "borrador_completo": {
-    "plan_id": "de298a5a-64da-4927-9a2d-d720c660ff4c",
+    "plan_id": "9634fa3f-e2fb-43b4-b84a-4a44dcfa6cef",
     "semana_inicio": "2026-03-08",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "be634f18bb5c35e8e2a26a6422f92c50f5ddc91edd80cd8af5a9e757462b5638",
+    "sello": "8ee81a624fbf3d6123170b1a7420c1fae0a65fc5bc890e0dcb8390c10f1cb334",
     "restricciones": [
       {
         "date": "2026-03-10",
@@ -38,11 +38,28 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "fill-leisure-2026-03-08-12",
-        "db_id": "2026-03-08:v3:fill-leisure-2026-03-08-12",
+        "id": "routine:review:2026-03-08#1",
+        "db_id": "2026-03-08:v3:routine:review:2026-03-08#1",
+        "kind": "admin",
+        "title": "Revisión de la semana: metas y dinero",
+        "starts_at": "2026-03-08T06:00:00",
+        "ends_at": "2026-03-08T06:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "planning",
+        "source_entity_type": "routine",
+        "source_entity_id": "weekly_review",
+        "details": {
+          "demand_id": "routine:review:2026-03-08"
+        },
+        "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
+      },
+      {
+        "id": "fill-leisure-2026-03-08-13",
+        "db_id": "2026-03-08:v3:fill-leisure-2026-03-08-13",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-08T06:00:00",
+        "starts_at": "2026-03-08T06:30:00",
         "ends_at": "2026-03-08T12:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -618,7 +635,7 @@
       "aprendizaje": {
         "summary": [],
         "suggestions": [],
-        "samples": 0
+        "samples": 1
       },
       "ajustes_por_carga": [],
       "faltantes": [
@@ -629,7 +646,7 @@
       "avisos_horario": [],
       "holgura": {
         "disponibles_min": 7020,
-        "planeadas_min": 330,
+        "planeadas_min": 360,
         "porcentaje": 5,
         "tope_pct": 75,
         "aviso": null
@@ -650,12 +667,12 @@
         "tareas": 0,
         "dependencias": 0,
         "elementos_de_espacios": 0,
-        "pendientes_de_espacios": 0,
+        "pendientes_de_espacios": 1,
         "piezas_de_biblioteca": 144,
         "menu": false,
         "rutina": false,
         "pagos_y_fechas": 0,
-        "bloques_colocados": 8,
+        "bloques_colocados": 9,
         "sin_espacio": 0
       }
     },
@@ -668,21 +685,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "de298a5a-64da-4927-9a2d-d720c660ff4c",
+        "week_plan_id": "9634fa3f-e2fb-43b4-b84a-4a44dcfa6cef",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "de298a5a-64da-4927-9a2d-d720c660ff4c",
+        "week_plan_id": "9634fa3f-e2fb-43b4-b84a-4a44dcfa6cef",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "de298a5a-64da-4927-9a2d-d720c660ff4c",
+        "week_plan_id": "9634fa3f-e2fb-43b4-b84a-4a44dcfa6cef",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -697,8 +714,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "be634f18bb5c35e8e2a26a6422f92c50f5ddc91edd80cd8af5a9e757462b5638",
-    "recalculado": "be634f18bb5c35e8e2a26a6422f92c50f5ddc91edd80cd8af5a9e757462b5638"
+    "sello": "8ee81a624fbf3d6123170b1a7420c1fae0a65fc5bc890e0dcb8390c10f1cb334",
+    "recalculado": "8ee81a624fbf3d6123170b1a7420c1fae0a65fc5bc890e0dcb8390c10f1cb334"
   },
   "reglas": [
     {
@@ -754,7 +771,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (be634f18bb5c…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (8ee81a624fbf…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
@@ -772,8 +789,8 @@
     "diferencias": []
   },
   "metricas": {
-    "horas_despiertas_con_bloque_pct": 0,
-    "minutos_ocupados_despiertos": 0,
+    "horas_despiertas_con_bloque_pct": 0.45,
+    "minutos_ocupados_despiertos": 30,
     "minutos_despiertos_disponibles": 6720,
     "pendientes_sin_espacio": 0,
     "diferencia_compra_presupuesto_centavos": null

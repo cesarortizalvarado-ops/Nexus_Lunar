@@ -7,6 +7,7 @@
 
 import { validatePlanningFields } from '../../domain/personal/planning-profile-fields.js';
 import { CAUSAS_NO_HECHO, nightQuestions } from '../../domain/planning/agenda-rules.js';
+import { MISSED_STATUSES } from '../../domain/planning/night-rules.js';
 import { dayIntake, realDayLedger, realWeekLedger, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { MEAL_STATE_LABELS, mealRealityFields, mealsOfDay } from '../../domain/planning/meals.js';
 import { randomUUID } from 'node:crypto';
@@ -375,6 +376,12 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     // Cierra la noche: confirma lo que falta (N-4), aprende rechazos (N-5) y
     // deja los ajustes de mañana (N-3). Devuelve lo que el asistente debe decir.
     closeNight(date, { answers = {} } = {}) {
+      const painWarnings = (d) => {
+        const hoy = parseMolestias(repo.findCheckin(d)?.pain_notes).filter((m) => m.zona && m.estado !== 'resuelta');
+        const fuertes = hoy.filter((m) => Number(m.intensidad) >= 7).map((m) => `Tu molestia en ${m.zona} es de ${m.intensidad}/10: si sigue o empeora, consulta a un profesional de la salud. Nexus no diagnostica.`);
+        const viejas = service.pendingMolestias(d).filter((m) => m.desde && m.desde <= addDaysIso(d, -14)).map((m) => `La molestia en ${m.zona} sigue desde el ${m.desde}: si no mejora, consulta a un profesional de la salud.`);
+        return [...fuertes, ...viejas];
+      };
       assertDate(date);
       const plan = planOrFail(date);
       const r = rules();
@@ -427,6 +434,12 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         upcomingItems: upcoming,
         existing: [...tomorrowPlan.adjustments, ...upcomingAdjustments],
         replacementFor: replacementFor(date),
+        missedYesterdayTitles: (() => {
+          const ayer = addDaysIso(date, -1);
+          const reals = repo.listRealitiesForDate(ayer);
+          const items = dayPlan(ayer).items;
+          return items.filter((i) => i.kind === 'habit' && reals.some((x) => x.item_id === i.id && MISSED_STATUSES.includes(x.status))).map((i) => i.title);
+        })(),
         rules: r,
       });
       const tomorrowPlanRow = tomorrowPlan.plan ?? null;
@@ -462,6 +475,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         semana_comida: semana,
         // Lo que el asistente menciona antes de despedirse (R-14)
         para_decir: [
+          // C3: dolor de 7/10 o más, o una molestia de más de 14 días → ver a un profesional
+          ...painWarnings(date),
           ...ajustes.map((a) => a.motivo),
           ...gustos.map((g) => `Dejo de proponerte ${recipeName(g.receta)}: la rechazaste ${g.veces} veces.`),
           ...menciones.map((m) => m.texto),

@@ -22,16 +22,16 @@ Generado el 2026-12-11 por `npm run simular:semana` con la persona **ficticia** 
 | ✅ | Bloques de "Mezcla" de 96 min (P3; K-4 redondea al bloque de 30 min) | Sesiones: 120 min (60 planeados × 1.6 = 96 → bloque de 120) |
 | ✅ | Lectura en fin de semana (P11; K-5: Nexus lo sugiere, no lo cambia solo) | El borrador sugiere: "¿Lectura solo en fin de semana?"; la lectura diaria sigue hasta que decidas |
 | ✅ | Ahorro CETES el lunes | Ahorro CETES: $500 el 2026-12-07 |
-| ✅ | Lista de compras ≤ $1,200 | Total conocido $800 en 33 alimentos; sin precio (se avisa como "Sin datos"): Proteína de suero en polvo |
+| ✅ | Lista de compras ≤ $1,200 | Total conocido $782 en 31 alimentos; sin precio (se avisa como "Sin datos"): Proteína de suero en polvo |
 | ✅ | Ninguna receta con brócoli cocido ni atún (P7) | Ninguna en el menú |
-| ✅ | Ninguna receta más de 3 veces en la semana | Máximo 3 veces |
+| ✅ | Las 35 comidas de la semana tienen receta | 35 comidas, ninguna vacía |
 
 ### Dom 6: "mueve la lectura del martes a las 21:00", luego apruebas
 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Se crea una versión nueva del borrador | Versión 2: Lectura: 2026-12-08 21:30 → 2026-12-08 21:00 |
-| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 1d660acb06b0…, verificación: {"sellado":true,"ok":true,"sello":"1d660acb06b01de64c74b7b46c8bc799ebccccdcad89c |
+| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 270254b6c02b…, verificación: {"sellado":true,"ok":true,"sello":"270254b6c02b6e32156979482c2efdc90a9d003d48006 |
 | ✅ | El plan aprobado ya no cambia | Editar después del sello: rechazado (Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).) |
 
 ### Dom 6: cocina por lotes
@@ -67,7 +67,7 @@ Generado el 2026-12-11 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Gasto registrado | EXPENSE comida: Cena fuera: tacos (2026-12-10T03:30) |
-| ✅ | Comida real registrada | Fuera de plan: b16468fc-068d-4ccf-8661-cea86aae3012 |
+| ✅ | Comida real registrada | Fuera de plan: 65dd3eb8-8ef0-42f0-9786-9d90b76e084c |
 | ✅ | El libro de cantidades del día recalcula la energía | 5 comidas registradas; energía "sin datos" por: Cena fuera: tacos, tacos (no se inventa la cifra) |
 
 ### Jue 10, noche: "La mezcla me tomó 2 horas"
@@ -87,7 +87,7 @@ Generado el 2026-12-11 por `npm run simular:semana` con la persona **ficticia** 
 
 | | Comprobación | Evidencia |
 |---|---|---|
-| ✅ | El día queda fuera de tolerancia y se revisa el total semanal (D-3) | Día: 3306.4 kcal de 2298 (44 %). El sábado 12 te pasaste 1,008 kcal (+44 %), con una parte estimada. En los 2 día(s) con registro la semana va +21 % frente a la meta: fuera de la tolerancia. No se recortan los días siguientes. |
+| ✅ | El día queda fuera de tolerancia y se revisa el total semanal (D-3) | Día: 3252.7 kcal de 2298 (42 %). El sábado 12 te pasaste 955 kcal (+42 %), con una parte estimada. En los 2 día(s) con registro la semana va +20 % frente a la meta: fuera de la tolerancia. No se recortan los días siguientes. |
 
 ### Sáb 12, 21:00: Nexus genera el borrador de la semana 2
 
@@ -139,6 +139,6 @@ Generado el 2026-12-11 por `npm run simular:semana` con la persona **ficticia** 
 |---|---|---|
 | ✅ | El borrador de la semana 3 se arma solo | Es 21:00 del día de armado: se prepara la semana siguiente. |
 | ✅ | Incluye el pago de internet el domingo 20 | Pagar Internet 2026-12-20 |
-| ✅ | La lista se ajusta al presupuesto después de la compra de $1,600 | La semana pasada gastaste $1,600 en comida, $400 más que tu presupuesto de $1,200. Esta semana la lista apunta a $960 (no baja de 80 % del presupuesto), sin quitar proteína ni energía. Lista: $856 |
+| ✅ | La lista se ajusta al presupuesto después de la compra de $1,600 | La semana pasada gastaste $1,600 en comida, $400 más que tu presupuesto de $1,200. Esta semana la lista apunta a $960 (no baja de 80 % del presupuesto), sin quitar proteína ni energía. Lista: $838 |
 | ✅ | Sin pesarte en la semana: el peso dice "Sin datos" o usa el último real y lo marca, sin inventar (P14) | Peso usado: 78.9 kg, el último que registraste (2026-12-11). No hay pesos de los 7 días anteriores: pésate para afinar el plan. |
 

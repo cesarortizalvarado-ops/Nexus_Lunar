@@ -25,7 +25,8 @@ const OPEN = new Set(['active', 'pending', 'in_progress', 'in_production', 'revi
 
 const KIND_OF = {
   learning: { course: 'learning', unit: 'learning', resource: 'reading' },
-  creative: { piece: 'creative', creative_project: 'creative', idea: 'creative' },
+  // C3: las ideas van a un banco, no a la agenda
+  creative: { piece: 'creative', creative_project: 'creative' },
   career: { work_item: 'project_work', opportunity: 'project_work' },
   home_logistics: { maintenance: 'admin', obligation: 'admin', asset: 'admin' },
   social: { person: 'social', leisure: 'leisure', plan: 'social' },
@@ -91,7 +92,9 @@ export function spaceDemandsForWeek({ items = [], weekStart }) {
       demands.push(makeDemand({
         id: `space:${it.id}`, kind, title: it.title, source, priorityTier,
         minutesPerWeek: Math.round(perWeek),
-        session: { min: 30, ideal: Math.min(90, Math.max(30, num(a.sesionMin) ?? 60)), max: 120 },
+        // C3: aprendizaje en bloques de 25 a 50 min (30 a 60 en la cuadrícula); creativo de 60 a 120 con energía alta
+        session: kind === 'learning' ? { min: 30, ideal: 60, max: 60 } : kind === 'creative' ? { min: 60, ideal: 90, max: 120 } : { min: 30, ideal: Math.min(90, Math.max(30, num(a.sesionMin) ?? 60)), max: 120 },
+        ...(kind === 'creative' ? { energy: 'high' } : {}),
         dueDate: DATE.test(String(it.due_date ?? '')) && it.due_date >= weekStart && it.due_date <= weekEnd ? it.due_date : null,
         explanation: `${label}: dedicas ${Math.round(perWeek)} min por semana a "${it.title}".`,
         details: { espacio: area, tipo_elemento: it.kind },

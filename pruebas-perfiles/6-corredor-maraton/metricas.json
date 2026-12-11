@@ -1,48 +1,48 @@
 [
   {
     "semana": "2026-03-01",
-    "horas_despiertas_con_bloque_pct": 20.78,
-    "minutos_ocupados_despiertos": 1440,
+    "horas_despiertas_con_bloque_pct": 21.21,
+    "minutos_ocupados_despiertos": 1470,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": null
   },
   {
     "semana": "2026-03-08",
-    "horas_despiertas_con_bloque_pct": 22.08,
-    "minutos_ocupados_despiertos": 1530,
+    "horas_despiertas_con_bloque_pct": 24.68,
+    "minutos_ocupados_despiertos": 1710,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": 51839
   },
   {
     "semana": "2026-03-15",
-    "horas_despiertas_con_bloque_pct": 22.94,
-    "minutos_ocupados_despiertos": 1590,
+    "horas_despiertas_con_bloque_pct": 25.97,
+    "minutos_ocupados_despiertos": 1800,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": 43950
   },
   {
     "semana": "2026-03-22",
-    "horas_despiertas_con_bloque_pct": 22.51,
-    "minutos_ocupados_despiertos": 1560,
+    "horas_despiertas_con_bloque_pct": 25.11,
+    "minutos_ocupados_despiertos": 1740,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": 43950
   },
   {
     "semana": "2026-03-29",
-    "horas_despiertas_con_bloque_pct": 22.08,
-    "minutos_ocupados_despiertos": 1530,
+    "horas_despiertas_con_bloque_pct": 25.11,
+    "minutos_ocupados_despiertos": 1740,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": 46178
   },
   {
     "semana": "2026-04-05",
-    "horas_despiertas_con_bloque_pct": 22.94,
-    "minutos_ocupados_despiertos": 1590,
+    "horas_despiertas_con_bloque_pct": 25.54,
+    "minutos_ocupados_despiertos": 1770,
     "minutos_despiertos_disponibles": 6930,
     "pendientes_sin_espacio": 1,
     "diferencia_compra_presupuesto_centavos": 33797

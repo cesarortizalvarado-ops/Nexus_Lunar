@@ -413,6 +413,7 @@ export function createNexusCore(configOverrides = {}) {
       const last = structuredSpacesRepository.listEvents({ item_id: it.id, limit: 1 })[0];
       return last ? { ...it, ultimo_evento: String(last.event_date).slice(0, 10) } : it;
     }),
+    paydays: () => systemRepository.findModuleById('finance')?.configuration?.paydays ?? undefined,
     clock,
   });
   const weekDraftService = createWeekDraftService({

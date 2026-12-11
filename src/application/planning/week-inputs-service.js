@@ -1,3 +1,5 @@
+import { routineDemands, spaceRuleDemands, wellbeingNotices } from '../../domain/planning/space-rules.js';
+import { DEFAULT_PAYDAYS, paydaysBetween } from '../../domain/planning/periods.js';
 // Lector de datos para armar la semana (paso 11a, S-1).
 // Junta desde la base todo lo que necesita buildWeekDraft: horarios del
 // perfil, hábitos, metas/proyectos/tareas, nutrición y entrenamiento (con
@@ -31,6 +33,8 @@ export function createWeekInputsService({
   commitmentService = null,
   // Fase F / H-48: elementos de los espacios de vida (Aprendizaje, Hogar…)
   listSpaceItems = null,
+  // C3: días de pago configurados (Finanzas)
+  paydays = null,
   clock = null,
 }) {
   // F-4 (C-6): gasto real de comida de la semana anterior frente al presupuesto
@@ -190,11 +194,21 @@ export function createWeekInputsService({
       const spaceItems = listSpaceItems() ?? [];
       spaceItemCount = spaceItems.length;
       const sp = spaceDemandsForWeek({ items: spaceItems, weekStart });
-      spaceDemands = sp.demands;
+      // C3: reglas de los expertos por espacio (repasos, cumpleaños, viajes, trámites, citas…)
+      const extra = spaceRuleDemands({ items: spaceItems, weekStart });
+      spaceDemands = [...sp.demands, ...extra.demands];
+      faltantes.push(...extra.avisos);
       if (sp.anchors.length) anchors.fixed = [...(anchors.fixed ?? []), ...sp.anchors].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
       faltantes.push(...sp.avisos);
     }
     const dependencies = personalRepository.listAllDependencies ? personalRepository.listAllDependencies('task') : [];
+    // C3: revisión semanal, plan de quincena, compras y cocina por lote
+    const routine = routineDemands({ weekStart, paydays: paydaysBetween(weekStart, addDaysIso(weekStart, 6), paydays ? paydays() : DEFAULT_PAYDAYS), hasMenu: Boolean(nutritionPlan?.ok) });
+    spaceDemands = [...spaceDemands, ...routine];
+    // C3: ánimo, hábitos nuevos, actividad (OMS) y trabajo
+    const recentCheckins = weeklyHistoryRepository.listCheckinsFull ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(weekStart, -7), addDaysIso(weekStart, -1)) : [];
+    const workHoursWeek = profile.work.reduce((s, w) => s + (w.days?.length ?? 5) * Math.max(0, (Number(String(w.end ?? '16:00').slice(0, 2)) * 60 + Number(String(w.end ?? '16:00').slice(3, 5)) - Number(String(w.start ?? '07:00').slice(0, 2)) * 60 - Number(String(w.start ?? '07:00').slice(3, 5))) / 60), 0);
+    faltantes.push(...wellbeingNotices({ weekStart, checkins: recentCheckins, habits, training: trainingPlan, workHoursWeek: Math.round(workHoursWeek * 10) / 10, hasWork: profile.work.length > 0 }));
     // C2: manifiesto de entradas. Qué leyó el armado y cuánto, para que ningún dato
     // se pierda en silencio (el patrón de H-7, H-11, H-18, H-21, H-28 y H-52).
     const fixedList = anchors.fixed ?? [];

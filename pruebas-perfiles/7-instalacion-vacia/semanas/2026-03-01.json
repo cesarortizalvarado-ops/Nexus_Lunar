@@ -6,13 +6,13 @@
     "hasta": "2026-03-07"
   },
   "borrador_completo": {
-    "plan_id": "acc28468-584b-4a21-b675-2fcdb985201a",
+    "plan_id": "327a4f29-7e98-4a1a-9162-064644048650",
     "semana_inicio": "2026-03-01",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "2e3543cf26c5f294ef3dbc04538aeb92771213468521d0a377b836c4916af88f",
+    "sello": "753768e60b5fec6e61b4a098c72ed0624cda000aec43eb073379fca15ea4474e",
     "restricciones": [
       {
         "date": "2026-03-03",
@@ -38,11 +38,28 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "fill-leisure-2026-03-01-12",
-        "db_id": "2026-03-01:v3:fill-leisure-2026-03-01-12",
+        "id": "routine:review:2026-03-01#1",
+        "db_id": "2026-03-01:v3:routine:review:2026-03-01#1",
+        "kind": "admin",
+        "title": "Revisión de la semana: metas y dinero",
+        "starts_at": "2026-03-01T06:00:00",
+        "ends_at": "2026-03-01T06:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "planning",
+        "source_entity_type": "routine",
+        "source_entity_id": "weekly_review",
+        "details": {
+          "demand_id": "routine:review:2026-03-01"
+        },
+        "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
+      },
+      {
+        "id": "fill-leisure-2026-03-01-13",
+        "db_id": "2026-03-01:v3:fill-leisure-2026-03-01-13",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-01T06:00:00",
+        "starts_at": "2026-03-01T06:30:00",
         "ends_at": "2026-03-01T12:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -628,7 +645,7 @@
       "avisos_horario": [],
       "holgura": {
         "disponibles_min": 7020,
-        "planeadas_min": 330,
+        "planeadas_min": 360,
         "porcentaje": 5,
         "tope_pct": 75,
         "aviso": null
@@ -649,12 +666,12 @@
         "tareas": 0,
         "dependencias": 0,
         "elementos_de_espacios": 0,
-        "pendientes_de_espacios": 0,
+        "pendientes_de_espacios": 1,
         "piezas_de_biblioteca": 144,
         "menu": false,
         "rutina": false,
         "pagos_y_fechas": 0,
-        "bloques_colocados": 8,
+        "bloques_colocados": 9,
         "sin_espacio": 0
       }
     },
@@ -667,21 +684,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "acc28468-584b-4a21-b675-2fcdb985201a",
+        "week_plan_id": "327a4f29-7e98-4a1a-9162-064644048650",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "acc28468-584b-4a21-b675-2fcdb985201a",
+        "week_plan_id": "327a4f29-7e98-4a1a-9162-064644048650",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "acc28468-584b-4a21-b675-2fcdb985201a",
+        "week_plan_id": "327a4f29-7e98-4a1a-9162-064644048650",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -696,8 +713,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "2e3543cf26c5f294ef3dbc04538aeb92771213468521d0a377b836c4916af88f",
-    "recalculado": "2e3543cf26c5f294ef3dbc04538aeb92771213468521d0a377b836c4916af88f"
+    "sello": "753768e60b5fec6e61b4a098c72ed0624cda000aec43eb073379fca15ea4474e",
+    "recalculado": "753768e60b5fec6e61b4a098c72ed0624cda000aec43eb073379fca15ea4474e"
   },
   "reglas": [
     {
@@ -753,7 +770,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (2e3543cf26c5…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (753768e60b5f…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
@@ -771,8 +788,8 @@
     "diferencias": []
   },
   "metricas": {
-    "horas_despiertas_con_bloque_pct": 0,
-    "minutos_ocupados_despiertos": 0,
+    "horas_despiertas_con_bloque_pct": 0.45,
+    "minutos_ocupados_despiertos": 30,
     "minutos_despiertos_disponibles": 6720,
     "pendientes_sin_espacio": 0,
     "diferencia_compra_presupuesto_centavos": null

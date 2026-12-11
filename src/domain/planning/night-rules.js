@@ -124,6 +124,8 @@ export function tomorrowAdjustments({
   upcomingItems = [],
   existing = [],
   replacementFor = () => null,
+  // C3: títulos de hábitos que no se hicieron ayer (para la versión mínima)
+  missedYesterdayTitles = [],
   rules = {},
 } = {}) {
   const r = { ...DEFAULT_NIGHT_RULES, ...rules };
@@ -184,6 +186,20 @@ export function tomorrowAdjustments({
       reason: `"${item.title}" no se hizo hoy y es esencial: pasa a mañana a la misma hora.`,
       inference_type: 'ajuste_del_dia',
       confidence: 0.9,
+    });
+  }
+
+  // d) C3: un hábito que no se hizo 2 días seguidos → mañana, su versión mínima (2 min)
+  const missedToday = new Set(todayItems.filter((i) => i.kind === 'habit' && MISSED_STATUSES.includes(byItem.get(i.id)?.status)).map((i) => i.title));
+  for (const item of tomorrowItems.filter((i) => i.kind === 'habit' && missedToday.has(i.title) && missedYesterdayTitles.includes(i.title))) {
+    if (already(item.id, 'REPLACE')) continue;
+    out.push({
+      target_item_id: item.id,
+      change_type: 'REPLACE',
+      new_values: { title: `Versión mínima: ${item.title} (2 min)`, details: { ...(item.details ?? {}), version_minima: true } },
+      reason: `"${item.title}" no salió 2 días seguidos: mañana basta con la versión mínima de 2 minutos para no perder la racha.`,
+      inference_type: 'ajuste_del_dia',
+      confidence: 0.7,
     });
   }
 

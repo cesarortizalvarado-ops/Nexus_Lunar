@@ -96,8 +96,25 @@ Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios p
 |---|---|---|
 | C1 | Reglas de agenda de los expertos: sueño ≥ 7 h, carga 75 % con aviso > 90 %, margen de 15 min entre lugares, noche por excepción (máx. 8 preguntas) | ✅ |
 | C2 | Motor: dependencias entre tareas, proyectos por etapas, ritmo de peso con fecha meta, IMC y perfil de salud opcional, manifiesto de entradas del borrador | ✅ (el panel clínico se conecta en C5) |
-| C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ⏳ |
+| C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ✅ (sin hacer: caducidad de inventario, ocio protegido y cuestionarios PHQ-9/GAD-7/WHO-5; ver notas) |
 | C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ⏳ |
 | C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ⏳ |
 | C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ⏳ |
 | C7 | Validación completa, documentos, reporte, push y unir a `main` | ⏳ |
+
+### Notas de C3 (2026-12-11)
+
+Hecho: repasos 1/3/7/14/30 días, semana de examen solo repaso, aprendizaje en bloques de 30 a 60 min,
+máximo 3 proyectos creativos, pieza sin avance 14 días → "Destrabar", ideas al banco (no a la agenda),
+trámites a 90/30/7 días con lo que tarda, cumpleaños (aviso 7 días antes y bloque el día), viaje
+14/7/2 días antes, citas 14 y 2 días antes (sin nombre si es sensible), revisión del domingo, plan de
+quincena en día de pago, compras y cocina por lote si hay menú, ánimo ≤ 2 tres días → sugerencia con
+Línea de la Vida (no cambia nada), máximo 3 hábitos nuevos, hábito fallado 2 días → versión mínima,
+150 min de actividad y 2 días de fuerza (OMS), jornada legal 48 h, aguinaldo, dolor ≥ 7/10 o molestia
+de más de 14 días → ver a un profesional.
+
+Queda para después (necesitan datos que Nexus todavía no guarda):
+- Caducidad del inventario de comida (no hay fecha de caducidad en la despensa).
+- Ocio protegido como bloque fijo (falta definir cuántas horas pide cada persona).
+- Cuestionarios PHQ-9, GAD-7 y WHO-5 (apagados; se construyen cuando los actives).
+- Pausa de 10 min después de 6 h seguidas (la agenda aún no junta bloques continuos de trabajo).

@@ -6,13 +6,13 @@
     "hasta": "2026-04-04"
   },
   "borrador_completo": {
-    "plan_id": "6b6d674c-a223-49cc-a724-687527804594",
+    "plan_id": "545b7557-8d3e-43eb-a7ac-7e7459cf0b1c",
     "semana_inicio": "2026-03-29",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6",
+    "sello": "00b07343f55a8fa7d850bee383c6b2b020b48dec0a6ee25a4965f5b9d4292439",
     "restricciones": [
       {
         "date": "2026-03-31",
@@ -38,11 +38,28 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "fill-leisure-2026-03-29-12",
-        "db_id": "2026-03-29:v3:fill-leisure-2026-03-29-12",
+        "id": "routine:review:2026-03-29#1",
+        "db_id": "2026-03-29:v3:routine:review:2026-03-29#1",
+        "kind": "admin",
+        "title": "Revisión de la semana: metas y dinero",
+        "starts_at": "2026-03-29T06:00:00",
+        "ends_at": "2026-03-29T06:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "planning",
+        "source_entity_type": "routine",
+        "source_entity_id": "weekly_review",
+        "details": {
+          "demand_id": "routine:review:2026-03-29"
+        },
+        "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
+      },
+      {
+        "id": "fill-leisure-2026-03-29-13",
+        "db_id": "2026-03-29:v3:fill-leisure-2026-03-29-13",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-29T06:00:00",
+        "starts_at": "2026-03-29T06:30:00",
         "ends_at": "2026-03-29T12:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -224,11 +241,28 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "fill-leisure-2026-03-31-12",
-        "db_id": "2026-03-29:v3:fill-leisure-2026-03-31-12",
+        "id": "routine:payday:2026-03-31#1",
+        "db_id": "2026-03-29:v3:routine:payday:2026-03-31#1",
+        "kind": "admin",
+        "title": "Plan de la quincena",
+        "starts_at": "2026-03-31T06:00:00",
+        "ends_at": "2026-03-31T06:30:00",
+        "priority_tier": "IMPORTANT",
+        "flexibility": "FLEXIBLE",
+        "source_area": "planning",
+        "source_entity_type": "routine",
+        "source_entity_id": "payday",
+        "details": {
+          "demand_id": "routine:payday:2026-03-31"
+        },
+        "explanation": "Hoy es día de pago (2026-03-31): reparte el dinero de la quincena."
+      },
+      {
+        "id": "fill-leisure-2026-03-31-13",
+        "db_id": "2026-03-29:v3:fill-leisure-2026-03-31-13",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-31T06:00:00",
+        "starts_at": "2026-03-31T06:30:00",
         "ends_at": "2026-03-31T18:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -618,7 +652,7 @@
       "aprendizaje": {
         "summary": [],
         "suggestions": [],
-        "samples": 0
+        "samples": 4
       },
       "ajustes_por_carga": [],
       "faltantes": [
@@ -629,8 +663,8 @@
       "avisos_horario": [],
       "holgura": {
         "disponibles_min": 7020,
-        "planeadas_min": 330,
-        "porcentaje": 5,
+        "planeadas_min": 390,
+        "porcentaje": 6,
         "tope_pct": 75,
         "aviso": null
       },
@@ -650,12 +684,12 @@
         "tareas": 0,
         "dependencias": 0,
         "elementos_de_espacios": 0,
-        "pendientes_de_espacios": 0,
+        "pendientes_de_espacios": 2,
         "piezas_de_biblioteca": 144,
         "menu": false,
         "rutina": false,
         "pagos_y_fechas": 0,
-        "bloques_colocados": 8,
+        "bloques_colocados": 10,
         "sin_espacio": 0
       }
     },
@@ -668,21 +702,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
+        "week_plan_id": "545b7557-8d3e-43eb-a7ac-7e7459cf0b1c",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
+        "week_plan_id": "545b7557-8d3e-43eb-a7ac-7e7459cf0b1c",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "6b6d674c-a223-49cc-a724-687527804594",
+        "week_plan_id": "545b7557-8d3e-43eb-a7ac-7e7459cf0b1c",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -697,8 +731,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6",
-    "recalculado": "c9ac8c6ac54c7275b9fbde6f71915b573af787dfd5cf6f2ef53354bb04884db6"
+    "sello": "00b07343f55a8fa7d850bee383c6b2b020b48dec0a6ee25a4965f5b9d4292439",
+    "recalculado": "00b07343f55a8fa7d850bee383c6b2b020b48dec0a6ee25a4965f5b9d4292439"
   },
   "reglas": [
     {
@@ -754,7 +788,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (c9ac8c6ac54c…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (00b07343f55a…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
@@ -772,8 +806,8 @@
     "diferencias": []
   },
   "metricas": {
-    "horas_despiertas_con_bloque_pct": 0,
-    "minutos_ocupados_despiertos": 0,
+    "horas_despiertas_con_bloque_pct": 0.89,
+    "minutos_ocupados_despiertos": 60,
     "minutos_despiertos_disponibles": 6720,
     "pendientes_sin_espacio": 0,
     "diferencia_compra_presupuesto_centavos": null
