@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { runCli } from '../src/interfaces/cli/nexus-cli.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-v20-'));
@@ -49,7 +50,7 @@ test('V20 · 1 — Bienestar emocional (upsert mood_entries) y Fechas Importante
   const { server, baseUrl } = await startTestServer(core);
 
   try {
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
     const tables = core.persistenceService
       .getReadDatabase()
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('mood_entries', 'important_dates')")

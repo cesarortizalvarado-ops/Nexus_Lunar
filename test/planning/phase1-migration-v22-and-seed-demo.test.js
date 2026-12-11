@@ -9,6 +9,7 @@ import { createConfig } from '../../src/config.js';
 import { createPersistenceService } from '../../src/infrastructure/persistence/persistence-service.js';
 import { createMigrationService } from '../../src/infrastructure/persistence/migration-service.js';
 import { getAllMigrations } from '../../src/infrastructure/persistence/migrations/index.js';
+import { LATEST_SCHEMA_VERSION } from '../../src/infrastructure/persistence/migrations/index.js';
 
 function makeTmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -51,7 +52,7 @@ test('F1.1 — Migración v22 sobre una base v21 ficticia conserva la semana sel
   const core = createNexusCore({ dataDir: tmpDataDir, backupDir: tmpBackupDir });
   try {
     const db = core.persistenceService.getReadDatabase();
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
 
     const plan = db.prepare('SELECT * FROM week_plans WHERE id = ?').get('baseline-ficticia-2026-11-16');
     assert.ok(plan, 'La semana sellada debe migrarse a week_plans');

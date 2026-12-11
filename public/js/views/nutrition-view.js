@@ -10,10 +10,12 @@ import {
 
 export async function renderNutritionView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
-  const [_, spaceLibs, mealsMemory] = await Promise.all([
+  const [_, spaceLibs, mealsMemory, foodLinks, foodChoices] = await Promise.all([
     loadAreasData(),
     loadSpaceLibraries('nutrition'),
     apiFetch(`/api/night/food-log?from=${shiftDateIso(refDate, -7)}&to=${refDate}`).catch(() => []),
+    apiFetch('/api/food/links').catch(() => []),
+    apiFetch('/api/knowledge/authoring/choices?tipo=alimento').catch(() => []),
   ]);
 
   const activeTab = state.spaceTabs?.nutrition || 'progress';
@@ -84,6 +86,7 @@ export async function renderNutritionView(contentEl) {
           </div>
         </article>
       </div>
+      ${renderFoodLinksCard(foodLinks, foodChoices)}
     `;
   } else if (activeTab === 'update') {
     bodyHtml = `
@@ -152,7 +155,48 @@ export async function renderNutritionView(contentEl) {
   `;
 }
 
+// H-5: enlazar productos comprados con alimentos de la biblioteca (precio real en la lista de compras)
+function renderFoodLinksCard(links = [], foods = []) {
+  const products = state.inventoryProducts ?? [];
+  const foodName = new Map(foods.map((f) => [f.id, f.nombre]));
+  return `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>Precios reales de tus compras</h3>
+          <small>Une un producto que compras con su alimento de la biblioteca. La lista del súper usará lo que pagaste (últimos 90 días) en lugar del precio de referencia.</small>
+        </div>
+      </div>
+      <div class="list-stack">
+        ${links.length ? links.map((l) => `
+          <div class="list-row">
+            <span>${escapeHtml(l.product_name ?? l.product_id)} → ${escapeHtml(foodName.get(l.food_id) ?? l.food_id)}</span>
+            <small>${escapeHtml(String(l.grams_per_unit))} g por unidad</small>
+            <button type="button" class="btn btn-secondary btn-sm" data-food-unlink="${escapeHtml(l.food_id)}" data-product="${escapeHtml(l.product_id)}">Quitar</button>
+          </div>`).join('') : '<small style="color:var(--text-secondary);">Aún no hay enlaces: la lista del súper usa los precios de referencia de la biblioteca.</small>'}
+      </div>
+      ${products.length && foods.length ? `
+      <form id="food-link-form" class="field-row" style="align-items:end;">
+        <label class="field"><span>Producto comprado</span>
+          <select name="product_id" required>${products.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.unit)})</option>`).join('')}</select>
+        </label>
+        <label class="field"><span>Alimento de la biblioteca</span>
+          <select name="food_id" required>${foods.map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.nombre)}</option>`).join('')}</select>
+        </label>
+        <label class="field"><span>Gramos por unidad</span><input type="number" name="grams_per_unit" min="1" step="1" value="1000" required></label>
+        <button type="submit" class="btn btn-primary btn-sm">Enlazar</button>
+      </form>` : '<small style="color:var(--text-secondary);">Para enlazar necesitas productos en el catálogo y una biblioteca con alimentos.</small>'}
+    </article>`;
+}
+
 export async function handleNutritionClick(e, rerender) {
+  const unlink = e.target.closest?.('[data-food-unlink]');
+  if (unlink) {
+    await apiFetch('/api/food/links', { method: 'DELETE', body: JSON.stringify({ food_id: unlink.dataset.foodUnlink, product_id: unlink.dataset.product }) });
+    showToast('Enlace quitado. Se puede deshacer desde la bitácora.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (e.target.id === 'nutrition-seed-btn') {
     const result = await apiFetch('/api/knowledge/seed-starter', { method: 'POST', body: JSON.stringify({}) });
     state.seedResult = result;
@@ -164,6 +208,13 @@ export async function handleNutritionClick(e, rerender) {
 }
 
 export async function handleNutritionSubmit(form, rerender) {
+  if (form.id === 'food-link-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/food/links', { method: 'POST', body: JSON.stringify({ product_id: fd.get('product_id'), food_id: fd.get('food_id'), grams_per_unit: Number(fd.get('grams_per_unit')) }) });
+    showToast('Enlace guardado: la próxima lista del súper usará el precio de tus compras.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.id !== 'nutrition-meal-form') return false;
   const fd = new FormData(form);
   const date = fd.get('meal_date');

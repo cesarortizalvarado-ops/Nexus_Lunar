@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-files.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 // Solo bibliotecas FICTICIAS (conocimiento-demo y plantillas del protocolo).
 const repoRoot = process.cwd();
@@ -30,7 +31,7 @@ const countPieces = (core) =>
 test('cargador — v23 crea knowledge_pieces y reality_entries.details_json', () => {
   withCore((core) => {
     const db = core.persistenceService.getReadDatabase();
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
     const column = db.prepare('PRAGMA table_info(reality_entries)').all().find((c) => c.name === 'details_json');
     assert.equal(column.dflt_value, "'{}'");
   });

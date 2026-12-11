@@ -12,6 +12,7 @@ export const UNDOABLE_ENTITIES = Object.freeze({
   task: { table: 'personal_tasks', key: 'id', label: 'tarea' },
   important_date: { table: 'important_dates', key: 'id', label: 'fecha importante' },
   day_adjustment: { table: 'day_adjustments', key: 'id', label: 'ajuste del plan del día' },
+  food_product_link: { table: 'food_product_links', key: 'id', label: 'enlace alimento ↔ producto' },
 });
 
 function hydrate(row) {

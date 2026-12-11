@@ -411,6 +411,7 @@ export function planNutritionWeek(input) {
       piezas: alimento.gramos_por_pieza ? Math.ceil(item.gramos / alimento.gramos_por_pieza) : null,
       rinde_cocido_g: alimento.factor_crudo_a_cocido ? Math.round(item.gramos * alimento.factor_crudo_a_cocido) : null,
       dinero_centavos: typeof precio === 'number' ? Math.round((precio * item.gramos) / 1000) : null,
+      precio_fuente: alimento.precio_referencia?.fuente ?? null, // H-5: 'compras_reales' o la fuente de la biblioteca
       recetas: [...item.recetas].sort(),
     };
   });

@@ -21,6 +21,7 @@ export function createWeekInputsService({
   personalRepository,
   habitRoutineRepository,
   knowledgeLibraryService = null,
+  foodPriceService = null,
   datedActionsService = null,
   weekSignalsService = null,
   // H-35: eventos del calendario y compromisos con hora como anclajes fijos
@@ -146,8 +147,10 @@ export function createWeekInputsService({
       // F-4 (C-6): si la semana pasada se gastó de más en comida, esta apunta a gastar menos
       const gasto = foodSpending(weekStart, persona.presupuesto_comida_semana_centavos);
       if (gasto?.presupuesto_ajustado !== undefined) persona.presupuesto_comida_semana_centavos = gasto.presupuesto_ajustado;
+      // H-5: el precio real de lo comprado sustituye al de referencia en los alimentos enlazados
+      const precios = foodPriceService ? foodPriceService.withRealPrices(piezas, addDaysIso(weekStart, -1)) : { piezas, reales: {} };
       const nutritionInput = {
-        piezas,
+        piezas: precios.piezas,
         perfil,
         semana_inicio: weekStart,
         persona,
@@ -160,6 +163,10 @@ export function createWeekInputsService({
       const calibracion = nutritionPlan.ok ? readCalibration(weekStart, piezas, nutritionPlan, trainingPlan?.sesiones?.length ?? 0) : null;
       if (calibracion) nutritionPlan = planNutritionWeek({ ...nutritionInput, calibracion });
       if (nutritionPlan.ok && gasto?.aviso) nutritionPlan = { ...nutritionPlan, avisos: [gasto.aviso, ...(nutritionPlan.avisos ?? [])], gasto_real: gasto };
+      const nReales = Object.keys(precios.reales).filter((f) => piezas.has(f)).length;
+      if (nutritionPlan.ok && nReales > 0) {
+        nutritionPlan = { ...nutritionPlan, precios_reales: precios.reales, avisos: [...(nutritionPlan.avisos ?? []), `Precios: ${nReales} alimento(s) usan lo que pagaste en tus compras recientes; el resto usa el precio de referencia de la biblioteca.`] };
+      }
       if (!nutritionPlan.ok) {
         faltantes.push(...(nutritionPlan.sin_datos ?? []).map((x) => `Nutrición: ${x.dato} (${x.motivo})`));
         nutritionPlan = null;

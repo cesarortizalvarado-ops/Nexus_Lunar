@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { evaluateGoalFeasibility } from '../src/application/personal/goal-feasibility-evaluator.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-v19-sanit-'));
@@ -63,7 +64,7 @@ test('V19 · 1 — Persistencia real de resourceImpact en SQLite v19 y detecció
   });
 
   try {
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
 
     // Flujo quincenal libre: 5000 - 3000 = 2000 MXN
     await core.executeOperationAsync({

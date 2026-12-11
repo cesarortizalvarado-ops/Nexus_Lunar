@@ -18,6 +18,7 @@ import { migrationV24ActionLogUndoAndTrash } from './v24-action-log-undo-and-tra
 import { migrationV25WeekDraftVersionsAndSeal } from './v25-week-draft-versions-and-seal.js';
 import { migrationV26InferencePolicy } from './v26-inference-policy.js';
 import { migrationV27UnifiedLibraryCatalog } from './v27-unified-library-catalog.js';
+import { migrationV28FoodProductLinks } from './v28-food-product-links.js';
 
 export const BASE_MIGRATIONS = [
   {
@@ -313,5 +314,8 @@ export const BASE_MIGRATIONS = [
 ];
 
 export function getAllMigrations(extraMigrations = []) {
-  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, ...extraMigrations].sort((a, b) => a.version - b.version);
+  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, migrationV28FoodProductLinks, ...extraMigrations].sort((a, b) => a.version - b.version);
 }
+
+// Versión de esquema más reciente (las pruebas la usan en lugar de un número fijo).
+export const LATEST_SCHEMA_VERSION = Math.max(...getAllMigrations().map((m) => m.version));

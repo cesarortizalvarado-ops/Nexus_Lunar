@@ -8,6 +8,7 @@ import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { createNexusMcpServer } from '../src/integration/mcp/nexus-mcp-server.js';
 import { assertDatabaseSnapshotsEqual, captureDatabaseSnapshot } from './http-method-integrity.test.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-phase7-'));
@@ -52,11 +53,11 @@ test('Phase 7 · 1 — Esquema v26 (112 tablas), 5 espacios estructurados, recur
 
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 27);
+  assert.equal(health.json.schema_version, LATEST_SCHEMA_VERSION);
 
   const roDb = core.persistenceService.getReadDatabase();
   const tblRow = roDb.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 112);
+  assert.equal(tblRow.cnt, 113);
 
   // Cuenta base para probar enlace financiero
   core.financialAccountService.createAccount({

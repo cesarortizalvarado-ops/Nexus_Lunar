@@ -519,6 +519,11 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'night.foodLog',
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
+  // H-5: alimento de biblioteca ↔ producto comprado
+  { method: 'GET', path: '/api/food/links', status: 200, operation_type: 'food.links.list' },
+  { method: 'GET', path: '/api/food/real-prices', status: 200, operation_type: 'food.prices.real', buildPayload: ({ url }) => ({ date: url.searchParams.get('date') }) },
+  { method: 'POST', path: '/api/food/links', status: 201, operation_type: 'food.links.set', readBody: true },
+  { method: 'DELETE', path: '/api/food/links', status: 200, operation_type: 'food.links.remove', readBody: true },
   // O-45: "¿sigue la molestia?"
   { method: 'PATCH', path: '/api/night/molestia', status: 200, operation_type: 'night.answerMolestia', readBody: true },
   {

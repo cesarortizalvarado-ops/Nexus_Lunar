@@ -338,6 +338,11 @@ export function createOperationRegistry(core) {
   m('night.recordReality', 'planning', 'UPDATE', req => core.nightSessionService.recordReality(req.payload.date, req.payload));
   m('night.recordCheckin', 'planning', 'UPDATE', req => core.nightSessionService.recordCheckin(req.payload.date, req.payload));
   q('night.checkins', 'planning', req => core.nightSessionService.listCheckins(req.payload.from, req.payload.to), { sensitivity: 'SENSITIVE', description: 'Registros del día (sueño, ánimo, peso) entre dos fechas.' });
+  // H-5: alimento de biblioteca ↔ producto comprado (precio real en la lista de compras)
+  q('food.links.list', 'knowledge', () => core.foodPriceService.listLinks(), { description: 'Enlaces alimento de biblioteca ↔ producto comprado.' });
+  q('food.prices.real', 'knowledge', req => core.foodPriceService.realPrices(req.payload.date || core.clock.todayDate()), { description: 'Precio real por kg de los alimentos enlazados (compras de los últimos 90 días).' });
+  m('food.links.set', 'knowledge', 'CREATE', req => core.foodPriceService.setLink(req.payload));
+  m('food.links.remove', 'knowledge', 'ARCHIVE', req => core.foodPriceService.removeLink(req.payload));
   q('night.foodLog', 'planning', req => core.nightSessionService.foodLog(req.payload.from, req.payload.to), { sensitivity: 'SENSITIVE', description: 'Comidas registradas entre dos fechas.' });
   q('night.meals', 'planning', req => core.nightSessionService.mealsOfDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Las 5 comidas del menú sellado y lo que se registró' });
   q('night.realDay', 'planning', req => core.nightSessionService.realDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Lo comido de verdad en un día contra su meta (F-2).' });

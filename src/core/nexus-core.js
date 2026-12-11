@@ -81,6 +81,8 @@ import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
 import { createDatedActionsService } from '../application/planning/dated-actions-service.js';
 import { createWeekSignalsService } from '../application/planning/week-signals-service.js';
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
+import { createFoodProductLinksRepository } from '../infrastructure/repositories/food-product-links-repository.js';
+import { createFoodPriceService } from '../application/knowledge/food-price-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -379,7 +381,14 @@ export function createNexusCore(configOverrides = {}) {
     wellbeingService,
   });
   const weekPlanRepository = createWeekPlanRepository(persistenceService);
+  // H-5: precios reales de lo comprado para los alimentos enlazados
+  const foodPriceService = createFoodPriceService({
+    repository: createFoodProductLinksRepository(persistenceService),
+    knowledgeLibraryService,
+    actionLogService,
+  });
   const weekInputsService = createWeekInputsService({
+    foodPriceService,
     nightRepository,
     weeklyHistoryRepository,
     personalRepository: personalRepo,
@@ -615,6 +624,7 @@ export function createNexusCore(configOverrides = {}) {
     weekPlanRepository,
     weekAutoBuildService,
     weekInputsService,
+    foodPriceService,
     knowledgeDocumentService,
     importService,
     exportService,

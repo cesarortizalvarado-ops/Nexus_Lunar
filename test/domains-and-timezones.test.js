@@ -10,6 +10,7 @@ import { createPersistenceService } from '../src/infrastructure/persistence/pers
 import { createBackupService } from '../src/infrastructure/persistence/backup-service.js';
 import { createMigrationService } from '../src/infrastructure/persistence/migration-service.js';
 import { getAllMigrations } from '../src/infrastructure/persistence/migrations/index.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-b02-test-'));
@@ -207,7 +208,7 @@ test('B02.3 (DP-02) — Migración v6 -> v17 íntegra, no destructiva, con respa
 
     // 2. Iniciar el núcleo completo (ejecuta automáticamente respaldo pre-migration + migraciones v7..v21)
     const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir });
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
 
     // R-5: la copia de seguridad de la actualización fue temporal y se borró al salir bien
     assert.deepEqual(core.backupService.listBackups(), [], 'Nexus no deja respaldos en su carpeta');
@@ -310,7 +311,7 @@ test('B02.4 (DP-02) — Migración v16 -> v17: detección explícita de conflict
     // 3. Resolver conflicto alineando la fila histórica (o renombrando) y reintentar explícitamente
     db.prepare('UPDATE tasks SET title = ? WHERE id = ?').run('Título Nuevo En v16', 'task_conflict');
     const retryRes = migFull.executeMigration({ retryResolvedConflict: true });
-    assert.equal(retryRes.current_version, 27);
+    assert.equal(retryRes.current_version, LATEST_SCHEMA_VERSION);
     assert.equal(fs.readdirSync(work).filter((n) => n.startsWith('migracion-')).length, 0, 'al salir bien ya no queda ninguna copia');
 
     const reportsAfterFix = migFull.getLegacyMigrationReports();

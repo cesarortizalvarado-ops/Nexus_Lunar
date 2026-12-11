@@ -8,6 +8,7 @@ import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { createNexusMcpServer } from '../src/integration/mcp/nexus-mcp-server.js';
 import { captureDatabaseSnapshot, assertDatabaseSnapshotsEqual } from './http-method-integrity.test.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-phase4-'));
@@ -53,13 +54,13 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
     fs.rmSync(dirs.root, { recursive: true, force: true });
   });
 
-  // Mantener esquema v26 con 112 tablas
+  // Mantener esquema v28 con 113 tablas (v28: food_product_links, H-5)
   const health = await apiJson(baseUrl, '/health');
   assert.equal(health.status, 200);
-  assert.equal(health.json.schema_version, 27);
+  assert.equal(health.json.schema_version, LATEST_SCHEMA_VERSION);
   const db = core.persistenceService.getReadDatabase();
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 112);
+  assert.equal(tblRow.cnt, 113);
 
   const mcpServer = createNexusMcpServer({ core });
 

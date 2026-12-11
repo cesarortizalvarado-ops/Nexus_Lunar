@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { runCli } from '../src/interfaces/cli/nexus-cli.js';
+import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrations/index.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-spaces-b5-'));
@@ -88,7 +89,7 @@ test('BLOQUE 5 · 1 — SQLite v18 + Respaldo y Restauración íntegra de Espaci
   });
 
   try {
-    assert.equal(core.persistenceService.getSchemaVersion(), 27);
+    assert.equal(core.persistenceService.getSchemaVersion(), LATEST_SCHEMA_VERSION);
 
     const saveProf = await core.executeOperationAsync({
       operation_type: 'spaces.profile.save',
