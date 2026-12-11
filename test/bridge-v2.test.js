@@ -1,0 +1,155 @@
+// R2: puente versión 2 (AsistentePersonal: AGemini/, AMuse/, NexusLunar/). Solo datos ficticios.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createNexusCore } from '../src/core/nexus-core.js';
+import { seedDemo40Database } from '../scripts/seed-demo-40.js';
+import { classifyEventV2, validateEnvelopeV2, validateRealDay } from '../src/domain/integration/bridge-contract-v2.js';
+
+const hoy = '2026-11-24';
+
+test('contrato v2 — sobre, tipos cerrados, reservados, cuarentena y lo real del día', () => {
+  assert.match(validateEnvelopeV2({ formato: 'nexus-puente/1', origen: 'gemini', eventos: [{}] }).motivo, /nexus-puente\/2/);
+  assert.match(validateEnvelopeV2({ formato: 'nexus-puente/2', origen: 'muse', eventos: [{}] }, { origenCarpeta: 'gemini' }).motivo, /carpeta de "gemini"/);
+  const ev = (tipo, datos, id = 'g-1') => classifyEventV2({ event_id: id, tipo, datos }, { hoy });
+  assert.equal(ev('nota', { texto: 'Hola' }).estado, 'valido');
+  assert.match(ev('medicion', { fecha: hoy }).motivo, /todavía no está activo/);
+  assert.match(ev('gasto', { fecha: hoy, total: 100, propina: 5 }).motivo, /no se aceptan: propina/);
+  assert.match(ev('peso', { fecha: hoy, kg: 900 }).motivo, /no es un peso posible/);
+  assert.equal(ev('peso', { fecha: '2026-12-01', kg: 80 }).estado, 'cuarentena', 'fecha futura');
+  assert.equal(ev('gasto', { fecha: hoy, total: 25000 }).estado, 'cuarentena', 'monto inusual');
+  assert.match(ev('gasto', { fecha: hoy, total: 100, conceptos: [{ descripcion: 'Leche', precio: 30 }, { descripcion: 'Pan', precio: 20 }] }).motivo, /suman \$50.00/);
+  assert.equal(ev('gasto', { fecha: hoy, total: 50, conceptos: [{ descripcion: 'Leche', cantidad: 1, unidad: 'L', precio: 30 }, { descripcion: 'Pan', precio: 20 }] }).estado, 'valido');
+  assert.match(ev('cambio_borrador', { semana: '2026-11-30', accion: 'quitar', bloque_id: 'x' }).motivo, /no es domingo/);
+  assert.match(ev('cambio_borrador', { semana: '2026-11-29', accion: 'mover', bloque_id: 'x' }).motivo, /falta "hora"/);
+  assert.match(classifyEventV2({ tipo: 'nota', datos: { texto: 'x' } }, { hoy }).motivo, /event_id/);
+
+  const base = { formato: 'nexus-real-diario/1', origen: 'gemini', fecha: hoy };
+  assert.equal(validateRealDay(base, { hoy, nombreArchivo: `${hoy}.json` }).ok, true);
+  assert.match(validateRealDay(base, { hoy, nombreArchivo: '2026-11-23.json' }).motivo, /debe llamarse/);
+  assert.match(validateRealDay({ ...base, bloques: [{ bloque_id: 'a', estado: 'no_hecho' }] }, { hoy }).motivo, /motivo" es obligatorio/);
+  assert.match(validateRealDay({ ...base, animo: 9 }, { hoy }).motivo, /1 a 5/);
+  assert.match(validateRealDay({ ...base, humor: 3 }, { hoy }).motivo, /no conoce: humor/);
+  assert.equal(validateRealDay({ ...base, fecha: '2026-11-01' }, { hoy }).cuarentena !== null, true);
+});
+
+test('puente v2 — capturas, real del día, diferencias, planes y cambios al borrador', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-puente2-'));
+  const dataDir = path.join(root, 'data');
+  const ap = path.join(root, 'AsistentePersonal');
+  fs.mkdirSync(ap, { recursive: true });
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-11-24T20:00:00Z') });
+  try {
+    const b = core.bridgeService;
+    b.setFolder(ap);
+    assert.ok(!fs.existsSync(path.join(ap, 'entrada')), 'la versión 2 no crea carpetas de la versión 1');
+
+    // Planes: apagado sin permiso; con permiso, diario y semanal
+    assert.equal(b.publishPlans().publicado, false);
+    core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos', 'menu.comidas'] } } });
+    const pub = b.publishPlans();
+    assert.equal(pub.publicado, true);
+    const diario = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar/planes/diario', `${hoy}.json`), 'utf8'));
+    assert.equal(diario.formato, 'nexus-plan/1');
+    assert.ok(diario.bloques.length > 0 && diario.bloques.every((x) => x.bloque_id));
+    assert.ok(!/\$|renta|ahorro|cetes/i.test(JSON.stringify(diario)), 'nada de finanzas sale');
+    assert.ok(fs.existsSync(path.join(ap, 'NexusLunar/planes/semanal/semana_2026-11-22.json')));
+    assert.deepEqual(b.publishPlans().escritos, [], 'sin cambios no se reescribe nada');
+
+    // Capturas de Gemini
+    const cuenta = core.financialAccountService.listAccounts({ status: 'ACTIVE' })[0];
+    const capturas = {
+      formato: 'nexus-puente/2', origen: 'gemini', enviado_en: '2026-11-24T13:30:00-06:00',
+      eventos: [
+        { event_id: 'g-1', tipo: 'nota', datos: { texto: 'Revisar la llanta (ficticio)' } },
+        { event_id: 'g-2', tipo: 'tarea', datos: { titulo: 'Pagar el agua ficticia', fecha_limite: '2026-11-28', minutos_estimados: 15 } },
+        { event_id: 'g-3', tipo: 'idea', datos: { titulo: 'Canción amor propio (ficticia)', app_destino: 'music' } },
+        { event_id: 'g-4', tipo: 'gasto', datos: { fecha: hoy, total: 50, comercio: 'Tienda ficticia', cuenta: cuenta.name, conceptos: [{ descripcion: 'Leche', cantidad: 1, unidad: 'L', precio: 30 }, { descripcion: 'Pan', precio: 20 }] } },
+        { event_id: 'g-5', tipo: 'peso', datos: { fecha: hoy, kg: 81.4 } },
+        { event_id: 'g-6', tipo: 'actividad', datos: { fecha: hoy, pasos: 8200 } },
+        { event_id: 'g-7', tipo: 'gasto', datos: { fecha: hoy, total: 30000, cuenta: cuenta.name } },
+        { event_id: 'g-8', tipo: 'gasto', datos: { fecha: hoy, total: 10, cuenta: 'Cuenta que no existe' } },
+      ],
+    };
+    fs.writeFileSync(path.join(ap, 'AGemini/capturas/2026-11-24_1330_varios.json'), JSON.stringify(capturas));
+    fs.writeFileSync(path.join(ap, 'AMuse/capturas/roto.json'), '{ no es json');
+    const r = b.processInbox();
+    const lote = r.informe.find((x) => x.archivo.endsWith('_varios.json'));
+    assert.deepEqual(lote.resultados.map((x) => x.estado), ['aplicado', 'aplicado', 'aplicado', 'aplicado', 'aplicado', 'aplicado', 'cuarentena', 'rechazado'], JSON.stringify(lote.resultados));
+    assert.match(lote.resultados[7].motivo, /No encontré la cuenta/);
+    assert.equal(fs.readdirSync(path.join(ap, 'AGemini/capturas')).length, 0, 'capturas/ queda vacía');
+    assert.ok(fs.existsSync(path.join(ap, 'NexusLunar/acuses/gemini-capturas-2026-11-24_1330_varios.json')));
+    assert.equal(r.informe.find((x) => x.archivo === 'AMuse/capturas/roto.json').estado, 'rechazado');
+    assert.ok(core.projectService.listProjects({}).some((x) => x.name === 'Canción amor propio (ficticia)' && x.status === 'PLANNING'));
+    assert.equal(core.nightSessionService.listCheckins(hoy, hoy)[0].body_weight_kg, 81.4);
+    const agente = core.actionLogService.list({}).filter((e) => e.origin === 'EXTERNAL_AGENT');
+    assert.ok(agente.length >= 6, 'todo queda en la bitácora como "llegó de un agente"');
+
+    // Reenvío: nada se duplica; lo rechazado se puede corregir con el mismo event_id
+    capturas.eventos[7].datos.cuenta = cuenta.name;
+    fs.writeFileSync(path.join(ap, 'AGemini/capturas/2026-11-24_1340_reenvio.json'), JSON.stringify(capturas));
+    const r2 = b.processInbox().informe[0].resultados.map((x) => x.estado);
+    assert.deepEqual(r2, ['repetido', 'repetido', 'repetido', 'repetido', 'repetido', 'repetido', 'repetido', 'aplicado']);
+
+    // Lo real del día
+    const bloques = diario.bloques.filter((x) => !['meal', 'sleep'].includes(x.tipo));
+    const real = {
+      formato: 'nexus-real-diario/1', origen: 'muse', fecha: hoy,
+      bloques: [
+        { bloque_id: bloques[0].bloque_id, estado: 'hecho', minutos_reales: 50 },
+        { bloque_id: bloques[1].bloque_id, estado: 'no_hecho', motivo: 'Junta imprevista (ficticia)' },
+        { bloque_id: 'no-existe', estado: 'hecho' },
+      ],
+      fuera_del_plan: [{ titulo: 'Llamada ficticia', minutos: 20 }],
+      sueno_horas: 6.5, animo: 3, energia: 2,
+      molestias: [{ zona: 'rodilla', intensidad: 3, sigue: true }],
+      causa_externa: 'Lluvia fuerte (ficticia)',
+    };
+    fs.writeFileSync(path.join(ap, 'AMuse/real-diario', `${hoy}.json`), JSON.stringify(real));
+    const rd = b.processInbox().informe[0];
+    assert.equal(rd.estado, 'aplicado_con_errores');
+    assert.match(rd.errores.join(' '), /no-existe/);
+    const capas = core.nightSessionService.dayLayers(hoy);
+    const noHecho = capas.real.find((x) => x.bloque === bloques[1].bloque_id);
+    assert.equal(noHecho.estado, 'missed_with_reason');
+    const dif = fs.readFileSync(path.join(ap, 'NexusLunar/diferencias', `${hoy}.md`), 'utf8');
+    assert.match(dif, /Junta imprevista/);
+    assert.match(dif, /Llamada ficticia/);
+    assert.match(dif, /Causa externa: Lluvia/);
+    assert.ok(!/ánimo|animo|rodilla/i.test(dif), 'ni ánimo ni molestias salen en las diferencias');
+    // Mismo archivo otra vez: repetido
+    fs.writeFileSync(path.join(ap, 'AMuse/real-diario', `${hoy}.json`), JSON.stringify(real));
+    assert.equal(b.processInbox().informe[0].estado, 'repetido');
+
+    // Cambios al borrador de la próxima semana; nunca a una semana aprobada
+    const ws = '2027-01-03';
+    let draft;
+    try { draft = core.weekDraftService.getDraft(ws); } catch { draft = core.weekDraftService.buildDraft(ws); }
+    assert.equal(draft.estado, 'DRAFT', 'la próxima semana es borrador');
+    {
+      const blk = draft.bloques.find((x) => x.kind !== 'sleep' && x.flexibility !== 'FIXED') ?? draft.bloques.find((x) => x.kind !== 'sleep');
+      const cambio = { formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: 'g-cb-1', tipo: 'cambio_borrador', datos: { semana: ws, accion: 'quitar', bloque_id: blk.id } }] };
+      fs.writeFileSync(path.join(ap, 'AGemini/capturas/2026-11-24_1400_borrador.json'), JSON.stringify(cambio));
+      assert.equal(b.processInbox().informe[0].resultados[0].estado, 'aplicado');
+      const despues = core.weekDraftService.getDraft(ws);
+      assert.equal(despues.version, draft.version + 1);
+      assert.ok(!despues.bloques.some((x) => x.id === blk.id));
+      assert.equal(despues.versiones.at(-1).origin, 'EXTERNAL_AGENT', 'la versión nueva dice que llegó de un agente');
+    }
+    const sellada = { formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: 'g-cb-2', tipo: 'cambio_borrador', datos: { semana: '2026-11-22', accion: 'quitar', bloque_id: bloques[0].bloque_id } }] };
+    fs.writeFileSync(path.join(ap, 'AGemini/capturas/2026-11-24_1410_sellada.json'), JSON.stringify(sellada));
+    const rs = b.processInbox().informe[0].resultados[0];
+    assert.equal(rs.estado, 'rechazado', 'la semana aprobada no se toca');
+
+    // Cuarentena v2: el usuario decide desde Ajustes
+    const q = b.listQuarantine().find((x) => x.event_id === 'agente:gemini:g-7');
+    assert.ok(q);
+    assert.equal(b.resolveQuarantine(q.event_id, 'aplicar').estado, 'aplicado');
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

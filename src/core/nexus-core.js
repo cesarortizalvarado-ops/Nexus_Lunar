@@ -99,7 +99,7 @@ import { createMorningBriefService } from '../application/planning/morning-brief
 import { createWeekInputsService } from '../application/planning/week-inputs-service.js';
 import { createWeekDraftService } from '../application/planning/week-draft-service.js';
 import { createWeekPlanRepository } from '../infrastructure/repositories/week-plan-repository.js';
-import { currentOperationContext } from './operation-context.js';
+import { currentOperationContext, runWithOperationContext } from './operation-context.js';
 
 const MODULE_DEFS = Object.freeze([
   { id: 'persistence', name: 'Persistencia y Seguridad', dependencies: [], capabilities: ['sqlite', 'migrations', 'backups', 'audit', 'security_policy'] },
@@ -599,6 +599,12 @@ export function createNexusCore(configOverrides = {}) {
     taskService,
     captureInbox: (input) => ecosystemHubService.captureInbox(input),
     clock,
+    weekDraftService,
+    projectService,
+    financialTransactionService,
+    financialAccountService,
+    activityImportService,
+    runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),
   });
   const core = {
     config: cfg,

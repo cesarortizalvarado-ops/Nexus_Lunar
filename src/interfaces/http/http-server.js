@@ -539,6 +539,7 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'PATCH', path: '/api/bridge/folder', status: 200, operation_type: 'bridge.folder.set', readBody: true },
   { method: 'POST', path: '/api/bridge/process', status: 200, operation_type: 'bridge.process' },
   { method: 'POST', path: '/api/bridge/export', status: 200, operation_type: 'bridge.export', readBody: true },
+  { method: 'POST', path: '/api/bridge/publish', status: 200, operation_type: 'bridge.publish', readBody: true },
   { method: 'GET', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.list' },
   { method: 'PATCH', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.resolve', readBody: true },
   // Fase B: política de salida

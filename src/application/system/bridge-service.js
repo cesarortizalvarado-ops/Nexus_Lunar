@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { eventIdFor, sha256, stableJson } from '../../domain/integration/external-events.js';
+import { createBridgeV2Service } from './bridge-v2-service.js';
+import { BRIDGE_V2_FORMAT, PLAN_FORMAT, REAL_DAY_FORMAT } from '../../domain/integration/bridge-contract-v2.js';
 import { BRIDGE_EVENT_TYPES, BRIDGE_IN_FORMAT, BRIDGE_LIMITS, BRIDGE_OUT_FORMAT, blockForExport, classifyEvent, validateEnvelope } from '../../domain/integration/bridge-contract.js';
 
 const MODULE_ID = 'ai_prepared';
@@ -34,6 +36,14 @@ export function createBridgeService({
   taskService,
   captureInbox,
   clock,
+  // R2: puente versión 2 (AsistentePersonal con AGemini/, AMuse/ y NexusLunar/)
+  weekDraftService = null,
+  projectService = null,
+  financialTransactionService = null,
+  financialAccountService = null,
+  activityImportService = null,
+  periodPublisher = null,
+  runAsAgent,
 }) {
   const nowIso = () => clock.nowIso();
   const today = () => clock.todayDate();
@@ -51,6 +61,11 @@ export function createBridgeService({
   }
 
   const sub = (name) => path.join(folder(), name);
+  // Versión 1 (entrada/ y salida/) sigue funcionando si esas carpetas existen
+  const hasV1 = () => fs.existsSync(path.join(folder(), 'entrada'));
+  const v2 = weekDraftService
+    ? createBridgeV2Service({ folder, externalEventsRepository, exportPolicyService, actionLogService, nightSessionService, weekDraftService, taskService, projectService, financialTransactionService, financialAccountService, activityImportService, periodPublisher, captureInbox, clock, runAsAgent })
+    : null;
 
   // ── Aplicar un evento válido ──────────────────────────────────────────────
   function apply(tipo, datos, origen) {
@@ -143,15 +158,16 @@ export function createBridgeService({
     return dest;
   }
 
-  return {
+  const processInboxV1 = () => service._v1Inbox();
+  const service = {
     status() {
       const { carpeta } = readConfig();
       let disponible = false;
       let pendientes = 0;
       if (carpeta && fs.existsSync(carpeta)) {
         disponible = true;
-        const entrada = path.join(carpeta, 'entrada');
-        pendientes = fs.existsSync(entrada) ? fs.readdirSync(entrada).filter((f) => f.endsWith('.json')).length : 0;
+        const dirs = [path.join(carpeta, 'entrada'), ...['AGemini', 'AMuse'].flatMap((a) => ['capturas', 'real-diario'].map((s) => path.join(carpeta, a, s)))];
+        for (const d of dirs) if (fs.existsSync(d)) pendientes += fs.readdirSync(d).filter((f) => f.endsWith('.json')).length;
       }
       return {
         carpeta,
@@ -160,6 +176,7 @@ export function createBridgeService({
         cuarentena: externalEventsRepository.list({ status: 'QUARANTINED' }).length,
         formato_entrada: BRIDGE_IN_FORMAT,
         formato_salida: BRIDGE_OUT_FORMAT,
+        version2: { capturas: BRIDGE_V2_FORMAT, real_diario: REAL_DAY_FORMAT, planes: PLAN_FORMAT },
         tipos: Object.fromEntries(Object.entries(BRIDGE_EVENT_TYPES).map(([k, v]) => [k, { texto: v.texto, campos: v.campos }])),
         limites: BRIDGE_LIMITS,
       };
@@ -174,7 +191,9 @@ export function createBridgeService({
         value = path.resolve(String(carpeta).trim());
         if (!path.isAbsolute(String(carpeta).trim())) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Escribe la ruta completa de la carpeta (empieza con /).', { field: 'carpeta' });
         if (!fs.existsSync(value) || !fs.statSync(value).isDirectory()) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `No existe esa carpeta: ${value}. Créala primero.`, { field: 'carpeta' });
-        for (const d of SUBDIRS) fs.mkdirSync(path.join(value, d), { recursive: true });
+        // Versión 2 si hay quien la atienda; si no, la estructura de la versión 1
+        if (v2) v2.ensureLayout(value);
+        else for (const d of SUBDIRS) fs.mkdirSync(path.join(value, d), { recursive: true });
       }
       systemRepository.saveModule({ ...mod, configuration: { ...(mod.configuration ?? {}), bridge: { carpeta: value } } });
       return { carpeta: value };
@@ -182,8 +201,40 @@ export function createBridgeService({
 
     processDocument,
 
-    // Lee todo lo que haya en entrada/
+    // Lee la versión 2 (AGemini/, AMuse/) y, si existe, la entrada/ de la versión 1
     processInbox() {
+      let total = 0;
+      const informe = [];
+      if (v2) {
+        v2.ensureLayout(folder());
+        const r2 = v2.processAll();
+        total += r2.archivos;
+        informe.push(...r2.informe);
+      }
+      if (hasV1()) {
+        const r1 = processInboxV1();
+        total += r1.archivos;
+        informe.push(...r1.informe);
+      }
+      return { archivos: total, informe };
+    },
+
+    // Planes de la versión 2 en NexusLunar/planes/
+    publishPlans() {
+      if (!v2) throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'El puente versión 2 no está disponible.');
+      v2.ensureLayout(folder());
+      return v2.publishPlans();
+    },
+
+    processInboxV1() { return processInboxV1(); },
+
+    // Plan de la versión 1 en salida/ (solo si esa carpeta existe)
+    exportPlanV1(opts) {
+      if (!fs.existsSync(sub('salida'))) return { omitido: true, motivo: 'La carpeta no usa la versión 1 (no hay salida/).' };
+      return service.exportPlan(opts);
+    },
+
+    _v1Inbox() {
       const entrada = sub('entrada');
       const archivos = fs.readdirSync(entrada).filter((f) => f.endsWith('.json')).sort();
       const informe = [];
@@ -251,10 +302,11 @@ export function createBridgeService({
         return { event_id: eventId, estado: 'descartado' };
       }
       if (accion !== 'aplicar') throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'accion debe ser "aplicar" o "descartar".', { field: 'accion' });
-      const { origen, tipo, datos } = e.payload;
-      const result = apply(tipo, datos, origen);
+      const { origen, tipo, datos, version } = e.payload;
+      const result = version === 2 && v2 ? v2.applyQuarantined(tipo, datos, origen) : apply(tipo, datos, origen);
       externalEventsRepository.resolve(eventId, { status: 'APPLIED', result, at: nowIso() });
       return { event_id: eventId, estado: 'aplicado', result };
     },
   };
+  return service;
 }

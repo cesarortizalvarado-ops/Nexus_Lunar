@@ -31,7 +31,11 @@ test('puente — entrada, cuarentena, repetidos, bitácora "llegó de un agente"
     assert.throws(() => b.processInbox(), /Primero elige la carpeta/);
     assert.throws(() => b.setFolder('relativa/carpeta'), /ruta completa/);
     b.setFolder(puente);
-    for (const d of ['entrada', 'salida', 'cuarentena', 'procesados']) assert.ok(fs.existsSync(path.join(puente, d)));
+    // R2: al elegir la carpeta se crea la estructura de la versión 2
+    for (const d of ['AGemini/capturas', 'AMuse/real-diario', 'NexusLunar/planes/diario', 'NexusLunar/acuses']) assert.ok(fs.existsSync(path.join(puente, d)), d);
+    assert.ok(fs.existsSync(path.join(puente, 'NexusLunar', 'LEEME_FORMATO.md')));
+    // La versión 1 sigue funcionando en una carpeta que ya la usaba
+    for (const d of ['entrada', 'salida', 'cuarentena', 'procesados']) fs.mkdirSync(path.join(puente, d), { recursive: true });
 
     const doc = {
       formato: 'nexus-puente/1',

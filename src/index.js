@@ -32,7 +32,10 @@ async function runBridge() {
     const res = await core.executeOperationAsync({ operation_type: 'bridge.process', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
     if (res.success && res.result.archivos) console.log(`Puente: ${res.result.archivos} archivo(s) leído(s) de entrada/.`);
     if (core.exportPolicyService.get().politica.destinos.bandeja_salida?.activo) {
-      await core.executeOperationAsync({ operation_type: 'bridge.export', payload: { dias: 3 }, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
+      // R2: planes en NexusLunar/planes/ (solo reescribe lo que cambió)
+      await core.executeOperationAsync({ operation_type: 'bridge.publish', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
+      // Versión 1: plan en salida/ solo si la carpeta la usa
+      await core.executeOperationAsync({ operation_type: 'bridge.export.v1', payload: { dias: 3 }, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
     }
   } catch (err) {
     console.error(`Puente: ${err.message}`);

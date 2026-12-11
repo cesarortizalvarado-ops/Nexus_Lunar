@@ -361,17 +361,17 @@ function renderBridgeCard() {
         <div class="card-head">
           <div>
             <h3>🌉 Puente con agentes (Gemini Tasks, Meta Muse…)</h3>
-            <small>Eliges una carpeta (por ejemplo dentro de Google Drive de escritorio o una USB). Nexus solo escribe ahí y no se conecta a internet: la sincroniza Drive, rclone o tú</small>
+            <small>Eliges una carpeta sincronizada con Google Drive (con rclone). Nexus solo escribe ahí y no se conecta a internet</small>
           </div>
         </div>
         <form id="bridge-folder-form" class="list-stack">
           <label class="field"><span>Carpeta del puente (ruta completa)</span>
-            <input type="text" name="carpeta" value="${escapeHtml(b.carpeta ?? '')}" placeholder="/home/tu_usuario/Google Drive/NexusPuente">
+            <input type="text" name="carpeta" value="${escapeHtml(b.carpeta ?? '')}" placeholder="/home/tu_usuario/AsistentePersonal">
           </label>
-          <small class="muted">${b.carpeta ? (b.disponible ? `Conectada · ${b.pendientes} archivo(s) esperando en entrada/ · ${b.cuarentena} evento(s) en duda` : '⚠️ No se encuentra la carpeta. ¿Está conectada la unidad o Drive?') : 'Sin carpeta: el puente está apagado.'} Nexus crea dentro: entrada/, salida/, cuarentena/ y procesados/.</small>
+          <small class="muted">${b.carpeta ? (b.disponible ? `Conectada · ${b.pendientes} archivo(s) esperando · ${b.cuarentena} evento(s) en duda` : '⚠️ No se encuentra la carpeta. ¿Está conectada la unidad o Drive?') : 'Sin carpeta: el puente está apagado.'} Nexus crea dentro: AGemini/ y AMuse/ (ahí escriben los agentes) y NexusLunar/ (planes, diferencias y acuses). Recomendado: <code>/home/&lt;tu usuario&gt;/AsistentePersonal</code> sincronizada con Drive (guía: docs/integraciones/DRIVE_KUBUNTU.md).</small>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary btn-sm">Guardar carpeta</button>
-            ${b.carpeta ? '<button type="button" class="btn btn-secondary btn-sm" data-bridge-process="1">Revisar entrada ahora</button><button type="button" class="btn btn-secondary btn-sm" data-bridge-export="1">Generar plan en salida/</button>' : ''}
+            ${b.carpeta ? '<button type="button" class="btn btn-secondary btn-sm" data-bridge-process="1">Revisar ahora</button><button type="button" class="btn btn-secondary btn-sm" data-bridge-export="1">Publicar planes ahora</button>' : ''}
           </div>
         </form>
         ${q.length ? `
@@ -913,15 +913,15 @@ export async function handleSystemClick(e, rerender) {
   if (e.target.closest('[data-bridge-process]')) {
     try {
       const r = await apiFetch('/api/bridge/process', { method: 'POST', body: '{}' });
-      showToast(r.archivos ? `Leí ${r.archivos} archivo(s) de entrada/.` : 'No había nada nuevo en entrada/.', { type: 'ok' });
+      showToast(r.archivos ? `Leí ${r.archivos} archivo(s) de los agentes. El resultado de cada uno está en NexusLunar/acuses/.` : 'No había nada nuevo de los agentes.', { type: 'ok' });
     } catch (err) { showToast(`No se pudo revisar: ${err.message}`, { type: 'err' }); }
     await rerender();
     return true;
   }
   if (e.target.closest('[data-bridge-export]')) {
     try {
-      const r = await apiFetch('/api/bridge/export', { method: 'POST', body: JSON.stringify({ dias: 3 }) });
-      showToast(`Plan de ${r.dias} día(s) guardado en salida/ (${r.bloques} bloques).`, { type: 'ok' });
+      const r = await apiFetch('/api/bridge/publish', { method: 'POST', body: '{}' });
+      showToast(r.publicado ? (r.escritos.length ? `Publiqué ${r.escritos.length} archivo(s) en NexusLunar/planes/.` : 'Los planes ya estaban al día.') : r.motivo, { type: r.publicado ? 'ok' : 'err' });
     } catch (err) { showToast(`No se generó: ${err.message}`, { type: 'err' }); }
     return true;
   }

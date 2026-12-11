@@ -363,6 +363,8 @@ export function createOperationRegistry(core) {
   q('bridge.status', 'system', () => core.bridgeService.status(), { bypassModuleCheck: true, description: 'Carpeta del puente, pendientes y formato.' });
   m('bridge.folder.set', 'system', 'UPDATE', req => core.bridgeService.setFolder(req.payload?.carpeta ?? null), { atomic: false, bypassModuleCheck: true });
   m('bridge.process', 'system', 'EXECUTE', () => core.bridgeService.processInbox(), { atomic: false, bypassModuleCheck: true });
+  m('bridge.publish', 'system', 'EXECUTE', () => core.bridgeService.publishPlans(), { atomic: false, bypassModuleCheck: true, description: 'Puente v2: publica los planes diario, semanal, quincenal y mensual en NexusLunar/planes/' });
+  m('bridge.export.v1', 'system', 'EXECUTE', req => core.bridgeService.exportPlanV1(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   m('bridge.export', 'system', 'EXECUTE', req => core.bridgeService.exportPlan(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   q('bridge.quarantine.list', 'system', () => core.bridgeService.listQuarantine(), { bypassModuleCheck: true });
   m('bridge.quarantine.resolve', 'system', 'UPDATE', req => core.bridgeService.resolveQuarantine(req.payload?.event_id, req.payload?.accion), { atomic: false, bypassModuleCheck: true });

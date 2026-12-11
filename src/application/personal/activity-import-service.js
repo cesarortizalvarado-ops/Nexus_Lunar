@@ -27,6 +27,17 @@ export function createActivityImportService({ persistenceService, actionLogServi
   }
 
   return {
+    // R2: un día de actividad que llega del puente (Gemini o Muse)
+    recordDay({ fecha, pasos, minutos_activos, kcal } = {}, fuente = 'agente') {
+      const campos = {};
+      if (pasos !== undefined) campos.steps = pasos;
+      if (minutos_activos !== undefined) campos.active_minutes = minutos_activos;
+      if (kcal !== undefined) campos.kcal = kcal;
+      upsert(fecha, campos, fuente);
+      actionLogService.recordToolAction({ toolName: `actividad.${fuente}`, summary: `Llegó de ${fuente === 'gemini' ? 'Gemini' : fuente === 'muse' ? 'Muse' : fuente}: actividad del ${fecha}`, entityType: 'activity_daily', entityId: fecha, origin: 'EXTERNAL_AGENT' });
+      return { fecha };
+    },
+
     importFit({ csv } = {}) {
       if (typeof csv !== 'string' || !csv.trim()) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Falta el contenido del CSV.', { field: 'csv' });
       const r = parseFitCsv(csv);

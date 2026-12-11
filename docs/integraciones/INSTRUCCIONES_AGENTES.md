@@ -3,7 +3,7 @@
 Cómo deben trabajar los agentes externos con Nexus Lunar a través de Google Drive.
 **Nexus valida y guarda la información; los agentes solo traducen** lo que el usuario dice, fotografía o pide a archivos que Nexus entiende.
 
-> **Estado:** este documento define el **puente versión 2**. Se activa al terminar el paso R2 del plan corto. Hasta entonces, Nexus solo lee el puente versión 1 (`docs/integraciones/GUIA_INTEGRACIONES.md`). Los archivos que dejen antes en las carpetas nuevas esperan ahí; Nexus los lee cuando se active la versión 2.
+> **Estado:** el **puente versión 2** está activo (2026-12-11). Al elegir la carpeta en Ajustes → Puente con agentes, Nexus crea esta estructura y escribe `NexusLunar/LEEME_FORMATO.md`. Revisa la carpeta cada 15 minutos mientras está abierto. Una carpeta que ya usaba la versión 1 (`entrada/`, `salida/`) sigue funcionando igual.
 
 ---
 
@@ -89,10 +89,28 @@ Reglas:
 | `gasto` | **fecha**, **total**, comercio, categoria, cuenta, conceptos: [{**descripcion**, cantidad, unidad, precio}], notas | Movimiento en Finanzas; los precios alimentan la lista de compras |
 | `peso` | **fecha**, **kg** | Registro de peso del día |
 | `actividad` | **fecha**, pasos, minutos_activos, kcal | Actividad del día |
+| `cambio_borrador` | **semana** (domingo de inicio), **accion** (`mover`, `duracion`, `quitar`, `agregar`, `restriccion`), bloque_id, fecha, hora, minutos, titulo, despues_de, antes_de, motivo | Cambia el **borrador** como si lo editaras en pantalla y crea una versión nueva. Una semana aprobada **nunca** cambia: el cambio se rechaza |
 | `medicion` | **fecha**, **tipo** (`presion`, `glucosa`, `trigliceridos`, `colesterol`…), **valor**, **unidad** | *Se activa con la fase de salud ampliada; aún no lo envíes* |
 | `avance_proyecto` | **proyecto**, **etapa**, **estado**, notas | *Se activa con los contratos del ecosistema; aún no lo envíes* |
 
-**Cuarentena** (Nexus pregunta antes de aplicar): fechas futuras, realidades de hace más de 14 días, montos fuera de lo común y fechas límite que ya pasaron.
+Qué pide cada acción de `cambio_borrador`:
+
+| accion | Campos obligatorios |
+|---|---|
+| `mover` | bloque_id, hora (y fecha si cambia de día) |
+| `duracion` | bloque_id, minutos |
+| `quitar` | bloque_id |
+| `agregar` | titulo, fecha, hora, minutos |
+| `restriccion` | fecha y `despues_de` o `antes_de` (por ejemplo, "el miércoles nada después de las 20:00") |
+
+Detalles:
+- En `gasto.conceptos[].precio` va **lo que se pagó por ese renglón**, no el precio unitario. Si los conceptos no suman el total (con 5 % de margen), el gasto va a cuarentena.
+- `gasto.cuenta` es el nombre exacto de la cuenta en Nexus. Si el usuario tiene una sola cuenta, se puede omitir.
+- `tarea.proyecto` se liga a un proyecto con ese nombre exacto; si no existe, queda anotado en la descripción.
+- `idea` crea un proyecto "en planeación" que no entra a la agenda hasta que el usuario lo active.
+- Lo rechazado no se guarda: corrígelo y reenvíalo **con el mismo `event_id`**. Lo aplicado no se repite aunque se reenvíe.
+
+**Cuarentena** (Nexus pregunta al usuario antes de aplicar): fechas futuras, cosas de hace más de 14 días, gastos de más de $20,000, conceptos que no suman el total y fechas límite que ya pasaron. El usuario decide en Ajustes → Puente con agentes.
 
 ## 4. Formato de lo real del día (`nexus-real-diario/1`)
 
@@ -130,10 +148,12 @@ Un archivo por día en `real-diario/`, con nombre `AAAA-MM-DD.json`. Si se enví
 | `animo`, `energia`, `intensidad` | 1 a 5 |
 | `causa_externa` | Algo ajeno a ti (emergencia, clima, tráfico): esas ausencias no cuentan como falla al aprender |
 
+Si un `bloque_id` no está en el plan aprobado de ese día, ese bloque se rechaza y lo demás se aplica (el acuse dice cuál falló). Si se manda el mismo archivo sin cambios, se ignora.
+
 Con este archivo, Nexus:
 1. registra la realidad;
 2. la compara con el plan;
-3. escribe `NexusLunar/diferencias/AAAA-MM-DD.md` (qué se planeó, qué pasó, las justificaciones y lo que cambia mañana);
+3. cierra la noche (como "Cerrar el día") y escribe `NexusLunar/diferencias/AAAA-MM-DD.md`: qué se planeó, qué pasó, las justificaciones y lo que cambia mañana. Los bloques privados salen como "Privado" y los motivos de salud como "Ajuste por salud";
 4. lo guarda en el historial para aprender.
 
 ## 5. Lo que Nexus publica en `NexusLunar/planes/`
@@ -149,12 +169,10 @@ Cada plan va en dos archivos: `.json` (`nexus-plan/1`, para el agente) y `.md` (
 
 **Lo que nunca sale**, aunque lo pidas al agente: salud clínica, ánimo, molestias, notas privadas y, salvo que lo permitas en Ajustes → "Qué sale de tu computadora", montos y cuentas. Los bloques de esas áreas salen solo como "privado" con su horario.
 
-## 6. Sincronizar la carpeta en Kubuntu
+## 6. Acuses
 
-Google no tiene app oficial de Drive para Linux. La opción recomendada es **rclone**, gratis y confiable, con sincronización en dos sentidos (`bisync`) cada pocos minutos. Los pasos exactos se preparan en el paso R1 del plan corto y quedarán en `docs/integraciones/GUIA_INTEGRACIONES.md`.
+Por cada archivo leído, Nexus escribe `NexusLunar/acuses/<origen>-<capturas|real-diario>-<nombre>.json` (formato `nexus-acuse/1`) con el estado de cada evento: `aplicado`, `repetido`, `cuarentena` o `rechazado` con su `motivo`. El acuse no trae datos personales.
 
-| Opción | Ventaja | Desventaja |
-|---|---|---|
-| **rclone bisync + temporizador** (recomendada) | Gratis; carpeta local real que Nexus puede leer aunque no haya Internet | Configuración inicial de una vez |
-| Cuentas en línea de KDE (KIO GDrive) | Viene con Kubuntu | No es una carpeta local real: Nexus no la puede vigilar bien |
-| Insync | Muy fácil, parecido a Drive de Windows | De pago |
+## 7. Sincronizar la carpeta en Kubuntu
+
+Paso a paso con rclone y horarios ligados a los planes: `docs/integraciones/DRIVE_KUBUNTU.md`.

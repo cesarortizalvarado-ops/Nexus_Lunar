@@ -10,6 +10,7 @@ export const UNDOABLE_ENTITIES = Object.freeze({
   personal_profile: { table: 'specialized_spaces_profile', key: 'id', label: 'perfil (gustos y datos personales)' },
   habit: { table: 'nl_habits', key: 'id', label: 'hábito' },
   task: { table: 'personal_tasks', key: 'id', label: 'tarea' },
+  project: { table: 'personal_projects', key: 'id', label: 'proyecto' },
   important_date: { table: 'important_dates', key: 'id', label: 'fecha importante' },
   day_adjustment: { table: 'day_adjustments', key: 'id', label: 'ajuste del plan del día' },
   food_product_link: { table: 'food_product_links', key: 'id', label: 'enlace alimento ↔ producto' },
