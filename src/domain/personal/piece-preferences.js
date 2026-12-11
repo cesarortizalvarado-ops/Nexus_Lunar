@@ -10,7 +10,8 @@
 //                 (por ejemplo, llegar a la proteína); Nexus dice cuándo la usó
 //   nunca         no se usa jamás; no necesita motivo (alergia, malestar, disgusto…)
 //
-// Las listas viejas del perfil (dislikedFoods, dislikedRecipes) cuentan como "nunca".
+// Las listas viejas del perfil (dislikedFoods, dislikedRecipes) y las alergias
+// (allergies) cuentan como "nunca", que no se relaja.
 
 export const PREFERENCE_LEVELS = Object.freeze({
   favorita: 'Favorita',
@@ -37,6 +38,8 @@ export function effectivePreferences(profile = {}) {
   const out = new Map();
   for (const id of profile.dislikedFoods ?? []) out.set(id, 'nunca');
   for (const id of profile.dislikedRecipes ?? []) out.set(id, 'nunca');
+  // Auditoría P-5: una alergia nunca entra al menú
+  for (const id of profile.allergies ?? []) out.set(id, 'nunca');
   for (const [id, nivel] of Object.entries(profile.piecePreferences ?? {})) {
     if (nivel === 'neutral') continue;
     if (out.get(id) === 'nunca') continue; // "nunca" no se relaja

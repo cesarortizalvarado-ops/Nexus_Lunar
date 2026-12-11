@@ -142,3 +142,18 @@ test('I-12: los avisos del menú muestran nombres, no códigos internos', () => 
   assert.ok(textos.length > 0);
   for (const t of textos) assert.doesNotMatch(t, /receta\.|alimento\.|colacion_|centavos/, t);
 });
+
+import { scaleDemands } from '../../src/domain/planning/demand-scaling.js';
+import { makeDemand } from '../../src/domain/planning/demand-contract.js';
+import { effectivePreferences } from '../../src/domain/personal/piece-preferences.js';
+
+test('semana de alivio: un pendiente de 30 min no se reduce a 0', () => {
+  const d = makeDemand({ id: 'x', kind: 'admin', title: 'Renovar credencial', source: { area: 'home_logistics', entityType: 'space_item', entityId: 'x' }, minutesPerWeek: 30, priorityTier: 'COMPLEMENTARY' });
+  const r = scaleDemands([d], { load: { isRelief: true, factor: 0.85 }, slotMinutes: 30 });
+  assert.equal(r.demands[0].minutesPerWeek, 30);
+});
+
+test('P-5: las alergias del perfil cuentan como "nunca"', () => {
+  const prefs = effectivePreferences({ allergies: ['alimento.leche_descremada'], piecePreferences: { 'alimento.leche_descremada': 'favorita' } });
+  assert.equal(prefs.get('alimento.leche_descremada'), 'nunca');
+});

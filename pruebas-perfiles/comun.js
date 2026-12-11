@@ -208,7 +208,9 @@ function recipeEnergy(recipe, pieces) {
 }
 
 function evaluateRules({ profile, draft, stableDraft, rebuiltDraft, seal, opState, created, weekStart, core }) {
-  const blocks = draft?.bloques ?? [];
+  // Las notas de todo el día (kind day_note) no ocupan horas: no cuentan como choque (decisión del 2026-12-11)
+  const blocks = (draft?.bloques ?? []).filter((b) => b.kind !== 'day_note');
+  const allBlocks = draft?.bloques ?? [];
   const overlaps = [];
   const overlapPairs = [];
   const sorted = [...blocks].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
@@ -225,7 +227,11 @@ function evaluateRules({ profile, draft, stableDraft, rebuiltDraft, seal, opStat
   const profileHasSleep = Boolean(profile?.sleep);
   const fixedHours = (profile?.employments ?? []).flatMap((e) => e.workingHoursWindows ?? []);
   const workBlocks = blocks.filter((b) => b.kind === 'work');
-  const workMissing = fixedHours.filter((w) => !workBlocks.some((b) => weekday(b.starts_at.slice(0, 10)) === w.dayOfWeek && Number(b.starts_at.slice(11, 13)) <= w.startHour && Number(b.ends_at.slice(11, 13)) >= w.endHour));
+  // Un evento real puede partir el trabajo de ese día (decisión del 2026-12-11): basta con que el trabajo empiece y termine en su horario
+  const workMissing = fixedHours.filter((w) => {
+    const del = workBlocks.filter((b) => weekday(b.starts_at.slice(0, 10)) === w.dayOfWeek);
+    return !del.some((b) => Number(b.starts_at.slice(11, 13)) <= w.startHour) || !del.some((b) => Number(b.ends_at.slice(11, 13)) >= w.endHour);
+  });
   const expectedEvents = [];
   for (const spec of profile?.weeklyEvents ?? []) {
     const date = addDays(weekStart, Number(spec.dayOfWeek));
@@ -238,7 +244,7 @@ function evaluateRules({ profile, draft, stableDraft, rebuiltDraft, seal, opStat
     if (shift.date >= weekStart && shift.date <= addDays(weekStart, 6)) expectedEvents.push({ title: `Guardia: ${profile.nombre}`, date: shift.date, start: shift.start });
     if (shift.endDate >= weekStart && shift.endDate <= addDays(weekStart, 6)) expectedEvents.push({ title: `Guardia: ${profile.nombre}`, date: shift.endDate, start: '00:00' });
   }
-  const eventsMissing = expectedEvents.filter((e) => !blocks.some((b) => b.title === e.title && b.starts_at.startsWith(e.date) && b.starts_at.slice(11, 16) === e.start));
+  const eventsMissing = expectedEvents.filter((e) => !allBlocks.some((b) => b.title === e.title && b.starts_at.startsWith(e.date) && b.starts_at.slice(11, 16) === e.start));
 
   const unplaced = draft?.sin_espacio ?? [];
   const itemPresent = (id, title) => {

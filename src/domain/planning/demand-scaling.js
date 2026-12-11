@@ -50,7 +50,8 @@ export function scaleDemands(demands = [], { load = null, learning = null, slotM
           sessionsPerWeek = n;
         }
       } else {
-        minutesPerWeek = floorTo(minutesPerWeek * load.factor, slotMinutes);
+        // Auditoría de perfiles: nunca baja de un bloque; un pendiente de 30 min no desaparece
+        minutesPerWeek = Math.max(Math.min(antes, slotMinutes), floorTo(minutesPerWeek * load.factor, slotMinutes));
       }
       if (minutesPerWeek < antes) {
         const texto = `${demand.title}: ${antes} → ${minutesPerWeek} min esta semana por ser de alivio (carga ${Math.round(load.factor * 100)} %).`;

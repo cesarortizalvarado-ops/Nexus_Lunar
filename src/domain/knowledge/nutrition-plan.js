@@ -395,6 +395,12 @@ export function planNutritionWeek(input) {
       proteina_g: ledger(t.proteina_g, metas.proteina_g_dia.valor, 'minimo'),
       fibra_g: ledger(t.fibra_g, metas.fibra_g_dia.valor, 'minimo'),
     };
+    // Auditoría de perfiles (I-6): si un día no llega a la energía ni con las porciones al máximo, se dice
+    const e = dia.libro.energia_kcal;
+    if (e.estado === 'falta' || e.estado === 'sobra') {
+      const pct = Math.round((Math.abs(e.valor - e.meta) / e.meta) * 100);
+      avisos.push(`${dt(dia.dia)}: el menú da ${Math.round(e.valor)} kcal, ${pct} % ${e.estado === 'falta' ? 'abajo' : 'arriba'} de tu meta (${Math.round(e.meta)} kcal), aun ajustando porciones. Agrega recetas con ${e.estado === 'falta' ? 'más' : 'menos'} energía para ese día o revisa la meta.`);
+    }
     for (const m of LEDGER_MAGNITUDES) {
       if (dia.libro[m].estado === 'sin_datos') {
         const culpables = dia.comidas.filter((c) => c.receta && totalsOf(c.receta)[m] === null).map((c) => c.receta);
