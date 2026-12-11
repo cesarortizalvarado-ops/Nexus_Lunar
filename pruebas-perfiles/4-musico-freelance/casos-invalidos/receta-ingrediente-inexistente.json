@@ -1,0 +1,55 @@
+{
+  "id": "biblioteca.invalid_4_musico_freelance",
+  "version": 1,
+  "nota": "Fixture deliberadamente inválido; se valida por separado y nunca se carga.",
+  "alimentos": [],
+  "recetas": [
+    {
+      "id": "receta.4_musico_freelance_ingrediente_inexistente",
+      "tipo": "receta",
+      "nombre": "Receta ficticia con ingrediente que falta",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "desayuno"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.inexistente_4_musico_freelance",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.frijol_negro_cocido",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 10,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    }
+  ]
+}

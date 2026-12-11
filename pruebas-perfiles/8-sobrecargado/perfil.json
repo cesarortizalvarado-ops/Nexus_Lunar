@@ -1,0 +1,264 @@
+{
+  "slug": "8-sobrecargado",
+  "nombre": "Persona sobrecargada",
+  "descripcion": "Trabajo fijo, muchas tareas y hábitos, baja calidad de sueño, y diez días sin registrar durante la historia.",
+  "variacionBiblioteca": "Lista de alimentos de bajo precio y recetas sencillas.",
+  "perfil": {
+    "biometrics": {
+      "sex": "female",
+      "birthDate": "1985-12-02",
+      "heightCm": 166,
+      "currentWeightKg": 78
+    },
+    "weeklyFoodBudgetMinor": 90000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Trabajo de oficina",
+        "workingHoursWindows": [
+          {
+            "dayOfWeek": 1,
+            "startHour": 8,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 2,
+            "startHour": 8,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 3,
+            "startHour": 8,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 4,
+            "startHour": 8,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 5,
+            "startHour": 8,
+            "endHour": 18
+          }
+        ],
+        "income": {
+          "amount": 14500,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "23:00",
+      "end": "06:00"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Crédito del hogar",
+        "amount": 3200,
+        "frequency": "monthly",
+        "dueDayOfMonth": 31
+      }
+    ],
+    "dailyLifeLevel": "ligero",
+    "trainingLevel": "principiante",
+    "equipment": [
+      "tapete"
+    ],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.bajar_grasa_conservando_musculo"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [],
+    "savingsRules": [
+      {
+        "name": "Ahorro de emergencia",
+        "amount": 100,
+        "frequency": "weekly",
+        "weekday": 1
+      }
+    ]
+  },
+  "goals": [
+    {
+      "name": "Poner al corriente los pendientes del hogar",
+      "horizon": "SHORT_TERM"
+    },
+    {
+      "name": "Terminar una certificación",
+      "horizon": "MEDIUM_TERM"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Certificación profesional",
+      "status": "ACTIVE",
+      "hoursPerWeek": 3
+    },
+    {
+      "name": "Reparar el patio",
+      "status": "ACTIVE",
+      "hoursPerWeek": 2
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Responder cinco correos pendientes",
+      "due_date": "2026-04-01"
+    },
+    {
+      "title": "Pagar servicio del hogar",
+      "due_date": "2026-04-02"
+    },
+    {
+      "title": "Preparar presentación",
+      "due_date": "2026-04-03"
+    },
+    {
+      "title": "Organizar documentos",
+      "due_date": "2026-04-06"
+    },
+    {
+      "title": "Revisar reparación",
+      "due_date": "2026-04-08"
+    },
+    {
+      "title": "Llamar a proveedor",
+      "due_date": "2026-04-10"
+    },
+    {
+      "title": "Avanzar curso",
+      "due_date": "2026-04-11"
+    },
+    {
+      "title": "Ordenar calendario familiar",
+      "due_date": "2026-04-11"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Estirar cinco minutos",
+      "category": "exercise",
+      "frequency": {
+        "type": "DAILY"
+      },
+      "start_date": "2026-03-01"
+    },
+    {
+      "name": "Leer certificación",
+      "category": "learning",
+      "frequency": {
+        "type": "SPECIFIC_DAYS",
+        "weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "start_date": "2026-03-01"
+    },
+    {
+      "name": "Planear comidas",
+      "category": "nutrition",
+      "frequency": {
+        "type": "WEEKLY",
+        "weekday": 0
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "course",
+      "title": "Certificación profesional",
+      "priority": 1,
+      "attrs": {
+        "hoursPerWeek": 5
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "creative_project",
+      "title": "Proyecto personal de escritura",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "home_logistics",
+      "kind": "maintenance",
+      "title": "Reparar patio",
+      "status": "overdue",
+      "attrs": {
+        "recurrence_months": 12,
+        "last_service_date": "2025-01-01",
+        "minutesPerWeek": 180
+      }
+    },
+    {
+      "area": "career",
+      "kind": "work_item",
+      "title": "Informe trimestral laboral",
+      "priority": 1,
+      "attrs": {
+        "hoursPerWeek": 3
+      }
+    },
+    {
+      "area": "social",
+      "kind": "person",
+      "title": "Contactar a hermana",
+      "attrs": {
+        "contact_frequency_days": 7,
+        "last_contact_date": "2026-02-20",
+        "minutesPerWeek": 30
+      }
+    }
+  ],
+  "weeklyEvents": [
+    {
+      "title": "Reunión de equipo",
+      "dayOfWeek": 2,
+      "start": "12:00",
+      "end": "13:00"
+    },
+    {
+      "title": "Cita de servicio",
+      "dayOfWeek": 4,
+      "start": "18:30",
+      "end": "19:00"
+    }
+  ],
+  "calendarEvents": [],
+  "importantDates": [],
+  "budget": {
+    "name": "Alimentos de la semana",
+    "category": "comida",
+    "amount": 900
+  },
+  "income": 14500,
+  "history": {
+    "sleep": 5.1,
+    "mood": 2,
+    "energy": 2,
+    "stress": 5,
+    "weightDrift": 0
+  },
+  "skipHistoryDates": {
+    "from": "2026-03-05",
+    "to": "2026-03-14"
+  },
+  "features": [
+    "más pendientes que horas",
+    "semana de alivio",
+    "10 días sin registro",
+    "pago el día 31"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "slug": "4-musico-freelance",
+  "nombre": "Músico freelance con ingresos variables",
+  "descripcion": "Proyectos creativos por etapas y entradas de dinero que varían semana a semana.",
+  "variacionBiblioteca": "Receta de bajo costo y pieza creativa escalable.",
+  "perfil": {
+    "biometrics": {
+      "sex": "male",
+      "birthDate": "1994-07-08",
+      "heightCm": 178,
+      "currentWeightKg": 81
+    },
+    "weeklyFoodBudgetMinor": 100000,
+    "employments": [
+      {
+        "type": "freelance",
+        "title": "Producción musical independiente",
+        "targetWeeklyHours": 28,
+        "income": {
+          "amount": 0,
+          "frequency": "irregular"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "01:00",
+      "end": "08:00"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Renta de estudio",
+        "amount": 5800,
+        "frequency": "monthly",
+        "dueDayOfMonth": 7
+      }
+    ],
+    "dailyLifeLevel": "ligero",
+    "trainingLevel": "principiante",
+    "equipment": [
+      "mancuerna"
+    ],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [],
+    "savingsRules": [
+      {
+        "name": "Impuestos de freelance",
+        "amount": 250,
+        "frequency": "weekly",
+        "weekday": 5
+      }
+    ]
+  },
+  "goals": [
+    {
+      "name": "Publicar un sencillo ficticio",
+      "horizon": "MEDIUM_TERM",
+      "resourceImpact": {
+        "time": {
+          "weeklyHoursRequired": 6
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "Producción de EP Luna",
+      "status": "ACTIVE",
+      "hoursPerWeek": 6
+    },
+    {
+      "name": "Mezcla de canción ficticia",
+      "status": "ACTIVE",
+      "hoursPerWeek": 3
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Grabar voces guía",
+      "due_date": "2026-04-04"
+    },
+    {
+      "title": "Enviar mezcla al cliente",
+      "due_date": "2026-04-10"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Revisar ingresos y gastos",
+      "category": "finance",
+      "frequency": {
+        "type": "WEEKLY",
+        "weekday": 6
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "resource",
+      "title": "Estudiar mezcla de audio",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "creative_project",
+      "title": "EP Luna: edición y master",
+      "attrs": {
+        "hoursPerWeek": 6
+      }
+    },
+    {
+      "area": "home_logistics",
+      "kind": "maintenance",
+      "title": "Respaldar proyecto de audio ficticio",
+      "attrs": {
+        "recurrence_months": 1,
+        "last_service_date": "2026-02-01",
+        "minutesPerWeek": 30
+      }
+    },
+    {
+      "area": "career",
+      "kind": "opportunity",
+      "title": "Cliente de producción eventual",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "social",
+      "kind": "leisure",
+      "title": "Descanso creativo sin pantalla"
+    }
+  ],
+  "weeklyEvents": [],
+  "calendarEvents": [],
+  "importantDates": [
+    {
+      "title": "Entrega de regalías ficticias",
+      "category": "deadline",
+      "month": 4,
+      "day": 9,
+      "year": 2026,
+      "recurrence": "ONCE"
+    }
+  ],
+  "budget": {
+    "name": "Presupuesto comida independiente",
+    "category": "comida",
+    "amount": 1000
+  },
+  "income": 0,
+  "variableIncomes": [
+    {
+      "date": "2026-03-06",
+      "amount": 5200
+    },
+    {
+      "date": "2026-03-20",
+      "amount": 1100
+    },
+    {
+      "date": "2026-04-03",
+      "amount": 7600
+    }
+  ],
+  "history": {
+    "sleep": 6.6,
+    "mood": 3,
+    "energy": 3,
+    "stress": 3,
+    "weightDrift": 0
+  },
+  "features": [
+    "freelance",
+    "ingresos variables",
+    "proyecto por etapas"
+  ]
+}

@@ -1,0 +1,1422 @@
+{
+  "id": "biblioteca.ejercicio_demo",
+  "version": 1,
+  "nota": "FICTICIO. MET y asignación de músculos de ejemplo. 'zonas_carga' dice qué zona del cuerpo carga cada ejercicio (baja, media, alta). Perfil de prueba: Instalación nueva casi vacía. Datos inventados; no usar como referencia real.",
+  "musculos": [
+    {
+      "id": "musculo.cuadriceps",
+      "tipo": "musculo",
+      "nombre": "Cuádriceps",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "pierna",
+      "tamano": "grande",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.gluteo_mayor",
+      "tipo": "musculo",
+      "nombre": "Glúteo mayor",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "pierna",
+      "tamano": "grande",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.gluteo_medio",
+      "tipo": "musculo",
+      "nombre": "Glúteo medio",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "pierna",
+      "tamano": "pequeno",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.isquiotibiales",
+      "tipo": "musculo",
+      "nombre": "Isquiotibiales",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "pierna",
+      "tamano": "grande",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.pantorrillas",
+      "tipo": "musculo",
+      "nombre": "Pantorrillas",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "pierna",
+      "tamano": "pequeno",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.pectorales",
+      "tipo": "musculo",
+      "nombre": "Pectorales",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "torso",
+      "tamano": "grande",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.dorsal",
+      "tipo": "musculo",
+      "nombre": "Dorsal ancho",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "torso",
+      "tamano": "grande",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.deltoides_anterior",
+      "tipo": "musculo",
+      "nombre": "Deltoides anterior",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "torso",
+      "tamano": "pequeno",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.deltoides_lateral",
+      "tipo": "musculo",
+      "nombre": "Deltoides lateral",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "torso",
+      "tamano": "pequeno",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.triceps",
+      "tipo": "musculo",
+      "nombre": "Tríceps",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "brazo",
+      "tamano": "mediano",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.biceps",
+      "tipo": "musculo",
+      "nombre": "Bíceps",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "brazo",
+      "tamano": "pequeno",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "musculo.core",
+      "tipo": "musculo",
+      "nombre": "Core (abdomen y lumbares)",
+      "version": 1,
+      "estado": "por_verificar",
+      "region": "tronco",
+      "tamano": "mediano",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    }
+  ],
+  "ejercicios": [
+    {
+      "id": "ejercicio.sentadilla_goblet",
+      "tipo": "ejercicio",
+      "nombre": "Sentadilla goblet",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "sentadilla",
+      "musculos_principales": [
+        "musculo.cuadriceps",
+        "musculo.gluteo_mayor"
+      ],
+      "musculos_complementarios": [
+        "musculo.core"
+      ],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "alta",
+        "espalda_baja": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": "ejercicio.sentadilla_bulgara",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.sentadilla_bulgara",
+      "tipo": "ejercicio",
+      "nombre": "Sentadilla búlgara",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "sentadilla",
+      "musculos_principales": [
+        "musculo.cuadriceps",
+        "musculo.gluteo_mayor"
+      ],
+      "musculos_complementarios": [
+        "musculo.gluteo_medio"
+      ],
+      "equipo": [
+        "mancuerna",
+        "banco"
+      ],
+      "nivel": "intermedio",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "alta"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": "ejercicio.sentadilla_goblet",
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.peso_muerto_rumano",
+      "tipo": "ejercicio",
+      "nombre": "Peso muerto rumano con mancuernas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "bisagra",
+      "musculos_principales": [
+        "musculo.isquiotibiales",
+        "musculo.gluteo_mayor"
+      ],
+      "musculos_complementarios": [
+        "musculo.core"
+      ],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "baja",
+        "espalda_baja": "media"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": "ejercicio.puente_gluteo",
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.puente_gluteo",
+      "tipo": "ejercicio",
+      "nombre": "Puente de glúteo",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "bisagra",
+      "musculos_principales": [
+        "musculo.gluteo_mayor"
+      ],
+      "musculos_complementarios": [
+        "musculo.isquiotibiales"
+      ],
+      "equipo": [
+        "banco"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": "ejercicio.peso_muerto_rumano",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.press_banca_mancuernas",
+      "tipo": "ejercicio",
+      "nombre": "Press de banca con mancuernas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "empuje_horizontal",
+      "musculos_principales": [
+        "musculo.pectorales"
+      ],
+      "musculos_complementarios": [
+        "musculo.triceps",
+        "musculo.deltoides_anterior"
+      ],
+      "equipo": [
+        "mancuerna",
+        "banco"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "media"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": "ejercicio.lagartijas",
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.press_inclinado_mancuernas",
+      "tipo": "ejercicio",
+      "nombre": "Press inclinado con mancuernas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "empuje_horizontal",
+      "musculos_principales": [
+        "musculo.pectorales"
+      ],
+      "musculos_complementarios": [
+        "musculo.deltoides_anterior",
+        "musculo.triceps"
+      ],
+      "equipo": [
+        "mancuerna",
+        "banco"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "media"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": "ejercicio.lagartijas",
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.lagartijas",
+      "tipo": "ejercicio",
+      "nombre": "Lagartijas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "empuje_horizontal",
+      "musculos_principales": [
+        "musculo.pectorales"
+      ],
+      "musculos_complementarios": [
+        "musculo.triceps",
+        "musculo.deltoides_anterior",
+        "musculo.core"
+      ],
+      "equipo": [
+        "peso_corporal"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.8,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "media",
+        "muneca": "media"
+      },
+      "se_mide_en": [
+        "repeticiones"
+      ],
+      "mas_facil": null,
+      "mas_dificil": "ejercicio.press_banca_mancuernas",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.press_militar_mancuernas",
+      "tipo": "ejercicio",
+      "nombre": "Press militar con mancuernas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "empuje_vertical",
+      "musculos_principales": [
+        "musculo.deltoides_anterior"
+      ],
+      "musculos_complementarios": [
+        "musculo.triceps",
+        "musculo.deltoides_lateral"
+      ],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "alta"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.remo_mancuerna",
+      "tipo": "ejercicio",
+      "nombre": "Remo con mancuerna",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "jalon_horizontal",
+      "musculos_principales": [
+        "musculo.dorsal"
+      ],
+      "musculos_complementarios": [
+        "musculo.biceps"
+      ],
+      "equipo": [
+        "mancuerna",
+        "banco"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "espalda_baja": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.dominadas_asistidas",
+      "tipo": "ejercicio",
+      "nombre": "Dominadas asistidas con banda",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "jalon_vertical",
+      "musculos_principales": [
+        "musculo.dorsal"
+      ],
+      "musculos_complementarios": [
+        "musculo.biceps",
+        "musculo.core"
+      ],
+      "equipo": [
+        "barra_dominadas",
+        "banda"
+      ],
+      "nivel": "intermedio",
+      "met": {
+        "valor": 5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "media",
+        "codo": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones"
+      ],
+      "mas_facil": "ejercicio.remo_mancuerna",
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.curl_biceps",
+      "tipo": "ejercicio",
+      "nombre": "Curl de bíceps con mancuernas",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.biceps"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "codo": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.extension_triceps",
+      "tipo": "ejercicio",
+      "nombre": "Extensión de tríceps sobre la cabeza",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.triceps"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "codo": "media",
+        "hombro": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.elevaciones_laterales",
+      "tipo": "ejercicio",
+      "nombre": "Elevaciones laterales",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.deltoides_lateral"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.curl_femoral_mancuerna",
+      "tipo": "ejercicio",
+      "nombre": "Curl femoral acostado con mancuerna",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.isquiotibiales"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "mancuerna",
+        "banco"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "media"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.elevacion_talones",
+      "tipo": "ejercicio",
+      "nombre": "Elevación de talones",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.pantorrillas"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "mancuerna"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "tobillo": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones",
+        "kg"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.plancha",
+      "tipo": "ejercicio",
+      "nombre": "Plancha",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "estabilidad",
+      "musculos_principales": [
+        "musculo.core"
+      ],
+      "musculos_complementarios": [
+        "musculo.deltoides_anterior"
+      ],
+      "equipo": [
+        "peso_corporal"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.8,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "hombro": "baja"
+      },
+      "se_mide_en": [
+        "segundos"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.abduccion_cadera_banda",
+      "tipo": "ejercicio",
+      "nombre": "Abducción de cadera con banda",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "aislamiento",
+      "musculos_principales": [
+        "musculo.gluteo_medio"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [
+        "banda"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "cadera": "baja"
+      },
+      "se_mide_en": [
+        "repeticiones"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.caminata",
+      "tipo": "ejercicio",
+      "nombre": "Caminata a paso moderado",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "cardio",
+      "musculos_principales": [],
+      "musculos_complementarios": [],
+      "equipo": [
+        "ninguno"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 3.5,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "baja"
+      },
+      "se_mide_en": [
+        "minutos"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.bicicleta_estatica",
+      "tipo": "ejercicio",
+      "nombre": "Bicicleta estática moderada",
+      "version": 1,
+      "estado": "por_verificar",
+      "patron": "cardio",
+      "musculos_principales": [],
+      "musculos_complementarios": [],
+      "equipo": [
+        "bicicleta_estatica"
+      ],
+      "nivel": "principiante",
+      "met": {
+        "valor": 6.8,
+        "fuente": "fuente.ficticio_demo",
+        "estado": "por_verificar"
+      },
+      "zonas_carga": {
+        "rodilla": "media"
+      },
+      "se_mide_en": [
+        "minutos"
+      ],
+      "mas_facil": null,
+      "mas_dificil": null,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "ejercicio.7_instalacion_vacia_movilidad_sin_equipo",
+      "tipo": "ejercicio",
+      "nombre": "Movilidad básica sin equipo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "confianza": "ficticio",
+      "region": "MX",
+      "patron": "movilidad",
+      "musculos_principales": [
+        "musculo.core"
+      ],
+      "musculos_complementarios": [],
+      "equipo": [],
+      "nivel": "principiante",
+      "met": {
+        "valor": 2.2,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "zonas_carga": {
+        "rodilla": "baja",
+        "cadera": "baja",
+        "espalda_baja": "baja",
+        "hombro": "baja",
+        "codo": "baja",
+        "muneca": "baja",
+        "tobillo": "baja"
+      },
+      "se_mide_en": [
+        "minutos"
+      ],
+      "notas": "Prueba ficticia para Instalación nueva casi vacía."
+    }
+  ],
+  "rutinas": [
+    {
+      "id": "rutina.cuerpo_completo_a",
+      "tipo": "rutina",
+      "nombre": "Cuerpo completo A",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.sentadilla_goblet",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.press_banca_mancuernas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.remo_mancuerna",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.peso_muerto_rumano",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevaciones_laterales",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevacion_talones",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 3
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.cuerpo_completo_b",
+      "tipo": "rutina",
+      "nombre": "Cuerpo completo B",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.sentadilla_bulgara",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.press_militar_mancuernas",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.dominadas_asistidas",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_femoral_mancuerna",
+          "series": 3,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.lagartijas",
+          "series": 2,
+          "repeticiones": "8-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_biceps",
+          "series": 2,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.extension_triceps",
+          "series": 2,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.abduccion_cadera_banda",
+          "series": 3,
+          "repeticiones": "15-20",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 3
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.cuerpo_completo_c_sin_rodilla",
+      "tipo": "rutina",
+      "nombre": "Cuerpo completo C sin carga de rodilla",
+      "version": 2,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.puente_gluteo",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.peso_muerto_rumano",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.press_banca_mancuernas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.remo_mancuerna",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.abduccion_cadera_banda",
+          "series": 2,
+          "repeticiones": "15-20",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevaciones_laterales",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 60
+        },
+        {
+          "ejercicio": "ejercicio.elevacion_talones",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 60
+        },
+        {
+          "ejercicio": "ejercicio.plancha",
+          "series": 2,
+          "segundos": "30-45",
+          "descanso_s": 60
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 2
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "nota": "Ningún ejercicio con carga media o alta de rodilla. Se usa mientras hay dolor de rodilla. Cumple la tabla de series en todo menos cuádriceps, que queda en pausa porque ningún ejercicio de la biblioteca lo trabaja sin cargar la rodilla (hallazgo H-6, versión 2).",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.cuerpo_completo_d_sin_rodilla",
+      "tipo": "rutina",
+      "nombre": "Cuerpo completo D sin carga de rodilla",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.peso_muerto_rumano",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.puente_gluteo",
+          "series": 3,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.press_inclinado_mancuernas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.remo_mancuerna",
+          "series": 4,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.abduccion_cadera_banda",
+          "series": 2,
+          "repeticiones": "15-20",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevaciones_laterales",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 60
+        },
+        {
+          "ejercicio": "ejercicio.elevacion_talones",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 60
+        },
+        {
+          "ejercicio": "ejercicio.plancha",
+          "series": 2,
+          "segundos": "30-45",
+          "descanso_s": 60
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 2
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "nota": "Variante de C (O-44) para no repetir la misma sesión toda la semana. Ningún ejercicio con carga media o alta de rodilla.",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.torso_1",
+      "tipo": "rutina",
+      "nombre": "Torso 1",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.press_banca_mancuernas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.remo_mancuerna",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.press_militar_mancuernas",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.dominadas_asistidas",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevaciones_laterales",
+          "series": 2,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.extension_triceps",
+          "series": 2,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_biceps",
+          "series": 2,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 3
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.pierna_1",
+      "tipo": "rutina",
+      "nombre": "Pierna 1",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.sentadilla_goblet",
+          "series": 5,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.peso_muerto_rumano",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_femoral_mancuerna",
+          "series": 3,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevacion_talones",
+          "series": 3,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.abduccion_cadera_banda",
+          "series": 2,
+          "repeticiones": "15-20",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 4
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.torso_2",
+      "tipo": "rutina",
+      "nombre": "Torso 2",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.press_inclinado_mancuernas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.dominadas_asistidas",
+          "series": 4,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.remo_mancuerna",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.lagartijas",
+          "series": 3,
+          "repeticiones": "8-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevaciones_laterales",
+          "series": 3,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_biceps",
+          "series": 3,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.extension_triceps",
+          "series": 3,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 3
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.pierna_2",
+      "tipo": "rutina",
+      "nombre": "Pierna 2",
+      "version": 1,
+      "estado": "por_verificar",
+      "bloques": [
+        {
+          "ejercicio": "ejercicio.sentadilla_bulgara",
+          "series": 5,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.peso_muerto_rumano",
+          "series": 3,
+          "repeticiones": "8-12",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.curl_femoral_mancuerna",
+          "series": 2,
+          "repeticiones": "10-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.abduccion_cadera_banda",
+          "series": 2,
+          "repeticiones": "15-20",
+          "reserva": "1-3",
+          "descanso_s": 90
+        },
+        {
+          "ejercicio": "ejercicio.elevacion_talones",
+          "series": 3,
+          "repeticiones": "12-15",
+          "reserva": "1-3",
+          "descanso_s": 90
+        }
+      ],
+      "consume": {
+        "tiempo_min": 60,
+        "fatiga_1a5": 4
+      },
+      "regla_progresion": "regla.doble_progresion",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.semana_cuerpo_completo_aba",
+      "tipo": "rutina_semanal",
+      "nombre": "Cuerpo completo 3 días (A-B-A)",
+      "version": 1,
+      "estado": "por_verificar",
+      "sesiones": [
+        {
+          "dia": "lunes",
+          "rutina": "rutina.cuerpo_completo_a"
+        },
+        {
+          "dia": "miercoles",
+          "rutina": "rutina.cuerpo_completo_b"
+        },
+        {
+          "dia": "viernes",
+          "rutina": "rutina.cuerpo_completo_a"
+        }
+      ],
+      "descanso_minimo_mismo_grupo_h": 48,
+      "nota": "Para bajar grasa conservando músculo. Los días son sugerencia.",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.semana_sin_rodilla",
+      "tipo": "rutina_semanal",
+      "nombre": "Cuerpo completo 3 días sin carga de rodilla",
+      "version": 2,
+      "estado": "por_verificar",
+      "sesiones": [
+        {
+          "dia": "lunes",
+          "rutina": "rutina.cuerpo_completo_c_sin_rodilla"
+        },
+        {
+          "dia": "miercoles",
+          "rutina": "rutina.cuerpo_completo_d_sin_rodilla"
+        },
+        {
+          "dia": "viernes",
+          "rutina": "rutina.cuerpo_completo_c_sin_rodilla"
+        }
+      ],
+      "descanso_minimo_mismo_grupo_h": 48,
+      "nota": "Mientras dura el dolor de rodilla. Alterna C y D (O-44).",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "rutina.semana_torso_pierna",
+      "tipo": "rutina_semanal",
+      "nombre": "Torso y pierna 4 días",
+      "version": 1,
+      "estado": "por_verificar",
+      "sesiones": [
+        {
+          "dia": "lunes",
+          "rutina": "rutina.torso_1"
+        },
+        {
+          "dia": "martes",
+          "rutina": "rutina.pierna_1"
+        },
+        {
+          "dia": "jueves",
+          "rutina": "rutina.torso_2"
+        },
+        {
+          "dia": "viernes",
+          "rutina": "rutina.pierna_2"
+        }
+      ],
+      "descanso_minimo_mismo_grupo_h": 48,
+      "nota": "Para ganar músculo. Cada grupo se entrena 2 veces por semana con al menos 48 h entre sesiones.",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    }
+  ],
+  "reglas": [
+    {
+      "id": "regla.doble_progresion",
+      "tipo": "regla_progresion",
+      "version": 1,
+      "estado": "por_verificar",
+      "descripcion": "Si en la sesión anterior completaste todas las series en el tope del rango de repeticiones, sube la carga al siguiente paso disponible y regresa al inicio del rango.",
+      "entradas": [
+        "registro_ultima_sesion"
+      ],
+      "salida": "carga_siguiente_sesion",
+      "estima_maximo_con": "formula.repeticion_maxima_estimada_v1",
+      "conteo_estimulo": {
+        "principal": 1,
+        "complementario": 0.5
+      },
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    }
+  ]
+}

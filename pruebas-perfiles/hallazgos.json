@@ -1,0 +1,2418 @@
+[
+  {
+    "id": "P-001",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-04T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-07T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-002",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-08T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-09T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-10T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-11T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-12T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-13T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-14T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-003",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-15T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-16T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-17T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-18T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-19T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-20T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-21T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-004",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-22T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-23T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-24T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-25T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-26T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-27T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-28T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-005",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-29T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-30T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-31T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-04T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-006",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-04-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-07T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-08T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-09T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-10T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-11T00:00:00)",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-007",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-03-03 09:00; Seminario variable 2026-03-05 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-008",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-03-10 09:00; Seminario variable 2026-03-12 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-009",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-03-17 09:00; Seminario variable 2026-03-19 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-010",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-03-24 09:00; Seminario variable 2026-03-26 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-011",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-03-31 09:00; Seminario variable 2026-04-02 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-012",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Clase de laboratorio 2026-04-07 09:00; Seminario variable 2026-04-09 13:00); 14 bloques de sueño.",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-013",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-014",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-015",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-016",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-017",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-018",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Proyecto final de historia ficticio",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-019",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2).",
+    "evidencia": "1-estudiante/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-020",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-021",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-022",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-023",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-024",
+    "severidad": "grave",
+    "perfil": "1-estudiante",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-025",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Día sin clases ficticio 2026-04-01 00:00); 14 bloques de sueño.",
+    "evidencia": "2-familia/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-026",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-027",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-028",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-029",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-030",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-031",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Organizar actividades de los hijos",
+    "evidencia": "2-familia/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-032",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "2-familia/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-033",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "2-familia/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-034",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "2-familia/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-035",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "2-familia/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-036",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "2-familia/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-037",
+    "severidad": "grave",
+    "perfil": "2-familia",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/2-familia/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "2-familia/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/2-familia/sembrar.js"
+  },
+  {
+    "id": "P-038",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-03-02 22:00; Guardia: Enfermero con turnos rotativos 2026-03-03 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-039",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-03-10 20:00; Guardia: Enfermero con turnos rotativos 2026-03-11 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-040",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-03-18 22:00; Guardia: Enfermero con turnos rotativos 2026-03-19 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-041",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-03-27 19:00; Guardia: Enfermero con turnos rotativos 2026-03-28 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-042",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-03-30 22:00; Guardia: Enfermero con turnos rotativos 2026-03-31 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-043",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 2 eventos fijos ausentes (Guardia: Enfermero con turnos rotativos 2026-04-06 20:00; Guardia: Enfermero con turnos rotativos 2026-04-07 00:00); 14 bloques de sueño.",
+    "evidencia": "3-enfermero-turnos/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-044",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-045",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Renovar certificación ficticia, Llamar a familiar, Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-046",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Renovar certificación ficticia, Llamar a familiar, Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-047",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Renovar certificación ficticia, Llamar a familiar, Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-048",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Renovar certificación ficticia, Llamar a familiar, Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-049",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Renovar certificación ficticia, Llamar a familiar, Completar capacitación de enfermería",
+    "evidencia": "3-enfermero-turnos/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-050",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-051",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-052",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-053",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-054",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-055",
+    "severidad": "grave",
+    "perfil": "3-enfermero-turnos",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/3-enfermero-turnos/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "3-enfermero-turnos/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/3-enfermero-turnos/sembrar.js"
+  },
+  {
+    "id": "P-056",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-04T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-07T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-057",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-08T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-09T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-10T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-11T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-12T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-13T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-14T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-058",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-15T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-16T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-17T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-18T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-19T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-20T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-21T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-059",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-22T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-23T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-24T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-25T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-26T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-27T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-28T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-060",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-03-29T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-30T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-31T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-04T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-061",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-1",
+    "titulo": "La agenda contiene bloques superpuestos.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Ningún bloque del borrador se encima con otro.",
+    "obtenido": "Descanso nocturno / Descanso nocturno (2026-04-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-07T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-08T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-09T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-10T00:00:00); Descanso nocturno / Descanso nocturno (2026-04-11T00:00:00)",
+    "evidencia": "4-musico-freelance/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-062",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-063",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-064",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-065",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-066",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-067",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño.",
+    "evidencia": "4-musico-freelance/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-068",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-069",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-070",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-071",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-072",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-073",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia",
+    "evidencia": "4-musico-freelance/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-074",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2).",
+    "evidencia": "4-musico-freelance/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-075",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "4-musico-freelance/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-076",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "4-musico-freelance/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-077",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "4-musico-freelance/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-078",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "4-musico-freelance/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-079",
+    "severidad": "grave",
+    "perfil": "4-musico-freelance",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/4-musico-freelance/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "4-musico-freelance/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/4-musico-freelance/sembrar.js"
+  },
+  {
+    "id": "P-080",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-081",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-082",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-083",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-084",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-085",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios",
+    "evidencia": "5-adulto-mayor/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-086",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2).",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-087",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-088",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-089",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-090",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-091",
+    "severidad": "grave",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "5-adulto-mayor/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-092",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-093",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-094",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-095",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-096",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-097",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón",
+    "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-098",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-099",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-100",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-101",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-102",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-103",
+    "severidad": "grave",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-104",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-03 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-105",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-10 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-106",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-17 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-107",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-24 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-108",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-31 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-109",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-2",
+    "titulo": "Un horario fijo, turno o cita no queda respetado.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El sueño, el trabajo, las citas y los compromisos fijos aparecen en sus horas, sin choques.",
+    "obtenido": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-04-07 12:00); 14 bloques de sueño.",
+    "evidencia": "8-sobrecargado/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-builder.js y src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-110",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-111",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-112",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-113",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-114",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-115",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-3",
+    "titulo": "Hay un pendiente activo que no aparece en la agenda ni en sin_espacio.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Cada tarea, proyecto con horas, meta con dedicación y espacio accionable aparece en bloques o en sin_espacio con motivo.",
+    "obtenido": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio",
+    "evidencia": "8-sobrecargado/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/ y src/application/spaces/structured-spaces-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-116",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1).",
+    "evidencia": "8-sobrecargado/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-117",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "8-sobrecargado/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-118",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "8-sobrecargado/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-119",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "8-sobrecargado/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-120",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "8-sobrecargado/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-121",
+    "severidad": "grave",
+    "perfil": "8-sobrecargado",
+    "regla": "I-4",
+    "titulo": "Hay datos activos que no llegan a la agenda ni a los faltantes.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los datos activos que deben influir en la semana aparecen en la agenda o se declaran en faltantes.",
+    "obtenido": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0).",
+    "evidencia": "8-sobrecargado/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/week-inputs-service.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-122",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "3 restricciones incumplidas (No existe receta null; No existe receta null; No existe receta null); 1 días fuera de ±5 % de energía (2026-03-14: 1083 kcal frente a 1807 kcal); 5 comidas por día.",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-123",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "3 restricciones incumplidas (No existe receta null; No existe receta null; No existe receta null); 1 días fuera de ±5 % de energía (2026-03-21: 1083 kcal frente a 1807 kcal); 5 comidas por día.",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-124",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "3 restricciones incumplidas (No existe receta null; No existe receta null; No existe receta null); 1 días fuera de ±5 % de energía (2026-03-28: 1083 kcal frente a 1807 kcal); 5 comidas por día.",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-125",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "3 restricciones incumplidas (No existe receta null; No existe receta null; No existe receta null); 1 días fuera de ±5 % de energía (2026-04-04: 1083 kcal frente a 1807 kcal); 5 comidas por día.",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-126",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "3 restricciones incumplidas (No existe receta null; No existe receta null; No existe receta null); 1 días fuera de ±5 % de energía (2026-04-11: 1083 kcal frente a 1807 kcal); 5 comidas por día.",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-127",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-7",
+    "titulo": "La compra se sale del presupuesto o no explica un precio desconocido.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "La lista de compras corresponde al menú, informa los precios desconocidos y respeta el presupuesto cuando hay datos.",
+    "obtenido": "Compra conocida: 49390 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true.",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/knowledge/pantry-planner-service.js y src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-128",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-7",
+    "titulo": "La compra se sale del presupuesto o no explica un precio desconocido.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "La lista de compras corresponde al menú, informa los precios desconocidos y respeta el presupuesto cuando hay datos.",
+    "obtenido": "Compra conocida: 49390 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true.",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/knowledge/pantry-planner-service.js y src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-129",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-7",
+    "titulo": "La compra se sale del presupuesto o no explica un precio desconocido.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "La lista de compras corresponde al menú, informa los precios desconocidos y respeta el presupuesto cuando hay datos.",
+    "obtenido": "Compra conocida: 49390 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true.",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/knowledge/pantry-planner-service.js y src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-130",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-7",
+    "titulo": "La compra se sale del presupuesto o no explica un precio desconocido.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "La lista de compras corresponde al menú, informa los precios desconocidos y respeta el presupuesto cuando hay datos.",
+    "obtenido": "Compra conocida: 49390 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true.",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/knowledge/pantry-planner-service.js y src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-131",
+    "severidad": "media",
+    "perfil": "1-estudiante",
+    "regla": "I-7",
+    "titulo": "La compra se sale del presupuesto o no explica un precio desconocido.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "La lista de compras corresponde al menú, informa los precios desconocidos y respeta el presupuesto cuando hay datos.",
+    "obtenido": "Compra conocida: 49390 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true.",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/knowledge/pantry-planner-service.js y src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-132",
+    "severidad": "media",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día.",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-133",
+    "severidad": "media",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día.",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-134",
+    "severidad": "media",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día.",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-135",
+    "severidad": "media",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día.",
+    "evidencia": "5-adulto-mayor/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-136",
+    "severidad": "media",
+    "perfil": "5-adulto-mayor",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/5-adulto-mayor/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día.",
+    "evidencia": "5-adulto-mayor/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/5-adulto-mayor/sembrar.js"
+  },
+  {
+    "id": "P-137",
+    "severidad": "media",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-16: 2531 kcal frente a 2740 kcal; 2026-03-19: 2531 kcal frente a 2740 kcal); 5 comidas por día.",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-138",
+    "severidad": "media",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-23: 2531 kcal frente a 2740 kcal; 2026-03-26: 2531 kcal frente a 2740 kcal); 5 comidas por día.",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-139",
+    "severidad": "media",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-30: 2531 kcal frente a 2879 kcal; 2026-04-02: 2531 kcal frente a 2879 kcal); 5 comidas por día.",
+    "evidencia": "6-corredor-maraton/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-140",
+    "severidad": "media",
+    "perfil": "6-corredor-maraton",
+    "regla": "I-6",
+    "titulo": "El menú incumple restricciones o se aleja de la meta de energía.",
+    "pasos": [
+      "node pruebas-perfiles/6-corredor-maraton/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "El menú contiene cinco comidas diarias, respeta restricciones y queda dentro de ±5 % de la meta de energía.",
+    "obtenido": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-04-06: 2531 kcal frente a 2954 kcal; 2026-04-09: 2531 kcal frente a 2954 kcal); 5 comidas por día.",
+    "evidencia": "6-corredor-maraton/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js",
+    "reproducir": "node pruebas-perfiles/6-corredor-maraton/sembrar.js"
+  },
+  {
+    "id": "P-141",
+    "severidad": "menor",
+    "perfil": "1-estudiante",
+    "regla": "I-12",
+    "titulo": "Un texto visible incluye un código interno.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los textos visibles están en español y no muestran identificadores internos.",
+    "obtenido": "Códigos internos visibles: sabado · colacion_manana: no hay receta disponible (receta.yogur_fresa_avena ya se usó 3 veces).; sabado · comida: no hay receta disponible (receta.pollo_arroz_calabacita no te gusta).; sabado · cena: no hay receta disponible (receta.tacos_pollo no te gusta).",
+    "evidencia": "1-estudiante/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js y mensajes de planificación",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-142",
+    "severidad": "menor",
+    "perfil": "1-estudiante",
+    "regla": "I-12",
+    "titulo": "Un texto visible incluye un código interno.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los textos visibles están en español y no muestran identificadores internos.",
+    "obtenido": "Códigos internos visibles: sabado · colacion_manana: no hay receta disponible (receta.yogur_fresa_avena ya se usó 3 veces).; sabado · comida: no hay receta disponible (receta.pollo_arroz_calabacita no te gusta).; sabado · cena: no hay receta disponible (receta.tacos_pollo no te gusta).",
+    "evidencia": "1-estudiante/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js y mensajes de planificación",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-143",
+    "severidad": "menor",
+    "perfil": "1-estudiante",
+    "regla": "I-12",
+    "titulo": "Un texto visible incluye un código interno.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los textos visibles están en español y no muestran identificadores internos.",
+    "obtenido": "Códigos internos visibles: sabado · colacion_manana: no hay receta disponible (receta.yogur_fresa_avena ya se usó 3 veces).; sabado · comida: no hay receta disponible (receta.pollo_arroz_calabacita no te gusta).; sabado · cena: no hay receta disponible (receta.tacos_pollo no te gusta).",
+    "evidencia": "1-estudiante/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js y mensajes de planificación",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-144",
+    "severidad": "menor",
+    "perfil": "1-estudiante",
+    "regla": "I-12",
+    "titulo": "Un texto visible incluye un código interno.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los textos visibles están en español y no muestran identificadores internos.",
+    "obtenido": "Códigos internos visibles: sabado · colacion_manana: no hay receta disponible (receta.yogur_fresa_avena ya se usó 3 veces).; sabado · comida: no hay receta disponible (receta.pollo_arroz_calabacita no te gusta).; sabado · cena: no hay receta disponible (receta.tacos_pollo no te gusta).",
+    "evidencia": "1-estudiante/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js y mensajes de planificación",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-145",
+    "severidad": "menor",
+    "perfil": "1-estudiante",
+    "regla": "I-12",
+    "titulo": "Un texto visible incluye un código interno.",
+    "pasos": [
+      "node pruebas-perfiles/1-estudiante/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los textos visibles están en español y no muestran identificadores internos.",
+    "obtenido": "Códigos internos visibles: sabado · colacion_manana: no hay receta disponible (receta.yogur_fresa_avena ya se usó 3 veces).; sabado · comida: no hay receta disponible (receta.pollo_arroz_calabacita no te gusta).; sabado · cena: no hay receta disponible (receta.tacos_pollo no te gusta).",
+    "evidencia": "1-estudiante/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/domain/knowledge/nutrition-plan.js y mensajes de planificación",
+    "reproducir": "node pruebas-perfiles/1-estudiante/sembrar.js"
+  },
+  {
+    "id": "P-146",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-01"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-03-01",
+    "evidencia": "8-sobrecargado/semanas/2026-03-01.json, reglas de 2026-03-01",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-147",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-08"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-03-08",
+    "evidencia": "8-sobrecargado/semanas/2026-03-08.json, reglas de 2026-03-08",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-148",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-15"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-03-15",
+    "evidencia": "8-sobrecargado/semanas/2026-03-15.json, reglas de 2026-03-15",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-149",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-22"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-03-22",
+    "evidencia": "8-sobrecargado/semanas/2026-03-22.json, reglas de 2026-03-22",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-150",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-03-29"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-04-04",
+    "evidencia": "8-sobrecargado/semanas/2026-03-29.json, reglas de 2026-03-29",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  },
+  {
+    "id": "P-151",
+    "severidad": "menor",
+    "perfil": "8-sobrecargado",
+    "regla": "I-5",
+    "titulo": "Un hábito aparece en un día no permitido.",
+    "pasos": [
+      "node pruebas-perfiles/8-sobrecargado/sembrar.js",
+      "revisar semana 2026-04-05"
+    ],
+    "esperado": "Los hábitos respetan sus días y el número de sesiones indicado.",
+    "obtenido": "Leer certificación el 2026-04-05",
+    "evidencia": "8-sobrecargado/semanas/2026-04-05.json, reglas de 2026-04-05",
+    "sospecha": "src/application/planning/demand-sources/habits.js",
+    "reproducir": "node pruebas-perfiles/8-sobrecargado/sembrar.js"
+  }
+]

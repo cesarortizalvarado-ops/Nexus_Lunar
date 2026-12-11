@@ -1,0 +1,2283 @@
+{
+  "id": "biblioteca.nutricion_demo",
+  "version": 1,
+  "nota": "FICTICIO. Valores aproximados y precios inventados para la prueba de punta a punta. Trampas a propósito: champiñón sin fibra y proteína en polvo sin precio. Perfil de prueba: Corredor amateur en preparación de maratón. Datos inventados; no usar como referencia real.",
+  "alimentos": [
+    {
+      "id": "alimento.huevo_entero",
+      "tipo": "alimento",
+      "nombre": "Huevo entero",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 143,
+        "proteina_g": 12.6,
+        "carbohidratos_g": 0.7,
+        "grasa_g": 9.5,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4800,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 50,
+      "dias_refrigerador": 21,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.pechuga_pollo_cruda",
+      "tipo": "alimento",
+      "nombre": "Pechuga de pollo cruda",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 120,
+        "proteina_g": 22.5,
+        "carbohidratos_g": 0,
+        "grasa_g": 2.6,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 13000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 2,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "factor_crudo_a_cocido": 0.75,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.muslo_pollo_crudo",
+      "tipo": "alimento",
+      "nombre": "Muslo de pollo sin piel crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 145,
+        "proteina_g": 19,
+        "carbohidratos_g": 0,
+        "grasa_g": 7.5,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 7500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 2,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "factor_crudo_a_cocido": 0.72,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.carne_molida_res",
+      "tipo": "alimento",
+      "nombre": "Carne molida de res 90/10 cruda",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 176,
+        "proteina_g": 20,
+        "carbohidratos_g": 0,
+        "grasa_g": 10,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 16000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 2,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "factor_crudo_a_cocido": 0.75,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.bistec_res_crudo",
+      "tipo": "alimento",
+      "nombre": "Bistec de res crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 150,
+        "proteina_g": 21,
+        "carbohidratos_g": 0,
+        "grasa_g": 7,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 19000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 3,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "factor_crudo_a_cocido": 0.72,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.lomo_cerdo_crudo",
+      "tipo": "alimento",
+      "nombre": "Lomo de cerdo crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 143,
+        "proteina_g": 21,
+        "carbohidratos_g": 0,
+        "grasa_g": 6,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 12000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 3,
+      "etiquetas": [
+        "proteina_animal"
+      ],
+      "factor_crudo_a_cocido": 0.75,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.atun_agua_lata",
+      "tipo": "alimento",
+      "nombre": "Atún en agua, escurrido",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 116,
+        "proteina_g": 26,
+        "carbohidratos_g": 0,
+        "grasa_g": 1,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 22000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 730,
+      "etiquetas": [
+        "proteina_animal",
+        "pescado"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.sardina_tomate_lata",
+      "tipo": "alimento",
+      "nombre": "Sardina en tomate",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 160,
+        "proteina_g": 17,
+        "carbohidratos_g": 1,
+        "grasa_g": 10,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 9000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 730,
+      "etiquetas": [
+        "proteina_animal",
+        "pescado"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.queso_panela",
+      "tipo": "alimento",
+      "nombre": "Queso panela",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 250,
+        "proteina_g": 18,
+        "carbohidratos_g": 3,
+        "grasa_g": 18,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 14000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 10,
+      "etiquetas": [
+        "lacteo"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.queso_oaxaca",
+      "tipo": "alimento",
+      "nombre": "Queso Oaxaca",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 320,
+        "proteina_g": 23,
+        "carbohidratos_g": 2,
+        "grasa_g": 25,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 16000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 14,
+      "etiquetas": [
+        "lacteo"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.yogur_griego_natural",
+      "tipo": "alimento",
+      "nombre": "Yogur griego natural bajo en grasa",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 73,
+        "proteina_g": 9.5,
+        "carbohidratos_g": 4,
+        "grasa_g": 2,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 9000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 14,
+      "etiquetas": [
+        "lacteo"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.leche_descremada",
+      "tipo": "alimento",
+      "nombre": "Leche descremada",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_ml",
+      "aporta": {
+        "energia_kcal": 34,
+        "proteina_g": 3.4,
+        "carbohidratos_g": 5,
+        "grasa_g": 0.1,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2600,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 7,
+      "etiquetas": [
+        "lacteo"
+      ],
+      "nota": "Precio por litro; en recetas, 'g' se lee como ml.",
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.frijol_negro_cocido",
+      "tipo": "alimento",
+      "nombre": "Frijol negro cocido de olla",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 132,
+        "proteina_g": 8.9,
+        "carbohidratos_g": 23.7,
+        "grasa_g": 0.5,
+        "fibra_g": 8.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "leguminosa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.lenteja_cocida",
+      "tipo": "alimento",
+      "nombre": "Lenteja cocida",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 116,
+        "proteina_g": 9,
+        "carbohidratos_g": 20,
+        "grasa_g": 0.4,
+        "fibra_g": 7.9
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "leguminosa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.garbanzo_cocido",
+      "tipo": "alimento",
+      "nombre": "Garbanzo cocido",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 164,
+        "proteina_g": 8.9,
+        "carbohidratos_g": 27.4,
+        "grasa_g": 2.6,
+        "fibra_g": 7.6
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 5000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "leguminosa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.tortilla_maiz",
+      "tipo": "alimento",
+      "nombre": "Tortilla de maíz",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 218,
+        "proteina_g": 5.7,
+        "carbohidratos_g": 44.6,
+        "grasa_g": 2.9,
+        "fibra_g": 6.3
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2400,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 30,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "cereal"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.arroz_blanco_crudo",
+      "tipo": "alimento",
+      "nombre": "Arroz blanco crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 365,
+        "proteina_g": 7.1,
+        "carbohidratos_g": 80,
+        "grasa_g": 0.7,
+        "fibra_g": 1.3
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 365,
+      "etiquetas": [
+        "cereal"
+      ],
+      "factor_crudo_a_cocido": 2.8,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.avena_hojuelas",
+      "tipo": "alimento",
+      "nombre": "Avena en hojuelas",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 379,
+        "proteina_g": 13.2,
+        "carbohidratos_g": 67.7,
+        "grasa_g": 6.5,
+        "fibra_g": 10.1
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 180,
+      "etiquetas": [
+        "cereal"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.pan_integral",
+      "tipo": "alimento",
+      "nombre": "Pan integral de caja",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 250,
+        "proteina_g": 12,
+        "carbohidratos_g": 43,
+        "grasa_g": 3.5,
+        "fibra_g": 6
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 7000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 30,
+      "dias_alacena": 7,
+      "etiquetas": [
+        "cereal"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.pasta_seca",
+      "tipo": "alimento",
+      "nombre": "Pasta de trigo seca",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 371,
+        "proteina_g": 13,
+        "carbohidratos_g": 75,
+        "grasa_g": 1.5,
+        "fibra_g": 3.2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 365,
+      "etiquetas": [
+        "cereal"
+      ],
+      "factor_crudo_a_cocido": 2.4,
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.papa",
+      "tipo": "alimento",
+      "nombre": "Papa blanca cruda",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 77,
+        "proteina_g": 2,
+        "carbohidratos_g": 17.5,
+        "grasa_g": 0.1,
+        "fibra_g": 2.2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 21,
+      "etiquetas": [
+        "tuberculo"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.camote",
+      "tipo": "alimento",
+      "nombre": "Camote crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 86,
+        "proteina_g": 1.6,
+        "carbohidratos_g": 20,
+        "grasa_g": 0.1,
+        "fibra_g": 3
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 21,
+      "etiquetas": [
+        "tuberculo"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.brocoli_crudo",
+      "tipo": "alimento",
+      "nombre": "Brócoli crudo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 34,
+        "proteina_g": 2.8,
+        "carbohidratos_g": 6.6,
+        "grasa_g": 0.4,
+        "fibra_g": 2.6
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 5000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.calabacita",
+      "tipo": "alimento",
+      "nombre": "Calabacita",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 17,
+        "proteina_g": 1.2,
+        "carbohidratos_g": 3.1,
+        "grasa_g": 0.3,
+        "fibra_g": 1
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 7,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.jitomate",
+      "tipo": "alimento",
+      "nombre": "Jitomate",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 18,
+        "proteina_g": 0.9,
+        "carbohidratos_g": 3.9,
+        "grasa_g": 0.2,
+        "fibra_g": 1.2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 7,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.cebolla",
+      "tipo": "alimento",
+      "nombre": "Cebolla blanca",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 40,
+        "proteina_g": 1.1,
+        "carbohidratos_g": 9.3,
+        "grasa_g": 0.1,
+        "fibra_g": 1.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2800,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 30,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.chile_poblano",
+      "tipo": "alimento",
+      "nombre": "Chile poblano",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 20,
+        "proteina_g": 0.9,
+        "carbohidratos_g": 4.6,
+        "grasa_g": 0.2,
+        "fibra_g": 1.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 7,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.espinaca",
+      "tipo": "alimento",
+      "nombre": "Espinaca",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 23,
+        "proteina_g": 2.9,
+        "carbohidratos_g": 3.6,
+        "grasa_g": 0.4,
+        "fibra_g": 2.2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 5000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 4,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.zanahoria",
+      "tipo": "alimento",
+      "nombre": "Zanahoria",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 41,
+        "proteina_g": 0.9,
+        "carbohidratos_g": 9.6,
+        "grasa_g": 0.2,
+        "fibra_g": 2.8
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 21,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.nopal",
+      "tipo": "alimento",
+      "nombre": "Nopal",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 16,
+        "proteina_g": 1.3,
+        "carbohidratos_g": 3.3,
+        "grasa_g": 0.1,
+        "fibra_g": 2.2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 7,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.lechuga",
+      "tipo": "alimento",
+      "nombre": "Lechuga orejona",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 15,
+        "proteina_g": 1.4,
+        "carbohidratos_g": 2.9,
+        "grasa_g": 0.2,
+        "fibra_g": 1.3
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 3000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "verdura"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.champinon",
+      "tipo": "alimento",
+      "nombre": "Champiñón",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 22,
+        "proteina_g": 3.1,
+        "carbohidratos_g": 3.3,
+        "grasa_g": 0.3,
+        "fibra_g": null
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 7000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "verdura"
+      ],
+      "trampa": "Sin dato de fibra a propósito: la fibra de sus recetas debe salir como 'Sin datos'.",
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.platano",
+      "tipo": "alimento",
+      "nombre": "Plátano",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 89,
+        "proteina_g": 1.1,
+        "carbohidratos_g": 22.8,
+        "grasa_g": 0.3,
+        "fibra_g": 2.6
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 120,
+      "dias_alacena": 5,
+      "etiquetas": [
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.manzana",
+      "tipo": "alimento",
+      "nombre": "Manzana",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 52,
+        "proteina_g": 0.3,
+        "carbohidratos_g": 13.8,
+        "grasa_g": 0.2,
+        "fibra_g": 2.4
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 4500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 180,
+      "dias_refrigerador": 21,
+      "etiquetas": [
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.papaya",
+      "tipo": "alimento",
+      "nombre": "Papaya",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 43,
+        "proteina_g": 0.5,
+        "carbohidratos_g": 10.8,
+        "grasa_g": 0.3,
+        "fibra_g": 1.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2500,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 4,
+      "etiquetas": [
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.fresa",
+      "tipo": "alimento",
+      "nombre": "Fresa",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 32,
+        "proteina_g": 0.7,
+        "carbohidratos_g": 7.7,
+        "grasa_g": 0.3,
+        "fibra_g": 2
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 6000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 4,
+      "etiquetas": [
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.naranja",
+      "tipo": "alimento",
+      "nombre": "Naranja",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 47,
+        "proteina_g": 0.9,
+        "carbohidratos_g": 11.8,
+        "grasa_g": 0.1,
+        "fibra_g": 2.4
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 2000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": 150,
+      "dias_refrigerador": 14,
+      "etiquetas": [
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.aceite_oliva",
+      "tipo": "alimento",
+      "nombre": "Aceite de oliva",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 884,
+        "proteina_g": 0,
+        "carbohidratos_g": 0,
+        "grasa_g": 100,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 20000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 365,
+      "etiquetas": [
+        "grasa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.aguacate",
+      "tipo": "alimento",
+      "nombre": "Aguacate",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 160,
+        "proteina_g": 2,
+        "carbohidratos_g": 8.5,
+        "grasa_g": 14.7,
+        "fibra_g": 6.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 6000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 4,
+      "etiquetas": [
+        "grasa",
+        "fruta"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.cacahuate_natural",
+      "tipo": "alimento",
+      "nombre": "Cacahuate natural",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 567,
+        "proteina_g": 25.8,
+        "carbohidratos_g": 16.1,
+        "grasa_g": 49.2,
+        "fibra_g": 8.5
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 9000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 90,
+      "etiquetas": [
+        "grasa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.nuez",
+      "tipo": "alimento",
+      "nombre": "Nuez",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 654,
+        "proteina_g": 15.2,
+        "carbohidratos_g": 13.7,
+        "grasa_g": 65.2,
+        "fibra_g": 6.7
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": 28000,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 90,
+      "etiquetas": [
+        "grasa"
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.proteina_suero_polvo",
+      "tipo": "alimento",
+      "nombre": "Proteína de suero en polvo",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 380,
+        "proteina_g": 78,
+        "carbohidratos_g": 8,
+        "grasa_g": 5,
+        "fibra_g": 0
+      },
+      "precio_referencia": {
+        "dinero_centavos_por_kg": null,
+        "fuente": "fuente.ficticio_demo"
+      },
+      "gramos_por_pieza": null,
+      "dias_alacena": 365,
+      "etiquetas": [
+        "suplemento"
+      ],
+      "trampa": "Sin precio a propósito: el costo de sus recetas debe salir como 'Sin datos'.",
+      "confianza": "ficticio"
+    },
+    {
+      "id": "alimento.6_corredor_maraton_sin_precio",
+      "tipo": "alimento",
+      "nombre": "Alimento ficticio sin precio (6-corredor-maraton)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "confianza": "ficticio",
+      "region": "MX",
+      "por": "100_g",
+      "aporta": {
+        "energia_kcal": 80,
+        "proteina_g": 4,
+        "carbohidratos_g": 14,
+        "grasa_g": 1,
+        "fibra_g": 3
+      },
+      "gramos_por_pieza": null,
+      "dias_refrigerador": 5,
+      "etiquetas": [
+        "prueba_sin_precio"
+      ],
+      "notas": "El costo debe mostrarse como Sin datos; no aparece en las recetas."
+    }
+  ],
+  "recetas": [
+    {
+      "id": "receta.huevo_frijoles_tortilla",
+      "tipo": "receta",
+      "nombre": "Huevo con frijoles y tortilla",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "desayuno"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.huevo_entero",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.frijol_negro_cocido",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 10,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.avena_platano_yogur",
+      "tipo": "receta",
+      "nombre": "Avena con plátano y yogur griego",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "desayuno"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.avena_hojuelas",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.platano",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.yogur_griego_natural",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.leche_descremada",
+          "g": 100
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 5,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 2,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.chilaquiles_horneados_pollo",
+      "tipo": "receta",
+      "nombre": "Chilaquiles horneados con pollo",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "desayuno"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 90
+        },
+        {
+          "alimento": "alimento.pechuga_pollo_cruda",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 20
+        },
+        {
+          "alimento": "alimento.queso_panela",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 20
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.omelette_espinaca_pan",
+      "tipo": "receta",
+      "nombre": "Omelette de espinaca con pan integral",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "desayuno"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.huevo_entero",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.espinaca",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.queso_panela",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.pan_integral",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 12,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.yogur_fresa_avena",
+      "tipo": "receta",
+      "nombre": "Yogur griego con fresa y avena",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_manana"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.yogur_griego_natural",
+          "g": 200
+        },
+        {
+          "alimento": "alimento.fresa",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.avena_hojuelas",
+          "g": 20
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 3,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.manzana_cacahuate",
+      "tipo": "receta",
+      "nombre": "Manzana con cacahuate",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_manana"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.manzana",
+          "g": 180
+        },
+        {
+          "alimento": "alimento.cacahuate_natural",
+          "g": 20
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 2,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.licuado_proteina_platano",
+      "tipo": "receta",
+      "nombre": "Licuado de leche, plátano y proteína",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_manana"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.leche_descremada",
+          "g": 250
+        },
+        {
+          "alimento": "alimento.platano",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.proteina_suero_polvo",
+          "g": 30
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 3,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.pollo_arroz_calabacita",
+      "tipo": "receta",
+      "nombre": "Pollo con arroz y calabacita",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.pechuga_pollo_cruda",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.arroz_blanco_crudo",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.calabacita",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 20
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 7
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 20,
+          "pasivo": 20
+        }
+      },
+      "dias_refrigerador": 3,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.bistec_nopales_frijoles",
+      "tipo": "receta",
+      "nombre": "Bistec con nopales y frijoles",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.bistec_res_crudo",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.nopal",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.frijol_negro_cocido",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 20,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.lentejas_verduras_arroz",
+      "tipo": "receta",
+      "nombre": "Lentejas con verduras y arroz",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.lenteja_cocida",
+          "g": 250
+        },
+        {
+          "alimento": "alimento.zanahoria",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.arroz_blanco_crudo",
+          "g": 40
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 30
+        }
+      },
+      "dias_refrigerador": 4,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.pasta_carne_molida",
+      "tipo": "receta",
+      "nombre": "Pasta con carne molida y jitomate",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.pasta_seca",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.carne_molida_res",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 15
+        }
+      },
+      "dias_refrigerador": 3,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.pollo_brocoli_cocido",
+      "tipo": "receta",
+      "nombre": "Pollo con brócoli cocido y arroz",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.pechuga_pollo_cruda",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.brocoli_crudo",
+          "g": 200
+        },
+        {
+          "alimento": "alimento.arroz_blanco_crudo",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 7
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 20
+        }
+      },
+      "dias_refrigerador": 3,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.lomo_cerdo_camote",
+      "tipo": "receta",
+      "nombre": "Lomo de cerdo con camote y espinaca",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.lomo_cerdo_crudo",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.camote",
+          "g": 200
+        },
+        {
+          "alimento": "alimento.espinaca",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 7
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 35
+        }
+      },
+      "dias_refrigerador": 3,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.muslo_pollo_papa",
+      "tipo": "receta",
+      "nombre": "Muslo de pollo con papa y zanahoria",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "comida"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.muslo_pollo_crudo",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.papa",
+          "g": 200
+        },
+        {
+          "alimento": "alimento.zanahoria",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 35
+        }
+      },
+      "dias_refrigerador": 3,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.panela_jitomate",
+      "tipo": "receta",
+      "nombre": "Queso panela con jitomate",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_tarde"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.queso_panela",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 150
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 3,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.papaya_yogur",
+      "tipo": "receta",
+      "nombre": "Papaya con yogur griego",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_tarde"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.papaya",
+          "g": 200
+        },
+        {
+          "alimento": "alimento.yogur_griego_natural",
+          "g": 150
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 3,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.nuez_naranja",
+      "tipo": "receta",
+      "nombre": "Nuez y naranja",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "colacion_tarde"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.nuez",
+          "g": 20
+        },
+        {
+          "alimento": "alimento.naranja",
+          "g": 150
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 1,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.tacos_pollo",
+      "tipo": "receta",
+      "nombre": "Tacos de pollo con aguacate",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 90
+        },
+        {
+          "alimento": "alimento.pechuga_pollo_cruda",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 20
+        },
+        {
+          "alimento": "alimento.aguacate",
+          "g": 40
+        },
+        {
+          "alimento": "alimento.lechuga",
+          "g": 30
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.quesadillas_champinon_frijol",
+      "tipo": "receta",
+      "nombre": "Quesadillas con champiñón y frijol",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 90
+        },
+        {
+          "alimento": "alimento.queso_oaxaca",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.champinon",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.frijol_negro_cocido",
+          "g": 80
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 12,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.atun_a_la_mexicana",
+      "tipo": "receta",
+      "nombre": "Atún a la mexicana",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.atun_agua_lata",
+          "g": 140
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.aguacate",
+          "g": 40
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 10,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 1,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.sopa_verduras_pollo",
+      "tipo": "receta",
+      "nombre": "Sopa de verduras con pollo",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.muslo_pollo_crudo",
+          "g": 120
+        },
+        {
+          "alimento": "alimento.calabacita",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.zanahoria",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.papa",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 20
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 15,
+          "pasivo": 40
+        }
+      },
+      "dias_refrigerador": 4,
+      "apta_preparar_domingo": true,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.tostadas_sardina",
+      "tipo": "receta",
+      "nombre": "Tostadas de sardina",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.sardina_tomate_lata",
+          "g": 125
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.lechuga",
+          "g": 40
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 60
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 8,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.huevo_mexicana_poblano",
+      "tipo": "receta",
+      "nombre": "Huevo a la mexicana con poblano",
+      "version": 1,
+      "estado": "por_verificar",
+      "momento": [
+        "cena"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.huevo_entero",
+          "g": 150
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "g": 80
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "g": 30
+        },
+        {
+          "alimento": "alimento.chile_poblano",
+          "g": 40
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 60
+        },
+        {
+          "alimento": "alimento.aceite_oliva",
+          "g": 5
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 12,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 0,
+      "apta_preparar_domingo": false,
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    },
+    {
+      "id": "receta.6_corredor_maraton_colacion_sin_precio",
+      "tipo": "receta",
+      "nombre": "Colación ficticia con ingrediente sin precio",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "confianza": "ficticio",
+      "region": "MX",
+      "momento": [
+        "colacion_tarde"
+      ],
+      "porciones": 1,
+      "porcion_escalable": {
+        "min": 0.75,
+        "max": 1.5
+      },
+      "ingredientes": [
+        {
+          "alimento": "alimento.6_corredor_maraton_sin_precio",
+          "g": 100
+        },
+        {
+          "alimento": "alimento.huevo_entero",
+          "g": 50
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "g": 30
+        }
+      ],
+      "consume": {
+        "tiempo_min": {
+          "activo": 5,
+          "pasivo": 0
+        }
+      },
+      "dias_refrigerador": 2,
+      "apta_preparar_domingo": false,
+      "etiquetas": [
+        "prueba_sin_precio"
+      ]
+    }
+  ],
+  "semanas": [
+    {
+      "id": "semana.demo_5_comidas",
+      "tipo": "semana_tipo",
+      "nombre": "Recetario semanal de prueba, 5 comidas",
+      "version": 1,
+      "estado": "por_verificar",
+      "momentos": [
+        "desayuno",
+        "colacion_manana",
+        "comida",
+        "colacion_tarde",
+        "cena"
+      ],
+      "dias_tipo": {
+        "A": {
+          "desayuno": "receta.huevo_frijoles_tortilla",
+          "colacion_manana": "receta.yogur_fresa_avena",
+          "comida": "receta.pollo_arroz_calabacita",
+          "colacion_tarde": "receta.panela_jitomate",
+          "cena": "receta.tacos_pollo"
+        },
+        "B": {
+          "desayuno": "receta.avena_platano_yogur",
+          "colacion_manana": "receta.manzana_cacahuate",
+          "comida": "receta.lentejas_verduras_arroz",
+          "colacion_tarde": "receta.papaya_yogur",
+          "cena": "receta.sopa_verduras_pollo"
+        },
+        "C": {
+          "desayuno": "receta.omelette_espinaca_pan",
+          "colacion_manana": "receta.licuado_proteina_platano",
+          "comida": "receta.pollo_brocoli_cocido",
+          "colacion_tarde": "receta.nuez_naranja",
+          "cena": "receta.quesadillas_champinon_frijol"
+        }
+      },
+      "asignacion": {
+        "domingo": "A",
+        "lunes": "B",
+        "martes": "C",
+        "miercoles": "A",
+        "jueves": "B",
+        "viernes": "C",
+        "sabado": "A"
+      },
+      "nota": "El día C incluye a propósito el pollo con brócoli cocido, que a la persona de prueba no le gusta: el motor debe cambiarlo.",
+      "confianza": "ficticio",
+      "fuente": "fuente.ficticio_demo"
+    }
+  ]
+}

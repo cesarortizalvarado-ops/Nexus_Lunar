@@ -1,0 +1,422 @@
+[
+  {
+    "semana": "2026-03-01",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "Sin menú; faltantes: Nutrición: peso_kg (No hay ningún peso registrado.)"
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "No hay menú personal; la lista de compras no se inventa."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (4d102fef5769…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "66 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-08",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 88161 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (c6478271dd53…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "112 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-15",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-16: 2531 kcal frente a 2740 kcal; 2026-03-19: 2531 kcal frente a 2740 kcal); 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 96380 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "4 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (533159c6858e…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "158 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-22",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-23: 2531 kcal frente a 2740 kcal; 2026-03-26: 2531 kcal frente a 2740 kcal); 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 96380 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "4 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (82da35db02b0…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "205 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-29",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-03-30: 2531 kcal frente a 2879 kcal; 2026-04-02: 2531 kcal frente a 2879 kcal); 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 98826 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (7a6e65c2b04d…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "251 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-04-05",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Plan de entrenamiento para maratón"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "0 restricciones incumplidas; 2 días fuera de ±5 % de energía (2026-04-06: 2531 kcal frente a 2954 kcal; 2026-04-09: 2531 kcal frente a 2954 kcal); 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 99710 centavos; presupuesto: 140000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "4 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (7108429a500f…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "297 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  }
+]

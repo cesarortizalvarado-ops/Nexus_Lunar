@@ -1,0 +1,115 @@
+{
+  "id": "diccionario.magnitudes",
+  "version": 1,
+  "nota": "Diccionario cerrado. Ninguna pieza puede usar una cantidad o unidad fuera de esta lista. Perfil de prueba: Madre o padre con dos hijos. Datos inventados; no usar como referencia real.",
+  "magnitudes": [
+    {
+      "id": "energia_kcal",
+      "nombre": "Energía",
+      "unidad": "kcal",
+      "agregacion": "suma",
+      "decimales": 0
+    },
+    {
+      "id": "proteina_g",
+      "nombre": "Proteína",
+      "unidad": "g",
+      "agregacion": "suma",
+      "decimales": 1
+    },
+    {
+      "id": "carbohidratos_g",
+      "nombre": "Carbohidratos",
+      "unidad": "g",
+      "agregacion": "suma",
+      "decimales": 1
+    },
+    {
+      "id": "grasa_g",
+      "nombre": "Grasa",
+      "unidad": "g",
+      "agregacion": "suma",
+      "decimales": 1
+    },
+    {
+      "id": "fibra_g",
+      "nombre": "Fibra",
+      "unidad": "g",
+      "agregacion": "suma",
+      "decimales": 1
+    },
+    {
+      "id": "agua_ml",
+      "nombre": "Agua",
+      "unidad": "ml",
+      "agregacion": "suma",
+      "decimales": 0
+    },
+    {
+      "id": "dinero_centavos",
+      "nombre": "Dinero",
+      "unidad": "centavos_mxn",
+      "agregacion": "suma",
+      "decimales": 0,
+      "nota": "Enteros. $45.50 = 4550."
+    },
+    {
+      "id": "tiempo_min",
+      "nombre": "Tiempo",
+      "unidad": "min",
+      "agregacion": "suma",
+      "decimales": 0
+    },
+    {
+      "id": "series_efectivas",
+      "nombre": "Series efectivas",
+      "unidad": "series",
+      "agregacion": "suma",
+      "decimales": 1,
+      "dimension": "grupo_muscular",
+      "nota": "Músculo principal cuenta 1 por serie; complementario 0.5."
+    },
+    {
+      "id": "fatiga_1a5",
+      "nombre": "Fatiga",
+      "unidad": "escala_1_5",
+      "agregacion": "maximo_del_dia",
+      "decimales": 0
+    }
+  ],
+  "datos_personales_de_entrada": [
+    {
+      "id": "peso_kg",
+      "unidad": "kg"
+    },
+    {
+      "id": "estatura_cm",
+      "unidad": "cm"
+    },
+    {
+      "id": "edad_anios",
+      "unidad": "anios"
+    },
+    {
+      "id": "sexo",
+      "valores": [
+        "hombre",
+        "mujer"
+      ]
+    },
+    {
+      "id": "nivel_vida_diaria",
+      "valores": [
+        "sedentario",
+        "ligero",
+        "moderado",
+        "alto"
+      ],
+      "nota": "Solo vida diaria y trabajo; el ejercicio se suma aparte."
+    },
+    {
+      "id": "sueno_horas",
+      "unidad": "h"
+    }
+  ]
+}

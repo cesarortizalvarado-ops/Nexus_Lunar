@@ -1,0 +1,15 @@
+{
+  "id": "catalogo.fuentes_demo",
+  "version": 1,
+  "nota": "Solo la fuente ficticia. Ninguna cifra de esta carpeta sirve para planear de verdad. Perfil de prueba: Estudiante universitaria de 20 años. Datos inventados; no usar como referencia real.",
+  "fuentes": [
+    {
+      "id": "fuente.ficticio_demo",
+      "nombre": "Datos ficticios para la prueba de punta a punta",
+      "confianza": "ficticio",
+      "region": "MX",
+      "enlace": null,
+      "fecha_consulta": null
+    }
+  ]
+}

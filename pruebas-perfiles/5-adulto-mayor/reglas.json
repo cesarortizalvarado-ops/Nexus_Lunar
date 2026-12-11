@@ -1,0 +1,422 @@
+[
+  {
+    "semana": "2026-03-01",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "Sin menú; faltantes: Horario de trabajo del perfil: no hay; la semana no reserva trabajo.; Nutrición: peso_kg (No hay ningún peso registrado.)"
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "No hay menú personal; la lista de compras no se inventa."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "0 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (664ae7ad1ffe…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "57 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-08",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (65f6a7fa4537…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "103 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-15",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "0 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (e31e33d8222b…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "149 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-22",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (6c765fdd5da3…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "195 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-29",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (bce38d400310…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "241 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-04-05",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Ordenar documentos médicos ficticios"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": false,
+        "detalle": "4 restricciones incumplidas (Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína; Alergia alimento.leche_descremada en Avena con plátano y yogur griego; Alergia alimento.leche_descremada en Licuado de leche, plátano y proteína); 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 71543 centavos; presupuesto: 125000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "3 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (533445573f1b…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "287 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  }
+]

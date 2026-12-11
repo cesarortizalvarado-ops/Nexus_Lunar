@@ -1,0 +1,566 @@
+{
+  "perfil": "4-musico-freelance",
+  "semana_inicio": "2026-03-01",
+  "periodo": {
+    "desde": "2026-03-01",
+    "hasta": "2026-03-07"
+  },
+  "borrador_completo": {
+    "plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+    "semana_inicio": "2026-03-01",
+    "estado": "APPROVED",
+    "version": 3,
+    "version_actual": 3,
+    "version_aprobada": 3,
+    "sello": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e",
+    "restricciones": [
+      {
+        "date": "2026-03-03",
+        "start": "21:00",
+        "end": "24:00",
+        "reason": "Nada después de las 21:00"
+      }
+    ],
+    "bloques": [
+      {
+        "id": "anchor-sleep-am-2026-03-01",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-01",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-01T00:00:00",
+        "ends_at": "2026-03-01T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-01",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-01",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-01T01:00:00",
+        "ends_at": "2026-03-02T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-02",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-02",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-02T00:00:00",
+        "ends_at": "2026-03-02T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-02",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-02",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-02T01:00:00",
+        "ends_at": "2026-03-03T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-03",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-03",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-03T00:00:00",
+        "ends_at": "2026-03-03T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-03",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-03",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-03T01:00:00",
+        "ends_at": "2026-03-04T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-04",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-04",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-04T00:00:00",
+        "ends_at": "2026-03-04T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-04",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-04",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-04T01:00:00",
+        "ends_at": "2026-03-05T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-05",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-05",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-05T00:00:00",
+        "ends_at": "2026-03-05T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-05",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-05",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-05T01:00:00",
+        "ends_at": "2026-03-06T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-06",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-06",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-06T00:00:00",
+        "ends_at": "2026-03-06T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-06",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-06",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-06T01:00:00",
+        "ends_at": "2026-03-07T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-07",
+        "db_id": "2026-03-01:v3:anchor-sleep-am-2026-03-07",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-07T00:00:00",
+        "ends_at": "2026-03-07T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-07",
+        "db_id": "2026-03-01:v3:anchor-sleep-pm-2026-03-07",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-07T01:00:00",
+        "ends_at": "2026-03-08T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      }
+    ],
+    "entregables": {
+      "menu": null,
+      "lista_compras": null,
+      "nutricion_avisos": [],
+      "nutricion_sin_datos": [],
+      "nutricion_metas": null,
+      "rutina": {
+        "rutina_semanal": "rutina.semana_cuerpo_completo_aba",
+        "sesiones": [
+          {
+            "dia": "lunes",
+            "rutina": "rutina.cuerpo_completo_a",
+            "nombre": "Cuerpo completo A",
+            "minutos": 60
+          },
+          {
+            "dia": "miercoles",
+            "rutina": "rutina.cuerpo_completo_b",
+            "nombre": "Cuerpo completo B",
+            "minutos": 60
+          },
+          {
+            "dia": "viernes",
+            "rutina": "rutina.cuerpo_completo_a",
+            "nombre": "Cuerpo completo A",
+            "minutos": 60
+          }
+        ],
+        "avisos": []
+      },
+      "pagos_y_fechas": [
+        {
+          "fecha": "2026-03-05",
+          "tipo": "aviso_pago",
+          "titulo": "Renta de estudio vence el sábado 7 de marzo",
+          "monto_centavos": 580000,
+          "vence": "2026-03-07",
+          "periodo": "2026-03",
+          "origen": {
+            "tipo": "pago_fijo",
+            "nombre": "Renta de estudio",
+            "frecuencia": "monthly"
+          },
+          "explicacion": "Aviso: Renta de estudio ($5,800) vence el sábado 7 de marzo; puedes pagarla desde hoy. El aviso sale 2 días antes."
+        },
+        {
+          "fecha": "2026-03-06",
+          "tipo": "ahorro",
+          "titulo": "Impuestos de freelance: $250",
+          "monto_centavos": 25000,
+          "vence": "2026-03-06",
+          "desde": "2026-03-06",
+          "origen": {
+            "tipo": "regla_ahorro",
+            "id": null,
+            "nombre": "Impuestos de freelance",
+            "meta": null
+          },
+          "explicacion": "Según tu regla de ahorro, deposita $250 el viernes 6 de marzo."
+        },
+        {
+          "fecha": "2026-03-07",
+          "tipo": "pago",
+          "titulo": "Pagar Renta de estudio",
+          "monto_centavos": 580000,
+          "vence": "2026-03-07",
+          "desde": "2026-03-05",
+          "periodo": "2026-03",
+          "origen": {
+            "tipo": "pago_fijo",
+            "nombre": "Renta de estudio",
+            "frecuencia": "monthly"
+          },
+          "explicacion": "Renta de estudio ($5,800) vence el sábado 7 de marzo. El aviso sale 2 días antes."
+        }
+      ],
+      "carga": {
+        "factor": 1,
+        "isRelief": false,
+        "reasons": [],
+        "senales": {},
+        "sin_datos": [
+          "Sueño: solo 0 días registrados; no se toma en cuenta.",
+          "Ánimo: solo 0 días registrados; no se toma en cuenta.",
+          "Ejercicio: sin sesiones registradas la semana pasada; no se toma en cuenta."
+        ],
+        "reglas": "tabla.reglas_alivio"
+      },
+      "aprendizaje": {
+        "summary": [],
+        "suggestions": [],
+        "samples": 0
+      },
+      "ajustes_por_carga": [],
+      "faltantes": [
+        "Horario de trabajo del perfil: no hay; la semana no reserva trabajo.",
+        "Nutrición: peso_kg (No hay ningún peso registrado.)"
+      ]
+    },
+    "sin_espacio": [
+      {
+        "demandId": "dated:ahorro:Impuestos de freelance:2026-03-06",
+        "title": "Impuestos de freelance: $250",
+        "kind": "finance_action",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible entre 2026-03-06 y 2026-03-06"
+      },
+      {
+        "demandId": "dated:pago:Renta de estudio:2026-03",
+        "title": "Pagar Renta de estudio",
+        "kind": "finance_action",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible entre 2026-03-05 y 2026-03-07"
+      },
+      {
+        "demandId": "task:304d8ac0-4719-4fa2-929b-3f4ee3dd9913",
+        "title": "Grabar voces guía",
+        "kind": "task",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible antes de 2026-04-04"
+      },
+      {
+        "demandId": "task:8c88c70e-362a-4b66-8485-74592328c8ad",
+        "title": "Enviar mezcla al cliente",
+        "kind": "task",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible antes de 2026-04-10"
+      },
+      {
+        "demandId": "goal:7b087f7d-40ec-4508-9c82-f86a3f5c068c",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "kind": "project_work",
+        "missingMinutes": 360,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "habit:d765660b-a667-494f-943b-2623ff94762b",
+        "title": "Revisar ingresos y gastos",
+        "kind": "habit",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-01:1",
+        "title": "Cuerpo completo A",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-01:2",
+        "title": "Cuerpo completo B",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-01:3",
+        "title": "Cuerpo completo A",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "rest:evening-disconnect",
+        "title": "Desconexión y descanso vespertino",
+        "kind": "rest",
+        "missingMinutes": 210,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:00501f57-6a63-4f35-9fb8-f25585c35393",
+        "title": "Estudiar mezcla de audio",
+        "kind": "reading",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:313bbd62-161c-4f14-ac95-61ffd4875906",
+        "title": "Respaldar proyecto de audio ficticio",
+        "kind": "admin",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:83f0d9b9-f2e1-4f87-b612-436b9d385567",
+        "title": "Cliente de producción eventual",
+        "kind": "project_work",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:e853da0c-a010-41be-86d7-3e3b5545e5b9",
+        "title": "EP Luna: edición y master",
+        "kind": "creative",
+        "missingMinutes": 360,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "leisure:sunday-recharge",
+        "title": "Ocio y recarga de domingo",
+        "kind": "leisure",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      }
+    ],
+    "cambio": "Restricción: 2026-03-03 Nada después de las 21:00",
+    "diferencias": {
+      "agregados": [],
+      "quitados": [],
+      "cambiados": []
+    },
+    "versiones": [
+      {
+        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "version": 1,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "ENGINE",
+        "change_summary": "Borrador armado"
+      },
+      {
+        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "version": 2,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "ENGINE",
+        "change_summary": "Borrador vuelto a armar"
+      },
+      {
+        "week_plan_id": "97ac3328-2883-4d72-9051-b21a65225c94",
+        "version": 3,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "USER_DIRECT",
+        "change_summary": "Restricción: 2026-03-03 Nada después de las 21:00"
+      }
+    ]
+  },
+  "edicion": {
+    "operation": "week.draft.constraint",
+    "aplicada": true
+  },
+  "sello_verificado": {
+    "sellado": true,
+    "ok": true,
+    "sello": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e",
+    "recalculado": "28f149073a5963d76dd2f7c5e58d6cc09dafd8e6b9ca54339275f4eb3ef3be8e"
+  },
+  "reglas": [
+    {
+      "regla": "I-1",
+      "ok": false,
+      "detalle": "Descanso nocturno / Descanso nocturno (2026-03-01T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-02T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-03T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-04T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-05T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-06T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-07T00:00:00)"
+    },
+    {
+      "regla": "I-2",
+      "ok": false,
+      "detalle": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+    },
+    {
+      "regla": "I-3",
+      "ok": false,
+      "detalle": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia"
+    },
+    {
+      "regla": "I-4",
+      "ok": false,
+      "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
+    },
+    {
+      "regla": "I-5",
+      "ok": true,
+      "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+    },
+    {
+      "regla": "I-6",
+      "ok": true,
+      "detalle": "Sin menú; faltantes: Horario de trabajo del perfil: no hay; la semana no reserva trabajo.; Nutrición: peso_kg (No hay ningún peso registrado.)"
+    },
+    {
+      "regla": "I-7",
+      "ok": true,
+      "detalle": "No hay menú personal; la lista de compras no se inventa."
+    },
+    {
+      "regla": "I-8",
+      "ok": true,
+      "detalle": "3 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+    },
+    {
+      "regla": "I-9",
+      "ok": true,
+      "detalle": "0 bloques de ejercicio; sin molestia previa activa."
+    },
+    {
+      "regla": "I-10",
+      "ok": true,
+      "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+    },
+    {
+      "regla": "I-11",
+      "ok": true,
+      "detalle": "Sello aprobado verificado (28f149073a59…). El sello quedó igual después de las noches."
+    },
+    {
+      "regla": "I-12",
+      "ok": true,
+      "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+    },
+    {
+      "regla": "I-13",
+      "ok": true,
+      "detalle": "59 operaciones; ninguna lanzó una excepción no controlada."
+    }
+  ],
+  "determinismo": {
+    "igual": true,
+    "diferencias": []
+  },
+  "metricas": {
+    "horas_despiertas_con_bloque_pct": 0,
+    "minutos_ocupados_despiertos": 0,
+    "minutos_despiertos_disponibles": 7140,
+    "pendientes_sin_espacio": 15,
+    "diferencia_compra_presupuesto_centavos": null
+  },
+  "caso": {
+    "historia": true,
+    "ciclo_prueba": false,
+    "dias_sin_registro": []
+  },
+  "errores_operaciones_acumulados": 0
+}

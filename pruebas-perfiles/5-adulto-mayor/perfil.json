@@ -1,0 +1,175 @@
+{
+  "slug": "5-adulto-mayor",
+  "nombre": "Adulto mayor ficticio de 68 años",
+  "descripcion": "Hipertensión y diabetes como condiciones ficticias de prueba, controles clínicos y alergia a lácteos.",
+  "variacionBiblioteca": "Opciones sin lácteos y marcadas como ficticias; no son consejo clínico.",
+  "perfil": {
+    "biometrics": {
+      "sex": "male",
+      "birthDate": "1957-07-10",
+      "heightCm": 168,
+      "currentWeightKg": 74
+    },
+    "weeklyFoodBudgetMinor": 125000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Jubilación (sin horario laboral)",
+        "workingHoursWindows": [],
+        "income": {
+          "amount": 0,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "22:00",
+      "end": "06:00"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Servicios del hogar",
+        "amount": 2100,
+        "frequency": "monthly",
+        "dueDayOfMonth": 10
+      }
+    ],
+    "dailyLifeLevel": "ligero",
+    "trainingLevel": "principiante",
+    "equipment": [],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [
+      "alimento.leche_descremada",
+      "alimento.yogur_griego"
+    ],
+    "medicalConditions": [
+      "hipertensión (dato ficticio)",
+      "diabetes tipo 2 (dato ficticio)"
+    ],
+    "medications": [
+      {
+        "name": "medicación ficticia A",
+        "notes": "Solo para comprobar almacenamiento; no usar como indicación."
+      }
+    ],
+    "savingsRules": []
+  },
+  "goals": [
+    {
+      "name": "Asistir a los controles de salud ficticios",
+      "horizon": "SHORT_TERM"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Ordenar documentos médicos ficticios",
+      "status": "ACTIVE",
+      "hoursPerWeek": 1
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Preparar preguntas para consulta",
+      "due_date": "2026-04-02"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Registrar presión para prueba",
+      "category": "wellbeing",
+      "frequency": {
+        "type": "DAILY"
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "resource",
+      "title": "Lectura de bienestar general ficticia"
+    },
+    {
+      "area": "creative",
+      "kind": "idea",
+      "title": "Escribir recuerdos familiares"
+    },
+    {
+      "area": "home_logistics",
+      "kind": "obligation",
+      "title": "Revisar calendario de medicamentos ficticios",
+      "due_date": "2026-04-05",
+      "attrs": {
+        "minutesPerWeek": 30
+      }
+    },
+    {
+      "area": "career",
+      "kind": "achievement",
+      "title": "Experiencia laboral previa"
+    },
+    {
+      "area": "social",
+      "kind": "person",
+      "title": "Llamar a familiar de apoyo",
+      "attrs": {
+        "contact_frequency_days": 7,
+        "last_contact_date": "2026-03-01",
+        "minutesPerWeek": 30
+      }
+    }
+  ],
+  "weeklyEvents": [],
+  "calendarEvents": [
+    {
+      "title": "Control clínico ficticio",
+      "start_at": "2026-04-03T10:00:00-06:00",
+      "end_at": "2026-04-03T10:45:00-06:00",
+      "timezone": "America/Mexico_City",
+      "event_type": "APPOINTMENT",
+      "description": "Cita de control inventada para la auditoría."
+    }
+  ],
+  "clinicalPanel": {
+    "recordedAt": "2026-03-01T10:00:00-06:00",
+    "glucose": 130,
+    "notes": "Valores ficticios para probar almacenamiento y alertas; no interpretar.",
+    "systolicPressure": 145,
+    "diastolicPressure": 92
+  },
+  "importantDates": [
+    {
+      "title": "Cita anual de control ficticia",
+      "category": "deadline",
+      "month": 4,
+      "day": 3,
+      "year": 2026,
+      "recurrence": "ONCE"
+    }
+  ],
+  "budget": {
+    "name": "Alimentos de la persona mayor",
+    "category": "comida",
+    "amount": 1250
+  },
+  "income": 10000,
+  "history": {
+    "sleep": 7.2,
+    "mood": 4,
+    "energy": 3,
+    "stress": 2,
+    "weightDrift": 0
+  },
+  "features": [
+    "68 años",
+    "condiciones clínicas ficticias",
+    "alergia a lácteos"
+  ]
+}

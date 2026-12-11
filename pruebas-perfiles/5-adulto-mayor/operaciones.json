@@ -1,0 +1,1441 @@
+{
+  "llamadas": 287,
+  "excepciones_no_controladas": 0,
+  "operaciones": [
+    {
+      "operation_type": "spaces.profile.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spaces.clinical.record",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "goals.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "projects.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "tasks.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "habits.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spacesV2.items.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spacesV2.items.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spacesV2.items.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spacesV2.items.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "spacesV2.items.save",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "wellbeing.dates.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "calendar.createEvent",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "finance.accounts.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "finance.recordIncome",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "finance.recordExpense",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "finance.budgets.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "finance.commitments.create",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.build",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.constraint",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "week.draft.approve",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "morning.brief.preview",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.context",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordReality",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordCheckin",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.recordMeals",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "operation_type": "night.close",
+      "ok": true,
+      "errors": []
+    }
+  ]
+}

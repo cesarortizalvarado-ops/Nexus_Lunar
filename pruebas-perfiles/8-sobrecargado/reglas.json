@@ -1,0 +1,422 @@
+[
+  {
+    "semana": "2026-03-01",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-03 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-03-01"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "Sin menú; faltantes: Nutrición: peso_kg (No hay ningún peso registrado.)"
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "No hay menú personal; la lista de compras no se inventa."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (d6f0ff643988…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "62 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-08",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-10 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-03-08"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 72297 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (f695a0c1759e…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "66 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-15",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-17 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-03-15"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 68984 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (e59a6fe6aa2c…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "112 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-22",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-24 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-03-22"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 72297 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (130c6ecd2115…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "158 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-29",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-03-31 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-04-04"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 72297 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "4 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (9a26f2fee873…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "204 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-04-05",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": false,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 1 eventos fijos ausentes (Reunión de equipo 2026-04-07 12:00); 14 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": false,
+        "detalle": "Pendientes que no aparecen ni en sin_espacio: Contactar a hermana, Reparar el patio"
+      },
+      {
+        "regla": "I-4",
+        "ok": false,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (0)."
+      },
+      {
+        "regla": "I-5",
+        "ok": false,
+        "detalle": "Leer certificación el 2026-04-05"
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 68904 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "2 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (a1615c9e5a51…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "250 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  }
+]

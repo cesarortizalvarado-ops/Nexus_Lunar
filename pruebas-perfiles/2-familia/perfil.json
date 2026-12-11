@@ -1,0 +1,229 @@
+{
+  "slug": "2-familia",
+  "nombre": "Madre o padre con dos hijos",
+  "descripcion": "Empleo de 9:00 a 18:00, traslados y compromisos familiares con fechas fijas.",
+  "variacionBiblioteca": "Opciones de bajo costo para una familia ficticia.",
+  "perfil": {
+    "biometrics": {
+      "sex": "female",
+      "birthDate": "1991-04-12",
+      "heightCm": 164,
+      "currentWeightKg": 72
+    },
+    "weeklyFoodBudgetMinor": 160000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Trabajo de oficina",
+        "workingHoursWindows": [
+          {
+            "dayOfWeek": 1,
+            "startHour": 9,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 2,
+            "startHour": 9,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 3,
+            "startHour": 9,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 4,
+            "startHour": 9,
+            "endHour": 18
+          },
+          {
+            "dayOfWeek": 5,
+            "startHour": 9,
+            "endHour": 18
+          }
+        ],
+        "income": {
+          "amount": 12500,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "22:30",
+      "end": "06:30"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Renta familiar ficticia",
+        "amount": 9500,
+        "frequency": "monthly",
+        "dueDayOfMonth": 31
+      },
+      {
+        "name": "Internet",
+        "amount": 550,
+        "frequency": "monthly",
+        "dueDayOfMonth": 12
+      }
+    ],
+    "dailyLifeLevel": "ligero",
+    "trainingLevel": "principiante",
+    "equipment": [
+      "mancuerna"
+    ],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [
+      "alimento.cacahuate"
+    ],
+    "savingsRules": [
+      {
+        "name": "Fondo familiar",
+        "amount": 300,
+        "frequency": "weekly",
+        "weekday": 1
+      }
+    ]
+  },
+  "goals": [
+    {
+      "name": "Crear fondo de emergencia familiar",
+      "horizon": "LONG_TERM",
+      "resourceImpact": {
+        "financial": {
+          "targetAmount": 30000,
+          "periodicContribution": 600,
+          "currency": "MXN",
+          "frequency": "biweekly"
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "Organizar actividades de los hijos",
+      "status": "ACTIVE",
+      "hoursPerWeek": 2
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Comprar útiles escolares",
+      "due_date": "2026-04-03"
+    },
+    {
+      "title": "Agendar revisión dental familiar",
+      "due_date": "2026-04-07"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Preparar mochilas",
+      "category": "home",
+      "frequency": {
+        "type": "DAILY"
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "course",
+      "title": "Apoyo escolar de los hijos",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "creative_project",
+      "title": "Álbum familiar ficticio",
+      "attrs": {
+        "hoursPerWeek": 1
+      }
+    },
+    {
+      "area": "home_logistics",
+      "kind": "maintenance",
+      "title": "Mantenimiento de lavadora",
+      "attrs": {
+        "recurrence_months": 6,
+        "last_service_date": "2025-08-01",
+        "minutesPerWeek": 60
+      }
+    },
+    {
+      "area": "career",
+      "kind": "work_item",
+      "title": "Informe mensual laboral",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "social",
+      "kind": "plan",
+      "title": "Paseo familiar del domingo",
+      "attrs": {
+        "minutesPerWeek": 120
+      }
+    }
+  ],
+  "weeklyEvents": [
+    {
+      "title": "Recoger a los hijos",
+      "dayOfWeek": 1,
+      "start": "18:30",
+      "end": "19:00"
+    },
+    {
+      "title": "Recoger a los hijos",
+      "dayOfWeek": 3,
+      "start": "18:30",
+      "end": "19:00"
+    }
+  ],
+  "calendarEvents": [
+    {
+      "title": "Día sin clases ficticio",
+      "start_at": "2026-04-01T00:00:00-06:00",
+      "end_at": "2026-04-02T00:00:00-06:00",
+      "event_type": "HOLIDAY",
+      "description": "Cierre escolar de prueba"
+    }
+  ],
+  "importantDates": [
+    {
+      "title": "Aniversario familiar ficticio",
+      "category": "anniversary",
+      "month": 4,
+      "day": 1
+    }
+  ],
+  "budget": {
+    "name": "Despensa familiar",
+    "category": "comida",
+    "amount": 1600
+  },
+  "income": 12500,
+  "history": {
+    "sleep": 6.7,
+    "mood": 3,
+    "energy": 3,
+    "stress": 3,
+    "weightDrift": 0
+  },
+  "features": [
+    "dos hijos",
+    "alergia a cacahuate",
+    "festivo",
+    "pago el día 31"
+  ]
+}

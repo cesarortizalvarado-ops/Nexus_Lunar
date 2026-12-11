@@ -1,0 +1,1223 @@
+{
+  "perfil": "4-musico-freelance",
+  "semana_inicio": "2026-03-08",
+  "periodo": {
+    "desde": "2026-03-08",
+    "hasta": "2026-03-14"
+  },
+  "borrador_completo": {
+    "plan_id": "cc354ecd-135f-4058-be43-ab8b1068a252",
+    "semana_inicio": "2026-03-08",
+    "estado": "APPROVED",
+    "version": 3,
+    "version_actual": 3,
+    "version_aprobada": 3,
+    "sello": "a9eecfc2d910859659d5494d13b96533e4ab1d5c7638df5368ab8c1a672c440c",
+    "restricciones": [
+      {
+        "date": "2026-03-10",
+        "start": "21:00",
+        "end": "24:00",
+        "reason": "Nada después de las 21:00"
+      }
+    ],
+    "bloques": [
+      {
+        "id": "anchor-sleep-am-2026-03-08",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-08",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-08T00:00:00",
+        "ends_at": "2026-03-08T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-08",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-08",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-08T01:00:00",
+        "ends_at": "2026-03-09T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-09",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-09",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-09T00:00:00",
+        "ends_at": "2026-03-09T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-09",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-09",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-09T01:00:00",
+        "ends_at": "2026-03-10T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-10",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-10",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-10T00:00:00",
+        "ends_at": "2026-03-10T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-10",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-10",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-10T01:00:00",
+        "ends_at": "2026-03-11T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-11",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-11",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-11T00:00:00",
+        "ends_at": "2026-03-11T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-11",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-11",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-11T01:00:00",
+        "ends_at": "2026-03-12T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-12",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-12",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-12T00:00:00",
+        "ends_at": "2026-03-12T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-12",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-12",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-12T01:00:00",
+        "ends_at": "2026-03-13T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-13",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-13",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-13T00:00:00",
+        "ends_at": "2026-03-13T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-13",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-13",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-13T01:00:00",
+        "ends_at": "2026-03-14T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-am-2026-03-14",
+        "db_id": "2026-03-08:v3:anchor-sleep-am-2026-03-14",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-14T00:00:00",
+        "ends_at": "2026-03-14T08:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      },
+      {
+        "id": "anchor-sleep-pm-2026-03-14",
+        "db_id": "2026-03-08:v3:anchor-sleep-pm-2026-03-14",
+        "kind": "sleep",
+        "title": "Descanso nocturno",
+        "starts_at": "2026-03-14T01:00:00",
+        "ends_at": "2026-03-15T00:00:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FIXED",
+        "source_area": "health",
+        "source_entity_type": "anchor",
+        "source_entity_id": "sleep",
+        "details": {},
+        "explanation": "Anclaje fijo de sueño"
+      }
+    ],
+    "entregables": {
+      "menu": [
+        {
+          "fecha": "2026-03-08",
+          "dia": "domingo",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.3
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.3
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.3
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-09",
+          "dia": "lunes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.avena_platano_yogur",
+              "nombre": "Avena con plátano y yogur griego",
+              "porcion": 1.45
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.manzana_cacahuate",
+              "nombre": "Manzana con cacahuate",
+              "porcion": 1.45
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.lentejas_verduras_arroz",
+              "nombre": "Lentejas con verduras y arroz",
+              "porcion": 1.45
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.papaya_yogur",
+              "nombre": "Papaya con yogur griego",
+              "porcion": 1.45
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.sopa_verduras_pollo",
+              "nombre": "Sopa de verduras con pollo",
+              "porcion": 1.45
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-10",
+          "dia": "martes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.omelette_espinaca_pan",
+              "nombre": "Omelette de espinaca con pan integral",
+              "porcion": 1.2
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.licuado_proteina_platano",
+              "nombre": "Licuado de leche, plátano y proteína",
+              "porcion": 1.2
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_brocoli_cocido",
+              "nombre": "Pollo con brócoli cocido y arroz",
+              "porcion": 1.2
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.nuez_naranja",
+              "nombre": "Nuez y naranja",
+              "porcion": 1.2
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.quesadillas_champinon_frijol",
+              "nombre": "Quesadillas con champiñón y frijol",
+              "porcion": 1.2
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-11",
+          "dia": "miercoles",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.3
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.3
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.3
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-12",
+          "dia": "jueves",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.avena_platano_yogur",
+              "nombre": "Avena con plátano y yogur griego",
+              "porcion": 1.45
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.manzana_cacahuate",
+              "nombre": "Manzana con cacahuate",
+              "porcion": 1.45
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.lentejas_verduras_arroz",
+              "nombre": "Lentejas con verduras y arroz",
+              "porcion": 1.45
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.papaya_yogur",
+              "nombre": "Papaya con yogur griego",
+              "porcion": 1.45
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.sopa_verduras_pollo",
+              "nombre": "Sopa de verduras con pollo",
+              "porcion": 1.45
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-13",
+          "dia": "viernes",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.omelette_espinaca_pan",
+              "nombre": "Omelette de espinaca con pan integral",
+              "porcion": 1.2
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.licuado_proteina_platano",
+              "nombre": "Licuado de leche, plátano y proteína",
+              "porcion": 1.2
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_brocoli_cocido",
+              "nombre": "Pollo con brócoli cocido y arroz",
+              "porcion": 1.2
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.nuez_naranja",
+              "nombre": "Nuez y naranja",
+              "porcion": 1.2
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.quesadillas_champinon_frijol",
+              "nombre": "Quesadillas con champiñón y frijol",
+              "porcion": 1.2
+            }
+          ]
+        },
+        {
+          "fecha": "2026-03-14",
+          "dia": "sabado",
+          "comidas": [
+            {
+              "momento": "desayuno",
+              "receta": "receta.huevo_frijoles_tortilla",
+              "nombre": "Huevo con frijoles y tortilla",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_manana",
+              "receta": "receta.yogur_fresa_avena",
+              "nombre": "Yogur griego con fresa y avena",
+              "porcion": 1.3
+            },
+            {
+              "momento": "comida",
+              "receta": "receta.pollo_arroz_calabacita",
+              "nombre": "Pollo con arroz y calabacita",
+              "porcion": 1.3
+            },
+            {
+              "momento": "colacion_tarde",
+              "receta": "receta.panela_jitomate",
+              "nombre": "Queso panela con jitomate",
+              "porcion": 1.3
+            },
+            {
+              "momento": "cena",
+              "receta": "receta.tacos_pollo",
+              "nombre": "Tacos de pollo con aguacate",
+              "porcion": 1.3
+            }
+          ]
+        }
+      ],
+      "lista_compras": [
+        {
+          "alimento": "alimento.aceite_oliva",
+          "nombre": "Aceite de oliva",
+          "gramos": 90,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1802,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.huevo_frijoles_tortilla",
+            "receta.lentejas_verduras_arroz",
+            "receta.omelette_espinaca_pan",
+            "receta.pollo_arroz_calabacita",
+            "receta.pollo_brocoli_cocido"
+          ]
+        },
+        {
+          "alimento": "alimento.aguacate",
+          "nombre": "Aguacate",
+          "gramos": 156,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 936,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.tacos_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.arroz_blanco_crudo",
+          "nombre": "Arroz blanco crudo",
+          "gramos": 494,
+          "piezas": null,
+          "rinde_cocido_g": 1383,
+          "dinero_centavos": 1482,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.lentejas_verduras_arroz",
+            "receta.pollo_arroz_calabacita",
+            "receta.pollo_brocoli_cocido"
+          ]
+        },
+        {
+          "alimento": "alimento.avena_hojuelas",
+          "nombre": "Avena en hojuelas",
+          "gramos": 223,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1004,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.avena_platano_yogur",
+            "receta.yogur_fresa_avena"
+          ]
+        },
+        {
+          "alimento": "alimento.brocoli_crudo",
+          "nombre": "Brócoli crudo",
+          "gramos": 480,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 2400,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.pollo_brocoli_cocido"
+          ]
+        },
+        {
+          "alimento": "alimento.cacahuate_natural",
+          "nombre": "Cacahuate natural",
+          "gramos": 58,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 522,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.manzana_cacahuate"
+          ]
+        },
+        {
+          "alimento": "alimento.calabacita",
+          "nombre": "Calabacita",
+          "gramos": 875,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 3063,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.pollo_arroz_calabacita",
+            "receta.sopa_verduras_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.cebolla",
+          "nombre": "Cebolla blanca",
+          "gramos": 301,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 843,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.lentejas_verduras_arroz",
+            "receta.pollo_arroz_calabacita",
+            "receta.sopa_verduras_pollo",
+            "receta.tacos_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.champinon",
+          "nombre": "Champiñón",
+          "gramos": 192,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1344,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.quesadillas_champinon_frijol"
+          ]
+        },
+        {
+          "alimento": "alimento.espinaca",
+          "nombre": "Espinaca",
+          "gramos": 120,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 600,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.omelette_espinaca_pan"
+          ]
+        },
+        {
+          "alimento": "alimento.fresa",
+          "nombre": "Fresa",
+          "gramos": 390,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 2340,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.yogur_fresa_avena"
+          ]
+        },
+        {
+          "alimento": "alimento.frijol_negro_cocido",
+          "nombre": "Frijol negro cocido de olla",
+          "gramos": 660,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 2640,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.huevo_frijoles_tortilla",
+            "receta.quesadillas_champinon_frijol"
+          ]
+        },
+        {
+          "alimento": "alimento.huevo_entero",
+          "nombre": "Huevo entero",
+          "gramos": 750,
+          "piezas": 15,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 3600,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.huevo_frijoles_tortilla",
+            "receta.omelette_espinaca_pan"
+          ]
+        },
+        {
+          "alimento": "alimento.jitomate",
+          "nombre": "Jitomate",
+          "gramos": 1244,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 3732,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.huevo_frijoles_tortilla",
+            "receta.lentejas_verduras_arroz",
+            "receta.panela_jitomate",
+            "receta.sopa_verduras_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.leche_descremada",
+          "nombre": "Leche descremada",
+          "gramos": 890,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 2314,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.avena_platano_yogur",
+            "receta.licuado_proteina_platano"
+          ]
+        },
+        {
+          "alimento": "alimento.lechuga",
+          "nombre": "Lechuga orejona",
+          "gramos": 117,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 351,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.tacos_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.lenteja_cocida",
+          "nombre": "Lenteja cocida",
+          "gramos": 725,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 3263,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.lentejas_verduras_arroz"
+          ]
+        },
+        {
+          "alimento": "alimento.manzana",
+          "nombre": "Manzana",
+          "gramos": 522,
+          "piezas": 3,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 2349,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.manzana_cacahuate"
+          ]
+        },
+        {
+          "alimento": "alimento.muslo_pollo_crudo",
+          "nombre": "Muslo de pollo sin piel crudo",
+          "gramos": 348,
+          "piezas": null,
+          "rinde_cocido_g": 251,
+          "dinero_centavos": 2610,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.sopa_verduras_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.naranja",
+          "nombre": "Naranja",
+          "gramos": 360,
+          "piezas": 3,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 720,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.nuez_naranja"
+          ]
+        },
+        {
+          "alimento": "alimento.nuez",
+          "nombre": "Nuez",
+          "gramos": 48,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1344,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.nuez_naranja"
+          ]
+        },
+        {
+          "alimento": "alimento.pan_integral",
+          "nombre": "Pan integral de caja",
+          "gramos": 144,
+          "piezas": 5,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1008,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.omelette_espinaca_pan"
+          ]
+        },
+        {
+          "alimento": "alimento.papa",
+          "nombre": "Papa blanca cruda",
+          "gramos": 290,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 870,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.sopa_verduras_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.papaya",
+          "nombre": "Papaya",
+          "gramos": 580,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1450,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.papaya_yogur"
+          ]
+        },
+        {
+          "alimento": "alimento.pechuga_pollo_cruda",
+          "nombre": "Pechuga de pollo cruda",
+          "gramos": 1413,
+          "piezas": null,
+          "rinde_cocido_g": 1060,
+          "dinero_centavos": 18369,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.pollo_arroz_calabacita",
+            "receta.pollo_brocoli_cocido",
+            "receta.tacos_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.platano",
+          "nombre": "Plátano",
+          "gramos": 530,
+          "piezas": 5,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1325,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.avena_platano_yogur",
+            "receta.licuado_proteina_platano"
+          ]
+        },
+        {
+          "alimento": "alimento.proteina_suero_polvo",
+          "nombre": "Proteína de suero en polvo",
+          "gramos": 72,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": null,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.licuado_proteina_platano"
+          ]
+        },
+        {
+          "alimento": "alimento.queso_oaxaca",
+          "nombre": "Queso Oaxaca",
+          "gramos": 120,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1920,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.quesadillas_champinon_frijol"
+          ]
+        },
+        {
+          "alimento": "alimento.queso_panela",
+          "nombre": "Queso panela",
+          "gramos": 384,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 5376,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.omelette_espinaca_pan",
+            "receta.panela_jitomate"
+          ]
+        },
+        {
+          "alimento": "alimento.tortilla_maiz",
+          "nombre": "Tortilla de maíz",
+          "gramos": 801,
+          "piezas": 27,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 1922,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.huevo_frijoles_tortilla",
+            "receta.quesadillas_champinon_frijol",
+            "receta.tacos_pollo"
+          ]
+        },
+        {
+          "alimento": "alimento.yogur_griego_natural",
+          "nombre": "Yogur griego natural bajo en grasa",
+          "gramos": 1650,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 14850,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.avena_platano_yogur",
+            "receta.papaya_yogur",
+            "receta.yogur_fresa_avena"
+          ]
+        },
+        {
+          "alimento": "alimento.zanahoria",
+          "nombre": "Zanahoria",
+          "gramos": 464,
+          "piezas": null,
+          "rinde_cocido_g": null,
+          "dinero_centavos": 928,
+          "precio_fuente": "fuente.ficticio_demo",
+          "recetas": [
+            "receta.lentejas_verduras_arroz",
+            "receta.sopa_verduras_pollo"
+          ]
+        }
+      ],
+      "nutricion_avisos": [
+        "Peso usado: 81 kg (tendencia de tus pesos de la última semana).",
+        "La semana pasada gastaste $180 en comida de $1,000 de presupuesto."
+      ],
+      "nutricion_sin_datos": [
+        {
+          "dato": "martes.fibra_g",
+          "motivo": "Sin datos en receta.quesadillas_champinon_frijol."
+        },
+        {
+          "dato": "viernes.fibra_g",
+          "motivo": "Sin datos en receta.quesadillas_champinon_frijol."
+        },
+        {
+          "dato": "costo_semana",
+          "motivo": "Sin precio de alimento.proteina_suero_polvo; el costo conocido es 85116 centavos."
+        }
+      ],
+      "nutricion_metas": {
+        "energia_kcal_dia": 2432.692857142857,
+        "proteina_g_dia": 97.2,
+        "fibra_g_dia": 34.0577,
+        "tolerancia_pct": 5,
+        "presupuesto_centavos_semana": 100000
+      },
+      "rutina": {
+        "rutina_semanal": "rutina.semana_cuerpo_completo_aba",
+        "sesiones": [
+          {
+            "dia": "lunes",
+            "rutina": "rutina.cuerpo_completo_a",
+            "nombre": "Cuerpo completo A",
+            "minutos": 60
+          },
+          {
+            "dia": "miercoles",
+            "rutina": "rutina.cuerpo_completo_b",
+            "nombre": "Cuerpo completo B",
+            "minutos": 60
+          },
+          {
+            "dia": "viernes",
+            "rutina": "rutina.cuerpo_completo_a",
+            "nombre": "Cuerpo completo A",
+            "minutos": 60
+          }
+        ],
+        "avisos": []
+      },
+      "pagos_y_fechas": [
+        {
+          "fecha": "2026-03-13",
+          "tipo": "ahorro",
+          "titulo": "Impuestos de freelance: $250",
+          "monto_centavos": 25000,
+          "vence": "2026-03-13",
+          "desde": "2026-03-13",
+          "origen": {
+            "tipo": "regla_ahorro",
+            "id": null,
+            "nombre": "Impuestos de freelance",
+            "meta": null
+          },
+          "explicacion": "Según tu regla de ahorro, deposita $250 el viernes 13 de marzo."
+        }
+      ],
+      "carga": {
+        "factor": 1,
+        "isRelief": false,
+        "reasons": [],
+        "senales": {
+          "sueno_promedio_h": 6.6,
+          "animo_promedio": 3
+        },
+        "sin_datos": [
+          "Ejercicio: sin sesiones registradas la semana pasada; no se toma en cuenta."
+        ],
+        "reglas": "tabla.reglas_alivio"
+      },
+      "aprendizaje": {
+        "summary": [],
+        "suggestions": [],
+        "samples": 0
+      },
+      "ajustes_por_carga": [],
+      "faltantes": [
+        "Horario de trabajo del perfil: no hay; la semana no reserva trabajo."
+      ]
+    },
+    "sin_espacio": [
+      {
+        "demandId": "dated:ahorro:Impuestos de freelance:2026-03-13",
+        "title": "Impuestos de freelance: $250",
+        "kind": "finance_action",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible entre 2026-03-13 y 2026-03-13"
+      },
+      {
+        "demandId": "meal_prep:2026-03-08",
+        "title": "Cocina del domingo",
+        "kind": "meal_prep",
+        "missingMinutes": 90,
+        "reason": "Sin espacio disponible antes de 2026-03-08"
+      },
+      {
+        "demandId": "task:304d8ac0-4719-4fa2-929b-3f4ee3dd9913",
+        "title": "Grabar voces guía",
+        "kind": "task",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible antes de 2026-04-04"
+      },
+      {
+        "demandId": "task:8c88c70e-362a-4b66-8485-74592328c8ad",
+        "title": "Enviar mezcla al cliente",
+        "kind": "task",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible antes de 2026-04-10"
+      },
+      {
+        "demandId": "goal:7b087f7d-40ec-4508-9c82-f86a3f5c068c",
+        "title": "Meta: Publicar un sencillo ficticio",
+        "kind": "project_work",
+        "missingMinutes": 360,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "habit:d765660b-a667-494f-943b-2623ff94762b",
+        "title": "Revisar ingresos y gastos",
+        "kind": "habit",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-08:1",
+        "title": "Cuerpo completo A",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-08:2",
+        "title": "Cuerpo completo B",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "training:2026-03-08:3",
+        "title": "Cuerpo completo A",
+        "kind": "exercise",
+        "missingMinutes": 60,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "rest:evening-disconnect",
+        "title": "Desconexión y descanso vespertino",
+        "kind": "rest",
+        "missingMinutes": 210,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:00501f57-6a63-4f35-9fb8-f25585c35393",
+        "title": "Estudiar mezcla de audio",
+        "kind": "reading",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:313bbd62-161c-4f14-ac95-61ffd4875906",
+        "title": "Respaldar proyecto de audio ficticio",
+        "kind": "admin",
+        "missingMinutes": 30,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:83f0d9b9-f2e1-4f87-b612-436b9d385567",
+        "title": "Cliente de producción eventual",
+        "kind": "project_work",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "space:e853da0c-a010-41be-86d7-3e3b5545e5b9",
+        "title": "EP Luna: edición y master",
+        "kind": "creative",
+        "missingMinutes": 360,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      },
+      {
+        "demandId": "leisure:sunday-recharge",
+        "title": "Ocio y recarga de domingo",
+        "kind": "leisure",
+        "missingMinutes": 120,
+        "reason": "Sin espacio disponible respetando anclajes y separación mínima"
+      }
+    ],
+    "cambio": "Restricción: 2026-03-10 Nada después de las 21:00",
+    "diferencias": {
+      "agregados": [],
+      "quitados": [],
+      "cambiados": []
+    },
+    "versiones": [
+      {
+        "week_plan_id": "cc354ecd-135f-4058-be43-ab8b1068a252",
+        "version": 1,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "ENGINE",
+        "change_summary": "Borrador armado"
+      },
+      {
+        "week_plan_id": "cc354ecd-135f-4058-be43-ab8b1068a252",
+        "version": 2,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "ENGINE",
+        "change_summary": "Borrador vuelto a armar"
+      },
+      {
+        "week_plan_id": "cc354ecd-135f-4058-be43-ab8b1068a252",
+        "version": 3,
+        "created_at": "2026-04-13T00:00:00.000Z",
+        "origin": "USER_DIRECT",
+        "change_summary": "Restricción: 2026-03-10 Nada después de las 21:00"
+      }
+    ]
+  },
+  "edicion": {
+    "operation": "week.draft.constraint",
+    "aplicada": true
+  },
+  "sello_verificado": {
+    "sellado": true,
+    "ok": true,
+    "sello": "a9eecfc2d910859659d5494d13b96533e4ab1d5c7638df5368ab8c1a672c440c",
+    "recalculado": "a9eecfc2d910859659d5494d13b96533e4ab1d5c7638df5368ab8c1a672c440c"
+  },
+  "reglas": [
+    {
+      "regla": "I-1",
+      "ok": false,
+      "detalle": "Descanso nocturno / Descanso nocturno (2026-03-08T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-09T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-10T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-11T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-12T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-13T00:00:00); Descanso nocturno / Descanso nocturno (2026-03-14T00:00:00)"
+    },
+    {
+      "regla": "I-2",
+      "ok": false,
+      "detalle": "7 choques con sueño/trabajo/compromisos (Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno; Descanso nocturno / Descanso nocturno); 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 14 bloques de sueño."
+    },
+    {
+      "regla": "I-3",
+      "ok": false,
+      "detalle": "Pendientes que no aparecen ni en sin_espacio: Producción de EP Luna, Mezcla de canción ficticia"
+    },
+    {
+      "regla": "I-4",
+      "ok": false,
+      "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+    },
+    {
+      "regla": "I-5",
+      "ok": true,
+      "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+    },
+    {
+      "regla": "I-6",
+      "ok": true,
+      "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+    },
+    {
+      "regla": "I-7",
+      "ok": true,
+      "detalle": "Compra conocida: 87277 centavos; presupuesto: 100000; caso sin precio usado: false; aviso de precio ausente: true."
+    },
+    {
+      "regla": "I-8",
+      "ok": true,
+      "detalle": "1 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+    },
+    {
+      "regla": "I-9",
+      "ok": true,
+      "detalle": "0 bloques de ejercicio; sin molestia previa activa."
+    },
+    {
+      "regla": "I-10",
+      "ok": true,
+      "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+    },
+    {
+      "regla": "I-11",
+      "ok": true,
+      "detalle": "Sello aprobado verificado (a9eecfc2d910…). El sello quedó igual después de las noches."
+    },
+    {
+      "regla": "I-12",
+      "ok": true,
+      "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+    },
+    {
+      "regla": "I-13",
+      "ok": true,
+      "detalle": "105 operaciones; ninguna lanzó una excepción no controlada."
+    }
+  ],
+  "determinismo": {
+    "igual": true,
+    "diferencias": []
+  },
+  "metricas": {
+    "horas_despiertas_con_bloque_pct": 0,
+    "minutos_ocupados_despiertos": 0,
+    "minutos_despiertos_disponibles": 7140,
+    "pendientes_sin_espacio": 15,
+    "diferencia_compra_presupuesto_centavos": 12723
+  },
+  "caso": {
+    "historia": true,
+    "ciclo_prueba": false,
+    "dias_sin_registro": []
+  },
+  "errores_operaciones_acumulados": 0
+}

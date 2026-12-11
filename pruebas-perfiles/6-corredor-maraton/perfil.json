@@ -1,0 +1,206 @@
+{
+  "slug": "6-corredor-maraton",
+  "nombre": "Corredor amateur en preparación de maratón",
+  "descripcion": "Mucho entrenamiento, equipo mínimo, molestias de rodilla y cambio de meta a mitad de la historia.",
+  "variacionBiblioteca": "Ejercicio sin equipo para complementar las sesiones de carrera.",
+  "perfil": {
+    "biometrics": {
+      "sex": "male",
+      "birthDate": "1998-01-15",
+      "heightCm": 180,
+      "currentWeightKg": 69
+    },
+    "weeklyFoodBudgetMinor": 140000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Trabajo híbrido",
+        "workingHoursWindows": [
+          {
+            "dayOfWeek": 1,
+            "startHour": 10,
+            "endHour": 16
+          },
+          {
+            "dayOfWeek": 2,
+            "startHour": 10,
+            "endHour": 16
+          },
+          {
+            "dayOfWeek": 3,
+            "startHour": 10,
+            "endHour": 16
+          },
+          {
+            "dayOfWeek": 4,
+            "startHour": 10,
+            "endHour": 16
+          },
+          {
+            "dayOfWeek": 5,
+            "startHour": 10,
+            "endHour": 16
+          }
+        ],
+        "income": {
+          "amount": 14000,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "23:00",
+      "end": "06:30"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Inscripción maratón ficticia",
+        "amount": 700,
+        "frequency": "monthly",
+        "dueDayOfMonth": 15
+      }
+    ],
+    "dailyLifeLevel": "moderado",
+    "trainingLevel": "intermedio",
+    "equipment": [
+      "tenis_de_correr"
+    ],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      },
+      {
+        "from": "2026-03-15",
+        "profile": "perfil.ganar_musculo"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [],
+    "savingsRules": [
+      {
+        "name": "Fondo de carrera",
+        "amount": 180,
+        "frequency": "weekly",
+        "weekday": 1
+      }
+    ]
+  },
+  "goals": [
+    {
+      "name": "Completar maratón ficticio",
+      "horizon": "MEDIUM_TERM",
+      "resourceImpact": {
+        "time": {
+          "weeklyHoursRequired": 6
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "Plan de entrenamiento para maratón",
+      "status": "ACTIVE",
+      "hoursPerWeek": 4
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Revisar ruta de carrera",
+      "due_date": "2026-04-05"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Movilidad después de correr",
+      "category": "exercise",
+      "frequency": {
+        "type": "SPECIFIC_DAYS",
+        "weekdays": [
+          1,
+          3,
+          5
+        ]
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "course",
+      "title": "Técnica de carrera",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "idea",
+      "title": "Diario de rutas de entrenamiento"
+    },
+    {
+      "area": "home_logistics",
+      "kind": "asset",
+      "title": "Revisar tenis de correr",
+      "attrs": {
+        "recurrence_months": 3,
+        "last_service_date": "2026-01-01",
+        "minutesPerWeek": 15
+      }
+    },
+    {
+      "area": "career",
+      "kind": "work_item",
+      "title": "Cierre semanal de proyecto laboral",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "social",
+      "kind": "plan",
+      "title": "Caminata de recuperación con amistades",
+      "attrs": {
+        "minutesPerWeek": 60
+      }
+    }
+  ],
+  "weeklyEvents": [
+    {
+      "title": "Carrera larga ficticia",
+      "dayOfWeek": 0,
+      "start": "07:00",
+      "end": "09:00"
+    },
+    {
+      "title": "Entrenamiento de velocidad",
+      "dayOfWeek": 3,
+      "start": "06:30",
+      "end": "07:30"
+    }
+  ],
+  "calendarEvents": [],
+  "importantDates": [],
+  "budget": {
+    "name": "Nutrición de entrenamiento",
+    "category": "comida",
+    "amount": 1400
+  },
+  "income": 14000,
+  "history": {
+    "sleep": 6.8,
+    "mood": 3,
+    "energy": 4,
+    "stress": 2,
+    "weightDrift": 0
+  },
+  "painDate": "2026-03-28",
+  "features": [
+    "maratón",
+    "sin equipo de gimnasio",
+    "molestia de rodilla",
+    "cambio de meta el 15 de marzo"
+  ]
+}

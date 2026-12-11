@@ -1,0 +1,31 @@
+{
+  "slug": "7-instalacion-vacia",
+  "nombre": "Instalación nueva casi vacía",
+  "descripcion": "Sin perfil corporal, horarios, metas ni biblioteca personal. Comprueba que el borrador explique los datos faltantes.",
+  "variacionBiblioteca": "Biblioteca general disponible, sin información personal.",
+  "empty": true,
+  "perfil": null,
+  "goals": [],
+  "projects": [],
+  "tasks": [],
+  "habits": [],
+  "spaceItems": [],
+  "weeklyEvents": [],
+  "calendarEvents": [],
+  "importantDates": [],
+  "budget": null,
+  "income": null,
+  "history": {
+    "sleep": 7,
+    "mood": 3,
+    "energy": 3,
+    "stress": 2,
+    "weightDrift": 0
+  },
+  "features": [
+    "sin perfil",
+    "sin compromisos",
+    "faltantes visibles",
+    "ejercicio sin equipo"
+  ]
+}

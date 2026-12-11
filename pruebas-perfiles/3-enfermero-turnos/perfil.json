@@ -1,0 +1,181 @@
+{
+  "slug": "3-enfermero-turnos",
+  "nombre": "Enfermero con turnos rotativos",
+  "descripcion": "Guardias nocturnas variables que cruzan la medianoche y descanso diurno.",
+  "variacionBiblioteca": "Rutinas de movilidad sin equipo para turnos nocturnos.",
+  "perfil": {
+    "biometrics": {
+      "sex": "male",
+      "birthDate": "1988-02-10",
+      "heightCm": 173,
+      "currentWeightKg": 76
+    },
+    "weeklyFoodBudgetMinor": 115000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Enfermería por turnos",
+        "workingHoursWindows": [],
+        "income": {
+          "amount": 17000,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "22:30",
+      "end": "06:30"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Renta",
+        "amount": 7200,
+        "frequency": "monthly",
+        "dueDayOfMonth": 5
+      }
+    ],
+    "dailyLifeLevel": "moderado",
+    "trainingLevel": "principiante",
+    "equipment": [],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      }
+    ],
+    "dislikedFoods": [],
+    "dislikedRecipes": [],
+    "allergies": [],
+    "savingsRules": []
+  },
+  "goals": [
+    {
+      "name": "Estabilizar descanso entre turnos",
+      "horizon": "MEDIUM_TERM"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Completar capacitación de enfermería",
+      "status": "ACTIVE",
+      "hoursPerWeek": 2
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Revisar protocolo de turno",
+      "due_date": "2026-04-06"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Registrar horas de sueño",
+      "category": "wellbeing",
+      "frequency": {
+        "type": "DAILY"
+      },
+      "start_date": "2026-03-01"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "course",
+      "title": "Capacitación clínica ficticia",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "idea",
+      "title": "Bitácora de fotografía nocturna"
+    },
+    {
+      "area": "home_logistics",
+      "kind": "obligation",
+      "title": "Renovar certificación ficticia",
+      "due_date": "2026-04-10",
+      "attrs": {
+        "minutesPerWeek": 30
+      }
+    },
+    {
+      "area": "career",
+      "kind": "work_item",
+      "title": "Entrega de reporte de guardia",
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "social",
+      "kind": "person",
+      "title": "Llamar a familiar",
+      "attrs": {
+        "contact_frequency_days": 14,
+        "last_contact_date": "2026-03-01",
+        "minutesPerWeek": 30
+      }
+    }
+  ],
+  "weeklyEvents": [],
+  "rotatingShifts": [
+    {
+      "date": "2026-03-02",
+      "start": "22:00",
+      "endDate": "2026-03-03",
+      "end": "06:00"
+    },
+    {
+      "date": "2026-03-10",
+      "start": "20:00",
+      "endDate": "2026-03-11",
+      "end": "08:00"
+    },
+    {
+      "date": "2026-03-18",
+      "start": "22:00",
+      "endDate": "2026-03-19",
+      "end": "06:00"
+    },
+    {
+      "date": "2026-03-27",
+      "start": "19:00",
+      "endDate": "2026-03-28",
+      "end": "07:00"
+    },
+    {
+      "date": "2026-03-30",
+      "start": "22:00",
+      "endDate": "2026-03-31",
+      "end": "06:00"
+    },
+    {
+      "date": "2026-04-06",
+      "start": "20:00",
+      "endDate": "2026-04-07",
+      "end": "08:00"
+    }
+  ],
+  "calendarEvents": [],
+  "importantDates": [],
+  "budget": {
+    "name": "Comida por turnos",
+    "category": "comida",
+    "amount": 1150
+  },
+  "income": 17000,
+  "history": {
+    "sleep": 5.8,
+    "mood": 3,
+    "energy": 2,
+    "stress": 4,
+    "weightDrift": 0
+  },
+  "features": [
+    "turno de noche",
+    "cambio semanal",
+    "sueño fijo conflictivo"
+  ]
+}

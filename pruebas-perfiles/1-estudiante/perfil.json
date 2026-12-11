@@ -1,0 +1,197 @@
+{
+  "slug": "1-estudiante",
+  "nombre": "Estudiante universitaria de 20 años",
+  "descripcion": "Clases con horario variable, trabajo ocasional, presupuesto muy bajo y dieta vegetariana ficticia.",
+  "variacionBiblioteca": "Proteína vegetal y alimento de referencia sin precio.",
+  "perfil": {
+    "biometrics": {
+      "sex": "female",
+      "birthDate": "2005-09-20",
+      "heightCm": 160,
+      "currentWeightKg": 58
+    },
+    "weeklyFoodBudgetMinor": 45000,
+    "employments": [
+      {
+        "type": "fixed",
+        "title": "Trabajo de medio tiempo",
+        "workingHoursWindows": [],
+        "income": {
+          "amount": 1800,
+          "frequency": "biweekly"
+        }
+      }
+    ],
+    "sleep": {
+      "start": "00:00",
+      "end": "07:00"
+    },
+    "recurringCommitments": [
+      {
+        "name": "Transporte",
+        "amount": 350,
+        "frequency": "weekly",
+        "dueDayOfWeek": 1
+      }
+    ],
+    "dailyLifeLevel": "ligero",
+    "trainingLevel": "principiante",
+    "equipment": [],
+    "bodyGoalHistory": [
+      {
+        "from": "2026-03-01",
+        "profile": "perfil.mantener"
+      }
+    ],
+    "dislikedFoods": [
+      "alimento.pechuga_pollo_cruda",
+      "alimento.muslo_pollo_crudo",
+      "alimento.carne_molida_res",
+      "alimento.bistec_res_crudo",
+      "alimento.lomo_cerdo_crudo",
+      "alimento.atun_agua_lata",
+      "alimento.sardina_tomate_lata",
+      "alimento.proteina_suero_polvo"
+    ],
+    "dislikedRecipes": [],
+    "allergies": [],
+    "savingsRules": [
+      {
+        "name": "Ahorro escolar ficticio",
+        "amount": 50,
+        "frequency": "weekly",
+        "weekday": 6
+      }
+    ]
+  },
+  "goals": [
+    {
+      "name": "Terminar el semestre ficticio",
+      "horizon": "SHORT_TERM",
+      "resourceImpact": {
+        "time": {
+          "weeklyHoursRequired": 8
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "Proyecto final de historia ficticio",
+      "status": "ACTIVE",
+      "hoursPerWeek": 3
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Leer capítulo de historia",
+      "due_date": "2026-04-02"
+    },
+    {
+      "title": "Preparar exposición",
+      "due_date": "2026-04-08"
+    }
+  ],
+  "habits": [
+    {
+      "name": "Lectura de estudio",
+      "category": "learning",
+      "frequency": {
+        "type": "SPECIFIC_DAYS",
+        "weekdays": [
+          1,
+          3,
+          5
+        ]
+      },
+      "start_date": "2026-03-01",
+      "preferred_time_window": "evening"
+    }
+  ],
+  "spaceItems": [
+    {
+      "area": "learning",
+      "kind": "course",
+      "title": "Curso universitario ficticio",
+      "priority": 2,
+      "attrs": {
+        "hoursPerWeek": 4
+      }
+    },
+    {
+      "area": "creative",
+      "kind": "idea",
+      "title": "Idea para corto animado ficticio",
+      "priority": 4
+    },
+    {
+      "area": "home_logistics",
+      "kind": "obligation",
+      "title": "Renovar credencial estudiantil ficticia",
+      "due_date": "2026-04-03",
+      "attrs": {
+        "minutesPerWeek": 30
+      }
+    },
+    {
+      "area": "career",
+      "kind": "work_item",
+      "title": "Turno eventual de cafetería",
+      "priority": 3,
+      "attrs": {
+        "hoursPerWeek": 2
+      }
+    },
+    {
+      "area": "social",
+      "kind": "person",
+      "title": "Contactar a compañera de equipo",
+      "attrs": {
+        "contact_frequency_days": 7,
+        "last_contact_date": "2026-03-10",
+        "minutesPerWeek": 30
+      }
+    }
+  ],
+  "weeklyEvents": [
+    {
+      "title": "Clase de laboratorio",
+      "dayOfWeek": 2,
+      "start": "09:00",
+      "end": "11:00"
+    },
+    {
+      "title": "Seminario variable",
+      "dayOfWeek": 4,
+      "start": "13:00",
+      "end": "15:00"
+    }
+  ],
+  "calendarEvents": [],
+  "importantDates": [
+    {
+      "title": "Cumpleaños de compañera ficticia",
+      "category": "birthday",
+      "month": 4,
+      "day": 4
+    }
+  ],
+  "budget": {
+    "name": "Comida estudiantil",
+    "category": "comida",
+    "amount": 450
+  },
+  "income": 1800,
+  "history": {
+    "sleep": 7,
+    "mood": 4,
+    "energy": 3,
+    "stress": 2,
+    "weightDrift": 0
+  },
+  "features": [
+    "vegetariana",
+    "poco dinero",
+    "cinco domingos en marzo"
+  ]
+}

@@ -1,0 +1,492 @@
+{
+  "id": "biblioteca.formulas_demo",
+  "version": 1,
+  "nota": "Las 10 fórmulas del registro (src/domain/knowledge/formulas.js) con casos de prueba de la persona ficticia Demo 40. Perfil de prueba: Estudiante universitaria de 20 años. Datos inventados; no usar como referencia real.",
+  "formulas": [
+    {
+      "id": "formula.tmb_mifflin_st_jeor_v1",
+      "tipo": "formula",
+      "nombre": "Gasto basal (Mifflin-St Jeor)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#tmbMifflinStJeor",
+      "expresion_legible": "10 × peso_kg + 6.25 × estatura_cm − 5 × edad_anios + (5 si hombre, −161 si mujer)",
+      "entradas": {
+        "peso_kg": {
+          "unidad": "kg"
+        },
+        "estatura_cm": {
+          "unidad": "cm"
+        },
+        "edad_anios": {
+          "unidad": "anios"
+        },
+        "sexo": {
+          "valores": [
+            "hombre",
+            "mujer"
+          ]
+        }
+      },
+      "salida": {
+        "nombre": "tmb_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "peso_kg": 82,
+            "estatura_cm": 175,
+            "edad_anios": 40,
+            "sexo": "hombre"
+          },
+          "esperado": 1718.75,
+          "nota": "Demo 40 al inicio de la historia"
+        },
+        {
+          "entradas": {
+            "peso_kg": 60,
+            "estatura_cm": 160,
+            "edad_anios": 40,
+            "sexo": "mujer"
+          },
+          "esperado": 1239
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.gasto_base_diario_v1",
+      "tipo": "formula",
+      "nombre": "Gasto base diario (sin ejercicio)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#gastoBaseDiario",
+      "expresion_legible": "tmb_kcal × factor de tabla.factor_vida_diaria",
+      "entradas": {
+        "tmb_kcal": {
+          "unidad": "kcal"
+        },
+        "factor_vida_diaria": {
+          "unidad": "multiplicador",
+          "sale_de": "tabla.factor_vida_diaria"
+        }
+      },
+      "salida": {
+        "nombre": "gasto_base_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "tmb_kcal": 1718.75,
+            "factor_vida_diaria": 1.2
+          },
+          "esperado": 2062.5
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.kcal_sesion_met_v1",
+      "tipo": "formula",
+      "nombre": "Energía de una sesión por MET",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#kcalSesionMet",
+      "expresion_legible": "neto: ((MET − 1) × 3.5 × peso_kg / 200) × minutos · bruto: igual con MET completo",
+      "entradas": {
+        "met": {
+          "unidad": "MET"
+        },
+        "peso_kg": {
+          "unidad": "kg"
+        },
+        "minutos": {
+          "unidad": "min"
+        },
+        "modo": {
+          "valores": [
+            "bruto",
+            "neto"
+          ],
+          "por_defecto": "neto"
+        }
+      },
+      "salida": {
+        "nombre": "kcal_sesion",
+        "magnitud": "energia_kcal",
+        "periodo": "sesion"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "met": 5,
+            "peso_kg": 82,
+            "minutos": 60,
+            "modo": "neto"
+          },
+          "esperado": 344.4,
+          "tolerancia": 0.000001
+        },
+        {
+          "entradas": {
+            "met": 5,
+            "peso_kg": 82,
+            "minutos": 60,
+            "modo": "bruto"
+          },
+          "esperado": 430.5,
+          "tolerancia": 0.000001
+        }
+      ],
+      "decision": "D-1: se usa neto (MET − 1).",
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.balance_semanal_energia_v1",
+      "tipo": "formula",
+      "nombre": "Meta de energía diaria desde el balance semanal",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#metaEnergiaDiaria",
+      "expresion_legible": "(gasto_base_kcal × 7 + Σ kcal_sesion + balance_diario × 7) / 7",
+      "entradas": {
+        "gasto_base_kcal": {
+          "unidad": "kcal"
+        },
+        "kcal_sesiones_semana": {
+          "unidad": "kcal"
+        },
+        "balance_diario": {
+          "unidad": "kcal",
+          "sale_de": "tabla.balance_energia_por_objetivo"
+        }
+      },
+      "salida": {
+        "nombre": "meta_energia_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "gasto_base_kcal": 2062.5,
+            "kcal_sesiones_semana": 1033.2,
+            "balance_diario": -400
+          },
+          "esperado": 1810.1,
+          "tolerancia": 0.01,
+          "nota": "3 sesiones de 344.4 kcal en neto"
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.suma_composicion_v1",
+      "tipo": "formula",
+      "nombre": "Totales de una receta",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#sumaComposicion",
+      "expresion_legible": "para cada magnitud: Σ (aporta_por_100g × gramos / 100); dinero: Σ (centavos_por_kg × gramos / 1000)",
+      "entradas": {
+        "receta": {
+          "tipo": "receta"
+        }
+      },
+      "salida": {
+        "nombre": "totales_receta",
+        "magnitudes": [
+          "energia_kcal",
+          "proteina_g",
+          "carbohidratos_g",
+          "grasa_g",
+          "fibra_g",
+          "dinero_centavos"
+        ]
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "receta": "receta.pollo_arroz_calabacita"
+          },
+          "esperado": {
+            "energia_kcal": 494.38,
+            "proteina_g": 40.03,
+            "fibra_g": 2.62,
+            "dinero_centavos": 2851
+          },
+          "tolerancia": 0.5
+        },
+        {
+          "entradas": {
+            "receta": "receta.quesadillas_champinon_frijol"
+          },
+          "esperado": {
+            "fibra_g": null
+          },
+          "nota": "Trampa: el champiñón no tiene fibra, así que la receta tampoco"
+        },
+        {
+          "entradas": {
+            "receta": "receta.licuado_proteina_platano"
+          },
+          "esperado": {
+            "dinero_centavos": null
+          },
+          "nota": "Trampa: la proteína en polvo no tiene precio"
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.series_por_grupo_v1",
+      "tipo": "formula",
+      "nombre": "Series efectivas por grupo muscular",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#seriesPorGrupo",
+      "expresion_legible": "para cada bloque: series × 1 a cada músculo principal y series × 0.5 a cada complementario; sumar la semana",
+      "entradas": {
+        "rutina_semanal": {
+          "tipo": "rutina_semanal"
+        }
+      },
+      "salida": {
+        "nombre": "series_por_grupo",
+        "magnitud": "series_efectivas",
+        "periodo": "semana"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "rutina_semanal": "rutina.semana_cuerpo_completo_aba"
+          },
+          "esperado": {
+            "musculo.cuadriceps": 11,
+            "musculo.gluteo_mayor": 19,
+            "musculo.pectorales": 10,
+            "musculo.deltoides_lateral": 5.5
+          }
+        },
+        {
+          "entradas": {
+            "rutina_semanal": "rutina.semana_torso_pierna"
+          },
+          "esperado": {
+            "musculo.dorsal": 14,
+            "musculo.triceps": 12,
+            "musculo.gluteo_medio": 6.5
+          }
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.repeticion_maxima_estimada_v1",
+      "tipo": "formula",
+      "nombre": "Peso máximo estimado para 1 repetición (Epley)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#repeticionMaximaEstimada",
+      "expresion_legible": "carga_kg × (1 + repeticiones / 30); con 1 repetición es la carga misma. Solo de 1 a 12 repeticiones",
+      "entradas": {
+        "carga_kg": {
+          "unidad": "kg"
+        },
+        "repeticiones": {
+          "unidad": "repeticiones",
+          "rango_valido": [
+            1,
+            12
+          ]
+        }
+      },
+      "salida": {
+        "nombre": "maximo_estimado_kg"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "carga_kg": 40,
+            "repeticiones": 10
+          },
+          "esperado": 53.333,
+          "tolerancia": 0.001
+        },
+        {
+          "entradas": {
+            "carga_kg": 60,
+            "repeticiones": 1
+          },
+          "esperado": 60
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.tendencia_peso_v1",
+      "tipo": "formula",
+      "nombre": "Tendencia de peso (promedio de 7 días)",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#tendenciaPeso",
+      "expresion_legible": "promedio de los pesos registrados en los últimos ventana_dias días hasta fecha_referencia; sin registros = Sin datos",
+      "entradas": {
+        "registros": {
+          "lista_de": {
+            "fecha": "AAAA-MM-DD",
+            "peso_kg": "kg"
+          }
+        },
+        "fecha_referencia": {
+          "formato": "AAAA-MM-DD"
+        },
+        "ventana_dias": {
+          "unidad": "dias",
+          "por_defecto": 7
+        }
+      },
+      "salida": {
+        "nombre": "tendencia_kg",
+        "dato_personal": "peso_kg"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "fecha_referencia": "2026-10-24",
+            "registros": [
+              {
+                "fecha": "2026-10-17",
+                "peso_kg": 90
+              },
+              {
+                "fecha": "2026-10-18",
+                "peso_kg": 79.6
+              },
+              {
+                "fecha": "2026-10-24",
+                "peso_kg": 79.4
+              }
+            ]
+          },
+          "esperado": {
+            "tendencia_kg": 79.5,
+            "registros_usados": 2
+          },
+          "tolerancia": 1e-9
+        },
+        {
+          "entradas": {
+            "fecha_referencia": "2026-11-21",
+            "registros": [
+              {
+                "fecha": "2026-11-12",
+                "peso_kg": 78.8
+              }
+            ]
+          },
+          "esperado": {
+            "tendencia_kg": null,
+            "registros_usados": 0
+          },
+          "nota": "Patrón P14: 9 días sin pesarse"
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.calibracion_gasto_v1",
+      "tipo": "formula",
+      "nombre": "Gasto real estimado desde lo comido y el cambio de peso",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#calibracionGasto",
+      "expresion_legible": "consumo_promedio_kcal_dia − (cambio_tendencia_kg × kcal_por_kg / dias)",
+      "entradas": {
+        "consumo_promedio_kcal_dia": {
+          "unidad": "kcal"
+        },
+        "cambio_tendencia_kg": {
+          "unidad": "kg"
+        },
+        "dias": {
+          "unidad": "dias",
+          "minimo_desde": "tabla.energia_por_kg_cambio"
+        },
+        "kcal_por_kg": {
+          "unidad": "kcal_por_kg",
+          "sale_de": "tabla.energia_por_kg_cambio"
+        }
+      },
+      "salida": {
+        "nombre": "gasto_real_kcal",
+        "magnitud": "energia_kcal",
+        "periodo": "dia"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "consumo_promedio_kcal_dia": 1800,
+            "cambio_tendencia_kg": 0,
+            "dias": 21,
+            "kcal_por_kg": 7700
+          },
+          "esperado": 1800,
+          "nota": "Patrón P4: peso estancado"
+        },
+        {
+          "entradas": {
+            "consumo_promedio_kcal_dia": 2000,
+            "cambio_tendencia_kg": -0.6,
+            "dias": 14,
+            "kcal_por_kg": 7700
+          },
+          "esperado": 2330
+        }
+      ],
+      "confianza": "ficticio"
+    },
+    {
+      "id": "formula.met_sesion_v1",
+      "tipo": "formula",
+      "nombre": "MET promedio de una sesión",
+      "version": 1,
+      "estado": "por_verificar",
+      "fuente": "fuente.ficticio_demo",
+      "implementacion": "domain/knowledge/formulas.js#metSesion",
+      "expresion_legible": "Σ (series × MET del ejercicio) / Σ series",
+      "entradas": {
+        "rutina": {
+          "tipo": "rutina"
+        }
+      },
+      "salida": {
+        "nombre": "met_sesion"
+      },
+      "casos_prueba": [
+        {
+          "entradas": {
+            "rutina": "rutina.cuerpo_completo_a"
+          },
+          "esperado": 4.7,
+          "tolerancia": 1e-9,
+          "nota": "16 series de MET 5 y 4 de MET 3.5"
+        }
+      ],
+      "confianza": "ficticio"
+    }
+  ]
+}
