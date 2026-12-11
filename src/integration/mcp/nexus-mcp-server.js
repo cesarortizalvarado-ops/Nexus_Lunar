@@ -26,19 +26,6 @@ function buildToolDefinitions() {
       },
     },
     {
-      name: 'nexus_get_productivity_profile',
-      description:
-        'Analiza horarios más productivos (mañana/tarde/noche) y duración promedio real a partir de ejecuciones y señales de apps.',
-      mode: 'READ_ONLY',
-      operationType: 'planning.productivity.analyze',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          days: { type: 'integer', description: 'Ventana en días (default 30).' },
-        },
-      },
-    },
-    {
       name: 'nexus_get_sync_bundle',
       description:
         'Genera paquete compacto del día y plan semanal para sincronización con la app compañera de Android.',

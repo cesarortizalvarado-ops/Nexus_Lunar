@@ -114,7 +114,6 @@ export const state = {
   seedResult: null,
   doctorReport: null,
   readiness: null,
-  productivity: null,
   voiceCapabilities: null,
   syncBundlePreview: null,
   knowledgeFormats: ['MARKDOWN', 'JSON', 'CSV', 'XLSX'],

@@ -723,13 +723,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   // Productividad, Android Sync y Voz Local
   {
     method: 'GET',
-    path: '/api/planning/productivity',
-    status: 200,
-    operation_type: 'planning.productivity.analyze',
-    buildPayload: ({ url }) => ({ days: url.searchParams.get('days') ? Number(url.searchParams.get('days')) : 30 }),
-  },
-  {
-    method: 'GET',
     path: '/api/sync/bundle',
     status: 200,
     operation_type: 'sync.bundle.get',

@@ -1,4 +1,4 @@
-// Regresiones de la auditoría de perfiles (pruebas-perfiles/, 2026-12-11).
+// Regresiones de la auditoría de perfiles (test/perfiles/, 2026-12-11).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWeekDraft } from '../../src/application/planning/week-builder.js';

@@ -66,7 +66,6 @@ import { createStructuredSpacesService } from '../application/spaces/structured-
 import { createHabitService } from '../application/habits/habit-service.js';
 import { createRoutineService } from '../application/routines/routine-service.js';
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
-import { createProductivityLearner } from '../application/planning/productivity-learner.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
 import { createDashboardAggregatorService } from '../application/dashboard/dashboard-aggregator-service.js';
 import { createAdaptiveAnalysisService, createProactivityService } from '../application/adaptation/adaptation-services.js';
@@ -519,11 +518,6 @@ export function createNexusCore(configOverrides = {}) {
     persistenceService,
     clock,
   });
-  const productivityLearner = createProductivityLearner({
-    executionService,
-    memoryService,
-    clock,
-  });
   // v30: eventos que llegan de fuera (móvil, agentes, bandeja de entrada)
   const externalEventsRepository = createExternalEventsRepository(persistenceService);
   const syncBundleService = createSyncBundleService({
@@ -689,7 +683,6 @@ export function createNexusCore(configOverrides = {}) {
     starterLibrarySeeder,
     doctorService,
     proactiveReadinessService,
-    productivityLearner,
     syncBundleService,
     externalEventsRepository,
     exportPolicyService,

@@ -587,7 +587,6 @@ export function createOperationRegistry(core) {
   m('mcp.rpc', 'ai_prepared', 'EXECUTE', async req => core.mcpServer.handleJsonRpc(req.payload), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
 
   // === PRODUCTIVIDAD, SINCRONIZACIÓN ANDROID Y VOZ LOCAL ===
-  q('planning.productivity.analyze', 'planning', req => core.productivityLearner.analyzeProductivity(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
   q('sync.bundle.get', 'system', req => core.syncBundleService.buildMobileBundle(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('sync.mobile.push', 'system', 'CREATE', req => core.syncBundleService.ingestMobileUpdates(req.payload ?? {}), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('voice.capabilities', 'system', () => core.localVoiceService.getVoiceCapabilities(), { sensitivity: 'PUBLIC', bypassModuleCheck: true });

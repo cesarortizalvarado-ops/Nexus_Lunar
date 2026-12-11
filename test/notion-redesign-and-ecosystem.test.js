@@ -45,64 +45,6 @@ async function apiJson(baseUrl, reqPath, { method = 'GET', body = null } = {}) {
   };
 }
 
-test('Productivity learner: analiza señales de apps externas y ejecuciones sin escribir en SQLite al consultar GET', async (t) => {
-  const dirs = makeTempDirs();
-  const core = createNexusCore({
-    dataDir: dirs.dataDir,
-    backupDir: dirs.backupDir,
-    timezone: 'America/Mexico_City',
-    nowFn: () => new Date('2026-12-08T15:00:00Z'),
-  });
-  const { server, baseUrl } = await startServer(core);
-  t.after(async () => {
-    await new Promise((resolve) => server.close(resolve));
-    fs.rmSync(dirs.root, { recursive: true, force: true });
-  });
-
-  const mcpServer = createNexusMcpServer({ core });
-
-  // Tres señales del ecosistema en horario nocturno (alineado con MIN_SAMPLES = 3 en UI y learner)
-  await mcpServer.callTool('nexus_receive_ecosystem_signal', {
-    source_app: 'efecto_luna_music',
-    external_reference: 'luna://track/nocturno-1',
-    summary: 'Avance de mezcla en pista Nocturno',
-    content: 'Se completó la batería y el bajo en 90 minutos.',
-    metadata: { productiveWindow: '21:00-22:30', minutesSpent: 90, progressPct: 65 },
-  });
-
-  await mcpServer.callTool('nexus_receive_ecosystem_signal', {
-    source_app: 'owl_study',
-    external_reference: 'owl://cpp/punteros',
-    summary: 'Temario C++: punteros y memoria',
-    content: 'Unidad 3 completada sin bloqueos.',
-    metadata: { productiveWindow: '20:00-21:00', minutesSpent: 60, progressPct: 80 },
-  });
-
-  await mcpServer.callTool('nexus_receive_ecosystem_signal', {
-    source_app: 'owl_investigacion',
-    external_reference: 'owl://notes/arquitectura',
-    summary: 'Notas atómicas de arquitectura',
-    content: 'Resumen técnico completado.',
-    metadata: { productiveWindow: '22:00-23:15', minutesSpent: 75, progressPct: 90 },
-  });
-
-  const db = core.persistenceService.getReadDatabase();
-  const snapBeforeGet = captureDatabaseSnapshot(db);
-  const res = await apiJson(baseUrl, '/api/planning/productivity?days=30');
-  const snapAfterGet = captureDatabaseSnapshot(db);
-  assertDatabaseSnapshotsEqual(snapBeforeGet, snapAfterGet, 'GET /api/planning/productivity');
-
-  assert.equal(res.status, 200);
-  const profile = res.json.data;
-  assert.equal(profile.hasEnoughData, true);
-  assert.ok(profile.totalSamples >= 3);
-  assert.equal(profile.ecosystemSignalsCount, 3);
-  assert.equal(profile.recommendedSlot.id, 'night');
-  assert.equal(profile.recommendedSlot.avgDurationMinutes, 75);
-  assert.ok(profile.domainAverages.some((d) => d.domain === 'efecto_luna_music' && d.avgDurationMinutes === 90));
-  assert.ok(profile.domainAverages.some((d) => d.domain === 'owl_study' && d.avgDurationMinutes === 60));
-});
-
 test('Knowledge & AI bridge: add_knowledge_entry via MCP + importación directa MARKDOWN', async (t) => {
   const dirs = makeTempDirs();
   const core = createNexusCore({

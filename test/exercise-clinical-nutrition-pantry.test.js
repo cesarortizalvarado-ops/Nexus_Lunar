@@ -12,7 +12,6 @@ import {
   filterRecipesByClinicalContext,
 } from '../src/application/knowledge/clinical-nutrition-filter.js';
 
-import { planWeeklyPantryAndBudget } from '../src/application/knowledge/pantry-planner-service.js';
 
 test('EXERCISE: Cálculo determinista de gasto calórico según peso y METs', () => {
   const walk = STANDARD_EXERCISES.find((e) => e.id === 'ex-walk-brisk');
@@ -58,44 +57,4 @@ test('CLINICAL NUTRITION: Filtrado determinista de recetas ante triglicéridos e
   });
   assert.equal(filtered[0].suitable, false);
   assert.equal(filtered[1].suitable, true);
-});
-
-test('PANTRY & BUDGET: Consolidación de menú semanal vs inventario y alerta de presupuesto', () => {
-  const mockRecipes = [
-    {
-      id: 'rec-1',
-      name: 'Pollo con verduras',
-      ingredients: [
-        { itemId: 'item-chicken', itemName: 'Pechuga de pollo', requiredQuantity: 500, unit: 'g' },
-        { itemId: 'item-broccoli', itemName: 'Brócoli', requiredQuantity: 200, unit: 'g' },
-      ],
-    },
-  ];
-
-  const currentInventory = [
-    { itemId: 'item-chicken', availableQuantity: 200, unit: 'g', unitCost: 0.15 }, // faltan 300g -> $45
-    { itemId: 'item-broccoli', availableQuantity: 0, unit: 'g', unitCost: 0.05 }, // faltan 200g -> $10
-  ]; // Total estimado: $55
-
-  // Caso 1: Dentro de presupuesto ($100 disponible)
-  const reportOk = planWeeklyPantryAndBudget({
-    weeklyMenuRecipes: mockRecipes,
-    currentInventory,
-    weeklyGroceryBudget: 100,
-  });
-  assert.equal(reportOk.isWithinBudget, true);
-  assert.equal(reportOk.estimatedTotalCost, 55);
-  assert.equal(reportOk.budgetSurplus, 45);
-  assert.equal(reportOk.budgetAlert, null);
-
-  // Caso 2: Excede presupuesto ($40 disponible)
-  const reportExceeded = planWeeklyPantryAndBudget({
-    weeklyMenuRecipes: mockRecipes,
-    currentInventory,
-    weeklyGroceryBudget: 40,
-  });
-  assert.equal(reportExceeded.isWithinBudget, false);
-  assert.equal(reportExceeded.budgetSurplus, -15);
-  assert.ok(reportExceeded.budgetAlert);
-  assert.equal(reportExceeded.budgetAlert.deficit, 15);
 });

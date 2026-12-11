@@ -1,0 +1,1687 @@
+[
+  {
+    "semana": "2026-03-01",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": true,
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "Sin menú; faltantes: Horario de trabajo del perfil: no hay; la semana no reserva trabajo.; Nutrición: peso_kg (No hay ningún peso registrado.)"
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "No hay menú personal; la lista de compras no se inventa."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "3 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (9dcc12de848a…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "68 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-08",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": [
+          {
+            "fecha": "2026-03-08",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-09",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-10",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-11",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-12",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-13",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-14",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 44759 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "3 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (63cc29a02256…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "114 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-15",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": [
+          {
+            "fecha": "2026-03-15",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-16",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-17",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-18",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-19",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-20",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-21",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 44759 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "3 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (6e6c92b9a799…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "160 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-22",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": [
+          {
+            "fecha": "2026-03-22",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-23",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-24",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-25",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-26",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.papaya_yogur",
+                "nombre": "Papaya con yogur griego",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-27",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-28",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 0.95
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 44759 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "4 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (8cc265d878d5…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "206 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-03-29",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": [
+          {
+            "fecha": "2026-03-29",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-30",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-03-31",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-01",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-02",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-03",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-04",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (2)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 44983 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "5 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (aa4c384cd990…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "252 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  },
+  {
+    "semana": "2026-04-05",
+    "reglas": [
+      {
+        "regla": "I-1",
+        "ok": true,
+        "detalle": "No hay bloques que se empalmen."
+      },
+      {
+        "regla": "I-2",
+        "ok": true,
+        "detalle": "0 choques con sueño/trabajo/compromisos; 0 ventanas de trabajo ausentes; 0 eventos fijos ausentes; 7 bloques de sueño."
+      },
+      {
+        "regla": "I-3",
+        "ok": true,
+        "detalle": "2 tareas, 1 proyectos con horas y 4 elementos accionables de espacio aparecen o tienen motivo de falta de espacio."
+      },
+      {
+        "regla": "I-4",
+        "ok": [
+          {
+            "fecha": "2026-04-05",
+            "dia": "domingo",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-06",
+            "dia": "lunes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-07",
+            "dia": "martes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-08",
+            "dia": "miercoles",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-09",
+            "dia": "jueves",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-10",
+            "dia": "viernes",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.omelette_espinaca_pan",
+                "nombre": "Omelette de espinaca con pan integral",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 0.95
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 0.95
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.nuez_naranja",
+                "nombre": "Nuez y naranja",
+                "porcion": 0.95
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.quesadillas_champinon_frijol",
+                "nombre": "Quesadillas con champiñón y frijol",
+                "porcion": 0.95
+              }
+            ]
+          },
+          {
+            "fecha": "2026-04-11",
+            "dia": "sabado",
+            "comidas": [
+              {
+                "momento": "desayuno",
+                "receta": "receta.huevo_frijoles_tortilla",
+                "nombre": "Huevo con frijoles y tortilla",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_manana",
+                "receta": "receta.manzana_cacahuate",
+                "nombre": "Manzana con cacahuate",
+                "porcion": 1
+              },
+              {
+                "momento": "comida",
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1
+              },
+              {
+                "momento": "colacion_tarde",
+                "receta": "receta.1_estudiante_colacion_sin_precio",
+                "nombre": "Colación ficticia con ingrediente sin precio",
+                "porcion": 1
+              },
+              {
+                "momento": "cena",
+                "receta": "receta.huevo_mexicana_poblano",
+                "nombre": "Huevo a la mexicana con poblano",
+                "porcion": 1
+              }
+            ]
+          }
+        ],
+        "detalle": "Se revisaron trabajo, tareas, espacios, menú y faltantes (1)."
+      },
+      {
+        "regla": "I-5",
+        "ok": true,
+        "detalle": "Frecuencias respetadas o pendientes con motivo (1 hábitos)."
+      },
+      {
+        "regla": "I-6",
+        "ok": true,
+        "detalle": "0 restricciones incumplidas; 0 días fuera de ±5 % de energía; 5 comidas por día."
+      },
+      {
+        "regla": "I-7",
+        "ok": true,
+        "detalle": "Compra conocida: 44983 centavos; presupuesto: 45000; caso sin precio usado: true; aviso de precio ausente: true."
+      },
+      {
+        "regla": "I-8",
+        "ok": true,
+        "detalle": "4 acciones con fecha; pagos, ahorro y fechas aplicables revisados."
+      },
+      {
+        "regla": "I-9",
+        "ok": true,
+        "detalle": "3 bloques de ejercicio; sin molestia previa activa."
+      },
+      {
+        "regla": "I-10",
+        "ok": true,
+        "detalle": "Dos armados consecutivos con los mismos datos produjeron los mismos bloques y entregables."
+      },
+      {
+        "regla": "I-11",
+        "ok": true,
+        "detalle": "Sello aprobado verificado (e64ef8fc7864…). El sello quedó igual después de las noches."
+      },
+      {
+        "regla": "I-12",
+        "ok": true,
+        "detalle": "Los títulos, avisos, comidas y acciones visibles están en español y no incluyen ids internos."
+      },
+      {
+        "regla": "I-13",
+        "ok": true,
+        "detalle": "298 operaciones; ninguna lanzó una excepción no controlada."
+      }
+    ]
+  }
+]

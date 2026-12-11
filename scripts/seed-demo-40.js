@@ -15,7 +15,7 @@ import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-fil
 import { sumaComposicion } from '../src/domain/knowledge/formulas.js';
 import { validateActionEntry } from '../src/domain/actions/action-log-rules.js';
 import { validatePersonalProfile } from '../src/domain/personal/personal-profile-contract.js';
-import { addDaysIso, assertSafeDemoDir, createRng } from './seed-demo.js';
+import { addDaysIso, assertSafeDemoDir, createRng } from './demo-helpers.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -9,7 +9,6 @@ import {
   RecipeCostEvaluator,
   evaluateRecipeCost,
 } from '../src/application/knowledge/recipe-cost-evaluator.js';
-import { findDailyMealPlanCandidates } from '../src/application/knowledge/recipe-nutrition-service.js';
 import { ERROR_CODES } from '../src/shared/errors.js';
 
 const SAMPLE_RECIPES = [
@@ -184,46 +183,4 @@ test('RecipeCostEvaluator — rechaza unidades incompatibles entre receta e inve
       ),
     (err) => err?.code === ERROR_CODES.INTEGRITY_ERROR
   );
-});
-
-test('findDailyMealPlanCandidates — selecciona y ordena planes diarios dentro del margen calórico sin alucinar ingredientes', () => {
-  // Combinaciones posibles con SAMPLE_RECIPES:
-  // 1) oats (450) + chicken (720) + tuna (560) = 1730 kcal
-  // 2) oats (450) + chicken (720) + tuna (560) + yogurt (250) = 1980 kcal
-  // 3) eggs (380) + chicken (720) + tuna (560) = 1660 kcal
-  // 4) eggs (380) + chicken (720) + tuna (560) + yogurt (250) = 1910 kcal
-  //
-  // Objetivo: 1950 kcal con ±5% -> rango [1852.5, 2047.5]
-  // Deben entrar únicamente:
-  // - #1: 1980 kcal (desviación 30)
-  // - #2: 1910 kcal (desviación 40)
-  const candidates = findDailyMealPlanCandidates(SAMPLE_RECIPES, 1950, 0.05);
-
-  assert.equal(candidates.length, 2);
-  assert.equal(candidates[0].totalCalories, 1980);
-  assert.equal(candidates[0].deviationCalories, 30);
-  assert.equal(candidates[0].meals.breakfast.id, 'rec-oats');
-  assert.equal(candidates[0].meals.lunch.id, 'rec-chicken-rice');
-  assert.equal(candidates[0].meals.dinner.id, 'rec-tuna-salad');
-  assert.equal(candidates[0].meals.snack.id, 'rec-yogurt');
-
-  assert.equal(candidates[1].totalCalories, 1910);
-  assert.equal(candidates[1].deviationCalories, 40);
-  assert.equal(candidates[1].meals.breakfast.id, 'rec-eggs');
-
-  // Verificar integridad estricta de ingredientes (cero ingredientes inventados)
-  const knownItemIds = new Set(
-    SAMPLE_RECIPES.flatMap((r) => r.ingredients.map((i) => i.itemId))
-  );
-  for (const candidate of candidates) {
-    for (const recipe of candidate.recipes) {
-      for (const ing of recipe.ingredients) {
-        assert.ok(knownItemIds.has(ing.itemId), `Ingrediente desconocido detectado: ${ing.itemId}`);
-      }
-    }
-  }
-
-  // Cuando ninguna combinación cae dentro del margen, devuelve lista vacía
-  const emptyCandidates = findDailyMealPlanCandidates(SAMPLE_RECIPES, 3500, 0.05);
-  assert.deepEqual(emptyCandidates, []);
 });

@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createNexusCore } from '../../src/core/nexus-core.js';
-import { seedDemoDatabase } from '../../scripts/seed-demo.js';
 import { createConfig } from '../../src/config.js';
 import { createPersistenceService } from '../../src/infrastructure/persistence/persistence-service.js';
 import { createMigrationService } from '../../src/infrastructure/persistence/migration-service.js';
@@ -74,29 +73,5 @@ test('F1.1 — Migración v22 sobre una base v21 ficticia conserva la semana sel
     core.shutdown();
     fs.rmSync(tmpDataDir, { recursive: true, force: true });
     fs.rmSync(tmpBackupDir, { recursive: true, force: true });
-  }
-});
-
-test('F1.2 — seedDemoDatabase es determinista y siembra las 4 semanas con los 3 patrones de prueba', () => {
-  const dir1 = makeTmpDir('nexus-f12-a-');
-  const bkp1 = makeTmpDir('nexus-f12-bkp-a-');
-  const dir2 = makeTmpDir('nexus-f12-b-');
-  const bkp2 = makeTmpDir('nexus-f12-bkp-b-');
-
-  try {
-    const r1 = seedDemoDatabase({ dataDir: dir1, backupDir: bkp1, seed: 42, reset: true });
-    const r2 = seedDemoDatabase({ dataDir: dir2, backupDir: bkp2, seed: 42, reset: true });
-
-    assert.equal(r1.weeksCreated, 4);
-    assert.deepEqual(r1.patterns, r2.patterns);
-    assert.ok(r1.patterns.week3AvgSleep < 6, 'Semana 3 debe tener sueño promedio < 6 h');
-    assert.ok(r1.patterns.week3AvgMood <= 2, 'Semana 3 debe tener ánimo <= 2');
-    assert.ok(r1.patterns.morningExerciseMissRate >= 0.7, 'Ejercicio 06:30 debe fallar >= 70%');
-    assert.equal(r1.patterns.mezclaDurationRatio, 1.6, 'Mezcla debe tardar 1.6x lo planeado');
-  } finally {
-    fs.rmSync(dir1, { recursive: true, force: true });
-    fs.rmSync(bkp1, { recursive: true, force: true });
-    fs.rmSync(dir2, { recursive: true, force: true });
-    fs.rmSync(bkp2, { recursive: true, force: true });
   }
 });

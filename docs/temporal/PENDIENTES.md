@@ -45,14 +45,20 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 | Precios de tickets (H-5) | Los conceptos de un ticket todavía no ajustan el precio de los alimentos de la lista de compras |
 | Sin manifiesto de entradas | El borrador no muestra qué datos leyó, cuántos y cuáles ignoró. El patrón "dato que se pierde en silencio" apareció 6 veces (H-7, H-11, H-18, H-21, H-28, H-52) |
 
-## 4. Código que sobra (confirmar uno por uno antes de quitar)
+## 4. Código que sobra
 
-- Servicios solo usados por pruebas: `pantry-planner-service.js`, `recipe-nutrition-service.js`.
-- APIs sin pantalla: adaptation, execution, productivity, activities, memory, relations, sources, spaces/specialized, libraries (viejas), models, benchmark.
-- Sistema anterior de bibliotecas (`knowledge_documents`) y su herramienta `nexus_search_knowledge`; botón "Semilla MX" (ya no se muestra).
-- Aprendizaje del motor viejo (`productivity-learner.js`) y semilla de la demo vieja (`seed-demo.js`, `start:demo`).
-- Comparación de modelos (`scripts/benchmark-models.js`, `npm run benchmark`).
-- `inferLibrarySpaces` y `normalizeSpaces` quedan solo para fichas viejas.
+Retirado en C6 (2026-12-11): `pantry-planner-service.js`, `recipe-nutrition-service.js`, el aprendiz del
+motor viejo (`productivity-learner.js`, su ruta, su herramienta y su tarjeta en Metas y Hábitos, que leía
+una tabla que la noche nueva ya no llena), la semilla vieja (`seed-demo.js`, `seed:demo`, `start:demo`)
+y la comparación de modelos (`benchmark-models.js`). La auditoría de perfiles vive en `test/perfiles/`.
+
+Se queda, con motivo (para el equipo técnico):
+- **Sistema viejo de bibliotecas (`knowledge_documents`, `nexus_search_knowledge`, "Semilla MX")**: todavía lo
+  usan el catálogo, la creación de bibliotecas, la purga y la revisión de preparación. Retirarlo es una
+  reestructura propia, con migración de datos.
+- **APIs sin pantalla** (unas 20 de 161 rutas): las usan el chat, los agentes o pruebas. Revisar una por una
+  con la interfaz nueva; quitarlas ahora no aporta y puede romper integraciones.
+- `inferLibrarySpaces` y `normalizeSpaces`: siguen en uso (importar bibliotecas y migración v27).
 
 ## 5. Siguientes pasos propuestos
 
@@ -99,7 +105,7 @@ Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios p
 | C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ✅ (sin hacer: caducidad de inventario, ocio protegido y cuestionarios PHQ-9/GAD-7/WHO-5; ver notas) |
 | C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ✅ (más Vida digital y Movilidad dentro de Hogar; migración v36) |
 | C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ✅ (medicion → historial clínico con aviso; avance_proyecto → etapa; v37) |
-| C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ⏳ |
+| C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ✅ (ver §4: qué se quitó y qué se queda con motivo) |
 | C7 | Validación completa, documentos, reporte, push y unir a `main` | ⏳ |
 
 ### Notas de C3 (2026-12-11)

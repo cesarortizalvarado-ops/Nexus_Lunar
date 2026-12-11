@@ -21,7 +21,7 @@ Hasta ahora probamos **que el formato es correcto**, no **que funciona dentro de
 
 ## 2. Persona ficticia "Demo 40"
 
-Es un escenario nuevo. **No reemplaza** la base demo de 4 semanas que ya existe (`npm run seed:demo`), que tiene sus propias pruebas.
+Es la única base demo: la semilla vieja de 4 semanas se retiró el 2026-12-11.
 
 | Dato | Valor ficticio |
 |---|---|
@@ -178,7 +178,7 @@ Se siembran junto con la historia.
 Las dos semanas se pueden correr de dos formas:
 
 - **Simulada:** un script avanza un reloj ficticio día por día. Tarda minutos y siempre da lo mismo. El núcleo ya acepta un reloj controlado.
-- **En tiempo real:** tú usas la instancia demo (`npm run start:demo`) durante la semana y le dictas los eventos del guion.
+- **En tiempo real:** tú usas la instancia demo (`npm run start:demo40`) durante la semana y le dictas los eventos del guion.
 
 **Recomendación:** primero las dos semanas simuladas. Luego, si todo pasa, una semana en tiempo real para probar la experiencia.
 

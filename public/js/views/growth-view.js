@@ -1,5 +1,5 @@
 import { apiFetch, escapeHtml, todayLocalIso } from '../api.js';
-import { humanizeDomain, humanizeStatus, isEnoughData } from '../human-labels.js';
+import { humanizeDomain, humanizeStatus } from '../human-labels.js';
 import { state } from '../state.js';
 import { loadAreasData, renderHabitsTab, renderProjectsTab } from './areas-view.js';
 import {
@@ -11,23 +11,18 @@ import {
 
 export async function renderGrowthView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
-  const [_, projectsGoals, productivity, spaceLibs] = await Promise.all([
+  const [_, projectsGoals, spaceLibs] = await Promise.all([
     loadAreasData(),
     apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(refDate)}`),
-    apiFetch('/api/planning/productivity?days=30').catch(() => null),
     loadSpaceLibraries('growth'),
   ]);
   state.dashProjectsGoals = projectsGoals;
-  state.productivity = productivity;
 
   const activeTab = state.spaceTabs?.growth || 'progress';
   const pgSum = projectsGoals?.summary || {};
   const feasibility = projectsGoals?.feasibility;
   const isPlanFeasible = feasibility ? feasibility.feasible !== false : null;
   const conflicts = Array.isArray(feasibility?.conflicts) ? feasibility.conflicts : [];
-  const totalSamples = Number(productivity?.totalSamples || 0);
-  const enoughProdData = isEnoughData(totalSamples, 3);
-  const bestSlot = enoughProdData ? productivity?.recommendedSlot : null;
 
   let bodyHtml = '';
   if (activeTab === 'progress') {
@@ -36,7 +31,6 @@ export async function renderGrowthView(contentEl) {
         <div class="stat-box"><span>METAS ACTIVAS</span><strong>${pgSum.activeGoals ?? 0}</strong><small>${feasibility ? (isPlanFeasible ? 'Sin colisiones de recursos' : `${conflicts.length} colisión(es) detectadas`) : 'Configura impacto y perfil'}</small></div>
         <div class="stat-box"><span>PROYECTOS / TAREAS</span><strong>${pgSum.activeProjects ?? 0} / ${pgSum.pendingTasks ?? 0} pend.</strong><small>${pgSum.completedTasks ?? 0} completadas</small></div>
         <div class="stat-box"><span>HÁBITOS Y RUTINAS</span><strong>${state.habits.length} / ${state.routines.length}</strong><small>Seguimiento por ocurrencia</small></div>
-        <div class="stat-box"><span>MEJOR HORARIO</span><strong>${bestSlot ? escapeHtml(bestSlot.label.split(' ')[0]) : (totalSamples > 0 ? 'Pocos datos' : 'Sin datos')}</strong><small>${bestSlot ? `${Math.round((bestSlot.completionRate ?? 0) * 100)}% cumplimiento (${bestSlot.totalObservations} bloq.)` : `Se requieren ≥3 registros (${totalSamples}/3)`}</small></div>
       </div>
 
       ${
@@ -65,34 +59,6 @@ export async function renderGrowthView(contentEl) {
           : ''
       }
 
-      ${
-        productivity
-          ? `
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h3>Aprendizaje de Horarios Productivos</h3>
-              <small>${enoughProdData ? escapeHtml(productivity.summary) : 'Aún no hay suficientes bloques completados (mínimo 3) para recomendar un horario ganador.'}</small>
-            </div>
-            <span class="badge">${totalSamples} muestra(s) · ${productivity.ecosystemSignalsCount} señal(es)</span>
-          </div>
-          <div class="stats-grid">
-            ${(productivity.slots || [])
-              .map(
-                (s) => `
-              <div class="stat-box">
-                <span>${escapeHtml(s.label)}</span>
-                <strong>${s.totalObservations > 0 && s.completionRate !== null ? `${Math.round(s.completionRate * 100)}%` : 'Sin datos'}</strong>
-                <small>${s.completedCount} completados · ${s.avgDurationMinutes !== null ? `~${s.avgDurationMinutes} min prom.` : 'Duración sin datos'}</small>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        </article>
-      `
-          : ''
-      }
 
       <div class="grid-2">
         <article class="card">

@@ -290,23 +290,6 @@ test('Phase 8 · 3 (M-1, M-2, M-3, M-4, M-6) — Productividad en hora local y m
     nowFn: () => new Date('2026-12-09T18:00:00.000Z'),
   });
   try {
-    // M-3: 13:00Z = 07:00 America/Mexico_City -> debe clasificar en 'morning', NO 'afternoon'
-    const act = core.activityService.createActivity({ name: 'Bloque matutino' });
-    const ex = core.executionService.startExecution({ related_entity_type: 'activity', related_entity_id: act.id });
-    const db = core.persistenceService.getDatabase();
-    db.prepare('UPDATE executions SET started_at = ?, completed_at = ?, execution_status = ? WHERE id = ?').run(
-      '2026-12-08T13:00:00.000Z',
-      '2026-12-08T13:45:00.000Z',
-      'COMPLETED',
-      ex.id
-    );
-
-    const profile = core.productivityLearner.analyzeProductivity({ days: 30 });
-    const morning = profile.slots.find((s) => s.id === 'morning');
-    assert.equal(morning.completedCount, 1);
-    assert.equal(profile.minSamplesRequired, 3);
-    assert.equal(profile.hasEnoughData, false);
-
     // M-4 y M-6: Creativo published30 filtra >30 días y Career soporta turno nocturno que cruza medianoche
     const oldPiece = core.structuredSpacesService.saveItem({
       area: 'creative',
