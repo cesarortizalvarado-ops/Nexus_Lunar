@@ -519,6 +519,15 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'night.foodLog',
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
+  // Fase E: integraciones
+  { method: 'POST', path: '/api/bank/csv/preview', status: 200, operation_type: 'bank.csv.preview', readBody: true },
+  { method: 'POST', path: '/api/bank/csv/import', status: 201, operation_type: 'bank.csv.import', readBody: true },
+  { method: 'GET', path: '/api/activity', status: 200, operation_type: 'activity.list', buildPayload: ({ url }) => ({ desde: url.searchParams.get('desde'), hasta: url.searchParams.get('hasta') }) },
+  { method: 'POST', path: '/api/activity/fit', status: 201, operation_type: 'activity.import.fit', readBody: true },
+  { method: 'POST', path: '/api/activity/activitywatch', status: 201, operation_type: 'activity.import.activitywatch', readBody: true },
+  { method: 'GET', path: '/api/weather', status: 200, operation_type: 'weather.get' },
+  { method: 'PATCH', path: '/api/weather/location', status: 200, operation_type: 'weather.location.set', readBody: true },
+  { method: 'POST', path: '/api/weather/refresh', status: 200, operation_type: 'weather.refresh' },
   // Fase D: mes y quincena
   { method: 'GET', path: '/api/periods', status: 200, operation_type: 'period.get', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.get' },

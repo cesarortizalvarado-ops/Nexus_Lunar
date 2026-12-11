@@ -345,6 +345,15 @@ export function createOperationRegistry(core) {
   // Fase B: política de salida por destino y por campo (lo de NUNCA no se puede activar)
   q('export.policy.get', 'system', () => core.exportPolicyService.get(), { bypassModuleCheck: true, description: 'Qué puede salir de la computadora, por destino y por campo.' });
   m('export.policy.set', 'system', 'UPDATE', req => core.exportPolicyService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  // Fase E: integraciones
+  m('bank.csv.preview', 'finance', 'EXECUTE', req => core.bankImportService.preview(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, sensitivity: 'SENSITIVE' });
+  m('bank.csv.import', 'finance', 'CREATE', req => core.bankImportService.import(req.payload ?? {}), { atomic: true, bypassModuleCheck: true, sensitivity: 'SENSITIVE' });
+  q('activity.list', 'personal', req => core.activityImportService.list(req.payload ?? {}), { bypassModuleCheck: true });
+  m('activity.import.fit', 'personal', 'CREATE', req => core.activityImportService.importFit(req.payload ?? {}), { atomic: true, bypassModuleCheck: true });
+  m('activity.import.activitywatch', 'personal', 'CREATE', req => core.activityImportService.importActivityWatch(req.payload ?? {}), { atomic: true, bypassModuleCheck: true });
+  q('weather.get', 'system', () => core.weatherService.forecast({}), { bypassModuleCheck: true, description: 'Pronóstico guardado y avisos para actividades al aire libre.' });
+  m('weather.location.set', 'system', 'UPDATE', req => core.weatherService.setLocation(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  m('weather.refresh', 'system', 'EXECUTE', () => core.weatherService.refresh(), { async: true, atomic: false, bypassModuleCheck: true });
   // Fase D: mes y quincena
   q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
   q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });

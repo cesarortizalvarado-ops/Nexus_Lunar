@@ -1,3 +1,4 @@
+import { handleImportsClick, handleImportsSubmit } from './js/views/imports-widget.js';
 import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
@@ -193,6 +194,7 @@ const chatController = createChatPanelController({
 
 contentEl.addEventListener('click', async (e) => {
   try {
+    if (await handleImportsClick(e, renderCurrentView)) return;
     const spaceTabBtn = e.target.closest('[data-space-tab]');
     if (spaceTabBtn) {
       const targetSpace = spaceTabBtn.dataset.spaceTabSpace || state.currentView;
@@ -279,6 +281,7 @@ contentEl.addEventListener('submit', async (e) => {
   const form = e.target;
   try {
     if (await handleSpaceLibrariesSubmit(form, renderCurrentView)) return;
+    if (await handleImportsSubmit(form, renderCurrentView, e)) return;
     if (state.currentView === 'dashboard' && (await handleDashboardSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleFinanceSubmit(form, renderCurrentView)) return;

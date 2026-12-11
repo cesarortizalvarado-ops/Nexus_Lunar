@@ -38,12 +38,24 @@ async function runBridge() {
     console.error(`Puente: ${err.message}`);
   }
 }
-const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); }, 15 * 60 * 1000);
+// Fase E: el clima se consulta cada 3 horas, solo si el usuario lo activó
+async function runWeather() {
+  try {
+    const w = core.weatherService.forecast({});
+    if (!w.activo) return;
+    if (w.actualizado_en && Date.now() - Date.parse(w.actualizado_en) < 3 * 60 * 60 * 1000) return;
+    await core.weatherService.refresh();
+  } catch (err) {
+    console.error(`Clima: ${err.message}`);
+  }
+}
+const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); runWeather(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
   runAutoBuild();
   runBridge();
+  runWeather();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);
   console.log(`Base de datos: ${core.persistenceService.getDbPath()} (esquema v${version.schema_version})`);

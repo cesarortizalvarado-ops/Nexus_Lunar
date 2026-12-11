@@ -1,3 +1,4 @@
+import { renderWeatherNotice } from './imports-widget.js';
 // Vista "Semana" (paso 11b, F1.12; decisiones V-1 a V-3 y V-5).
 // Borrador editable por versiones, entregables, aprobación con sello y, en una
 // semana sellada, las 3 capas de cada día y el cierre del día sin IA.
@@ -385,11 +386,13 @@ export async function renderWeekSubMode() {
   }
 
   if (draft.estado === 'DRAFT') {
+    state.weather = await apiFetch('/api/weather').catch(() => null);
     return `
       ${renderWeekNav(weekStart)}
       <div class="card-head"><div><h2>Borrador — versión ${draft.version}</h2><small>Revisa, cambia lo que quieras y aprueba. Lo que muevas queda fijo.</small></div><span class="badge badge-warn">Borrador</span></div>
       ${renderChanges(draft)}
       ${renderNotices(draft)}
+      ${renderWeatherNotice()}
       ${renderAgenda(draft)}
       ${renderDeliverables(draft)}
       ${renderDraftTools(draft)}
@@ -404,12 +407,14 @@ export async function renderWeekSubMode() {
     state.weekLayerDate = inWeek ? t : weekStart;
   }
   const date = state.weekLayerDate;
+  state.weather = await apiFetch('/api/weather').catch(() => null);
   const [layers, nightCtx] = await Promise.all([
     apiFetch(`/api/day/layers?date=${encodeURIComponent(date)}`).catch(() => null),
     date <= t ? apiFetch(`/api/night/context?date=${encodeURIComponent(date)}`).catch(() => null) : Promise.resolve(null),
   ]);
   return `
     ${renderWeekNav(weekStart)}
+    ${renderWeatherNotice()}
     <div class="card-head">
       <div><h2>Semana aprobada — versión ${draft.version_aprobada}</h2>
       <small>Sello ${escapeHtml(String(draft.sello ?? '').slice(0, 12))}… ${seal?.ok ? '<span class="badge badge-ok">verificado</span>' : '<span class="badge badge-err">no coincide</span>'}</small></div>

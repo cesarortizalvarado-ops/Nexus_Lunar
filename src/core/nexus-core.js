@@ -88,6 +88,9 @@ import { createLegacyNotesMigrationService } from '../application/system/legacy-
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
+import { createBankImportService } from '../application/finance/bank-import-service.js';
+import { createActivityImportService } from '../application/personal/activity-import-service.js';
+import { createWeatherService } from '../application/system/weather-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -115,7 +118,7 @@ const MODULE_DEFS = Object.freeze([
 ]);
 
 export function createNexusCore(configOverrides = {}) {
-  const { autoInit = true, nowFn, ...rawConfig } = configOverrides;
+  const { autoInit = true, nowFn, fetchFn = null, ...rawConfig } = configOverrides;
   const cfg = createConfig(rawConfig);
   const clock = createClock({ timezone: cfg.timezone, nowFn });
 
@@ -577,6 +580,10 @@ export function createNexusCore(configOverrides = {}) {
   const exportPolicyService = createExportPolicyService({ systemRepository, auditService });
   // Fase D: mes y quincena calculados desde las semanas
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, clock });
+  // Fase E: integraciones (todas opcionales; nada sale sin permiso)
+  const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
+  const activityImportService = createActivityImportService({ persistenceService, actionLogService, clock });
+  const weatherService = createWeatherService({ systemRepository, exportPolicyService, nightSessionService, clock, fetchFn: fetchFn ?? globalThis.fetch });
   // Fase C: puente por carpetas con agentes externos
   const bridgeService = createBridgeService({
     systemRepository,
@@ -664,6 +671,9 @@ export function createNexusCore(configOverrides = {}) {
     exportPolicyService,
     bridgeService,
     periodViewService,
+    bankImportService,
+    activityImportService,
+    weatherService,
     ecosystemHubService,
     structuredSpacesService,
     purgeService,

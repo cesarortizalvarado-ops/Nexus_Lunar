@@ -261,7 +261,7 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
 
   // Confirmar esquema intacto (la base se reabrió al restaurar)
   const tblRow = core.persistenceService.getReadDatabase().prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 115);
+  assert.equal(tblRow.cnt, 116);
 });
 
 // O-28: la parte P0-3 (cierre de semana del motor anterior, que no contaba como fallo

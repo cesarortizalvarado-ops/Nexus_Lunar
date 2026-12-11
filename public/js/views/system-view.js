@@ -1,3 +1,4 @@
+import { renderWeatherSettingsCard } from './imports-widget.js';
 import { apiFetch, escapeHtml, showToast } from '../api.js';
 import { askTypedConfirm, pickFile } from '../dialogs.js';
 import { backupNow, offerBackupBefore, restoreFromFile, saveFromServer } from '../user-files.js';
@@ -497,6 +498,7 @@ function renderPermissionsAndAuditCards() {
 
       ${renderInferencePolicyCard()}
       ${renderExportPolicyCard()}
+      ${renderWeatherSettingsCard()}
       ${renderBridgeCard()}
 
       ${renderActionLogCard()}
@@ -674,6 +676,7 @@ export async function renderSystemView(contentEl) {
   state.inferencePolicy = await apiFetch('/api/inference/policy').catch(() => []);
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
+  state.weather = await apiFetch('/api/weather').catch(() => null);
   state.bridgeQuarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
   await loadActionLog();
   state.purgePreview = purgePreview;

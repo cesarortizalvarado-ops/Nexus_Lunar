@@ -17,7 +17,7 @@ export const PURGE_TABLE_GROUPS = Object.freeze([
   ['habitos_y_rutinas', ['nl_routine_step_executions', 'nl_routine_executions', 'nl_routine_revisions', 'nl_routine_steps', 'nl_routines', 'nl_habit_occurrences', 'nl_habit_revisions', 'nl_habits']],
   ['metas_y_tareas', ['entity_dependencies', 'goal_activities', 'goal_tasks', 'goal_projects', 'goal_outcomes', 'activities', 'personal_tasks', 'personal_projects', 'goals']],
   ['finanzas', ['food_product_links', 'financial_commitments', 'reserves', 'budgets', 'financial_transactions', 'financial_accounts', 'replenishment_cycles', 'consumptions', 'inventory_movements', 'inventories', 'payments', 'purchase_items', 'purchases']],
-  ['bienestar_y_memoria', ['daily_checkins', 'mood_entries', 'important_dates', 'memory_revisions', 'memory_relations', 'memory_evidences', 'memory_records', 'evidences', 'adaptation_suggestions', 'adaptation_observations', 'proactive_interventions', 'domain_relations']],
+  ['bienestar_y_memoria', ['activity_daily', 'daily_checkins', 'mood_entries', 'important_dates', 'memory_revisions', 'memory_relations', 'memory_evidences', 'memory_records', 'evidences', 'adaptation_suggestions', 'adaptation_observations', 'proactive_interventions', 'domain_relations']],
   ['espacios_adicionales', ['space_entity_links', 'space_events', 'space_items']],
   ['sistema_y_auditoria', ['external_events', 'action_log', 'trash_items', 'audit_records', 'system_events', 'stored_files', 'idempotency_keys', 'import_jobs', 'export_jobs', 'information_sources']],
   ['datos_heredados', ['routine_step_entries', 'routine_runs', 'routine_step_effects', 'routine_steps', 'routines', 'habit_entries', 'habits', 'events', 'tasks', 'projects', 'records']],

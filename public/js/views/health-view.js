@@ -1,3 +1,4 @@
+import { renderActivityImportCard } from './imports-widget.js';
 import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, FALLBACK_EXERCISES, loadSleepLog, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 import {
@@ -145,7 +146,8 @@ export async function renderHealthView(contentEl) {
       </article>
     `;
   } else if (activeTab === 'update') {
-    bodyHtml = renderBiometricsAndClinicalCards(snap);
+    state.activityDays = await apiFetch('/api/activity').catch(() => []);
+    bodyHtml = `${renderBiometricsAndClinicalCards(snap)}${renderActivityImportCard()}`;
   } else if (activeTab === 'configure') {
     bodyHtml = `
       ${!profile ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales se movieron a Agenda Semanal para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver horarios en Agenda</button></div></article>'}

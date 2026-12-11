@@ -1,3 +1,4 @@
+import { renderBankImportCard } from './imports-widget.js';
 import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeStatus, isEnoughData } from '../human-labels.js';
 import { renderProgressBarSvg } from '../charts-svg.js';
@@ -250,6 +251,7 @@ export async function renderFinanceView(contentEl) {
           </div>
         </form>
       </article>
+      ${renderBankImportCard(state.financeAccounts)}
     `;
   } else if (activeTab === 'configure') {
     bodyHtml = snap?.profile
