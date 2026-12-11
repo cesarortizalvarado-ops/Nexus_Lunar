@@ -24,7 +24,7 @@ const templatesDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
   'docs',
-  'conocimiento',
+  'bibliotecas',
   'plantillas'
 );
 const readTemplate = (name) => JSON.parse(fs.readFileSync(path.join(templatesDir, name), 'utf8'));

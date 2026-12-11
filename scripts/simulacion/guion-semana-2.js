@@ -1,5 +1,5 @@
 // Paso 13 (T-3): guion de la semana de prueba 2 (domingo 13 al sábado 19 de
-// diciembre de 2026), tomado de PRUEBA_PUNTA_A_PUNTA.md §5. Datos FICTICIOS.
+// diciembre de 2026), tomado de docs/pruebas/DEMO40.md §5. Datos FICTICIOS.
 // Corre después de la semana 1, sobre el mismo estado.
 import { falta, pesos, si } from './entorno.js';
 

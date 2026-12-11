@@ -173,7 +173,7 @@ test('O-42: importar una versión nueva que quita un dato usado por otra bibliot
     const sinArroz = { fuentes: [], piezas: [{ id: 'alimento.frijol_ficticio', tipo: 'alimento', nombre: 'Frijol ficticio', version: 1, estado: 'borrador', por: '100_g', aporta: { energia_kcal: 120, proteina_g: 8, carbohidratos_g: 20, grasa_g: 0.5 }, fuente: 'fuente.base_ficticia' }] };
     const fuente = core.knowledgeLibraryService.listPieces({ library: 'base-ficticia' }).find((p) => p.tipo === 'fuente');
     sinArroz.fuentes.push(fuente);
-    const magnitudes = fs.readFileSync(path.resolve('docs/conocimiento/plantillas/magnitudes.json'), 'utf8');
+    const magnitudes = fs.readFileSync(path.resolve('docs/bibliotecas/plantillas/magnitudes.json'), 'utf8');
     const r = cat.importLibrary({ jsonFiles: [{ nombre: 'magnitudes.json', contenido: magnitudes }, { nombre: 'datos.json', contenido: JSON.stringify(sinArroz) }] }, { nombre: 'Base ficticia', slug: 'base-ficticia' });
     assert.equal(r.importada, false);
     assert.match(r.errores.map((e) => e.mensaje).join(' '), /Mis recetas ficticias/);

@@ -1,4 +1,4 @@
-// Plan de nutrición de la semana (paso 5a de PRUEBA_PUNTA_A_PUNTA.md, F1.6).
+// Plan de nutrición de la semana (paso 5a de docs/pruebas/DEMO40.md, F1.6).
 //
 // Inteligencia determinista: sin IA, sin base de datos y sin reloj. Recibe las
 // piezas de las bibliotecas y los datos personales de la semana, y devuelve:

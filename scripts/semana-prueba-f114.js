@@ -4,7 +4,7 @@
 //   - la pantalla (rutas HTTP con el token de la interfaz),
 //   - el chat (herramientas del asistente, con la frase que dirías),
 // y revisando los requisitos R-01 a R-19 del plan técnico uno por uno.
-// Uso: npm run prueba:f114   → escribe docs/conocimiento/informes/F1.14_SEMANA_DE_PRUEBA_<fecha>.md
+// Uso: npm run prueba:f114   → escribe docs/pruebas/informes/F1.14_SEMANA_DE_PRUEBA_<fecha>.md
 // Siempre trabaja en una carpeta temporal; nunca toca data/.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -375,7 +375,7 @@ function informe(res, resumen, bitacora, fechaInforme) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const r = await semanaPrueba({ outDir: path.join(repo, 'docs', 'conocimiento', 'informes') });
+  const r = await semanaPrueba({ outDir: path.join(repo, 'docs', 'pruebas', 'informes') });
   console.log(`F1.14 terminada: ${r.resumen.ok}/${r.resumen.total} ✅, ${r.resumen.falla} ❌. Requisitos completos: ${r.resumen.requisitosOk.length} de 19.`);
   console.log(r.archivo);
 }

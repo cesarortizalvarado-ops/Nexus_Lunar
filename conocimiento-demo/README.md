@@ -2,8 +2,8 @@
 
 **Todo lo que hay en esta carpeta es inventado.** Sirve para probar que Nexus lee y usa las bibliotecas en el proceso completo (borrador semanal, plan del día, sesión nocturna y aprendizaje), no para planear de verdad.
 
-- Persona de prueba, patrones y guion: [docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md](../docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md).
-- Formato de cada pieza: [docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md](../docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md).
+- Persona de prueba, patrones y guion: [docs/pruebas/DEMO40.md](../docs/pruebas/DEMO40.md).
+- Formato de cada pieza: [docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md](../docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md).
 - Usa los **mismos ids** que tendrán las bibliotecas reales (decisión E-3), pero vive en otra carpeta: nunca se mezclan.
 
 | Archivo | Contenido |

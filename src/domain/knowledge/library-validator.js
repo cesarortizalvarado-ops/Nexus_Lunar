@@ -1,5 +1,5 @@
 // Validador de bibliotecas de conocimiento externo
-// (docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md).
+// (docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md).
 //
 // Recibe el contenido YA LEÍDO de los archivos (la lectura vive en
 // infrastructure/knowledge/library-files.js) y devuelve errores y avisos en

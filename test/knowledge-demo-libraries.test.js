@@ -6,7 +6,7 @@ import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-fil
 import { validateKnowledgeLibraries } from '../src/domain/knowledge/library-validator.js';
 import { FORMULA_REGISTRY, seriesPorGrupo, sumaComposicion } from '../src/domain/knowledge/formulas.js';
 
-// Bibliotecas FICTICIAS de la prueba de punta a punta (docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md §4).
+// Bibliotecas FICTICIAS de la prueba de punta a punta (docs/pruebas/DEMO40.md §4).
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const demo = readKnowledgeFolder(path.join(repoRoot, 'conocimiento-demo'));
 const content = (name) => demo.archivos.find((f) => f.archivo === name).contenido;

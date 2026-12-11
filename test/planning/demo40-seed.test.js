@@ -8,7 +8,7 @@ import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { readKnowledgeFolder } from '../../src/infrastructure/knowledge/library-files.js';
 import { collectLibraryPieces } from '../../src/domain/knowledge/library-validator.js';
 
-// Escenario FICTICIO "Demo 40" (docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md §2–§3).
+// Escenario FICTICIO "Demo 40" (docs/pruebas/DEMO40.md §2–§3).
 function tmp(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }

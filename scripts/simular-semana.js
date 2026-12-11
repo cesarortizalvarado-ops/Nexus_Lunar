@@ -99,7 +99,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const arg = process.argv[2] ?? '1';
   const semanas = arg.split(',').map(Number).filter((n) => n > 0);
   const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const { resumen, archivo } = await simular({ semanas, outDir: path.join(raiz, 'docs', 'conocimiento', 'informes') });
+  const { resumen, archivo } = await simular({ semanas, outDir: path.join(raiz, 'docs', 'pruebas', 'informes') });
   console.log(`Simulación terminada: ${resumen.ok}/${resumen.total} ✅, ${resumen.falla} ❌, ${resumen.falta} por construir.`);
   console.log(`Informe: ${archivo}`);
 }

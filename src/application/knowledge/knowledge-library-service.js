@@ -1,5 +1,5 @@
 import { searchLibraryPieces } from '../../domain/knowledge/library-search.js';
-// Carga y lectura de bibliotecas del protocolo (docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md)
+// Carga y lectura de bibliotecas del protocolo (docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md)
 // en la tabla knowledge_pieces (migración v23).
 //
 // Reglas de carga:

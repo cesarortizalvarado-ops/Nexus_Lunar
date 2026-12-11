@@ -1,5 +1,5 @@
 // Convierte los planes deterministas de entrenamiento y nutrición (bibliotecas
-// de conocimiento, paso 5b de PRUEBA_PUNTA_A_PUNTA.md) en demandas para el
+// de conocimiento, paso 5b de docs/pruebas/DEMO40.md) en demandas para el
 // armado de la semana.
 //
 // - Cada sesión de entrenamiento es una demanda con etiquetas por músculo

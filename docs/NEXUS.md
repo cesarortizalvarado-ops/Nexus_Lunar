@@ -1,0 +1,101 @@
+# Nexus Lunar: qué es y qué hace hoy
+
+Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
+Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
+
+Actualizado: 2026-12-11 (base de datos v33, 282 pruebas).
+
+---
+
+## 1. En una frase
+
+Asistente personal para Kubuntu que recuerda por ti y cada semana te entrega un **borrador de agenda** de domingo a sábado. Lo revisas, lo apruebas y queda sellado. Cada mañana te da el plan del día y cada noche registra lo que realmente pasó.
+
+La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca la IA. La IA conversa, registra lo que le dices y traduce los cálculos a lenguaje humano.
+
+## 2. El ciclo de la semana
+
+| Momento | Qué pasa | Dónde |
+|---|---|---|
+| **Sábado 21:00** | Nexus arma solo el borrador de la semana siguiente, si no existe | Automático (se revisa cada 15 min y al abrir la app) |
+| **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda Semanal → Semana, o conversando con el asistente |
+| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base | Botón "Aprobar y sellar" o la frase "apruebo la semana" en el chat |
+| **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
+| **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, comidas, sueño, ánimo, molestias. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
+
+**Tres capas de agenda:** plan aprobado (no cambia), plan del día (aprobado + ajustes) y lo que pasó (lo registrado en la noche).
+
+## 3. Lo que trae el borrador
+
+- **Lo fijo:** trabajo, sueño, eventos del calendario, compromisos con hora, citas de los espacios.
+- **Lo flexible:** hábitos (respetando sus días), metas, proyectos y tareas, lo que piden los espacios de vida (horas de curso, mantenimiento del hogar, contactos, trámites), descanso.
+- **Entregables:**
+  - menú de 5 comidas por día, calculado con tu meta corporal, tu peso real y tus gustos;
+  - lista de compras con precios (los de tus tickets cuando existen) y ajuste si la semana pasada gastaste de más;
+  - rutina de ejercicio con series por grupo muscular, que cambia si tienes una molestia;
+  - pagos, ahorro y fechas importantes en su día, con avisos previos.
+- **Ajustes automáticos:**
+  - **semana de alivio** si dormiste mal, tu ánimo bajó o tu cumplimiento cayó (carga al 70 %), con sus razones;
+  - **aprendizaje:** cuánto tardas de verdad, qué franjas te funcionan, sugerencias ("¿lectura solo en fin de semana?");
+  - las ausencias por algo externo no cuentan como falla.
+- **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida.
+
+## 4. Pantallas
+
+| Pantalla | Qué tiene hoy |
+|---|---|
+| **Inicio** | Tu día, calendario, resultados de tareas de fondo |
+| **Agenda Semanal** | Semana (borrador, edición, aprobación, 3 capas, cerrar el día), Mes y quincena, Horarios fijos, Fechas importantes |
+| **Finanzas** | Cuentas, movimientos, presupuestos, pagos, bóveda de tickets, importar estado de cuenta (CSV) |
+| **Salud Física** | Registros, entrenamiento, importar pasos (Google Fit / Health Connect / ActivityWatch) |
+| **Nutrición** | Alimentos, recetas, despensa, menú |
+| **Salud Mental** | Sueño, ánimo, estrés |
+| **Metas y Hábitos** | Metas, proyectos, tareas, hábitos |
+| **Aprendizaje, Creativo, Hogar, Trabajo, Vida y Ocio** | Elementos del espacio (cursos, proyectos, mantenimientos, trámites, contactos, citas) que alimentan la agenda |
+| **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, inferencias, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
+
+Cada espacio tiene su pestaña **📚 Bibliotecas**.
+
+## 5. Asistente de IA
+
+- **Hoy usa Ollama local** (configurable en Ajustes). Si Ollama está apagado, todo lo esencial sigue funcionando como formulario.
+- Lo que le pides se registra directo, con bitácora y deshacer. Lo que infiere queda **marcado como inferido**.
+- Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar".
+- Nunca aprueba la semana por su cuenta y nunca toca la purga.
+- Si redacta el resumen de la mañana, Nexus revisa que no cambie ni invente horas o cifras; si lo hace, usa la plantilla.
+
+## 6. Bibliotecas de conocimiento
+
+Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, tablas de reglas y fórmulas, cada uno con su fuente.
+
+- Se crean, editan, importan (`.nexuslib` o `.json`), exportan y borran desde cualquier espacio.
+- Cada biblioteca lleva una **etiqueta**: Ficticia, En construcción, Datos propios o Verificada. Avisa, nunca bloquea.
+- Un archivo dañado o con formato incompatible se rechaza completo, diciendo qué falla.
+- No se puede borrar ni reemplazar algo que otra biblioteca usa.
+- Formato: `docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md`.
+
+## 7. Datos, respaldos y purga
+
+- Todo vive en tu computadora: `data/db/nexus-lunar.sqlite`.
+- **Nexus nunca respalda solo.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
+- Antes de borrar o reemplazar datos, Nexus pregunta si quieres respaldar y dónde.
+- **La purga total** solo la puedes hacer tú desde Ajustes. Ni la IA ni otros programas tienen acceso.
+
+## 8. Conexiones con el exterior (todas opcionales)
+
+| Conexión | Qué hace | Qué nunca hace |
+|---|---|---|
+| **Puente por carpetas** (Gemini Tasks, Meta Muse u otro agente) | Lee notas, tareas y lo que hiciste desde `entrada/`; deja el plan de los próximos días en `salida/` | Aprobar o cambiar la semana sellada; sacar datos de salud, finanzas o ánimo |
+| **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
+| **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
+| **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |
+
+Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+
+## 9. Probar sin datos reales
+
+- Persona ficticia **Demo 40** con 17 semanas de historia: `docs/pruebas/DEMO40.md`.
+- `npm run seed:demo40` crea su base en `data-demo40/`; `npm run start:demo40` la abre.
+- `npm run simular:semana -- 1,2` corre dos semanas completas con reloj ficticio.
+- `npm run prueba:f114` recorre la semana de prueba completa y revisa R-01 a R-19.
+- Los informes quedan en `docs/pruebas/informes/`.

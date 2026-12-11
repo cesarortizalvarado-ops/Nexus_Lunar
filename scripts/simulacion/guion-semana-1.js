@@ -1,5 +1,5 @@
 // Paso 13 (T-3): guion de la semana de prueba 1 (domingo 6 al sábado 12 de
-// diciembre de 2026), tomado de PRUEBA_PUNTA_A_PUNTA.md §5. Datos FICTICIOS.
+// diciembre de 2026), tomado de docs/pruebas/DEMO40.md §5. Datos FICTICIOS.
 import { falta, minutos, pesos, si } from './entorno.js';
 
 const W1 = '2026-12-06';

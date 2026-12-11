@@ -1,5 +1,5 @@
 // Registro único de fórmulas del protocolo de bibliotecas
-// (docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md, regla 3).
+// (docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md, regla 3).
 //
 // Cada fórmula se ESCRIBE una sola vez aquí y se EJECUTA cada vez que cambian
 // los datos personales (por ejemplo, cada semana con el peso y la edad actuales).

@@ -1,0 +1,102 @@
+# Nexus Lunar: cómo está hecho
+
+Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
+Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
+
+Actualizado: 2026-12-11 (esquema v33, 282 pruebas).
+
+---
+
+## 1. Stack
+
+- **Node.js 24** (ESM), sin framework ni compilación.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 27 migraciones, esquema v33.
+- **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
+- **Interfaz:** HTML, CSS y JavaScript nativos en `public/`.
+- **Pruebas:** `node:test` (`npm test`), siempre en carpetas temporales.
+- **Opcionales:** `exceljs` (importar Excel) y Ollama local para la IA.
+
+## 2. Carpetas
+
+| Carpeta | Qué contiene | Regla |
+|---|---|---|
+| `src/domain/` | Reglas puras: cálculos, validaciones, contratos | Sin base de datos ni red. Con los mismos datos da siempre lo mismo |
+| `src/application/` | Casos de uso por área | Usa repositorios y reglas del dominio |
+| `src/infrastructure/` | SQLite, migraciones, repositorios, respaldos, seguridad | — |
+| `src/integration/` | IA (Ollama, chat, MCP), importadores, voz | Nunca arma el plan |
+| `src/interfaces/` | HTTP, terminal (CLI) y MCP | Solo traducen; no tienen lógica |
+| `src/core/` | Arranque del núcleo, registro de operaciones, auditoría, reloj | — |
+| `public/` | Interfaz web (vistas en `public/js/views/`) | — |
+| `test/` | Pruebas | Solo datos ficticios |
+| `scripts/` | Semillas demo, simulador, respaldos, bibliotecas | — |
+| `conocimiento-demo/` | Biblioteca ficticia de las pruebas (141 piezas) | — |
+| `docs/` | Documentación vigente; `docs/temporal/` se borra al terminar Nexus | — |
+| `data/` | Datos personales | No se versiona; las pruebas nunca la tocan |
+
+## 3. El núcleo y las operaciones
+
+- `src/core/nexus-core.js` crea todos los servicios y los conecta.
+- **Toda acción pasa por el registro de operaciones** (`src/core/operation-registry.js`): consultas (`q`) y cambios (`m`). Cada cambio queda en la auditoría y en la bitácora con su origen.
+- Las rutas HTTP (`src/interfaces/http/http-server.js`), la terminal y las herramientas del asistente (`src/integration/mcp/nexus-mcp-server.js`) llaman a las mismas operaciones.
+- **Orígenes de un cambio:** directo (tú en pantalla), pedido (le pediste al asistente), inferido por IA, inferido por regla, motor, agente externo.
+
+## 4. Cómo se arma la semana
+
+```
+week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  week-draft-service
+ (lee la base)          (qué hay que hacer)    (acomoda en bloques de 30 min)   (versiones, ediciones, sello)
+```
+
+1. **Lectura** (`src/application/planning/week-inputs-service.js`): perfil, horarios, calendario y compromisos, hábitos, metas, proyectos y tareas, bibliotecas, molestias, pesos, historial real, gasto en comida, precios reales, pagos y fechas, elementos de los espacios, carga de la semana y aprendizaje. Lo que falta se anota en `faltantes`.
+2. **Demandas** (`src/application/planning/demand-sources/`): cada fuente convierte sus datos en "demandas" con minutos, franja preferida, prioridad y explicación (`src/domain/planning/demand-contract.js`).
+3. **Acomodo** (`week-builder.js`, `week-grid.js`): primero lo fijo, luego lo flexible por prioridad y puntaje de franja. Lo que no cabe queda en `sin_espacio`.
+4. **Entregables:** menú y compras (`src/domain/knowledge/nutrition-plan.js`), rutina (`training-plan.js`), acciones con fecha (`src/domain/planning/dated-actions.js`).
+5. **Borrador y sello** (`week-draft-service.js`): versiones, ediciones (`draft-edits.js`), aprobación con frase o desde la pantalla, huella SHA-256 y un trigger de la base que impide cambiar lo sellado.
+6. **Armado automático:** `week-auto-build-service.js` el sábado desde las 21:00.
+
+**Reglas de ajuste:** carga y alivio (`load-factor.js`), aprendizaje (`learning.js`), reglas de la noche (`night-rules.js`). Sus umbrales viven en tablas de la biblioteca, no en el código.
+
+## 5. Día a día
+
+- **Noche:** `night-session-service.js` (contexto, cierre, comidas, ajustes para mañana, molestias que siguen o ya no).
+- **Mañana:** `morning-brief-service.js` + `src/domain/planning/morning-brief.js`. La IA solo redacta; se revisa que no cambie horas ni cifras.
+- **Mes y quincena:** `period-view-service.js`, calculado desde las semanas y archivado al cerrar el periodo.
+
+## 6. Bitácora, inferencias y seguridad
+
+- **Bitácora:** `src/application/system/action-log-service.js` con deshacer, papelera y revisión (sin revisar, conservado, modificado, deshecho).
+- **Política de inferencias:** `src/domain/actions/inference-policy.js` (aplicar, aplicar y destacar, solo mencionar).
+- **Purga:** `purge-service.js`, solo desde la pantalla con confirmación del usuario.
+- **Acciones sensibles** (aprobar la semana, purga) exigen la pantalla; el chat exige la frase real del usuario.
+
+## 7. Bibliotecas
+
+- Piezas en `knowledge_pieces` (v23) y catálogo en `knowledge_libraries`.
+- Tipos: alimento, receta, ejercicio, músculo, rutina, rutina semanal, tabla, fórmula, fuente, perfil de meta, entre otros.
+- **Validación** completa al importar: `src/domain/knowledge/library-validator.js`.
+- **Fórmulas:** la pieza describe la fórmula y trae casos de prueba; el cálculo vive en `src/domain/knowledge/formulas.js` y se comprueba contra esos casos.
+- **Búsqueda** con cita de la fuente: `library-search.js`.
+- Formato: `docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md`.
+
+## 8. Conexiones externas
+
+- **Puente por carpetas:** `bridge-service.js` y el contrato `src/domain/integration/bridge-contract.js` (`nexus-puente/1`). Lo nuevo puede quedar aplicado, en cuarentena, rechazado o repetido.
+- **Qué sale:** `export-policy-service.js`. Salud clínica, ánimo, finanzas y notas privadas nunca salen.
+- **Clima:** `weather-service.js` (Open-Meteo). **Banco y actividad:** `src/integration/importers/`.
+- Guía y esquemas: `docs/integraciones/`.
+
+## 9. Respaldos
+
+- `src/infrastructure/persistence/backup-service.js`: el usuario elige dónde guardar. No hay respaldos automáticos ni copias internas.
+- Terminal: `npm run db:backup -- <carpeta>`, `db:verify`, `db:restore -- <archivo> --confirm-restore`.
+
+## 10. Pruebas y comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm test` | Todas las pruebas (carpetas temporales) |
+| `npm run check` | Revisa la sintaxis |
+| `npm run simular:semana -- 1,2` | Simula dos semanas con reloj ficticio |
+| `npm run prueba:f114` | Semana de prueba completa contra R-01 a R-19 |
+| `npm run seed:demo40` / `start:demo40` | Crea y abre la base de Demo 40 en `data-demo40/` |
+| `npm run biblioteca -- exportar <biblioteca> <carpeta>` | Exporta una biblioteca |

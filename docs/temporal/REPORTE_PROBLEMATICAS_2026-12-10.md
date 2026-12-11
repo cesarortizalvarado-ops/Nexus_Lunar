@@ -4,7 +4,7 @@
 **Para:** equipo técnico
 **Alcance:** todo el trabajo hecho después de `AUDITORIAFINAL01/02` (9 de diciembre de 2026): qué se construyó y por qué (sección 1.2), qué decidió el dueño y qué cambió eso en el código (sección 1.3), los problemas encontrados y cómo se resolvieron (secciones 2 a 4), y todo lo que queda pendiente (sección 7). En detalle: lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6) y el plan de acción A–G (núcleo, seguridad, puente con agentes, mes y quincena, integraciones, espacios de vida y validación final; sección 2.4g). Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-53) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-53) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/temporal/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -132,7 +132,7 @@ El dueño revisó un plan corto antes de cada cambio grande y lo aprobó o lo co
 
 ### 2.4 Encontrados por el simulador (resueltos)
 
-Informe: `docs/conocimiento/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Primera corrida: 34 de 44 ✅; tras corregir H-23 a H-26: 38 de 44 ✅, 0 ❌; tras construir F-1 a F-5: **44 de 44 ✅**.
+Informe: `docs/pruebas/informes/SIMULACION_SEMANA_1-2_2026-12-10.md`. Primera corrida: 34 de 44 ✅; tras corregir H-23 a H-26: 38 de 44 ✅, 0 ❌; tras construir F-1 a F-5: **44 de 44 ✅**.
 
 | Id | Problema | Impacto | Solución aplicada |
 |---|---|---|---|
@@ -200,7 +200,7 @@ Comprobado en una instalación vacía con la entrega nueva: el respaldo de Demo 
 
 ### 2.4e Semana de prueba F1.14 (resuelto)
 
-La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se recorrió por la pantalla (rutas HTTP con el token de la interfaz) y por el chat (herramientas del asistente), revisando R-01 a R-19 uno por uno. Informe: `docs/conocimiento/informes/F1.14_SEMANA_DE_PRUEBA_2026-12-10.md`; se repite con `npm run prueba:f114`.
+La semana completa (sábado 5 a sábado 12 de diciembre, persona ficticia) se recorrió por la pantalla (rutas HTTP con el token de la interfaz) y por el chat (herramientas del asistente), revisando R-01 a R-19 uno por uno. Informe: `docs/pruebas/informes/F1.14_SEMANA_DE_PRUEBA_2026-12-10.md`; se repite con `npm run prueba:f114`.
 
 | Id | Problema | Impacto | Solución aplicada | Commit |
 |---|---|---|---|---|
@@ -434,3 +434,19 @@ Al cierre del plan A–G no queda ningún hallazgo abierto. Lo pendiente es esto
 - `respaldo/bkp_2026-12-11T05-38-25-150Z_d872474e.tar.gz`: Demo 40 en esquema v33, con su biblioteca y 4 elementos ficticios en los espacios (curso, filtro de agua, verificación del auto y un contacto). Se comprobó en una instalación vacía: se verifica, se restaura y trae 141 piezas, los 4 elementos y el esquema v33.
 - `bibliotecas-ficticias/conocimiento-demo.nexuslib` (141 datos, etiqueta "Ficticia") y los `.json` sueltos.
 - `respaldo/SHA256.txt` con las huellas de los dos archivos, y `LEEME_GUIA.md` con los pasos.
+
+---
+
+## Anexo — Reorganización de la documentación (2026-12-11)
+
+Decisión del dueño: dejar en `docs/` solo la documentación vigente del proyecto y llevar lo de trabajo a `docs/temporal/`, que se borra al terminar Nexus.
+
+| Antes | Ahora |
+|---|---|
+| `docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md`, `plantillas/`, `guias/` | `docs/bibliotecas/` |
+| `docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md` e informes | `docs/pruebas/DEMO40.md` y `docs/pruebas/informes/` (solo la versión más reciente) |
+| `docs/auditoria/AUDITORIAFINAL01/02`, este reporte, investigación y guía de Demo 40 | `docs/temporal/` |
+| `docs/historico/`, reportes de comparación de modelos, volcados de código (`docs/compilado_nexus_lunar/`) | Borrados (quedan en el historial de Git, salvo los volcados, que nunca se versionaron) |
+| Carpetas `data-demo/`, `data-demo40/`, `backups-demo/`, `backups-demo40/`, `backups/` | Borradas; se recrean con las semillas |
+
+Documentos nuevos: `docs/NEXUS.md` (qué hace hoy), `docs/ARQUITECTURA.md` (cómo está hecho), `docs/temporal/PENDIENTES.md` (qué falta) y `AGENTS.md` (reglas para cualquier agente). `VISION.md` y `CLAUDE.md` se actualizaron con las decisiones del 2026-12-11. Las rutas en código y pruebas se ajustaron; 282 de 282 pruebas, simulación 44/44 y F1.14 49/49.

@@ -1,4 +1,4 @@
-// Plan de entrenamiento de la semana (paso 5b de PRUEBA_PUNTA_A_PUNTA.md, F1.6).
+// Plan de entrenamiento de la semana (paso 5b de docs/pruebas/DEMO40.md, F1.6).
 //
 // Inteligencia determinista y pura. A partir del perfil de meta y de las
 // bibliotecas decide:

@@ -6,7 +6,6 @@ storage/
 backups/
 backups-demo/
 backups-demo40/
-docs/auditoria/0*_*.md
 .git-experimental/
 *.sqlite
 *.sqlite-shm
@@ -18,3 +17,4 @@ docs/auditoria/0*_*.md
 .env.*
 .DS_Store
 entregas/
+docs/temporal/UNIFICACION_*.md

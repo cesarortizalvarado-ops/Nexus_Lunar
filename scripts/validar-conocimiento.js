@@ -9,7 +9,7 @@ import { readKnowledgeFolder } from '../src/infrastructure/knowledge/library-fil
 import { validateKnowledgeLibraries } from '../src/domain/knowledge/library-validator.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(repoRoot, 'docs', 'conocimiento', 'plantillas');
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(repoRoot, 'docs', 'bibliotecas', 'plantillas');
 
 const { archivos, erroresLectura } = readKnowledgeFolder(dir);
 const result = validateKnowledgeLibraries(archivos);

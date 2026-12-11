@@ -1,5 +1,5 @@
-// v23 — Piezas de conocimiento externo (docs/conocimiento/PROTOCOLO_BIBLIOTECAS.md)
-// y detalles estructurados en la realidad (hallazgo H-1 de PRUEBA_PUNTA_A_PUNTA.md).
+// v23 — Piezas de conocimiento externo (docs/bibliotecas/PROTOCOLO_BIBLIOTECAS.md)
+// y detalles estructurados en la realidad (hallazgo H-1 de docs/pruebas/DEMO40.md).
 //
 // Una sola tabla para todas las piezas del protocolo: cada fila es una versión de
 // una pieza. Solo una versión por id está vigente; las anteriores se conservan

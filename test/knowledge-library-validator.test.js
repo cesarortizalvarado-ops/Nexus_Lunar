@@ -10,7 +10,7 @@ import { validateKnowledgeLibraries } from '../src/domain/knowledge/library-vali
 
 // Solo plantillas FICTICIAS del protocolo; las bibliotecas "rotas" son copias alteradas a propósito.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const templatesDir = path.join(repoRoot, 'docs', 'conocimiento', 'plantillas');
+const templatesDir = path.join(repoRoot, 'docs', 'bibliotecas', 'plantillas');
 const base = readKnowledgeFolder(templatesDir);
 
 function copy() {

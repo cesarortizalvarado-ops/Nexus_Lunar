@@ -1,5 +1,5 @@
 // Escenario "Demo 40": 4 meses (17 semanas) de historia FICTICIA para la prueba
-// de punta a punta (docs/conocimiento/PRUEBA_PUNTA_A_PUNTA.md §2 y §3).
+// de punta a punta (docs/pruebas/DEMO40.md §2 y §3).
 //
 // Persona inventada; nunca usa datos reales. Siembra con las tablas de las tres
 // capas (week_plans / week_items / reality_entries), daily_checkins, finanzas y

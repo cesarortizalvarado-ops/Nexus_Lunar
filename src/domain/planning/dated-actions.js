@@ -1,4 +1,4 @@
-// Acciones con fecha de la semana (R-08, F1.7, paso 6 de PRUEBA_PUNTA_A_PUNTA.md).
+// Acciones con fecha de la semana (R-08, F1.7, paso 6 de docs/pruebas/DEMO40.md).
 //
 // Función pura: sin base de datos, sin reloj, sin IA. Nexus nunca paga ni
 // invierte; solo coloca el recordatorio en su día (VISION.md).

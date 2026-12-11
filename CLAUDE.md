@@ -8,23 +8,28 @@ Este archivo se lee al inicio de cada sesión. Es corto a propósito.
 2. **`VISION.md`** dice hacia dónde *debe ir*. Es la guía de producto vigente. Léelo antes de cualquier tarea de diseño, planificación o auditoría.
 3. **Mis instrucciones en la conversación** prevalecen sobre ambos.
 
-### Plan técnico vigente
+### Documentos vigentes
 
-`docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md` es el plan técnico de reorientación: requisitos R-01 a R-25, arquitectura objetivo y plan por fases. Úsalo para decidir **cómo** construir lo que pide `VISION.md`. `AUDITORIAFINAL01_2026-12-09.md` es el diagnóstico previo.
+- `docs/NEXUS.md`: qué hace Nexus hoy, pantalla por pantalla.
+- `docs/ARQUITECTURA.md`: cómo está hecho el código. Úsalo para decidir **cómo** construir lo que pide `VISION.md`.
+- `docs/bibliotecas/`: formato de las bibliotecas, plantillas y guías.
+- `docs/integraciones/`: contrato del puente con agentes externos, banco, actividad y clima.
+- `docs/pruebas/`: la persona ficticia Demo 40 y los informes de las semanas de prueba.
+- `AGENTS.md`: las mismas reglas, resumidas para otros agentes de programación.
 
-### Documentación histórica
+### Documentos temporales
 
-`SPECS.md`, `docs/referencias/` y los volcados de código `docs/auditoria/0*_*.md` son documentación inicial o de procesos anteriores (se moverán a `docs/historico/`). **No son especificación vigente.** Mezclan ideas de intentos anteriores que ya se eliminaron y no reflejan el Nexus actual.
+`docs/temporal/` guarda documentos de trabajo: pendientes, el reporte para el equipo técnico y las auditorías del 9 de diciembre (con los requisitos R-01 a R-25). **No son especificación vigente** y se borran al terminar Nexus. La documentación histórica anterior se retiró; queda en el historial de Git.
 
-- No la trates como requisito ni la uses para decidir qué construir.
-- Consúltala solo si yo te lo pido, o como fuente de ideas cuando `VISION.md` no cubra un tema. En ese caso, **dime qué idea tomaste de ahí y pregúntame si sigue vigente** antes de aplicarla.
-- Si el código sigue algo de esos documentos que contradice `VISION.md`, repórtalo. No lo corrijas por tu cuenta.
+- Usa `docs/temporal/PENDIENTES.md` para saber qué falta. Mantenlo al día.
+- Si tomas una idea de un documento temporal o del historial de Git, **dime cuál y pregúntame si sigue vigente** antes de aplicarla.
+- Si el código contradice `VISION.md`, repórtalo. No lo corrijas por tu cuenta.
 
 ## 2. Qué es Nexus Lunar (resumen)
 
 Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a sábado) me entrega un **borrador de agenda** que cubre todas las áreas de mi vida, listo el sábado por la noche, que yo reviso conversando y apruebo. Cada mañana me da el plan del día y cada noche registra lo que realmente pasó. Todo el detalle está en `VISION.md`.
 
-**Ante la duda, prioriza lo que acerque a la agenda semanal funcional (fase 1 de `VISION.md` §10).**
+**Ante la duda, prioriza que la inteligencia determinista funcione sin fallos: si un paso falla o pierde un dato, la agenda sale mal (fase 3 de `VISION.md` §10).**
 
 ## 3. Estado técnico
 
@@ -46,14 +51,14 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - `src/core/` arranque del núcleo, registro de operaciones, auditoría.
   - `public/` interfaz web (vistas en `public/js/views/`).
   - `test/` pruebas. `scripts/` utilidades (benchmark, exportar auditoría, simulador de semanas).
-  - `docs/integraciones/` guía del puente con agentes, banco, actividad y clima.
-  - `data/` datos personales (no se versiona). `backups/` respaldos antiguos de antes de R-1 (no se versiona; Nexus ya no escribe ahí).
+  - `conocimiento-demo/` biblioteca ficticia de las pruebas. `docs/` documentación (ver §1).
+  - `data/` datos personales (no se versiona; hoy contiene Demo 40 restaurado por mí). `data-demo40/` se crea con `npm run seed:demo40` y no se versiona.
 - **Hardware:** Kubuntu, RTX 3060 de 12 GB, unos 24 GB de RAM, Ollama instalado.
 
 ## 4. Reglas de trabajo
 
 - **Respóndeme en español** y con lenguaje simple. No soy experto en terminal. Si necesito ejecutar algo, dame el comando exacto y explícame qué hace.
-- **Antes de cambios grandes, muéstrame un plan corto y espera mi aprobación.**
+- **Antes de un bloque de trabajo, muéstrame un solo plan.** Lo ajustamos una vez y lo ejecutas completo, sin pedirme aprobación en cada paso. Solo te detienes ante algo que el plan no cubre, mis datos reales, la purga o subir a GitHub sin que lo haya pedido.
 - Trabaja en **incrementos pequeños** que funcionen de verdad. Una pantalla sin datos persistidos o sin pruebas no cuenta como terminada.
 - No amplíes el alcance por tu cuenta. Anota ideas en una lista de siguientes pasos.
 - Al reportar, distingue siempre: **implementado / parcial / pendiente**.

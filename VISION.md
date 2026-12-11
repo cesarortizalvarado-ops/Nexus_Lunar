@@ -1,9 +1,9 @@
 # VISION.md — Nexus Lunar
 
 **Documento base de dirección del producto.**
-Escrito desde cero a partir de lo que hoy quiero que sea Nexus Lunar. Sustituye a la documentación inicial como guía de orientación. Esa documentación queda solo como archivo histórico.
+Escrito desde cero a partir de lo que hoy quiero que sea Nexus Lunar. Sustituye a la documentación inicial, que ya se retiró del repositorio (queda en el historial de Git).
 
-Actualizado el 2026-12-09 con las decisiones de la primera auditoría. El plan técnico detallado está en `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`.
+Actualizado el 2026-12-11. Lo que Nexus hace hoy está en `docs/NEXUS.md` y cómo está hecho en `docs/ARQUITECTURA.md`. Lo pendiente está en `docs/temporal/PENDIENTES.md`.
 
 ---
 
@@ -71,8 +71,13 @@ Ordenadas por importancia para llegar a la agenda semanal:
 5. **Generar el borrador semanal** respetando mis restricciones y prioridades, y llenando todo el tiempo con intención.
 6. **Registrar la realidad:** en la sesión nocturna (conversando o directo): qué se hizo, qué se movió, qué no se hizo y por qué.
 7. **Áreas de vida:** alimentación, ejercicio, salud, finanzas, aprendizaje y proyectos creativos, para que el borrador incluya lo que hoy investigo a mano.
+   - **Salud general:** peso, estatura y edad, y espacios opcionales para seguimientos que requieren medición (presión arterial, glucosa, triglicéridos, exámenes). Si no los registro, Nexus funciona igual.
+   - **Salud mental:** sueño, emociones y ánimo, desde mi propio criterio.
+   - **Condicionantes:** reglas y fórmulas que protegen el plan. Ejemplo: si pido bajar de 90 a 85 kg, no bajar más de lo recomendado por semana; calcular el IMC.
 8. **Bienestar y energía:** sueño, estado de ánimo y cansancio, para ajustar la carga de la semana siguiente.
-9. **Bibliotecas de conocimiento:** información en doble formato: estructurada para que la inteligencia determinista pueda sumar, restar y comparar, y legible como guía para mí.
+9. **Bibliotecas de conocimiento:** información en doble formato: estructurada para que la inteligencia determinista pueda sumar, restar y comparar, y legible como guía para mí (texto, imágenes, videos, audios).
+   - Cada pieza puede llevar **mi preferencia**: preferida, neutral o mejor evitar. Nexus prioriza lo preferido, pero no descarta lo demás: si hace falta (por ejemplo, para recuperar energía), puede recomendar algo marcado como "mejor evitar" y explicar por qué.
+   - Cada biblioteca lleva una etiqueta (ficticia, en construcción, datos propios, verificada) que avisa, pero nunca bloquea.
 10. **Asistencia con IA:** conversar, interpretar lo que le digo, registrarlo, inferir lo que no le dije y traducir a lenguaje humano lo que calcula la inteligencia determinista. Siempre como apoyo, no como requisito.
 
 ## 5. Visión de ecosistema (largo plazo)
@@ -90,7 +95,16 @@ Cada área de vida tendrá su propio módulo o aplicación especializada que ali
 
 Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi agenda. Cada app maneja sus propios datos.
 
-**Las apps del ecosistema no se construyen todavía, pero Nexus debe quedar listo para recibirlas** (contratos de entrada, MCP, API y sincronización). Cuando Nexus esté terminado, se construye cada una.
+**Apps de contenido y aprendizaje planeadas:** Nexus Lunar Music (crear música), Nexus Lunar Animación, Nexus Lunar Motion (movimiento y personajes 3D) y una Escuela con temarios de nivel universitario hasta doctorado (contaduría, finanzas, derecho, energía sustentable, música y producción, programación, carpintería, electricidad, entre otras).
+
+**Cómo se comunican:** cada app tiene un **contrato de intercambio** con Nexus.
+- La app avisa a Nexus cuando empieza un proyecto o un estudio y cada vez que avanza una etapa (por ejemplo, una canción: letra → musicalidad → bocetos → borrador → ediciones → producción → final). Así mis metas y proyectos avanzan solos.
+- Nexus también puede pedirle trabajo a una app. Ejemplo: le digo a mi asistente "se me ocurrió una canción sobre el amor propio"; el asistente deja la idea en la carpeta de la app; Nexus crea el proyecto "Amor propio" y le pide a Music un borrador; cuando está listo, Nexus marca el avance y me lo informa en la sesión nocturna; yo decido si sigo con ese borrador o creo uno propio.
+- Las apps serán agénticas (MCP), manejadas por IA.
+
+**Nexus custodia la información.** Las IAs externas (Gemini Tasks, Meta Muse u otras) son el extremo conectado a Internet: capturan (fotos de tickets, notas, ideas), traen información externa (clima, salud, mapas) y me avisan. Todo entra a Nexus por contratos que Nexus valida, y Nexus decide qué sale.
+
+**Las apps del ecosistema no se construyen todavía, pero Nexus debe quedar listo para recibirlas** (contratos de entrada, MCP, API y puente por carpetas). Cuando Nexus esté terminado, se construye cada una.
 
 ## 6. Principios
 
@@ -105,6 +119,8 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Borrador, no imposición.** El plan se adapta a mis condiciones, no al revés.
 - **Local-first:** mis datos personales viven en mi equipo.
 - **Lo esencial funciona sin IA y sin Internet:** agenda, registros, memoria, borrador, resumen matutino y sesión nocturna (como formulario).
+- **Respaldos solo cuando yo quiera y donde yo diga.** Nexus nunca respalda en automático ni guarda copias internas que ocupen espacio sin que yo lo sepa.
+- **Lo externo entra por contratos.** Lo que llega de otra app o de una IA externa se valida antes de entrar; si no cumple el contrato, se rechaza o queda en cuarentena, y nunca toca el plan aprobado.
 - **Distinguir lo que pasó de lo que se planeó, se supuso o se infirió.**
 - **El plan aprobado de la semana se conserva tal cual;** los cambios se registran aparte.
 - **No registrar algo no significa que no ocurrió.**
@@ -113,20 +129,22 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 - Debe sentirse como un **asistente**, no como un panel administrativo ni una base de datos.
 - La revisión del borrador y la sesión nocturna son preferentemente **conversaciones** con el asistente, con opción de hacerlo directo en pantalla.
+- **Los espacios son para ver, no para capturar.** Como casi todo llegará por la IA, al entrar a un espacio veo avances, tablas y gráficas. Editar, registrar el día o corregir a mano va en pestañas aparte, por si algún día lo necesito.
 - Estilo premium, sobrio, moderno y futurista. Nocturno y oscuro, con acentos violeta y morado, sin rosa ni magenta dominante.
-- Escritorio en Kubuntu como experiencia principal. Hoy es una interfaz web; más adelante tendrá interfaz propia. Celular (Android) como complemento futuro para consultar la agenda, capturar rápido y recibir recordatorios.
+- Escritorio en Kubuntu como experiencia principal. Hoy es una interfaz web; **cuando la inteligencia determinista funcione bien y el código esté ordenado, se construye la interfaz propia** (fuera del navegador). En el celular, las IAs externas (Gemini Tasks, Meta Muse) hacen de puente; una app de Android probablemente no hará falta.
 
 ## 8. Fuera de alcance por ahora
 
 - Construir las apps del ecosistema (Nexus solo queda listo para recibirlas).
-- Integraciones reales con wearables, bancos o redes sociales.
-- La app de Android (la API de sincronización sí se mantiene preparada).
+- Conexiones directas con bancos, wearables o redes sociales. Sí se aceptan sus archivos (estado de cuenta, pasos) y lo que traigan las IAs externas por el puente.
+- La app de Android (las IAs externas cubren el celular).
 - **Usar mis datos personales reales.** Hasta que Nexus esté completo, todo se prueba con una persona ficticia con al menos 4 semanas de historial. Después cargaré toda la información posible: entre menos dependa de mi memoria o de mis decisiones, mejor.
 
 ## 9. Glosario
 
 - **Inteligencia determinista:** el código con reglas que calcula y arma la agenda, el resumen matutino y los ajustes. Con los mismos datos da siempre el mismo resultado y funciona sin IA.
-- **Modelo de IA:** el modelo de lenguaje (Ollama). Conversa, interpreta lo que digo, lo registra, infiere lo que no dije y traduce a lenguaje humano lo que calcula la inteligencia determinista. Nunca arma el plan por su cuenta.
+- **Modelo de IA:** el modelo de lenguaje. Hoy es Ollama local; Gemini Tasks y Meta Muse se conectan por el puente. Conversa, interpreta lo que digo, lo registra, infiere lo que no dije y traduce a lenguaje humano lo que calcula la inteligencia determinista. Nunca arma el plan por su cuenta. Qué IA es la principal está en decisión (ver `docs/temporal/PENDIENTES.md`).
+- **Contrato:** el formato acordado con el que otra app o una IA externa le pasa información a Nexus, o Nexus a ella.
 - **Plan aprobado / plan del día / agenda real:** las tres capas de la sección 3.
 - **Inferido:** algo que Nexus registró o ajustó sin que yo lo pidiera explícitamente. Siempre queda marcado.
 - **Bitácora:** el registro de todo lo que cambió, quién lo originó (yo directo, mi petición, inferido o la inteligencia determinista) y cómo deshacerlo.
@@ -138,12 +156,20 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Flujo mínimo:** sábado por la noche borrador → revisión conversacional → aprobación; cada mañana resumen; cada noche sesión de lo real.
 - **Datos:** mientras se construye, persona ficticia. Mi base real se respalda y se guarda aparte, sin borrarla.
 - **Lo construido:** se conserva el flujo del Sábado como experiencia y la base técnica (seguridad, respaldos, auditoría). El núcleo de planificación se reescribe tomando lo mejor de los dos planificadores actuales. Los espacios se personalizan. El ecosistema y el router de modelos se mantienen.
-- **Respaldos:** automático diario y recordatorio para copiarlos a un USB u otro disco.
+- **Respaldos:** solo cuando yo lo pido, en el archivo y la carpeta que yo elija (decisión del 2026-12-10). Restaurar se hace desde un archivo y antes pregunta si quiero respaldar lo actual.
+
+**Decisiones del 2026-12-11:**
+
+- Gemini Tasks y Meta Muse se integran como el extremo conectado a Internet; Nexus sigue siendo el centro y custodio de los datos.
+- Los espacios se personalizan con ayuda de una investigación de expertos externos; los espacios pasan a ser vistas de avances.
+- Primero se termina lo que está a medias y la inteligencia determinista se revisa a fondo; después, la interfaz propia.
 
 **Orden de construcción:**
 
-0. Preparación: respaldo y aislamiento de mi base real, respaldo diario, purga aislada, orden de `docs/`.
-1. Agenda semanal completa (todas las áreas, comidas, compras, pagos, ahorro, alivio, aprendizaje), revisión conversacional, resumen matutino y sesión nocturna, con datos ficticios.
-2. Personalizar los espacios de vida para que alimenten la agenda; RAG de las bibliotecas.
-3. Cargar mis datos reales.
-4. Apps del ecosistema, una por una.
+0. Preparación. **Terminada.**
+1. Agenda semanal completa, revisión conversacional, resumen matutino y sesión nocturna, con datos ficticios. **Terminada** (semana de prueba F1.14 con R-01 a R-19 cumplidos).
+2. Personalizar los espacios de vida para que alimenten la agenda; búsqueda en bibliotecas. **Empezada:** los espacios ya ponen tiempo en la agenda; falta personalizarlos a fondo.
+3. Terminar lo que está a medias, revisar a fondo la inteligencia determinista y ordenar el código.
+4. Interfaz propia.
+5. Cargar mis datos reales.
+6. Apps del ecosistema, una por una.

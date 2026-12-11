@@ -11,7 +11,7 @@ import { LATEST_SCHEMA_VERSION } from '../src/infrastructure/persistence/migrati
 // Solo bibliotecas FICTICIAS (conocimiento-demo y plantillas del protocolo).
 const repoRoot = process.cwd();
 const demo = readKnowledgeFolder(path.join(repoRoot, 'conocimiento-demo')).archivos;
-const plantillas = readKnowledgeFolder(path.join(repoRoot, 'docs', 'conocimiento', 'plantillas')).archivos;
+const plantillas = readKnowledgeFolder(path.join(repoRoot, 'docs', 'bibliotecas', 'plantillas')).archivos;
 const copy = () => structuredClone(demo);
 const fileOf = (files, name) => files.find((f) => f.archivo === name).contenido;
 
