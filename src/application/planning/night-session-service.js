@@ -192,7 +192,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
           prioridad: i.priority_tier,
           cancelado: i.cancelado,
           ajustes: i.ajustes.map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason, estado: a.status })),
-          realidad: byItem.get(i.id) ? { status: byItem.get(i.id).status, motivo: byItem.get(i.id).reason } : null,
+          realidad: byItem.get(i.id) ? { status: byItem.get(i.id).status, motivo: byItem.get(i.id).reason, causa_externa: Boolean(byItem.get(i.id).details?.causa_externa) } : null,
         })),
         sin_registrar: items.filter((i) => needsRecord(i) && !byItem.has(i.id)).map((i) => i.id),
         ajustes_por_confirmar: adjustments.filter((a) => a.status === 'PLANNED').map((a) => ({ id: a.id, tipo: a.change_type, motivo: a.reason })),

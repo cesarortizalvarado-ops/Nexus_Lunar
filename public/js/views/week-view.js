@@ -280,6 +280,7 @@ function renderNightForm(ctx) {
               ${REALITY_OPTIONS.map(([v, l]) => `<option value="${v}" ${b.realidad?.status === v ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
             <input class="night-reason" placeholder="Motivo (opcional)" aria-label="Motivo de ${escapeHtml(b.titulo)}" value="${escapeHtml(b.realidad?.motivo ?? '')}">
+            <label class="checkbox-inline" title="Una emergencia, el clima, otra persona… No cuenta como falla para el aprendizaje"><input type="checkbox" class="night-external" ${b.realidad?.causa_externa ? 'checked' : ''}> Pasó algo externo</label>
           </div>`).join('')}
       </div>
       ${renderMealsSection(ctx)}
@@ -537,7 +538,7 @@ export async function handleWeekSubmit(form, rerender) {
   if (form.id === 'night-form') {
     const date = form.dataset.date;
     const bloques = [...form.querySelectorAll('.night-row')]
-      .map((row) => ({ item_id: row.dataset.itemId, status: row.querySelector('.night-status').value, reason: row.querySelector('.night-reason').value.trim() || null }))
+      .map((row) => ({ item_id: row.dataset.itemId, status: row.querySelector('.night-status').value, reason: row.querySelector('.night-reason').value.trim() || null, ...(row.querySelector('.night-external')?.checked ? { details: { causa_externa: true } } : {}) }))
       .filter((b) => b.status);
     const registro = {};
     for (const f of ['sleep_hours', 'mood', 'energy', 'body_weight_kg']) if (fd.get(f)) registro[f] = Number(fd.get(f));

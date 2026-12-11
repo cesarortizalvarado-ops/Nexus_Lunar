@@ -52,7 +52,8 @@ function weekdayOf(iso) {
 // historial: [{ kind, entity_id, title, starts_at, planned_minutes, status, actual_minutes }]
 export function deriveLearning({ historial = [], reglas = {} } = {}) {
   const r = { ...DEFAULT_LEARNING_RULES, ...reglas };
-  const known = historial.filter((h) => DONE.has(h.status) || MISSED.has(h.status));
+  // H-34: lo que no se hizo por una causa externa no se cuenta como falla.
+  const known = historial.filter((h) => (DONE.has(h.status) || MISSED.has(h.status)) && !(h.causa_externa && MISSED.has(h.status)));
 
   // 1. Duración real / planeada
   const ratiosBy = (keyFn) => {

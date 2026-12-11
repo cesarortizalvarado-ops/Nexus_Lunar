@@ -137,3 +137,16 @@ test('alivio y aprendizaje con Demo 40 — se leen de la base y llegan al borrad
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('aprendizaje — H-34: una ausencia por causa externa no cuenta como falla', () => {
+  const base = [];
+  for (let i = 0; i < 8; i += 1) {
+    const d = String(10 + i).padStart(2, '0');
+    // Mañana: 6 de 8 fallaron, pero todas por una emergencia familiar ficticia
+    base.push({ kind: 'exercise', entity_id: 'r', title: 'Rutina', starts_at: `2026-10-${d}T07:00:00`, planned_minutes: 60, status: i < 2 ? 'completed' : 'missed_with_reason', actual_minutes: 60, causa_externa: i >= 2 });
+  }
+  const sinMarca = deriveLearning({ historial: base.map((h) => ({ ...h, causa_externa: false })) });
+  const conMarca = deriveLearning({ historial: base });
+  assert.ok(sinMarca.slotSuccess('exercise', 'morning') < 0, 'sin la marca parece un mal horario');
+  assert.equal(conMarca.slotSuccess('exercise', 'morning'), 0, 'con la marca no hay muestras suficientes: neutro');
+});

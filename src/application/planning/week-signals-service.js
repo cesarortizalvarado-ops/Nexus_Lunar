@@ -41,6 +41,9 @@ export function createWeekSignalsService({ weeklyHistoryRepository, knowledgeLib
       planned_minutes: minutesBetween(r.starts_at, r.ends_at),
       status: r.status ?? 'unconfirmed',
       actual_minutes: r.actual_minutes,
+      // H-34: una ausencia por algo externo (emergencia, clima, otra persona) no
+      // dice nada de tu horario: no cuenta para el aprendizaje ni para el alivio.
+      causa_externa: Boolean(r.causa_externa),
     }));
   }
 
@@ -53,7 +56,7 @@ export function createWeekSignalsService({ weeklyHistoryRepository, knowledgeLib
     const adherence = [];
     for (let i = ADHERENCE_WEEKS; i >= 1; i -= 1) {
       const ws = addDaysIso(weekStart, -7 * i);
-      const ex = history.filter((h) => h.week_start === ws && h.kind === 'exercise' && KNOWN.has(h.status));
+      const ex = history.filter((h) => h.week_start === ws && h.kind === 'exercise' && KNOWN.has(h.status) && !h.causa_externa);
       adherence.push({ semana_inicio: ws, cumplidas: ex.filter((h) => DONE.has(h.status)).length, total: ex.length });
     }
     const result = computeLoadFactor({ checkins, adherencia_ejercicio: adherence, reglas: reglas.fila ?? {} });

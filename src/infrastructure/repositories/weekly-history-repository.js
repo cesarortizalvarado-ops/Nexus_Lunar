@@ -36,7 +36,8 @@ export function createWeeklyHistoryRepository(persistenceService) {
         .prepare(`
           SELECT wp.week_start, wi.id AS item_id, wi.kind, wi.title, wi.starts_at, wi.ends_at,
                  wi.priority_tier, wi.source_entity_type, wi.source_entity_id,
-                 re.status, re.actual_minutes, re.actual_start
+                 re.status, re.actual_minutes, re.actual_start,
+                 json_extract(re.details_json, '$.causa_externa') AS causa_externa
           FROM week_plans wp
           JOIN week_items wi ON wi.week_plan_id = wp.id
                             AND wi.version = COALESCE(wp.approved_version, wp.current_version)

@@ -528,7 +528,7 @@ function buildToolDefinitions() {
     },
     {
       name: 'nexus_night_record_reality',
-      description: 'Sesión nocturna: registra lo que el usuario DIJO que pasó con un bloque del día (item_id del contexto) o algo fuera de plan (sin item_id, con title). Solo lo que el usuario dijo explícitamente; lo deducido va con nexus_infer. Comida fuera del menú (festejo, comer fuera): sin item_id, con details {comida_fuera: true, energia_kcal_estimada: número SOLO si el usuario dio la cifra}.',
+      description: 'Sesión nocturna: registra lo que el usuario DIJO que pasó con un bloque del día (item_id del contexto) o algo fuera de plan (sin item_id, con title). Solo lo que el usuario dijo explícitamente; lo deducido va con nexus_infer. Comida fuera del menú (festejo, comer fuera): sin item_id, con details {comida_fuera: true, energia_kcal_estimada: número SOLO si el usuario dio la cifra}. Si el usuario dice que no lo hizo por algo ajeno a él (emergencia, clima, otra persona), agrega details {causa_externa: true}: no cuenta como falla para el aprendizaje.',
       mode: 'AGENTIC_WRITE',
       area: 'inbox',
       inputSchema: {
