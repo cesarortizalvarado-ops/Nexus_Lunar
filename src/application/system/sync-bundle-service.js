@@ -30,7 +30,9 @@ export function createSyncBundleService({
       schemaVersion: '1.0',
       generatedAt: nowIso(),
       referenceDate: refDate,
-      syncTransports: ['wifi_local', 'bluetooth_pan', 'tailscale'],
+      // Fase B: solo el transporte que existe de verdad (HTTP local); los demás
+      // (wifi, bluetooth, tailscale) se anunciaban sin estar construidos
+      syncTransports: ['http_local'],
       profileSummary: snapshot?.profile
         ? {
             currentWeightKg: snapshot.profile.biometrics?.currentWeightKg ?? null,

@@ -519,6 +519,9 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'night.foodLog',
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
+  // Fase B: política de salida
+  { method: 'GET', path: '/api/export-policy', status: 200, operation_type: 'export.policy.get' },
+  { method: 'PATCH', path: '/api/export-policy', status: 200, operation_type: 'export.policy.set', readBody: true },
   // H-5: alimento de biblioteca ↔ producto comprado
   { method: 'GET', path: '/api/food/links', status: 200, operation_type: 'food.links.list' },
   { method: 'GET', path: '/api/food/real-prices', status: 200, operation_type: 'food.prices.real', buildPayload: ({ url }) => ({ date: url.searchParams.get('date') }) },

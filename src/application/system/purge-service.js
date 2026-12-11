@@ -16,12 +16,35 @@ export const PURGE_TABLE_GROUPS = Object.freeze([
   ['agenda_y_perfil', ['reality_entries', 'day_adjustments', 'week_plan_versions', 'week_items', 'week_plans', 'seal_maintenance', 'specialized_baseline_revisions', 'specialized_baseline_executions', 'specialized_weekly_baselines', 'specialized_commitment_payments', 'specialized_spaces_profile', 'planning_conflicts', 'planning_proposals', 'plan_items', 'plan_versions', 'plans', 'daily_reviews', 'observations', 'outcomes', 'work_sessions', 'executions', 'time_blocks', 'availability_windows', 'commitments', 'calendar_events']],
   ['habitos_y_rutinas', ['nl_routine_step_executions', 'nl_routine_executions', 'nl_routine_revisions', 'nl_routine_steps', 'nl_routines', 'nl_habit_occurrences', 'nl_habit_revisions', 'nl_habits']],
   ['metas_y_tareas', ['entity_dependencies', 'goal_activities', 'goal_tasks', 'goal_projects', 'goal_outcomes', 'activities', 'personal_tasks', 'personal_projects', 'goals']],
-  ['finanzas', ['financial_commitments', 'reserves', 'budgets', 'financial_transactions', 'financial_accounts', 'replenishment_cycles', 'consumptions', 'inventory_movements', 'inventories', 'payments', 'purchase_items', 'purchases']],
+  ['finanzas', ['food_product_links', 'financial_commitments', 'reserves', 'budgets', 'financial_transactions', 'financial_accounts', 'replenishment_cycles', 'consumptions', 'inventory_movements', 'inventories', 'payments', 'purchase_items', 'purchases']],
   ['bienestar_y_memoria', ['daily_checkins', 'mood_entries', 'important_dates', 'memory_revisions', 'memory_relations', 'memory_evidences', 'memory_records', 'evidences', 'adaptation_suggestions', 'adaptation_observations', 'proactive_interventions', 'domain_relations']],
   ['espacios_adicionales', ['space_entity_links', 'space_events', 'space_items']],
   ['sistema_y_auditoria', ['external_events', 'action_log', 'trash_items', 'audit_records', 'system_events', 'stored_files', 'idempotency_keys', 'import_jobs', 'export_jobs', 'information_sources']],
   ['datos_heredados', ['routine_step_entries', 'routine_runs', 'routine_step_effects', 'routine_steps', 'routines', 'habit_entries', 'habits', 'events', 'tasks', 'projects', 'records']],
 ]);
+
+// Tablas que la purga conserva a propósito (no son datos de tu vida). Toda
+// tabla nueva debe estar en un grupo de arriba o aquí, con su motivo: la
+// prueba test/purge-coverage.test.js falla si alguna queda sin clasificar.
+export const PURGE_KEPT_TABLES = Object.freeze({
+  schema_migrations: 'control de versiones de la base',
+  schema_versions: 'control de versiones de la base',
+  migration_records: 'control de versiones de la base',
+  legacy_migration_runs: 'historial técnico de migraciones',
+  legacy_migration_items: 'historial técnico de migraciones',
+  system_modules: 'ajustes de la app (permisos, modelos, política de salida)',
+  proactivity_config: 'ajustes de la app',
+  ai_providers: 'ajustes de la app (dónde está Ollama)',
+  priorities: 'catálogo fijo de prioridades',
+  backup_history: 'historial de respaldos (sin datos personales)',
+  restore_history: 'historial de restauraciones (sin datos personales)',
+  products: 'catálogo de productos; se borra a mano desde Inventario',
+  knowledge_libraries: 'bibliotecas: se borran a mano desde cada espacio',
+  knowledge_categories: 'bibliotecas: se borran a mano desde cada espacio',
+  knowledge_documents: 'bibliotecas: se borran a mano desde cada espacio',
+  knowledge_document_relations: 'bibliotecas: se borran a mano desde cada espacio',
+  knowledge_pieces: 'bibliotecas: se borran a mano desde cada espacio',
+});
 
 export function createPurgeService({
   persistenceService,

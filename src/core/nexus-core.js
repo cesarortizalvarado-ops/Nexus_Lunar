@@ -85,6 +85,7 @@ import { createFoodProductLinksRepository } from '../infrastructure/repositories
 import { createExternalEventsRepository } from '../infrastructure/repositories/external-events-repository.js';
 import { createFoodPriceService } from '../application/knowledge/food-price-service.js';
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
+import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -643,6 +644,8 @@ export function createNexusCore(configOverrides = {}) {
     productivityLearner,
     syncBundleService,
     externalEventsRepository,
+    // Fase B: qué puede salir de la computadora, por destino y por campo
+    exportPolicyService: createExportPolicyService({ systemRepository, auditService }),
     ecosystemHubService,
     structuredSpacesService,
     purgeService,

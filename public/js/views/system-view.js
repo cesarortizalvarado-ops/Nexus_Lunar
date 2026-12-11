@@ -349,6 +349,36 @@ async function loadActionLog() {
   state.trashItems = Array.isArray(trash) ? trash : [];
 }
 
+// Fase B: qué puede salir de la computadora, por destino y por dato
+function renderExportPolicyCard() {
+  const p = state.exportPolicy;
+  if (!p?.destinos) return '';
+  return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🔒 Qué sale de tu computadora</h3>
+            <small>Todo empieza apagado. Eliges por destino y por dato. Lo marcado como "nunca" no se puede activar: ni tú por error ni la IA</small>
+          </div>
+        </div>
+        <form id="export-policy-form" class="list-stack">
+          ${Object.entries(p.destinos).map(([dest, info]) => {
+            const conf = p.politica.destinos[dest] ?? { activo: false, campos: [] };
+            return `
+            <fieldset class="list-stack" style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+              <legend><label><input type="checkbox" name="activo_${escapeHtml(dest)}" ${conf.activo ? 'checked' : ''}> <strong>${escapeHtml(info.texto)}</strong></label></legend>
+              ${Object.entries(p.campos).map(([campo, c]) => `
+                <label style="display:flex;gap:8px;align-items:flex-start;${c.permitido ? '' : 'opacity:.55;'}">
+                  <input type="checkbox" name="campo_${escapeHtml(dest)}" value="${escapeHtml(campo)}" ${conf.campos.includes(campo) ? 'checked' : ''} ${c.permitido ? '' : 'disabled'}>
+                  <span>${escapeHtml(c.texto)}${c.permitido ? '' : ' <small class="muted">· nunca sale</small>'}</span>
+                </label>`).join('')}
+            </fieldset>`;
+          }).join('')}
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar qué sale</button></div>
+        </form>
+      </article>`;
+}
+
 function renderInferencePolicyCard() {
   const rows = Array.isArray(state.inferencePolicy) ? state.inferencePolicy : [];
   const modes = [
@@ -429,6 +459,7 @@ function renderPermissionsAndAuditCards() {
       </article>
 
       ${renderInferencePolicyCard()}
+      ${renderExportPolicyCard()}
 
       ${renderActionLogCard()}
     </div>
@@ -603,6 +634,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
   state.inferencePolicy = await apiFetch('/api/inference/policy').catch(() => []);
+  state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   await loadActionLog();
   state.purgePreview = purgePreview;
   state.productionMode = productionMode || { enabled: false };
@@ -1132,6 +1164,18 @@ export async function handleSystemSubmit(form, rerender) {
       }),
     });
     showToast(`Datos de prueba vaciados (${res.clearedRows} filas).`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
+  if (form.id === 'export-policy-form') {
+    const fd = new FormData(form);
+    const destinos = {};
+    for (const dest of Object.keys(state.exportPolicy?.destinos ?? {})) {
+      destinos[dest] = { activo: fd.get(`activo_${dest}`) === 'on', campos: fd.getAll(`campo_${dest}`) };
+    }
+    await apiFetch('/api/export-policy', { method: 'PATCH', body: JSON.stringify({ destinos }) });
+    showToast('Guardado: qué sale de tu computadora.', { type: 'ok' });
     await rerender();
     return true;
   }

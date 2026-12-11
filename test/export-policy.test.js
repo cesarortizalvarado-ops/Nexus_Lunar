@@ -1,0 +1,49 @@
+// Fase B: qué puede salir de la computadora, por destino y por campo.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createNexusCore } from '../src/core/nexus-core.js';
+import { NEVER_EXPORT } from '../src/domain/integration/export-policy.js';
+
+test('política de salida — todo apagado al inicio, lo de NUNCA no se puede activar', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-salida-'));
+  const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: 'America/Mexico_City' });
+  try {
+    const s = core.exportPolicyService;
+    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), false, 'apagado por defecto');
+    for (const campo of ['salud.clinica', 'finanzas.montos', 'notas.personales', 'bienestar.animo', 'cuerpo.peso']) assert.ok(NEVER_EXPORT.includes(campo));
+
+    s.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
+    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), true);
+    assert.equal(s.allows('clima', 'agenda.horarios'), false, 'por destino');
+    assert.equal(s.allows('bandeja_salida', 'ejercicio.sesiones'), false, 'por campo');
+
+    assert.throws(() => s.set({ destinos: { bandeja_salida: { activo: true, campos: ['finanzas.montos'] } } }), /nunca sale/);
+    assert.throws(() => s.set({ destinos: { otro: { activo: true, campos: [] } } }), /Destino desconocido/);
+
+    const { datos, omitidos } = s.filter('bandeja_salida', { 'agenda.horarios': [1], 'finanzas.montos': 500, 'ejercicio.sesiones': [] });
+    assert.deepEqual(Object.keys(datos), ['agenda.horarios']);
+    assert.deepEqual(omitidos.sort(), ['ejercicio.sesiones', 'finanzas.montos']);
+  } finally {
+    core.shutdown();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('política de salida — se lee y cambia por la API con el token de la pantalla', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-salida-http-'));
+  const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: 'America/Mexico_City' });
+  try {
+    const r1 = await core.executeOperationAsync({ operation_type: 'export.policy.get', payload: {}, source: { actor_type: 'USER' } });
+    assert.equal(r1.success, true);
+    assert.equal(r1.result.politica.destinos.clima.activo, false);
+    const r2 = await core.executeOperationAsync({ operation_type: 'export.policy.set', payload: { destinos: { clima: { activo: true, campos: ['ubicacion.ciudad'] } } }, source: { actor_type: 'USER' } });
+    assert.equal(r2.success, true, JSON.stringify(r2.errors));
+    assert.equal(core.exportPolicyService.allows('clima', 'ubicacion.ciudad'), true);
+  } finally {
+    core.shutdown();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
