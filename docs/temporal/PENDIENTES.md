@@ -86,3 +86,18 @@ Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene s
 | 6 | Hábito en día no permitido; avisos con nombres, no códigos | ✅ |
 | 7 | Respaldo semanal a Drive al aprobar la semana, con `rclone move` fuera de AsistentePersonal; si no hay internet queda uno solo pendiente y el nuevo reemplaza al viejo | ✅ |
 | 8 | Volver a correr los 8 perfiles de `pruebas-perfiles/` (151 → 4 hallazgos), documentos, VISION.md y push | ✅ |
+
+## Plan de cierre (aprobado el 2026-12-11)
+
+Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene su commit.
+Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios propios; vida digital y movilidad como secciones de Hogar; cuestionarios de salud mental apagados hasta activarlos; el diseño visual de los espacios se deja para la interfaz propia (ahora: datos, reglas, conexión y vista básica).
+
+| # | Paso | Estado |
+|---|---|---|
+| C1 | Reglas de agenda de los expertos: sueño ≥ 7 h, carga 75 % con aviso > 90 %, margen de 15 min entre lugares, noche por excepción (máx. 8 preguntas) | ⏳ |
+| C2 | Motor: dependencias entre tareas, proyectos por etapas, ritmo de peso con fecha meta, IMC y perfil de salud opcional, manifiesto de entradas del borrador | ⏳ |
+| C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ⏳ |
+| C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ⏳ |
+| C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ⏳ |
+| C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ⏳ |
+| C7 | Validación completa, documentos, reporte, push y unir a `main` | ⏳ |
