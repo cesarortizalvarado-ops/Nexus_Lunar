@@ -1,0 +1,2457 @@
+
+NEXUS LUNAR
+CATÁLOGO FUNCIONAL DE ÁREAS DE VIDA
+Datos, métricas, agenda, reglas, fórmulas, bibliotecas y relaciones
+Documento de investigación y diseño funcional para el equipo técnico
+Fecha de corte de investigación: 11 de diciembre de 2026
+Ámbito principal: México · operación local-first · planificación determinista · conocimiento externo verificable
+Este documento define qué información necesita administrar y utilizar Nexus Lunar para construir procesos personales completos. No es una base de datos personal prellenada ni una guía clínica, financiera o legal individual. Es una especificación de datos, capacidades, reglas y fuentes para diseñar bibliotecas y motores de planificación.
+Resumen ejecutivo
+Nexus Lunar debe funcionar como un coordinador determinista de la vida personal. Los espacios capturan información, generan demandas medibles para la agenda, utilizan conocimiento externo versionado y comparten datos mediante identificadores comunes. El objetivo no es convertir cada espacio en un formulario exhaustivo, sino disponer de los datos mínimos que permitan ejecutar procesos útiles y reconocer cuándo falta información.
+La agenda es un servicio transversal, no otra área de vida. Coordina compromisos y demandas de todos los espacios.
+Los datos personales son internos. Se incorporan día a día por conversación, voz, fotografía, archivo o dispositivo.
+Las bibliotecas externas son referencias. Alimentos, ejercicios, métodos, normativas, catálogos y plantillas; no deben contener el historial personal.
+El motor determinista es la autoridad operativa. Calcula, valida, resuelve calendarios, presupuestos y conflictos; la IA interpreta y comunica.
+Las reglas deben estar versionadas. Todo límite de salud, derecho laboral, tarifa, política de plataforma o requisito de viaje debe guardar fuente, vigencia, jurisdicción y fecha de consulta.
+La ausencia de datos no equivale a cero. Debe mostrarse “sin datos”, no una métrica falsa.
+Áreas contempladas
+Tipo
+Espacios
+Transversal
+Agenda semanal y planeación mensual / quincenal / semanal / diaria
+Actuales
+Metas y hábitos; Finanzas; Salud física; Nutrición; Salud mental; Aprendizaje; Creativo y contenido; Hogar, vehículos y documentos; Trabajo y empleo; Vida, relaciones y ocio
+Propuestos
+Vida digital y seguridad; Movilidad y transporte; Cuidados, dependientes y mascotas
+Subáreas recomendadas, no necesariamente espacios nuevos
+Administración legal y trámites; preparación ante emergencias; sostenibilidad doméstica; comunidad y voluntariado; reflexión y espiritualidad
+Cómo leer las especificaciones
+Esencial: necesario para que el flujo básico funcione. No significa que deba capturarse manualmente; puede llegar por inferencia o integración, siempre con estado y procedencia.
+Recomendado: mejora calidad, estimación o adaptación; si falta, el proceso debe operar con menor precisión y declararlo.
+Opcional/avanzado: solo se activa por preferencia, equipo, examen, profesión o caso de uso.
+Frecuencia: frecuencia de actualización razonable, no una obligación de capturar cada día.
+Origen: voz/chat, foto, archivo, dispositivo, Internet o registro manual. Internet nunca debe ser obligatorio para procesos locales.
+Reglas con cifras: las cifras citadas son referencias versionadas, no valores universales para todas las personas.
+Opinión de diseño: cuando una regla temporal o métrica sea propuesta por usabilidad, se identifica como “criterio configurable”, no como recomendación oficial.
+Arquitectura de información común
+1. Estado y procedencia de cada dato
+Atributo
+Uso requerido
+value + unit
+Valor tipado y unidad explícita; no guardar “70” sin decir kg, años, MXN o minutos.
+status
+confirmed, estimated, inferred, pending, rejected, stale o unknown.
+source
+user_voice, user_chat, manual, receipt, bank_csv, device, official_source, external_agent.
+observed_at / effective_at
+Diferenciar cuándo se recibió del momento en que el hecho ocurrió o aplica.
+valid_from / valid_to
+Vigencia de reglas, contratos, políticas y registros temporales.
+confidence / evidence
+Confianza y evidencia cuando el dato sea extraído o inferido.
+privacy_class
+Public, reference, personal_operational, sensitive o critical.
+revision / provenance
+Fuente, versión, historial y relación con los datos derivados.
+2. Principios de conexión entre espacios
+Una entidad personal debe tener un registro canónico. Una compra puede afectar Finanzas, Nutrición e Inventario sin crear tres compras distintas.
+Cada biblioteca temática tiene un espacio propietario. Otros espacios consumen sus elementos mediante IDs y relaciones, no copias independientes.
+Las bibliotecas externas no guardan valores personales; el espacio personal guarda la observación y referencia el dato externo utilizado.
+Los procesos deben distinguir dato medido, dato estimado, dato inferido y dato confirmado por el usuario.
+Las reglas deben poder indicar “no aplicar” por insuficiencia de datos, población no compatible, vigencia vencida o fuente no verificada.
+Las preferencias blandas afectan la clasificación y el orden de alternativas. Las restricciones de seguridad y alergias no son simples preferencias.
+3. Jerarquía temporal
+Horizonte
+Contenido propio
+No debe duplicar
+Mensual
+Hitos, citas, vencimientos, metas principales, eventos y capacidad general.
+No detallar cada tarea ni cada bloque horario.
+Quincenal
+Ingresos, compromisos, presupuesto, ahorro, compras grandes y margen de gasto entre pagos.
+No repetir todas las transacciones del mes.
+Semanal
+Bloques operativos, trabajo, comida, compras, entrenamiento, estudio, tareas, descanso y entregables.
+No redefinir metas ni alterar el mes sellado.
+Diario
+Plan del día, recordatorios, ajustes, captura de eventos y cierre breve.
+No recalcular toda la estrategia por cada pequeño cambio.
+4. Preferencias: escala recomendada
+Nivel
+Valor sugerido
+Comportamiento del motor
+Favorita
++3
+Priorizar cuando encaje con meta, presupuesto y disponibilidad; no repetir en exceso.
+Me gusta
++2
+Preferir frente a opciones neutrales.
+Aceptable
++1
+Utilizable como alternativa.
+Neutral
+0
+Sin preferencia.
+Mejor evitar
+-1
+Bajar prioridad; usar solo cuando haya pocas alternativas o el usuario lo solicite.
+Me desagrada mucho
+-2
+Excluir normalmente; pedir confirmación si es indispensable.
+Nunca
+-3 / bloqueo
+No seleccionar mientras la persona no retire el bloqueo.
+Alergia / intolerancia / contraindicación
+Restricción separada
+Bloqueo de seguridad; no puede ser sobreescrito por una preferencia ni por la IA. Requiere procedencia y, si aplica, validación profesional.
+La escala es una propuesta de producto, no una escala científica validada. El motor debe ponderar preferencias junto con coste, disponibilidad, nutrición, restricciones y variedad. “Nunca” no debe confundirse con alergia: una alergia requiere un registro de seguridad separado, con ingredientes derivados y posibles contaminaciones cruzadas.
+Espacio transversal: Agenda semanal y planeación en cuatro horizontes
+La agenda es el coordinador temporal del sistema. No debe ser propietaria de metas, compras, tareas, citas ni rutinas: recibe demandas desde sus espacios de origen, determina factibilidad y muestra el plan aprobado, los ajustes y la realidad por separado.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Zona horaria
+IANA timezone
+Esencial
+Al cambiar / viajar
+Perfil; configuración local
+Semana operativa
+fecha inicio-fin
+Esencial
+Semanal
+Motor determinista
+Disponibilidad fija
+minutos / intervalos
+Esencial
+Al cambiar
+Usuario por voz/chat; calendario
+Compromisos fechados
+fecha-hora / duración
+Esencial
+Al crear o cambiar
+Espacios; archivos; calendario autorizado
+Demandas de actividad
+minutos / semana / frecuencia
+Esencial
+Semanal o al cambiar meta
+Adaptadores de cada espacio
+Prioridad y fecha límite
+nivel / fecha
+Esencial
+Al cambiar
+Metas, trabajo, documentos
+Recursos requeridos
+IDs / cantidades
+Recomendado
+Al cambiar
+Finanzas, inventario, bibliotecas
+Preferencia horaria
+franja / score
+Recomendado
+Mensual o al cambiar
+Check-in y realidad
+Capacidad / fatiga
+escala / minutos disponibles
+Recomendado
+Diario-semanal
+Salud mental, salud física, trabajo
+Buffer y descanso
+minutos / % configurable
+Recomendado
+Mensual
+Configuración del usuario
+Plan aprobado
+ID / hash / versión
+Esencial
+Semanal
+Motor + aprobación en UI
+Ajustes y realidad
+evento / minutos / causa
+Esencial
+Diario
+Chat, voz, usuario, sensores con etiqueta
+2. Métricas y vistas
+★ 1. Factibilidad: demandas asignadas / demandas elegibles, con lista de pendientes y motivo de no colocación.
+★ 2. Carga semanal: minutos planificados frente a capacidad disponible por día y franja.
+★ 3. Plan vs realidad: bloques completados, parciales, omitidos justificadamente y no confirmados; separar denominadores.
+Vistas: mapa semanal por día, cronología diaria, carga por espacio, distribución del tiempo, próximos hitos y cambios respecto al plan sellado.
+No mostrar “0% cumplimiento” si aún no se registró realidad; mostrar “sin datos”.
+3. Qué genera en la agenda
+El plan semanal se genera de domingo a sábado, conforme a la configuración del usuario.
+Primero colocar anclajes: trabajo acordado, sueño, citas, desplazamientos y vencimientos horarios.
+Después colocar demandas recurrentes y de proyectos según prioridad, duración, disponibilidad y dependencias.
+Bloques de 45–90 minutos pueden utilizarse como punto de partida de UX para actividades cognitivas, pero son valores configurables, no regla universal ni obligación científica.
+Reservar tiempo sin asignar como margen de imprevistos; proponer inicialmente 10–20% de la capacidad flexible como parámetro experimental, calibrado con historial.
+Los niveles mensual y quincenal aportan límites y prioridades; el semanal propone bloques; el diario registra ejecución y ajustes.
+Si una demanda no cabe, devolverla como “no programada” con explicación: falta de tiempo, recurso, dato, fecha incompatible o conflicto. No comprimirla hasta hacerla inviable.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Integridad de la semana
+No puede existir más de un motor como autoridad de generación. Mantener `buildWeekDraft` como planificador semanal único.
+Decisión arquitectónica / fuente de código vigente; verificar regresión.
+Zona horaria
+Guardar instantes en formato consistente y mostrar en zona IANA del usuario; tratar cambios DST explícitamente.
+IANA Time Zone Database: https://www.iana.org/time-zones; consultar versión instalada.
+No solapamiento
+Dos bloques exclusivos no pueden ocupar el mismo intervalo; excepciones solo para eventos simultáneos declarados.
+Regla determinista del producto; criterio de ingeniería.
+Aprobado vs realidad
+La aprobación crea versión sellada; ajustes y realidad no reescriben esa versión.
+Requisito del producto / política de integridad.
+Capacidad
+Minutos de demanda ≤ minutos disponibles menos buffers y anclajes. Si no, reportar déficit.
+Regla matemática interna; el buffer es configurable.
+Trabajo legal México
+La jornada máxima transita 48 h (2026), 46 h (2027), 44 h (2028), 42 h (2029), 40 h (2030); utilizar contrato y calendario aplicable, no fijar horario legal como jornada individual.
+DOF 01-05-2026 [S17]; verificar publicación y excepciones.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Capacidad flexible
+C = minutos_despierto − anclajes − buffers − traslados
+minutos por día
+Regla interna; todos los intervalos en la misma zona horaria.
+Día 06:00–23:00 = 1,020 min; anclajes 480, traslados 60, buffer 90 ⇒ C=390 min. Caso 2: 07:00–22:00=900; anclajes 600, buffer 60 ⇒ C=240 min.
+Carga asignada
+Carga% = minutos_asignados / capacidad_flexible × 100
+minutos; %
+Regla interna. No interpretar &gt;100% como plan factible.
+300/400=75%. Caso 2: 450/400=112.5% ⇒ conflicto / exceso 50 min.
+Cumplimiento elegible
+Cumplimiento% = completados / (completados + fallidos + parciales ponderados) × 100
+conteos; %
+Regla interna; desconocidos y cancelados externos se reportan aparte.
+8 completados y 2 fallidos ⇒ 80%. Caso 2: 6 completos + 2 parciales con peso 0.5 + 2 fallidos ⇒ (7/10)=70%.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Catálogo de tipos de evento
+Tipos de actividad, vencimiento, cita, pago, viaje, hito, descanso, rutina y recordatorio; campos de duración y recurrencia.
+Taxonomía propia; calendarios personales autorizados.
+Plantillas de bloques
+Plantillas configurables de duración, franjas, buffers, recurrencias y descansos.
+Preferencias e historial del usuario; no imponer duraciones universales.
+Reglas de calendario
+Reglas de zona horaria, festivos por país/estado, recurrencias y excepciones.
+IANA TZDB; calendarios oficiales del país y entidad.
+7. Relaciones con otros espacios
+Recibe demandas de todos los espacios y no almacena su contenido de dominio.
+Finanzas entrega pagos y límites de gasto fechados.
+Nutrición entrega comidas, preparación, compras y ventanas de cocina.
+Salud física y mental aportan restricciones o propuestas de carga, nunca diagnósticos automáticos.
+Trabajo aporta horarios reales, entregables y fechas.
+Creativo y Aprendizaje aportan sesiones y estimaciones de esfuerzo.
+8. Errores comunes
+Duplicar el mismo evento al recibirlo por voz y calendario; resolver por ID/correlación y conciliación.
+Llenar cada minuto disponible y dejar cero margen; no es una agenda realista.
+Confundir tarea pendiente con bloque horario; una tarea sin duración no debe convertirse en bloque exacto sin estimación.
+Contar eventos no confirmados como cumplidos o fallidos.
+Reescribir la baseline para ocultar cambios.
+9. Datos sensibles
+La agenda revela trabajo, citas médicas, relaciones, rutinas, desplazamientos y hábitos. Por defecto debe permanecer local. Para agentes externos se exporta solo un resumen mínimo de bloques autorizados, sin detalles sensibles ni ubicaciones precisas innecesarias.
+10. Ideas extra
+Un “modo día real” que reorganiza únicamente el resto del día cuando surge un imprevisto, sin regenerar la semana completa.
+Una vista de compromisos por horizonte: vencimientos mensuales, fondos quincenales, plan semanal y pendientes de hoy.
+Un panel de explicación: “esta sesión se colocó aquí porque…”.
+Indicador de presión de agenda: demandas no colocadas, falta de descanso y buffers agotados.
+Metas, proyectos, tareas y hábitos
+Este espacio define qué se quiere conseguir y qué trabajo medible permite avanzar. Debe distinguir meta (resultado deseado), proyecto (conjunto temporal de entregables), tarea (acción concreta), hábito (conducta repetida) y rutina (secuencia de acciones).
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Meta / resultado
+texto + unidad objetivo
+Esencial
+Al crear / revisión mensual
+Usuario por voz/chat
+Valor actual y objetivo
+unidad medible
+Esencial
+Según métrica; diaria a mensual
+Espacios origen / dispositivo
+Fecha objetivo
+fecha
+Recomendado
+Al cambiar
+Usuario / documento
+Proyecto relacionado
+ID
+Recomendado
+Al crear / cambiar
+Metas / Creativo / Trabajo
+Tareas y dependencias
+IDs / estado
+Esencial en proyecto
+Por evento
+Voz/chat; app especializada
+Duración estimada
+minutos / horas
+Recomendado
+Al planear y calibrar
+IA propone; usuario confirma; historial
+Frecuencia del hábito
+veces / semana
+Esencial si hábito
+Semanal
+Usuario
+Días y franja preferida
+día / hora
+Recomendado
+Al cambiar
+Usuario / patrones reales
+Evidencia de finalización
+archivo / enlace / nota
+Recomendado
+Por etapa
+Archivo / Git / export / usuario
+Recursos necesarios
+MXN / equipo / horas
+Recomendado
+Al cambiar
+Finanzas / Inventario / espacios
+Estado y causa de desviación
+enum / nota
+Esencial
+Cada ocurrencia
+Cierre diario / conversación
+2. Métricas y vistas
+★ 1. Progreso verificable por resultado: valor actual frente al objetivo, con fecha y unidad.
+★ 2. Flujo del proyecto: entregables terminados, en curso, bloqueados y no programados.
+★ 3. Hábitos: ocurrencias completadas / oportunidades elegibles; excluir días no programados y registrar pausas justificadas.
+Vistas: mapa de metas, árbol meta→proyecto→entregable→tarea, racha con contexto, carga por semana y dependencias bloqueadas.
+3. Qué genera en la agenda
+Meta sin acción: no genera bloques automáticamente; debe descomponerse o quedar como intención.
+Proyecto con demanda semanal: repartir horas en sesiones configurables de 45–90 min; si excede 2 h al día o colisiona, distribuir o marcar no factible. Valores de diseño configurables.
+Tareas con fecha límite: programar hacia atrás usando duración estimada y buffers; si no hay duración, pedir estimación o usar provisional etiquetada.
+Hábito: generar oportunidades solo en días configurados; una oportunidad omitida no debe contarse como fallo si se pausó o no aplicaba.
+Revisión semanal: 10–20 min como bloque sugerido configurable para actualizar prioridades; no crear reunión de revisión obligatoria para cada meta.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Meta medible
+Toda meta que alimente cálculo debe tener unidad, dirección de mejora, valor base o estado “sin línea base” y criterio de logro.
+Criterio de diseño. No todas las metas personales son cuantificables; las no cuantificables usan hitos verificables.
+Hábito no equivale a racha
+Medir oportunidades elegibles y cumplimiento; pausas y excepciones deben estar explícitas.
+Criterio de diseño.
+Aprendizaje de tiempo
+Ajustar estimaciones con mediana o promedio robusto de duración real, no por una sola sesión atípica.
+Criterio estadístico de diseño.
+Marco temporal
+Un proyecto debe tener hitos, dependencias y criterios de aceptación; una meta puede tener varios proyectos.
+Criterio de modelado.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Progreso cuantitativo
+P = (valor_actual − valor_base) / (valor_objetivo − valor_base) × 100
+valor y unidad iguales
+Regla interna; para metas descendentes, respetar dirección del objetivo.
+Peso 90→80 kg; actual 86 ⇒ (90−86)/(90−80)=40%. Caso 2: curso 0→40 unidades; actual 30 ⇒75%.
+Cumplimiento de hábito
+H = ocurrencias_completadas / oportunidades_elegibles × 100
+conteos; %
+Regla interna; desconocidos aparte.
+4/5=80%. Caso 2: 6/8=75%.
+Desviación de duración
+Δt = tiempo_real − tiempo_estimado; factor = mediana(real/estimado)
+minutos / ratio
+Calibración interna; usar varias observaciones y separar interrupciones.
+Estimado 60, real 75 ⇒ +15 min, ratio 1.25. Caso 2: 90 estimado, 72 real ⇒ −18 min, ratio 0.8.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Plantillas de objetivos
+Ejemplos de metas medibles por dominio, unidades y evidencias posibles.
+Metodologías de gestión; etiquetar como plantillas, no como obligación.
+Métodos de descomposición
+Marcos para dividir metas en proyectos, hitos y tareas.
+Guías de gestión de proyectos y documentación académica/profesional.
+Catálogo de hábitos y rutinas
+Tipos de conducta, recurrencia, disparadores, franja y criterios de seguimiento.
+Evidencia de comportamiento y configuraciones del usuario; no vender duración de hábito universal.
+7. Relaciones con otros espacios
+Agenda recibe demandas temporales y fechas límite.
+Finanzas aporta coste, disponibilidad y metas de ahorro.
+Salud Física/Nutrición aportan objetivos, restricciones y medidas.
+Aprendizaje aporta cursos y horas de práctica.
+Creativo y Trabajo aportan entregables.
+8. Errores comunes
+Confundir metas y tareas: muchas tareas no equivalen a progreso de resultado.
+Usar rachas como única medida y penalizar descansos o eventos externos.
+Calcular porcentajes con objetivos sin unidad o línea base.
+Sobrecargar simultáneamente demasiadas metas activas; mostrar capacidad y permitir prioridad.
+Permitir que un modelo marque una tarea como terminada sin evidencia o confirmación.
+9. Datos sensibles
+Metas de salud, ingresos, carrera, relaciones o hábitos pueden revelar datos sensibles. Mantener local; exportar solo título operativo, fecha y carga autorizada, sin notas íntimas ni diagnóstico.
+10. Ideas extra
+Matriz de impacto cruzado: qué metas compiten por tiempo, dinero, energía o equipo.
+Estados de pausa, cancelación, sustitución y logro para conservar historia sin borrar metas antiguas.
+Evidencia de logro: archivo, commit, certificado, resultado de medición o aprobación explícita.
+Finanzas personales
+El espacio financiero administra dinero real y previsto, no recomendaciones de inversión. Debe conciliar cuentas, gastos, ingresos, presupuestos, compromisos, deudas, ahorro, tickets y documentos fiscales; los datos capturados desde notificaciones o fotografías deben conservar estado de verificación.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Cuenta / medio de pago
+MXN u otra moneda
+Esencial
+Al crear / cambio
+Usuario; estado de cuenta; archivo
+Saldo confirmado
+moneda
+Esencial
+Por corte / importación
+Estado de cuenta CSV/PDF; usuario
+Ingreso esperado y recibido
+moneda + fecha
+Esencial
+Quincenal / por evento
+Voz/chat; nómina; comprobante
+Gasto / movimiento
+moneda; fecha; comercio
+Esencial
+Por evento
+Notificación; ticket; voz; archivo
+Categoría y subcategoría
+taxonomía
+Esencial
+Por movimiento
+IA propone; usuario confirma o regla
+Presupuesto por periodo
+moneda / mes / quincena
+Esencial
+Mensual / quincenal
+Usuario + motor
+Pago recurrente
+moneda; periodicidad; vencimiento
+Recomendado
+Al cambiar / mensual
+Contrato; recibo; usuario
+Deuda
+saldo; tasa; pago mínimo
+Opcional/avanzado
+Mensual / estado de cuenta
+Estado de cuenta; contrato
+Ahorro / meta
+moneda; fecha
+Recomendado
+Quincenal
+Usuario; cuenta; transferencias
+Ticket / comprobante
+archivo; total; impuestos
+Recomendado
+Por compra
+Foto; PDF; XML / CFDI
+Producto comprado
+cantidad; unidad; precio
+Opcional/avanzado
+Por ticket
+OCR; CSV; manual
+Tipo de cambio / INPC
+índice / fecha
+Avanzado
+Mensual o según fuente
+Banxico / fuente oficial
+2. Métricas y vistas
+★ 1. Flujo neto por periodo: ingresos confirmados menos egresos confirmados, separado de lo previsto.
+★ 2. Disponible comprometido: saldo confirmado menos compromisos próximos y reservas.
+★ 3. Presupuesto vs real por categoría: gasto real, pendiente y proyección al cierre.
+Vistas: flujo de caja, calendario quincenal, gastos por categoría, pagos próximos, suscripciones, tickets sin conciliar, ahorro por meta y evolución de deuda.
+3. Qué genera en la agenda
+Mensual: revisión de presupuesto y pagos que vencen en el mes; generar eventos en fechas de vencimiento.
+Quincenal: al recibir nómina, distribuir ingresos entre obligaciones, ahorro y gasto flexible; no suponer fecha fija si depende del empleador.
+Semanal: generar techo de despensa, transporte y ocio a partir de saldo confirmado menos pagos y reservas.
+Pago: recordatorio configurable antes del vencimiento (por defecto 3 días y 1 día; criterio de producto, no regla oficial).
+Compra: ticket detectado genera gasto pendiente de conciliación; no dar por confirmado mientras falte reconciliación bancaria o aprobación del usuario.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Presupuesto
+Ingresos − egresos = balance del periodo; distinguir montos previstos, autorizados y confirmados.
+CONDUSEF presupuesto [S14].
+Ahorro
+No asignar dinero que ya está comprometido; mostrar el disponible tras reservas.
+CONDUSEF recomienda identificar ingresos/gastos y metas de ahorro [S14].
+Fondo de emergencia
+Usar meses de gastos esenciales como parámetro de meta, no porcentaje obligatorio. CONDUSEF difunde recomendaciones de alrededor de 3 meses y referencias de 3–6 meses según contexto.
+CONDUSEF [S14]; tratar como regla orientativa configurable.
+Inflación
+Calcular variación entre índices INPC de fechas comparables; no comparar precios aislados de productos distintos.
+Banxico [S15].
+Ticket
+Conservar comprobante; ayuda para garantías, devoluciones y reclamaciones.
+PROFECO 27-09-2025 [S26] y guía de garantía [S27].
+Privacidad bancaria
+No almacenar PIN, contraseña, CVV ni credenciales de banca; solo identificadores de cuenta enmascarados y movimientos autorizados.
+Práctica de seguridad recomendada; minimizar datos.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Balance neto
+BN = ingresos_confirmados − gastos_confirmados
+MXN por periodo
+CONDUSEF define presupuesto mediante ingresos y gastos [S14].
+Ingresos 20,000 − gastos 14,500 = 5,500 MXN. Caso 2: 12,000 − 14,000 = −2,000 MXN.
+Tasa de ahorro
+TA = ahorro_neto / ingreso_neto × 100
+MXN; %
+Indicador financiero calculado; ingreso neto debe ser definido por el usuario.
+Ahorro 2,000 / ingreso 20,000 = 10%. Caso 2: 0 / 15,000 = 0%.
+Inflación INPC
+π = (INPC_final / INPC_inicial − 1) × 100
+índice; %
+Banco de México [S15].
+INPC 110 / 100 ⇒10%. Caso 2: 104.5 / 100 −1 ⇒4.5%.
+Valor futuro con tasa periódica
+VF = VP × (1+i)^n
+MXN; tasa por periodo; número de periodos
+Fórmula financiera estándar; tasa y capitalización deben coincidir.
+VP 10,000; i=1% mensual; n=12 ⇒ 11,268.25 MXN aprox. Caso 2: VP 5,000; i=0.5%; n=6 ⇒ 5,151.89 MXN aprox.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Catálogo de categorías financieras
+Categorías y subcategorías de ingresos, gastos, deudas, comisiones, impuestos, ahorro y transferencias.
+CONDUSEF; catálogo editable por el usuario.
+Catálogo de instituciones y productos
+Cuentas, tipos de crédito, seguros, instrumentos y comisiones; registrar vigencia y país.
+CONDUSEF, Banxico, CNBV y sitios oficiales de entidades.
+Reglas fiscales y comprobantes
+Tipos de CFDI, estados, campos y validación de documentos.
+SAT / DOF; incorporar versión de estándar y ejercicios fiscales.
+Precios y series económicas
+INPC, UDIS, tipos de cambio, tasas publicadas y series históricas.
+Banxico [S15][S16]; refresco programado, conservar fecha.
+Plantillas de presupuesto
+Presupuesto mensual, quincenal, anual, por categoría y escenario.
+CONDUSEF [S14]; plantillas no prescriptivas.
+7. Relaciones con otros espacios
+Nutrición: gasto de comida, presupuesto y lista de compras.
+Hogar: mantenimiento, servicios, pólizas y activos.
+Trabajo: ingresos, nómina, prestaciones y proyectos remunerados.
+Creativo: costes, ingresos, licencias, ventas y monetización.
+Agenda: fechas de pago, vencimientos y transferencias previstas.
+Metas: ahorro, compra de equipo, deuda y proyectos.
+8. Errores comunes
+Sumar una transferencia propia como ingreso y otra vez como egreso; usar tipo de movimiento y cuentas origen/destino.
+Registrar como definitivo un gasto detectado en notificación y luego duplicarlo al importar estado de cuenta.
+Mezclar fecha de autorización, fecha de cargo y fecha de contabilización.
+Confundir saldo contable con dinero disponible.
+Extraer precios de tickets sin asociar unidad, cantidad y producto.
+Redondear dinero usando coma flotante sin precisión monetaria.
+9. Datos sensibles
+Máxima sensibilidad. Cuentas, saldos, deudas, CFDI, tickets, salarios, pólizas, identificadores bancarios y hábitos de compra deben permanecer locales. Las integraciones externas reciben únicamente importes/categorías necesarios, con minimización y autorización explícita. No exportar archivos bancarios íntegros.
+10. Ideas extra
+Bóveda de tickets y garantías con búsqueda por comercio, fecha, producto y vencimiento.
+Conciliación automática de ticket, notificación y estado de cuenta con detección de diferencias.
+Separar compra, producto, línea de compra, movimiento bancario y consumo: son eventos relacionados, no el mismo objeto.
+Comparar coste por unidad y coste por uso para evaluar compras.
+Salud física
+Registra biometría, mediciones, indicadores clínicos, citas, medicación y actividad física. El espacio debe apoyar el autocuidado y la preparación de consultas; no diagnosticar enfermedades ni cambiar tratamientos.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Peso corporal
+kg
+Esencial si se usa meta de peso
+Semanal o según objetivo
+Usuario por voz; báscula
+Estatura
+cm
+Esencial para IMC
+Al inicio / cambio excepcional
+Usuario; medición
+Edad / fecha nacimiento
+años / fecha
+Esencial para fórmulas aplicables
+Anual / por fecha
+Perfil
+Sexo usado por ecuación
+categoría / variable
+Recomendado para ecuación concreta
+Al cambiar
+Usuario; no inferir
+Circunferencia cintura
+cm
+Recomendado
+Mensual
+Cinta métrica / voz
+Presión arterial
+mmHg
+Opcional/avanzado
+Según indicación / dispositivo
+Baumanómetro; foto / manual
+Glucosa
+mg/dL o mmol/L
+Opcional/avanzado
+Según médico / equipo
+Laboratorio; glucómetro
+Lípidos
+mg/dL o mmol/L
+Opcional/avanzado
+Según análisis
+Laboratorio / PDF
+Frecuencia cardiaca
+lpm
+Recomendado
+Dispositivo / sesión
+Reloj / banda
+Cita médica
+fecha-hora
+Esencial cuando exista
+Por evento
+Voz; calendario; documento
+Medicamento prescrito
+nombre; unidad; pauta
+Opcional/avanzado
+Al cambiar / según receta
+Receta; usuario; nunca inferir dosis
+Actividad y pasos
+pasos; min; distancia
+Recomendado
+Diaria
+Móvil / reloj / importación
+Dolor / molestia
+zona; escala; duración
+Recomendado
+Por evento / noche
+Voz / check-in
+Lesión / restricción
+texto estructurado
+Recomendado
+Al cambiar / revisión profesional
+Profesional / usuario
+2. Métricas y vistas
+★ 1. Tendencia de peso y medidas en ventana configurable, sin clasificar un punto aislado como éxito o fracaso.
+★ 2. Adherencia a actividad: minutos por intensidad y sesiones, comparadas con una meta elegida.
+★ 3. Seguimiento clínico: mediciones fechadas, laboratorios, citas y vencimientos, siempre con intervalos y fuente del laboratorio.
+Vistas: tendencia biométrica, historial de mediciones, próxima cita, medicamentos prescritos (solo recordatorio), actividad y alertas de datos vencidos.
+3. Qué genera en la agenda
+Citas y estudios se convierten en eventos con preparación, desplazamiento y seguimiento.
+Rutinas se generan desde bibliotecas y metas; la frecuencia se adapta a nivel, equipo, disponibilidad, molestias y recomendaciones profesionales.
+Actividad aeróbica: la OMS recomienda adultos 150–300 min/semana de intensidad moderada o 75–150 min vigorosa, o combinación equivalente; músculo 2+ días/semana [S01]. No convertirlo automáticamente en meta personal sin evaluar condiciones.
+Las mediciones clínicas se programan según pauta del profesional o plan elegido; no crear análisis semanales por defecto.
+Si se registra dolor o una restricción activa, bloquear las variantes asociadas y solicitar evaluación/confirmación; no diagnosticar.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+IMC adulto
+IMC = kg/m²; clasificación orientativa en adultos: &lt;18.5 bajo peso, 18.5–24.9 rango normal, ≥25 sobrepeso, ≥30 obesidad. No aplicar a niños/adolescentes ni interpretar como diagnóstico individual.
+OMS [S04].
+Actividad física adultos
+150–300 min moderada o 75–150 min vigorosa por semana; fortalecimiento de grupos principales 2+ días. Adaptar a condiciones, discapacidad y contraindicaciones.
+OMS 2020 [S01].
+Mifflin-St Jeor
+Estimación de gasto en reposo a partir de peso, talla, edad y sexo de ecuación; no es medición directa.
+Mifflin et al., 1990 [S07]; considerar error individual.
+MET
+Valores MET estiman coste relativo de actividades; no equivalen a gasto exacto de una persona.
+2024 Adult Compendium [S08].
+Presión arterial
+No diagnosticar con una sola lectura; técnica, reposo, brazalete adecuado y mediciones repetidas. Confirmar por profesional.
+OMS/ISH [S38]; considerar normativa y guía local vigentes.
+Rangos de laboratorio
+Guardar intervalo del propio laboratorio, método, unidad y fecha; no codificar un rango fijo universal para todos.
+Criterio clínico de diseño; utilizar referencia reportada en cada resultado.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+IMC
+IMC = peso_kg / (estatura_m²)
+kg; m; kg/m²
+OMS [S04]. Indicador de cribado, no composición corporal ni diagnóstico.
+70 kg / 1.75² = 22.86. Caso 2: 90 kg / 1.75² = 29.39.
+Mifflin-St Jeor (ecuación por sexo)
+Hombre: REE = 10×peso + 6.25×talla_cm − 5×edad + 5; mujer: REE = 10×peso + 6.25×talla_cm − 5×edad − 161
+kg; cm; años; kcal/día; usar coeficiente documentado para la ecuación
+Mifflin et al. [S07]. Estimación poblacional en adultos, no medición directa ni pauta calórica automática. No inferir el coeficiente: registrar la variable de ecuación elegida.
+Hombre 70 kg, 175 cm, 30 años ⇒ 1,648.75 kcal/d. Hombre 85 kg, 160 cm, 41 años ⇒ 1,650 kcal/d. Mujer 60 kg, 165 cm, 30 años ⇒ 1,320.25 kcal/d. Mujer 75 kg, 170 cm, 40 años ⇒ 1,451.5 kcal/d.
+MET aproximado
+kcal ≈ MET × 3.5 × peso_kg / 200 × minutos
+MET; kg; min; kcal
+Compendium 2024 [S08]. Estimación poblacional, no restar sin más del consumo alimentario.
+4 MET, 70 kg, 30 min ⇒147 kcal. Caso 2: 6 MET, 80 kg, 20 min ⇒168 kcal.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Antropometría
+Mediciones, métodos, unidades, protocolo de medida y limitaciones.
+OMS [S04]; guías clínicas pertinentes.
+Anatomía y grupos musculares
+Músculos, articulaciones, movimientos y funciones; relacionar ejercicios.
+Fuentes universitarias y libros de anatomía con edición.
+Indicadores y pruebas clínicas
+Glucosa, lípidos, presión, frecuencia cardiaca y definiciones; rangos siempre versionados y de fuente.
+Laboratorio que emitió el resultado; guías oficiales de salud y laboratorios acreditados.
+Ejercicios y equipamiento
+Ejercicios, técnica, músculos, variantes, dificultad y contraindicaciones.
+Fuentes de fisiología del ejercicio; Compendium para MET [S08].
+Medicamentos y citas
+Catálogo de fármacos solo como referencia, pauta únicamente desde receta, profesional o etiqueta verificada.
+Receta, registro sanitario y profesional; no generar dosis.
+Protocolos de prevención
+Vacunas, revisiones y detección según edad/riesgo y jurisdicción.
+IMSS/Secretaría de Salud/OMS; fecha de actualización.
+7. Relaciones con otros espacios
+Nutrición: peso, gasto energético estimado, composición de alimentos y metas.
+Salud Mental: sueño, estrés, ánimo y energía.
+Metas: peso, actividad, fuerza, movilidad y rehabilitación.
+Agenda: citas, ejercicio, descanso y revisiones.
+Finanzas: gastos médicos, medicamentos, seguros y estudios.
+8. Errores comunes
+Tratar IMC como diagnóstico o medida exacta de grasa.
+Tratar calorías de ejercicio como gasto exacto y compensarlas mecánicamente con comida.
+Interpretar una lectura aislada de presión o laboratorio.
+Permitir que la IA invente dosis, cambie medicación o retire restricciones.
+Mezclar resultado de laboratorio con intervalo de referencia de otro método o unidad.
+9. Datos sensibles
+Datos clínicos, biometría, medicación, citas, laboratorios, lesiones, notas sobre salud sexual o mental son altamente sensibles. Almacenamiento local cifrado cuando sea viable; no exportar a agentes nube salvo consentimiento por dato y finalidad. Nunca compartir credenciales o recetas completas por defecto.
+10. Ideas extra
+Registro “fuente y método”: medición doméstica, wearable, laboratorio o estimación.
+Alertas de dato antiguo en lugar de recomendaciones médicas automáticas.
+Ficha para consulta que el usuario decide exportar, con selección granular.
+Nutrición, recetas y despensa
+Transforma alimentos y recetas en menús, compras, consumo y estimaciones de nutrientes y coste. La biblioteca externa describe composición nutricional; el espacio personal registra gustos, disponibilidad, consumo real y presupuesto.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Alimento y variante
+ID / nombre / preparación
+Esencial
+Al crear / actualizar
+Biblioteca; etiqueta; foto
+Cantidad consumida
+g / ml / unidad
+Esencial para cálculo
+Por comida si se registra
+Voz; báscula; foto; porción
+Porción y estado
+crudo/cocido; parte comestible
+Recomendado
+Por receta
+Biblioteca / receta / etiqueta
+Nutrientes
+kcal, g, mg, µg
+Esencial para cálculo
+Al importar biblioteca
+USDA / etiqueta / fuente mexicana
+Receta / ingredientes
+g / ml / unidad
+Esencial para platillo
+Al crear / cambio
+Biblioteca; voz; foto receta
+Rendimiento
+porciones / g finales
+Recomendado
+Por preparación
+Usuario / pesaje
+Comida ingerida
+fecha-hora; alimento / platillo
+Esencial para diario
+Por evento
+Voz / foto / chat
+Preferencia alimentaria
+escala de preferencia
+Esencial para menú personalizado
+Al cambiar / feedback
+Usuario por chat
+Alergia / intolerancia
+tipo; severidad; fuente
+Esencial si existe
+Al registrar / revisión
+Usuario / profesional / documento
+Inventario de despensa
+cantidad; unidad; caducidad
+Recomendado
+Compra / consumo
+Ticket; foto; voz
+Precio unitario
+MXN/kg, MXN/L, MXN/pza
+Recomendado
+Por compra
+Ticket; tienda; web autorizada
+Presupuesto alimentario
+MXN/semana o quincena
+Esencial para coste
+Quincenal / mensual
+Finanzas
+Agua / líquidos
+ml o L
+Opcional/recomendado
+Diaria si usuario lo desea
+Voz; botella/dispositivo
+2. Métricas y vistas
+★ 1. Energía y macronutrientes estimados del menú frente a las metas vigentes, mostrando intervalo de incertidumbre.
+★ 2. Coste del menú y lista de compra frente al presupuesto; productos cotizados vs precios no verificados.
+★ 3. Cobertura de despensa: ingredientes disponibles, faltantes y desperdicio/caducidad.
+Vistas: menú semanal, desglose por comida, composición por receta, coste por porción, lista de compras consolidada, historial de consumo y preferencias.
+3. Qué genera en la agenda
+Distribuir el menú en las comidas definidas por el usuario; cinco comidas son una configuración posible, no requisito universal.
+La preparación por lotes se agenda como bloque con duración derivada del número de recetas y método; calibrar con tiempos reales.
+Crear compra antes de la primera preparación de la semana y consolidar ingredientes repetidos por unidad compatible.
+Si el presupuesto de alimentos supera el techo, proponer sustituciones de coste comparable y mantener restricciones alimentarias.
+No agendar comida como obligación rígida si el usuario registra que no aplica; actualizar el menú por disponibilidad real.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Plato del Bien Comer
+Usar grupos de verduras/frutas, cereales y leguminosas/alimentos de origen animal como estructura de educación alimentaria mexicana.
+NOM-043-SSA2-2012 [S03]; vigente según catálogo de normalización consultado.
+Frutas y verduras
+OMS propone al menos 400 g/día para mayores de 10 años; ajustar contexto, edad y tolerancia, no convertirlo en diagnóstico.
+OMS [S02].
+Fibra
+OMS refiere al menos 25 g/día de fibra dietética natural en mayores de 10 años en su ficha de alimentación saludable.
+OMS [S02]; no usar como objetivo universal para todas las condiciones clínicas.
+Azúcares libres
+OMS: menos del 10% de energía total; idealmente reducir a 5% o menos.
+OMS [S02].
+Sodio / sal
+OMS recomienda menos de 2 g de sodio/día, equivalente a menos de 5 g de sal para adultos.
+OMS [S02].
+Datos de composición
+Preferir alimentos y preparación comparables; USDA Foundation Foods actualiza abril/octubre; datos de marca cambian mensual.
+USDA FoodData Central [S33]; aclarar que la composición local mexicana puede diferir.
+Proteína de referencia
+RDA de población adulta sana: 0.8 g/kg/d; personas deportistas pueden tener rangos mayores (1.2–2.0 g/kg/d según contexto). No establecer 30 g hombre/25 g mujer como regla fija por edad.
+National Academies [S06]; NIH ODS [S05].
+Déficit energético
+Usar como hipótesis supervisada, recalibrada por tendencias; no adoptar un déficit fijo universal ni recomendar ingestas mínimas automáticas.
+Criterio de diseño; estimación de energía en [S07], guía alimentaria [S02][S03].
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Nutriente de receta
+N_total = Σ (cantidad_i / 100 × nutriente_i_por_100g)
+g o kcal por ingrediente; cantidad en g
+Suma determinista; nutrientes deben provenir de ficha que indique alimento/estado.
+100 g con 150 kcal/100 g + 50 g con 300 kcal/100 g ⇒300 kcal. Caso 2: 200 g con 150 + 25 g con 200 ⇒350 kcal.
+Escalado de receta
+factor = porciones_objetivo / porciones_originales; cantidad_nueva = cantidad_original × factor
+porciones; g/ml/unidad
+Regla matemática interna.
+Receta 4 porciones → 3: factor 0.75; 200 g pasan a 150 g. Caso 2: 2 porciones → 5: factor 2.5; 100 g pasan a 250 g.
+Coste por porción
+CP = Σ (cantidad_i × precio_unitario_i) / porciones_resultantes
+MXN, g/ml/unidad, porciones
+Cálculo interno; precio y unidad deben concordar.
+Ingredientes $40+$25+$15 para 4 porciones ⇒$20/porción. Caso 2: $120 para 6 porciones ⇒$20/porción.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Alimentos individuales
+Nombre, sinónimos, estado crudo/cocido, parte comestible, densidad, macro/micronutrientes, referencia por 100 g/ml y fuente.
+USDA FoodData Central Foundation/FNDDS/Branded [S33]; NOM-043 [S03]; etiquetas locales.
+Productos comerciales
+Marca, código, tamaño de envase, etiqueta, porción declarada, ingredientes, alérgenos, EAN/UPC, fecha de etiqueta.
+Etiqueta fotografiada; fabricante; USDA Branded [S33]; datos verificados por usuario.
+Platillos y recetas
+Ingredientes, cantidades, método, rendimiento, mermas, porciones, nutrientes calculados y coste estimado.
+Recetas propias; recetarios universitarios; fuentes gastronómicas con cantidades verificables.
+Equivalencias y medidas
+Taza, cucharada, pieza, tortilla, rebanada, densidad y peso promedio por región/marca.
+Tablas de equivalentes institucionales; medición con báscula; etiquetar aproximación.
+Reglas de planificación nutricional
+Rangos, población, finalidad, contraindicaciones y fuente; separar recomendación y regla ejecutable.
+OMS [S02], NOM-043 [S03], NIH ODS [S05], National Academies [S06].
+Menús y plantillas
+Menús de referencia, costo, variedad, tiempo de preparación y sustituciones.
+Generación a partir de bibliotecas validadas; marcar contenido de ejemplo.
+7. Relaciones con otros espacios
+Finanzas: precios, coste, tickets y techo de despensa.
+Agenda: comidas, preparación, compras y tiempos de cocina.
+Salud Física: perfil, mediciones y objetivo nutricional.
+Salud Mental: sueño, estrés y patrones de apetito como observaciones, no causalidad automática.
+Hogar: existencia, caducidad, refrigeración y almacenamiento.
+8. Errores comunes
+Confundir alimento crudo y cocido, peso comestible y peso de compra.
+Usar el dato de una marca para todas las marcas o de un alimento genérico para toda preparación.
+Sumar nutrientes de ingredientes sin considerar merma, aceite absorbido, escurrido o rendimiento cocido.
+Convertir preferencias en restricciones médicas o ignorar alergias por una sustitución.
+Presentar gasto energético diario estimado como cifra exacta.
+Generar menú barato pero nutricionalmente incoherente o incompatible con cultura y gustos.
+9. Datos sensibles
+Alergias, intolerancias, trastornos alimentarios, peso, consumo y notas clínicas son sensibles. Mantener local. Tickets pueden contener ubicación, medio de pago y patrones de consumo: anonimizar campos bancarios si se exporta y conservar la imagen original local.
+10. Ideas extra
+Una ficha “alimento” puede mapearse a varios “productos comerciales”; mantener los precios por establecimiento/fecha y no sustituir el alimento de referencia.
+Lista de sustituciones: equivalencia nutricional, precio, preferencia y disponibilidad por separado.
+Registro de desperdicio y caducidad para reducir gasto.
+El menú debe admitir “comida libre”, comidas fuera y platos preparados, con estimación explícita si no se conoce la receta.
+Salud mental, sueño y estrés
+Permite observar bienestar emocional, sueño, estrés, energía, situaciones desencadenantes y recursos de autocuidado. No debe diagnosticar, puntuar clínicamente ni inferir que un día malo equivale a un trastorno.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Ánimo autoevaluado
+escala personal 1–5
+Esencial si se usa tendencia
+Diaria opcional
+Usuario por voz/chat
+Estrés percibido
+escala personal 1–5
+Recomendado
+Diaria o por evento
+Usuario
+Energía percibida
+escala 1–5
+Recomendado
+Diaria
+Usuario
+Sueño total
+horas/minutos
+Esencial para análisis de sueño
+Diaria
+Usuario; reloj; wearable
+Hora de dormir/despertar
+fecha-hora
+Recomendado
+Diaria
+Usuario; dispositivo
+Despertares / calidad
+conteo / escala
+Opcional
+Diaria
+Usuario; dispositivo
+Evento estresante
+categoría; nota
+Recomendado
+Por evento
+Voz/chat
+Contexto / disparador
+etiquetas
+Recomendado
+Por evento
+Usuario; IA propone y confirma
+Estrategia de afrontamiento
+categoría / duración
+Opcional
+Por uso
+Usuario
+Apoyo profesional
+contacto / cita / seguimiento
+Opcional sensible
+Por cambio
+Usuario / documento
+Señal de seguridad
+bandera / texto
+Opcional crítica
+Por evento
+Usuario; protocolo de seguridad
+2. Métricas y vistas
+★ 1. Tendencia semanal de ánimo, energía y estrés, con número de observaciones y sin atribuir causalidad.
+★ 2. Sueño: duración y regularidad frente al objetivo elegido por edad/contexto.
+★ 3. Factores asociados que el usuario identifica: trabajo, sueño, ejercicio, alimentación, relaciones u otros, distinguiendo correlación de causa.
+Vistas: calendario de check-in, línea de tendencia, notas privadas, factores frecuentes y estrategia de apoyo utilizada.
+3. Qué genera en la agenda
+Check-in de 30–60 segundos una vez al día si el usuario lo activa; no preguntar múltiples veces salvo solicitud. Duración como diseño configurable.
+Rutina de sueño: tratar la ventana de sueño como anclaje protegido; ajustar cuando el usuario trabaja por turnos.
+Si estrés alto se repite durante varios días, sugerir un bloque de descanso o hablar con persona de confianza; no crear diagnóstico. Umbral se configura y presenta como señal, no como regla clínica.
+Citas con profesionales se agendan con desplazamiento y recordatorio.
+No generar más ejercicio o productividad automáticamente cuando hay estrés, dolor o sueño insuficiente; primero preguntar y ofrecer alternativas.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Sueño adultos 18–60
+CDC indica 7 o más horas por noche; los rangos cambian con la edad. No usar 8 horas exactas para todos.
+CDC 15-05-2024 [S09].
+Autocuidado
+Actividad física, alimentación, sueño y conexión social son componentes relacionados del autocuidado.
+OMS 03-06-2026 [S12].
+Manejo del estrés
+La OMS propone rutina, sueño, actividad física, alimentación, conexión social y habilidades de autoayuda.
+OMS 2026 [S10].
+Ayuda profesional
+El sistema puede ofrecer recursos o recomendar consulta si hay malestar persistente o interferencia funcional; no diagnosticar ni modificar tratamiento.
+IMSS salud mental [S11]; OMS [S10][S12].
+Riesgo inmediato
+Si el usuario comunica peligro inmediato o intención de autolesión, activar flujo de seguridad y recursos locales; no esperar a la sesión nocturna.
+Requisito de seguridad del producto; requiere protocolo regional verificado.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Eficiencia del sueño
+ES = minutos_dormidos / minutos_en_cama × 100
+minutos; %
+Indicador descriptivo; no diagnóstico ni objetivo universal.
+7 h dormidas / 8 h en cama =87.5%. Caso 2: 5.5 h / 8 h =68.75%.
+Promedio por ventana
+Media = Σ puntuación / n; mostrar n y dispersión
+escala personal 1–5; conteo
+Regla estadística interna; escalas no clínicas.
+4,3,5 ⇒4.0 (n=3). Caso 2: 2,2,3,4 ⇒2.75 (n=4).
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Higiene del sueño
+Factores ambientales, hábitos y conceptos de sueño; no imponer un único horario.
+CDC [S09], OMS [S10].
+Autocuidado y manejo del estrés
+Ejercicios y recursos de autoayuda validados, incluidas guías de la OMS.
+OMS [S10][S12]; IMSS [S11].
+Terminología emocional
+Vocabulario de emociones, situaciones y estrategias, sin convertir etiquetas en diagnósticos.
+Fuentes de psicología y salud pública institucionales.
+Recursos de atención
+Contactos, teléfonos y servicios por ubicación, jurisdicción y fecha de verificación.
+IMSS/Secretaría de Salud/servicios oficiales locales; mantener fecha de revisión.
+7. Relaciones con otros espacios
+Agenda: sueño protegido, pausas y citas.
+Salud Física: fatiga, recuperación, dolor y actividad.
+Metas: ajustar carga y no penalizar días de recuperación.
+Trabajo: horas, interrupciones, carga laboral y turnos.
+Vida y relaciones: eventos y apoyo social.
+Nutrición: consumo y horario como observaciones, nunca explicación causal automática.
+8. Errores comunes
+Mostrar promedios sin número de días registrados.
+Tratar escalas personales como diagnósticos clínicos.
+Hacer inferencias causales por correlaciones débiles.
+Usar recordatorios insistentes que aumentan carga emocional.
+Mostrar el check-in a agentes externos o mezclarlo en el plan exportado.
+9. Datos sensibles
+Extremadamente sensible: notas emocionales, estrés, sueño, medicación, terapia, crisis, factores familiares o laborales. Debe permanecer local y cifrado; agentes externos no reciben el contenido salvo envío explícito y limitado.
+10. Ideas extra
+Modo “solo registrar”: la IA escucha y archiva sin ofrecer consejos salvo solicitud.
+Resumen semanal privado de factores que la persona considera útiles, no diagnóstico automático.
+Permitir escala “no quiero responder” y pausa de seguimiento.
+Las alertas de seguridad deben ser independientes del motor de productividad.
+Aprendizaje y formación
+Administra cursos, unidades, temarios, recursos, evaluaciones y tiempo de práctica. Debe medir progreso por evidencias de aprendizaje, no solo por horas conectado o páginas abiertas.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Curso / programa
+ID; título; institución
+Esencial
+Al crear / cambio
+Usuario; plataforma; documento
+Temario y unidades
+número / jerarquía
+Esencial
+Al importar / actualizar
+PDF; LMS; voz/chat
+Horas objetivo
+h/semana
+Esencial para agenda
+Semanal / cambio
+Usuario
+Tiempo real
+minutos
+Recomendado
+Por sesión
+Timer; ActivityWatch; usuario
+Competencia objetivo
+descriptor / nivel
+Recomendado
+Mensual
+Temario; estándar; institución
+Unidad completada
+ID + estado
+Esencial
+Por sesión
+Usuario; LMS; evidencia
+Evaluación
+puntos / % / rúbrica
+Recomendado
+Por evaluación
+Plataforma; archivo
+Recursos
+URL / archivo / formato
+Recomendado
+Al añadir
+Usuario; Internet autorizado
+Fecha límite
+fecha-hora
+Esencial si existe
+Por evento
+Plataforma / documento
+Sesiones de práctica
+minutos / tema
+Recomendado
+Por sesión
+Usuario; voz; app
+Evidencia de dominio
+archivo / prueba / proyecto
+Opcional avanzado
+Por hito
+Repositorio; certificado; rúbrica
+2. Métricas y vistas
+★ 1. Progreso por unidades aprobadas / total y no solo marcadas como vistas.
+★ 2. Horas de práctica planificadas vs realizadas, por semana y curso.
+★ 3. Retención / recuperación: resultados de autoevaluaciones o pruebas repetidas comparables.
+Vistas: mapa de temario, próximas evaluaciones, tiempo invertido, unidades débiles, certificados y carga de estudio.
+3. Qué genera en la agenda
+Curso con 6 h/semana puede repartirse, por ejemplo, en 4 sesiones de 90 min; esto es una plantilla configurable, no regla universal.
+No colocar sesiones mayores al límite elegido por el usuario; permitir micro-sesiones si hay poca disponibilidad.
+Programar recuperación/práctica de unidades previas cuando exista señal de olvido o evaluación fallida.
+Antes de una evaluación, reservar sesiones para práctica activa y revisión de errores; no asignar solo lectura pasiva.
+Proyectos prácticos se gestionan como proyectos del espacio y se conectan al temario.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Práctica de recuperación
+Pruebas de práctica y recuperación de información tienen evidencia de utilidad; deben integrarse como método de estudio.
+Dunlosky et al., 2013 [S20].
+Práctica distribuida
+Distribuir sesiones en el tiempo en lugar de concentrarlas; los intervalos se adaptan a contenido y fecha de evaluación.
+Dunlosky et al., 2013 [S20].
+Cualificación
+Mapear nivel y credenciales a marcos oficiales cuando exista equivalencia; no traducir “horas de curso” automáticamente a crédito académico.
+SEP Marco Nacional de Cualificaciones [S21].
+Tiempo estimado
+Usar histórico propio para pronosticar duración; si falta historial, etiquetar estimación como provisional.
+Criterio de producto.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Progreso curricular
+P = unidades_aprobadas / unidades_totales × 100
+conteos; %
+Cálculo interno; definir qué significa aprobada/completada.
+12/30=40%. Caso 2: 8/8=100%.
+Horas restantes estimadas
+H_rest = unidades_pendientes × mediana(minutos_por_unidad) / 60
+unidades; minutos; horas
+Estimación basada en datos personales; con n bajo mostrar baja confianza.
+10 unidades × 45 min =7.5 h. Caso 2: 6 × 90 min=9 h.
+Retención de evaluación
+R = aciertos / reactivos_válidos × 100
+conteos; %
+Solo comparable si instrumento y dificultad son equivalentes.
+18/20=90%. Caso 2: 12/20=60%.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Temarios y estándares
+Áreas, unidades, objetivos de aprendizaje, prerrequisitos, niveles y competencias.
+SEP [S21], universidades, programas oficiales e instituciones emisoras.
+Métodos de aprendizaje
+Práctica de recuperación, práctica distribuida, intercalado, autoexplicación y técnicas.
+Dunlosky et al. [S20] y estudios académicos posteriores.
+Idiomas
+Vocabulario, gramática, fonética, niveles, ejemplos y competencias comunicativas.
+CEFR/Consejo de Europa y currículos académicos.
+Recursos didácticos
+Libros, videos, simuladores, ejercicios, artículos y licencias.
+Universidades, repositorios de acceso abierto y material con derechos aclarados.
+Rúbricas y evaluaciones
+Criterios de evaluación, niveles y evidencia aceptable.
+Institución educativa, certificador o estándar aplicable.
+7. Relaciones con otros espacios
+Metas: aprendizaje como objetivo y proyectos como práctica.
+Trabajo: competencias demandadas, certificados y empleabilidad.
+Agenda: sesiones de estudio y fechas de evaluación.
+Finanzas: costo de cursos, libros, certificaciones y equipo.
+Creativo: proyectos prácticos como demostración de dominio.
+8. Errores comunes
+Contar videos vistos como aprendizaje adquirido.
+Usar horas como KPI único.
+Crear planes de estudio que ignoran prerrequisitos.
+Confundir un curso completado con una certificación reconocida.
+Usar material sin verificar licencia o accesibilidad.
+9. Datos sensibles
+Historial académico, evaluaciones, notas, credenciales y datos de instituciones. Mantener local; compartir certificados solo por elección del usuario.
+10. Ideas extra
+Rutas de aprendizaje con prerrequisitos y evidencias de dominio.
+Modo de estudio “examen”, “proyecto”, “lectura” y “práctica”.
+Si el usuario estudia una carrera, permitir mapa de materias, créditos, equivalencias y trámites escolares.
+Creativo y contenido
+Administra ideas, obras, piezas, producción, versiones, entregables, distribución y monetización. Debe integrarse con aplicaciones especializadas de música, animación, movimiento 3D y producción de contenido mediante avance por etapas y evidencia.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Obra / proyecto
+ID; tipo; título
+Esencial
+Al crear
+Voz/chat; app especializada
+Etapa actual
+enum / etapa
+Esencial
+Por cambio
+App especializada; usuario
+Entregables
+archivo / versión / estado
+Esencial
+Por hito
+App especializada; archivo
+Tiempo invertido
+minutos / horas
+Recomendado
+Por sesión
+ActivityWatch; timer; usuario
+Estimación restante
+horas
+Recomendado
+Semanal
+Historial; estimación IA confirmada
+Recursos y licencias
+IDs / licencia / vigencia
+Recomendado
+Al adquirir / revisar
+Biblioteca; factura; contrato
+Coste de producción
+MXN por rubro
+Recomendado
+Por gasto
+Finanzas; ticket; usuario
+Calendario editorial
+fecha / canal / formato
+Esencial si publica
+Por pieza
+Usuario; agente; plataforma
+Estado de publicación
+borrador/revisión/publicada
+Esencial
+Por evento
+Plataforma / app
+Métricas de publicación
+vistas; retención; clics; ingresos
+Opcional avanzado
+Según API / periodo
+Exportación plataforma
+Derechos / titularidad
+autor; titular; licencia
+Esencial antes de distribuir
+Por obra / contrato
+Usuario; documento legal
+Ingresos y royalties
+MXN; periodo; plataforma
+Recomendado al monetizar
+Mensual / liquidación
+Estado plataforma; banco
+2. Métricas y vistas
+★ 1. Progreso por etapas aceptadas y entregables verificables.
+★ 2. Tiempo y coste acumulados frente a estimación y presupuesto.
+★ 3. Resultado de distribución: publicación, ingresos y métricas por canal, comparadas con periodos equivalentes.
+Vistas: pipeline creativo, calendario editorial, obras por etapa, coste por obra, publicaciones por canal, ingresos y reutilización de activos.
+3. Qué genera en la agenda
+Cada obra genera bloques según etapas pendientes, dependencia, estimación y prioridad; no repartir horas por día sin consultar entregables.
+Una pieza en mezcla, render o revisión puede tener bloques largos; fijar límites por herramienta/proyecto y permitir sesiones nocturnas solo si el usuario lo indica.
+Publicación genera hitos: fecha límite de exportación, revisión, portada, metadatos, programación y seguimiento.
+Plan semanal asigna capacidad compartida entre proyectos creativos; los tiempos reales calibran siguientes sesiones.
+Si la app externa envía una etapa “completada”, exigir ID de entregable y evidencia: archivo, checksum, commit, URL o estado firmado.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Etapas verificables
+Cada etapa necesita definición de entrada, salida y evidencia aceptada; no basta un estado libre “listo”.
+Criterio de diseño.
+Derechos de autor
+Conservar titularidad, coautores, licencias y permisos por activo; registro de obra disponible vía INDAUTOR.
+INDAUTOR [S22].
+Monetización YouTube
+Los requisitos de YPP y las políticas de contenido cambian; mantener umbrales con vigencia y consultar página oficial.
+YouTube política actualizada 15-07-2025 [S23]; umbrales [S24].
+Contenido no auténtico / reutilizado
+No asumir monetización por publicar volumen; YouTube excluye contenido repetitivo o producido en masa no auténtico y revisa el canal.
+YouTube [S23].
+Propiedad de activos IA
+Guardar modelo, versión, licencia, prompt/brief y derechos de fuentes/voz/personajes usados.
+Criterio de gobernanza; revisar términos del proveedor por versión.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Avance por etapas
+A = etapas_aceptadas / etapas_totales × 100
+conteos; %
+Regla interna; etapas pueden ponderarse si tamaño distinto y peso está definido.
+2/5=40%. Caso 2: 6/6=100%.
+Margen de contribución
+MC = ingresos_obra − costes_directos
+MXN por obra/periodo
+Cálculo contable interno; distinguir ingresos brutos, netos y comisiones.
+Ingresos 2,400 − costes 1,500 =900 MXN. Caso 2: 900−1,200=−300 MXN.
+Variación de tiempo
+VT = tiempo_real_acumulado − tiempo_estimado
+horas
+Calibración interna.
+Estimado 20 h, real 24 h ⇒ +4 h / +20%. Caso 2: estimado 10 h, real 8 h ⇒ −2 h / −20%.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Formatos y tipos de obra
+Canción, video, podcast, animación, personaje 3D, libro, curso, short y paquete multimedia.
+Catálogos internos; formatos de distribución oficiales.
+Pipelines de producción
+Etapas, entrada/salida, dependencias, pruebas, entregables y evidencia.
+Documentación de DAW, motores 3D, software audiovisual y procesos propios.
+Instrumentos, audio y equipo
+Características técnicas, compatibilidad, formatos, conexiones y licencias.
+Fabricantes y documentación oficial.
+Derechos, licencias y activos
+Licencias de samples, imágenes, fuentes, voces, modelos, plugins y contratos.
+INDAUTOR [S22], contratos y condiciones originales de cada proveedor.
+Plataformas y monetización
+Formatos de publicación, políticas, elegibilidad, reparto y métricas disponibles.
+YouTube [S23][S24]; documentación oficial de cada plataforma con fecha.
+Plantillas editoriales
+Calendario, brief, guion, checklist de publicación, metadatos y campaña.
+Práctica propia; marcar como plantilla de proceso, no ley del algoritmo.
+7. Relaciones con otros espacios
+Finanzas: presupuesto, gastos de producción, ingresos, impuestos y ROI.
+Metas: entregables, hitos, objetivo de negocio.
+Agenda: sesiones, fechas de lanzamiento y revisiones.
+Aprendizaje: cursos y habilidades necesarias.
+Vida y ocio: límites de carga y tiempo recreativo.
+Apps especializadas: reportan progreso por etapas con contrato y evidencia.
+8. Errores comunes
+Confundir avance del proyecto con cantidad de archivos generados.
+Contar “publicado” sin comprobar URL o estado real.
+Ignorar licencias de música, imágenes, voces, modelos y fuentes.
+Predecir ingresos usando vistas o suscriptores como si fueran pagos garantizados.
+No separar costes de producción, comisiones, impuestos y neto recibido.
+9. Datos sensibles
+Borradores inéditos, claves de acceso, contratos, contratos de voz, datos de clientes, obras privadas y proyectos comerciales son sensibles. Mantener local y exportar solo brief/entregables autorizados.
+10. Ideas extra
+Protocolo de etapas para canción, animación, personaje 3D y curso; ver sección transversal de proyectos.
+Registro de versiones y linaje de materiales.
+Métrica de reutilización de activos con respeto a licencias.
+Indicador de portafolio: obras terminadas/publicadas y evidencia, sin confundir cantidad con calidad.
+Hogar, vehículos y documentos
+Administra vivienda, bienes, equipos domésticos, vehículos, mantenimiento, pólizas, garantías, documentos y trámites con vencimiento. La compra se registra en Finanzas; el bien y sus mantenimientos viven aquí.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Bien / activo
+ID; nombre; categoría
+Esencial
+Al adquirir / cambiar
+Voz; ticket; factura; foto
+Ubicación
+zona / habitación
+Recomendado
+Al mover
+Usuario; foto
+Modelo / serie
+texto / ID
+Recomendado
+Al registrar
+Etiqueta; manual; factura
+Fecha compra / coste
+fecha; MXN
+Recomendado
+Por compra
+Ticket / factura / Finanzas
+Garantía / proveedor
+fecha inicio-fin; contacto
+Recomendado
+Al adquirir / renovar
+Póliza; ticket; contrato
+Mantenimiento
+tipo; frecuencia; fecha
+Esencial para activo crítico
+Al realizar / revisar
+Manual fabricante; técnico
+Vehículo: kilometraje
+km
+Esencial si vehículo activo
+Por carga / mensual
+Odómetro; foto; app
+Vehículo: combustible
+L; MXN; km
+Recomendado
+Por carga
+Ticket; foto; voz
+Póliza / seguro
+ID; cobertura; vigencia
+Recomendado
+Anual / renovación
+PDF; proveedor
+Documento / trámite
+tipo; folio; fecha límite
+Esencial si tiene vencimiento
+Por emisión / cambio
+PDF; foto; portal oficial
+Suministros domésticos
+cantidad; caducidad
+Opcional
+Compra / consumo
+Ticket; foto; inventario
+Incidente / reparación
+fecha; coste; proveedor
+Recomendado
+Por evento
+Foto; voz; factura
+2. Métricas y vistas
+★ 1. Mantenimientos vencidos / próximos por activo.
+★ 2. Coste anual o por periodo de vivienda y vehículo, incluyendo mantenimiento y servicios.
+★ 3. Documentos y garantías vigentes, próximos a vencer y sin respaldo.
+Vistas: inventario de activos, calendario de mantenimiento, bóveda documental, garantías, historial de reparaciones y coste por activo.
+3. Qué genera en la agenda
+Mantenimiento se agenda por intervalo de fabricante o técnico; no usar frecuencia universal si no hay manual.
+NHTSA recomienda revisar presión de neumáticos al menos mensualmente en frío; utilizar presión de placa del vehículo/manual, no máximo del costado del neumático. [S25].
+Trámite genera recordatorio configurable 30, 7 y 1 día antes cuando proceda; fechas legales se verifican en portal oficial.
+Garantías generan aviso antes de caducar y enlace al ticket.
+Tareas domésticas recurrentes pueden programarse por habitación, tipo, duración y frecuencia elegida.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Presión de neumáticos
+Revisar al menos una vez al mes en frío; usar presión recomendada por etiqueta del vehículo o manual.
+NHTSA [S25]; validar manual del fabricante y regulación local.
+Garantías y comprobantes
+Conservar ticket/factura y póliza; PROFECO señala que el comprobante sirve para garantía, devolución o reclamación.
+PROFECO 27-09-2025 [S26], guía [S27].
+Mantenimiento
+Los intervalos se toman del manual por tiempo o kilometraje, lo que ocurra primero.
+Manual específico del fabricante; no fijar cifras universales.
+Documentos oficiales
+La vigencia y requisitos dependen de autoridad, jurisdicción y tipo de trámite.
+Portal oficial emisor y DOF/periódico oficial aplicable; fecha de consulta obligatoria.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Consumo de combustible
+L/100 km = litros_consumidos / km_recorridos × 100
+L; km; L/100 km
+Cálculo interno; comparar condiciones de ruta similares.
+35 L/500 km×100=7 L/100 km. Caso 2: 42/600×100=7 L/100 km.
+Coste anual de mantenimiento
+CAM = Σ costes_mantenimiento dentro del año
+MXN/año
+Cálculo interno; incluir fecha y tipo.
+$1,200+$800+$500=$2,500/año. Caso 2: $0+$1,800=$1,800/año.
+Vencimiento
+Días_restantes = fecha_vencimiento − fecha_actual
+días calendario o hábiles, declararlo
+Regla interna; calendario depende de trámite.
+Vence en 30 días ⇒30. Caso 2: venció hace 2 días ⇒−2 y estado vencido.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Catálogo de activos y electrodomésticos
+Tipo, marca, modelo, especificación, manual, repuestos y consumo energético.
+Fabricante, etiqueta, manual oficial.
+Mantenimiento doméstico
+Procedimientos seguros, herramientas, frecuencia y advertencias.
+Manual del fabricante, normas de seguridad, técnicos certificados.
+Vehículos y neumáticos
+Ficha de vehículo, presión recomendada, líquidos, mantenimiento y manual.
+Manual OEM; NHTSA [S25] como referencia general.
+Garantías y consumo
+Requisitos de comprobante, devolución, servicio y garantía.
+PROFECO [S26][S27].
+Trámites y documentos
+Tipos, vigencias, requisitos, autoridad, renovaciones y formatos.
+Gobierno federal/estatal/municipal; actualizar por jurisdicción.
+Suministros domésticos
+Limpieza, higiene, refacciones, filtros y caducidades.
+Etiquetas/fabricantes; fichas de seguridad.
+7. Relaciones con otros espacios
+Finanzas: compras, mantenimiento, seguro, servicios y reemplazo.
+Agenda: revisiones, vencimientos, visitas técnicas y trámites.
+Nutrición: despensa y conservación de alimentos.
+Trabajo: documentos laborales, traslados y herramientas.
+Vida y viajes: disponibilidad de vehículo y documentos para viajar.
+8. Errores comunes
+Tratar una frecuencia de mantenimiento genérica como válida para todos los modelos.
+Guardar foto de documento sin extraer fecha de vencimiento ni emisor.
+Distinguir mal producto, activo, compra, garantía y reparación.
+No vincular ticket con garantía y activo.
+Compartir número de serie, domicilio o documento oficial en agentes externos.
+9. Datos sensibles
+Domicilio, placas, VIN/serie, ubicación, documentos de identidad, escrituras, pólizas, números de cuenta y facturas fiscales son sensibles. Mantener local; ofuscar identificadores en exportaciones.
+10. Ideas extra
+Submódulo de administración personal: CURP, actas, identificaciones, citas gubernamentales, trámites y vencimientos.
+Registro de manuales técnicos y diagramas con versión del modelo.
+Inventario de consumibles con reposición basada en stock mínimo y consumo observado.
+Trabajo y empleo
+Administra empleo actual, búsqueda laboral, compromisos, entregables, clientes, proyectos, jornadas, ingresos y desarrollo profesional. Debe permitir pausar el espacio sin perder historia ni romper la agenda.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Empleador / cliente
+nombre / ID
+Esencial si activo
+Al crear / cambiar
+Usuario; contrato; correo
+Relación laboral
+tipo; fecha inicio-fin
+Recomendado
+Al cambiar
+Contrato / nómina
+Horario acordado
+día; hora; pausa
+Esencial para agenda
+Al cambiar
+Contrato; usuario; calendario
+Jornada registrada
+horas / semana
+Recomendado
+Diaria / semanal
+Usuario; registro autorizado
+Ingreso neto / bruto
+MXN; periodicidad
+Recomendado
+Por nómina
+Recibo; estado de cuenta
+Entregable
+ID; resultado; fecha límite
+Esencial si trabajo por proyecto
+Por evento
+Voz; correo; app
+Oportunidad laboral
+empresa; puesto; estado
+Esencial para búsqueda activa
+Por aplicación
+Voz; archivo; Internet
+Competencias requeridas
+lista / nivel
+Recomendado
+Por vacante/proyecto
+Vacante; descripción
+Tiempo invertido
+minutos
+Opcional
+Por sesión
+ActivityWatch; timer
+Contrato / evidencia
+archivo; vigencia
+Recomendado
+Al recibir / cambio
+PDF; correo; foto
+Facturación / cobro
+MXN; fecha; estado
+Opcional freelance
+Por entrega/cobro
+Factura; estado de cuenta
+2. Métricas y vistas
+★ 1. Cumplimiento de entregables con evidencia y fechas.
+★ 2. Horas reales frente a horario acordado y carga semanal; separar tiempo extra y pausas.
+★ 3. En búsqueda: aplicaciones activas, respuestas, entrevistas y ofertas por etapa.
+Vistas: calendario laboral, pipeline de empleo, cartera de entregables, ingresos, horas y competencias por desarrollar.
+3. Qué genera en la agenda
+Horario laboral acordado es anclaje, pero el motor no debe asumir horas que no estén registradas.
+Entregables se planifican hacia atrás desde fechas límite con tiempo estimado y buffers.
+Búsqueda laboral puede generar bloques de búsqueda, adaptación de CV, seguimiento y preparación de entrevistas con cuota semanal configurable.
+Cuando el espacio está pausado, no genera demandas recurrentes; mantiene fechas históricas y contratos activos.
+Los descansos y límites de disponibilidad deben permanecer explícitos.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Jornada máxima México
+El DOF 01-05-2026 fija transición: 48 h en 2026, 46 h en 2027, 44 h en 2028, 42 h en 2029 y 40 h en 2030; el horario individual depende de contrato, tipo de jornada y reglas aplicables.
+DOF 01-05-2026 [S17]. Vigencia versionada.
+Registro electrónico de jornada
+La reforma incorpora obligación de registro electrónico en ámbito aplicable; las disposiciones generales asociadas entran en vigor 01-01-2027. No asumir que aplica a toda persona por cuenta propia.
+DOF 01-05-2026 [S17].
+Mercado laboral
+Los promedios de ocupación e ingreso deben citarse por periodo y población; no convertir promedios nacionales en expectativa individual.
+INEGI ENOE [S18], Observatorio Laboral Q2 2026 [S19].
+Derechos y obligaciones
+Vacaciones, descansos, prestaciones, horas extra y contratos dependen de texto vigente y régimen laboral.
+LFT vigente y DOF; revisar antes de actualizar bibliotecas.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Diferencia de jornada
+Δh = horas_reales − horas_acordadas
+horas por día/semana
+Registro personal; no implica por sí mismo infracción legal.
+Real 48 h, acordadas 40 ⇒+8 h. Caso 2: 36 h−40 h=−4 h.
+Entregables a tiempo
+OTD = entregables_en_fecha / entregables_con_fecha_cerrados ×100
+conteos; %
+Indicador interno; excluir cancelados externos y mostrar n.
+8/10=80%. Caso 2: 5/5=100%.
+Ingreso neto disponible
+Disponible = ingresos_recibidos − gastos laborales imputables − impuestos/retenciones confirmadas
+MXN por periodo
+Cálculo financiero; usar nómina real y no estimación bruta.
+20,000−1,000−3,000=16,000. Caso 2: 12,000−0−1,500=10,500.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Ocupaciones y competencias
+Perfiles, funciones, competencias, habilidades, certificaciones y niveles.
+Observatorio Laboral/INEGI [S18][S19]; estándares de competencia.
+Normativa laboral
+Derechos, contratos, jornadas, descansos, obligaciones y trámites por país/estado.
+DOF, Cámara de Diputados, STPS; actualización por vigencia [S17].
+Plantillas de búsqueda laboral
+CV, carta, entrevista, seguimiento, portafolio y negociación.
+Práctica profesional; adaptar a sector y vacante.
+Tendencias de empleo
+Datos de vacantes, ocupación, ingreso y habilidades demandadas por fecha.
+INEGI ENOE [S18], Observatorio Laboral [S19].
+Procedimientos freelance
+Cotización, contrato, entregable, anticipo, factura, cobro y cierre.
+SAT, CONDUSEF y contratos; asesoría profesional según caso.
+7. Relaciones con otros espacios
+Finanzas: ingreso, prestaciones, pagos, ahorro, cobro y gastos de traslado.
+Agenda: horario, entregables, reuniones, turnos y entrevistas.
+Aprendizaje: competencias y certificaciones.
+Creativo: obras y servicios entregados.
+Salud física/mental: carga, descanso y riesgos laborales.
+8. Errores comunes
+Usar estadísticas nacionales como salario esperado personal.
+No distinguir horas contratadas, presencia, tiempo efectivo y horas extra.
+Guardar contrato en nube o compartir datos de empleador sin autorización.
+Confundir pipeline de empleo con proyectos de trabajo actual.
+No poder pausar el módulo sin perder historial.
+9. Datos sensibles
+Contratos, recibos, RFC, datos fiscales, clientes, desempeño, salario, referencias y comunicaciones laborales son sensibles. Mantener local; compartir CV o portafolio mediante exportación intencional.
+10. Ideas extra
+Modo búsqueda de empleo y modo empleo activo; ambos pueden coexistir.
+Registro de conflictos de horario y carga, no vigilancia del empleador.
+Panel “ingreso efectivo por hora” para trabajo freelance, calculado con horas reales y costes.
+Vida, relaciones y ocio
+Administra relaciones importantes, contactos, salidas, viajes, ocio, cultura, experiencias y compromisos sociales. Debe apoyar la conexión social sin convertir a las personas en indicadores de productividad.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Persona / grupo
+ID; nombre o alias
+Esencial si se gestiona contacto
+Al crear / cambio
+Usuario por voz/chat
+Relación y preferencias
+categoría; notas
+Recomendado
+Al cambiar
+Usuario
+Frecuencia deseada de contacto
+días/semanas/meses
+Opcional
+Al definir
+Usuario
+Último contacto
+fecha-hora
+Recomendado
+Por evento
+Voz; llamada; calendario
+Compromiso social
+fecha-hora; duración
+Esencial si acordado
+Por evento
+Chat; invitación; calendario
+Salida / actividad
+tipo; coste; ubicación
+Recomendado
+Por evento
+Voz; foto; mapa
+Viaje
+destino; fechas; acompañantes
+Opcional
+Por plan
+Usuario; reserva
+Presupuesto ocio/viaje
+MXN
+Recomendado
+Quincenal / viaje
+Finanzas
+Preferencias culturales
+tipo / puntuación
+Opcional
+Por feedback
+Usuario
+Resultado personal
+satisfacción autoevaluada
+Opcional
+Después de experiencia
+Usuario
+2. Métricas y vistas
+★ 1. Compromisos sociales próximos y cumplidos, sin evaluar calidad de relaciones por conteo.
+★ 2. Presupuesto de ocio/viaje planificado vs real.
+★ 3. Equilibrio elegido entre ocio, descanso, relaciones y otras responsabilidades.
+Vistas: calendario social, próximas fechas, ideas de ocio, viajes activos, gasto por experiencia y notas privadas.
+3. Qué genera en la agenda
+Generar recordatorios de cumpleaños, fechas acordadas y eventos aceptados.
+Frecuencia de contacto se define por preferencia de la persona usuaria y tipo de relación; no establecer reglas universales de “deberías llamar cada X días”.
+Ocio puede recibir bloques flexibles y prioridad de recuperación, no solo rellenar huecos sobrantes.
+Viajes generan preparación, reserva, traslado, checklist documental y presupuesto.
+Si el usuario marca un evento como privado, no exponer detalle a agentes externos.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Conexión social
+La OMS considera conexión social un determinante importante de salud y bienestar; no existe una frecuencia universal de contacto para toda relación.
+OMS Commission on Social Connection, 30-06-2025 [S13].
+Autocuidado y ocio
+La conexión con otras personas, descanso, actividad y recreación forman parte del autocuidado.
+OMS 03-06-2026 [S12].
+Privacidad de terceros
+Minimizar nombres completos, direcciones, conversaciones e información sensible de otras personas.
+Ley de datos personales mexicana [S28] como referencia jurídica; privacidad ética de diseño.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Presupuesto de experiencia
+Δ = coste_real − presupuesto; desviación% = Δ / presupuesto ×100
+MXN; %
+Cálculo interno; si presupuesto=0, mostrar “sin base”.
+Presupuesto 1,000; real 1,200 ⇒+200 / +20%. Caso 2: 800; real 600 ⇒−200 / −25%.
+Frecuencia de contacto
+Días_desde_último = fecha_actual − fecha_último_contacto
+días
+Solo informativo frente a la frecuencia que el usuario eligió.
+Último contacto hace 14 días ⇒14. Caso 2: hace 3 días ⇒3.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Actividades recreativas
+Tipos, duración típica, requisitos, rango de coste y accesibilidad.
+Instituciones culturales, proveedores oficiales y fuentes locales con fecha.
+Destinos y viajes
+Requisitos de entrada, temporadas, transporte, clima, accesibilidad y seguridad.
+Autoridades migratorias, embajadas, transporte y destinos oficiales; revisar por fecha.
+Calendario cultural
+Festivales, eventos públicos, museos, actividades y temporadas.
+Sitios oficiales de organizadores y gobiernos.
+Guías de comunicación y convivencia
+Recursos generales, no guiones para manipular relaciones.
+Fuentes académicas y de salud pública; contenido orientativo.
+7. Relaciones con otros espacios
+Agenda: eventos, aniversarios, ocio y viajes.
+Finanzas: presupuesto, reservas, compras y gasto.
+Salud mental: conexión social y bienestar autoevaluado.
+Trabajo: disponibilidad, vacaciones y compromisos.
+Hogar/documentos: mantenimiento durante viajes y documentos.
+8. Errores comunes
+Convertir relaciones en rachas o cuotas obligatorias.
+Registrar conversaciones privadas sin necesidad.
+Confundir una invitación recibida con compromiso aceptado.
+Planificar viajes sin verificar restricciones y fechas vigentes.
+No separar gasto compartido de transferencia propia.
+9. Datos sensibles
+Datos de terceras personas, relaciones, conflictos, conversaciones, ubicación y viajes son sensibles. Guardar alias y notas mínimas; no exportar contactos ni itinerarios exactos por defecto.
+10. Ideas extra
+Permitir “quiero mantener contacto” sin obligar a revelar identidad de la persona.
+Un gestor de viajes podría incorporarse como submódulo si la demanda crece.
+Incluir voluntariado, comunidad, cultura, espiritualidad y tiempo recreativo sin abrir necesariamente nuevos espacios.
+Propuesta de nuevo espacio: Vida digital, dispositivos y seguridad
+Se recomienda separar la vida digital de los ajustes internos de Nexus. El espacio administra dispositivos, cuentas, licencias, respaldos, suscripciones digitales, accesos, actualizaciones y seguridad personal.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Dispositivo
+ID; tipo; marca/modelo
+Esencial si se administra
+Al adquirir/cambiar
+Usuario; factura; inventario
+Sistema operativo
+nombre; versión
+Recomendado
+Por actualización
+Dispositivo; archivo
+Cuenta digital
+servicio; alias; correo parcial
+Recomendado
+Al crear/cambiar
+Usuario; exportación
+MFA activado
+sí/no; método
+Recomendado
+Al revisar
+Usuario; auditoría local
+Gestor de contraseñas
+proveedor / estado
+Opcional sensible
+Al cambiar
+Usuario; nunca contraseña
+Licencia / suscripción
+coste; moneda; renovación
+Esencial si pago
+Por factura / renovación
+Correo; ticket; banco
+Copia de seguridad
+fecha; destino; hash; resultado
+Esencial para datos críticos
+Por ejecución
+Sistema local; log
+Actualización crítica
+versión; fecha; estado
+Recomendado
+Por aviso
+Sistema operativo; proveedor
+Espacio de almacenamiento
+GB usados / total
+Opcional
+Diaria/semanal
+Dispositivo
+Incidente digital
+tipo; fecha; acción
+Opcional sensible
+Por evento
+Usuario; log
+2. Métricas y vistas
+★ 1. Estado de respaldo: última copia verificada y prueba de restauración, no solo copia creada.
+★ 2. Suscripciones y licencias: gasto recurrente, vencimientos y duplicidades.
+★ 3. Cobertura de seguridad: cuentas con MFA, dispositivos actualizados y alertas pendientes; mostrar universo medido.
+Vistas: inventario digital, calendario de renovaciones, mapa de cuentas, estado de backup y bitácora de incidentes.
+3. Qué genera en la agenda
+Revisión de actualizaciones según sistema y criticidad; instalar en ventana elegida, nunca automáticamente en medio de un trabajo crítico.
+Revisar suscripciones antes de renovación configurable (7 y 1 días por defecto como UX).
+Comprobar integridad de respaldos tras su creación y programar prueba de restauración mensual o trimestral según criticidad; frecuencia configurable.
+Planificar mantenimiento de equipo y limpieza de almacenamiento cuando alcance umbral configurado.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Gestión de ciberseguridad
+Adoptar funciones Govern, Identify, Protect, Detect, Respond y Recover como mapa de control.
+NIST CSF 2.0, 26-02-2024 [S29].
+MFA
+Recomendar MFA en cuentas importantes y métodos resistentes a phishing cuando estén disponibles.
+CISA Secure Our World [S30]; verificar capacidades del servicio.
+Contraseñas
+No almacenar contraseñas en Nexus. Referenciar gestor de credenciales y registrar solo estado.
+CISA [S30]; regla de seguridad del producto.
+Backups
+Un respaldo solo cuenta como verificado si su integridad se comprueba y la restauración ha sido probada.
+Criterio de resiliencia interna; alineado NIST Recover [S29].
+Privacidad legal México
+La LFPDPPP fue expedida 20-03-2025 y su artículo 4 fue reformado 14-11-2025; validar obligaciones según uso, titular y finalidad.
+DOF [S28]; no sustituye asesoría legal.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Uso de almacenamiento
+U% = GB_usados / GB_totales ×100
+GB; %
+Cálculo interno; distinguir volumen físico y espacio reservado.
+200/500=40%. Caso 2: 900/1,000=90%.
+Cobertura MFA
+MFA% = cuentas_aptas_con_MFA / cuentas_aptas_registradas ×100
+conteos; %
+Inventario interno; si no conoce elegibilidad, no contar como protegido.
+8/10=80%. Caso 2: 3/3=100%.
+Integridad de respaldo
+hash_verificado ∧ restauración_prueba_exitosa
+booleanos / fecha
+Criterio de control; hash no prueba legibilidad por sí solo.
+Hash coincide y restore PASS ⇒verificado. Caso 2: hash coincide pero restore FAIL ⇒no verificado.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Catálogo de dispositivos
+Especificaciones, manual, garantía, compatibilidad y ciclo de soporte.
+Fabricantes; documentación oficial.
+Servicios y suscripciones
+Proveedor, coste, periodicidad, renovación, política de cancelación y cuenta asociada.
+Contrato, factura y página oficial.
+Buenas prácticas de seguridad
+MFA, phishing, actualizaciones, copias, recuperación y privacidad.
+NIST [S29], CISA [S30].
+Catálogo de formatos/respaldos
+Formatos, herramientas de exportación, compatibilidad y procedimiento de restauración.
+Documentación oficial de software.
+7. Relaciones con otros espacios
+Finanzas: suscripciones, compras, reparación y reemplazo.
+Agenda: actualizaciones, renovaciones y revisiones.
+Creativo/Aprendizaje: equipos y licencias usados por proyectos/cursos.
+Hogar: equipos físicos, garantías y mantenimiento.
+8. Errores comunes
+Guardar secretos en texto plano.
+Confundir que existe backup con que puede restaurarse.
+No registrar renovación automática y coste de suscripción.
+Enviar a IA logs completos que contengan tokens, rutas personales o identificadores.
+Tratar una métrica de MFA como protección total.
+9. Datos sensibles
+Cuentas, identificadores, patrones de uso, claves y metadatos de seguridad. No almacenar contraseñas, tokens ni secretos. Mantener logs locales y redactar datos sensibles antes de exportar.
+10. Ideas extra
+Este espacio debe administrar también la vida digital personal, no solo Nexus Lunar.
+Añadir inventario de licencias de modelos de IA, datasets, pesos y términos de uso.
+Control de soporte: identificar sistemas operativos o dispositivos fuera de soporte.
+Propuesta de nuevo espacio: Movilidad y transporte
+Se recomienda separar los trayectos y la movilidad cotidiana del mantenimiento del vehículo. Hogar conserva el activo y su mantenimiento; Movilidad administra viajes diarios, desplazamientos, transporte público, combustible, tiempo y accesibilidad.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Origen/destino
+zona / dirección opcional
+Esencial para ruta
+Por viaje / cambio
+Usuario; mapa autorizado
+Modo de transporte
+categoría
+Esencial
+Por viaje
+Usuario; dispositivo
+Distancia
+km
+Recomendado
+Por viaje
+GPS / mapa / odómetro
+Duración real/estimada
+minutos
+Recomendado
+Por viaje
+GPS; usuario; servicio
+Coste del viaje
+MXN
+Recomendado
+Por viaje
+Tarifa; ticket; banco
+Combustible
+L / MXN
+Opcional vehículo
+Por carga
+Ticket; vehículo
+Ruta y restricciones
+tránsito; accesibilidad
+Opcional
+Por viaje
+Mapa; usuario
+Viaje recurrente
+días / hora
+Recomendado
+Al cambiar
+Usuario; agenda
+Incidente
+tipo; fecha; coste
+Opcional
+Por evento
+Usuario; aseguradora
+Emisiones estimadas
+kg CO₂e
+Avanzado
+Por viaje
+Factor por modo y fuente
+2. Métricas y vistas
+★ 1. Tiempo de traslado semanal y variación frente a lo previsto.
+★ 2. Coste por modo/ruta y gasto de movilidad mensual.
+★ 3. Fiabilidad de llegada: viajes en hora / viajes con hora objetivo, sin atribuir culpa a retrasos externos.
+Vistas: trayectos recurrentes, coste por ruta, tiempo, viajes próximos y comparación de modos.
+3. Qué genera en la agenda
+Para bloques con ubicación, añadir traslado cuando el usuario lo permita y exista estimación confiable.
+Usar margen de llegada configurable según tipo de cita; no inventar ETA sin fuente actual.
+Trayectos diarios recurrentes pueden ser patrón de disponibilidad, no obligación permanente.
+Los viajes de larga distancia generan checklist de reserva, documentación, salida, conexiones y regreso.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Seguridad vial
+No programar acciones que impliquen manipular el teléfono mientras se conduce; la interfaz debe limitar interacción móvil en movimiento.
+Principio de seguridad; consultar normativa vial local.
+Datos de ruta
+Distinguir distancia calculada, distancia recorrida y duración estimada.
+Criterio de calidad del dato.
+Vehículo
+Presión de neumáticos mensual en frío y presión recomendada por fabricante; mantenimiento del activo queda en Hogar.
+NHTSA [S25], manual del fabricante.
+Viajes
+Requisitos de frontera, transportes y restricciones dependen de destino y fecha; consultar fuentes oficiales al momento de viajar.
+SENASICA si viaja con mascotas [S32]; autoridades migratorias/transporte del destino.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Coste por kilómetro
+CPK = coste_total_viaje / distancia_km
+MXN; km; MXN/km
+Cálculo interno; coste_total debe aclarar si incluye peajes/estacionamiento.
+$140 / 70 km = $2/km. Caso 2: $300 / 120 km=$2.50/km.
+Variación de ETA
+Δt = duración_real − duración_estimada
+minutos
+Estimación de servicio externo debe conservar fuente y hora.
+Real 50, estimada 40 ⇒+10 min. Caso 2: 30−45=−15 min.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Modos de transporte
+Categorías, accesibilidad, capacidad, costes, restricciones y energía.
+Autoridades de transporte y operadores locales.
+Rutas y lugares frecuentes
+Alias de origen/destino, accesibilidad, tiempos observados y preferencias.
+Usuario y mapas con fecha; ubicación precisa local.
+Tarifas y reglas
+Tarifas, transbordos, estacionamiento, peajes y reglas de circulación.
+Operadores y autoridades oficiales; actualización frecuente.
+Seguridad vial
+Reglas, mantenimiento básico y buenas prácticas.
+Autoridades viales, fabricante y fuentes oficiales.
+7. Relaciones con otros espacios
+Agenda: hora de salida y llegada; disponibilidad por traslados.
+Finanzas: combustible, tarifa, peajes y mantenimiento.
+Hogar: vehículo como activo, seguro y reparaciones.
+Trabajo: desplazamiento y horario.
+Vida y ocio: viajes, salidas y rutas.
+8. Errores comunes
+Doble contar combustible entre Finanzas y Vehículos.
+Usar ETA histórico como predicción del día sin tráfico actual.
+Confundir viaje planificado con viaje realizado.
+Guardar ubicaciones exactas cuando basta una zona.
+9. Datos sensibles
+Ubicación y patrones de movimiento son altamente sensibles. Guardar rutas precisas localmente, permitir eliminación/retención limitada y no exportar domicilio ni rutina diaria a agentes externos.
+10. Ideas extra
+Submódulo de viajes y logística personal; podría integrarse con el espacio Vida y Ocio si el volumen es pequeño.
+Diferenciar tiempo de transporte de actividad laboral, ocio o ejercicio.
+Propuesta de nuevo espacio: Cuidados, dependientes y mascotas
+Espacio opcional para administrar responsabilidades de cuidado de personas dependientes o animales de compañía. Su necesidad depende de la vida del usuario; puede permanecer desactivado sin afectar el resto de Nexus.
+1. Datos
+Dato
+Unidad / formato
+Prioridad
+Frecuencia típica
+Origen posible
+Sujeto de cuidado
+ID / alias / especie o relación
+Esencial si módulo activo
+Al crear / cambio
+Usuario
+Contacto de emergencia
+persona / teléfono
+Recomendado
+Al cambiar
+Usuario; documento
+Cita / atención
+fecha-hora; motivo mínimo
+Esencial si existe
+Por evento
+Voz; documento
+Medicación prescrita
+nombre; pauta exacta
+Opcional sensible
+Por receta/cambio
+Receta/profesional; nunca IA inferida
+Vacuna / desparasitación
+tipo; lote; fecha; próxima fecha
+Recomendado mascota
+Por aplicación
+Cartilla; veterinario
+Alimentación
+producto; cantidad; frecuencia
+Recomendado mascota/dependiente
+Por cambio
+Etiqueta; profesional
+Gastos de cuidado
+MXN; categoría
+Recomendado
+Por evento
+Ticket; Finanzas
+Necesidad de asistencia
+actividad; duración; frecuencia
+Recomendado
+Al cambiar
+Usuario/cuidador
+Documentos / autorización
+archivo; vigencia
+Opcional sensible
+Por emisión/cambio
+Documento oficial
+Incidente / observación
+tipo; fecha; detalle
+Opcional
+Por evento
+Usuario; profesional
+2. Métricas y vistas
+★ 1. Próximas citas, vacunas, revisiones y vencimientos.
+★ 2. Coste mensual de cuidado por sujeto/categoría.
+★ 3. Cobertura de tareas de cuidado: realizadas / programadas, con causas y sustituciones.
+Vistas: calendario de cuidados, historial de atención, gastos y documentación. No comparar bienestar de personas ni animales mediante puntuaciones simplistas.
+3. Qué genera en la agenda
+Citas generan bloques con traslado y preparación.
+Dosis/medicación solo se recuerdan desde una pauta confirmada; no calcular ni sugerir dosis.
+Revisiones veterinarias y vacunas se programan según profesional, especie, edad, estilo de vida y jurisdicción.
+Tareas recurrentes de cuidado se distribuyen entre responsables; registrar sustitución si otra persona cubrió la tarea.
+Viajes con mascotas generan consulta de requisitos zoosanitarios actualizados.
+4. Reglas y condicionantes
+Regla / criterio
+Valor o comportamiento propuesto
+Fuente / condición
+Vacunación mascotas
+Calendarios de perro/gato dependen de edad, región, estilo de vida y riesgo; WSAVA 2024 orienta al veterinario, no es una pauta universal automatizable.
+WSAVA 2024 [S31].
+Viajes a México con mascota
+SENASICA actualizó requisitos el 11-11-2026; varían por país de procedencia y especie.
+SENASICA [S32].
+Medicamentos
+Nunca modificar dosis ni frecuencia; registrar solo la instrucción documentada y confirmar cambios con profesional.
+Regla de seguridad.
+Datos de terceros
+Guardar solo lo necesario y mantener permisos/consentimientos de la persona responsable.
+LFPDPPP [S28] como referencia; revisar representación y ámbito.
+5. Fórmulas
+Fórmula
+Expresión
+Entradas y unidades
+Fuente / estatus
+Casos de prueba (resultado esperado)
+Cumplimiento de cuidados
+CC = tareas_confirmadas / tareas_aplicables ×100
+conteos; %
+Cálculo interno; sustituciones cuentan como atendidas solo si quedan confirmadas.
+9/10=90%. Caso 2: 4/4=100%.
+Gasto de cuidado
+GC = Σ gastos_confirmados del sujeto en el periodo
+MXN/mes
+Cálculo financiero interno; excluir transferencias duplicadas.
+$500+$300+$200=$1,000. Caso 2: $0+$750=$750.
+6. Bibliotecas propuestas
+Biblioteca
+Qué contiene cada pieza
+Fuentes / procedencia propuesta
+Salud y cuidado animal
+Especies, parámetros generales, vacunas núcleo/no núcleo, signos de alerta y cuidados.
+WSAVA [S31], SENASICA [S32], veterinario.
+Cuidado de dependientes
+Rutinas, apoyos, equipos, servicios, procedimientos y señales para pedir ayuda.
+Servicios públicos, instituciones sanitarias y profesionales.
+Alimentos y productos de cuidado
+Composición, presentación, alérgenos, caducidad y uso.
+Etiquetas de fabricante y referencias técnicas.
+Requisitos de viaje
+Documentos, vacunas, certificados, transportadora y restricciones por destino.
+SENASICA [S32] y autoridades del país destino.
+7. Relaciones con otros espacios
+Agenda: citas, cuidados, relevos y viajes.
+Finanzas: gastos, seguros y compras.
+Hogar: suministros, espacios y seguridad.
+Salud física: solo si el sujeto es la propia persona; evitar mezclar perfiles.
+Vida y relaciones: red de apoyo y responsables.
+8. Errores comunes
+Mezclar datos médicos de dependientes con el perfil del usuario.
+Guardar medicación sin fuente o pauta confirmada.
+Aplicar calendario de vacuna genérico sin especie, edad o riesgo.
+No registrar quién realizó la tarea de cuidado.
+Exportar información de un tercero sin autorización.
+9. Datos sensibles
+Muy sensible: salud, datos de dependientes y niños, identidad, domicilios, tratamientos, contactos y documentación veterinaria. Requiere permisos diferenciados y almacenamiento local por defecto.
+10. Ideas extra
+Puede activarse como módulo independiente según necesidad; no debe aparecer en navegación si el usuario no lo utiliza.
+Permitir varios responsables y delegación de recordatorios con visibilidad mínima.
+Requisitos transversales
+1. Captura por conversación como canal principal
+La mayoría de la información llegará por voz, chat, imágenes y archivos. Por ello, cada espacio debe ofrecer una operación de captura genérica y específica. El usuario no debería recorrer formularios para registrar un gasto o una actividad común.
+La IA identifica una o varias intenciones, propone entidades y atributos y marca los campos inferidos.
+El motor valida tipos, rangos, unidades, relaciones y permisos antes de escribir.
+Si faltan datos no críticos, se guarda como pendiente o estimación; no bloquear todo el registro.
+Si falta un dato que altera un cálculo crítico, solicitar aclaración antes de ejecutar.
+Las fotos de tickets/documentos deben conservar original, extracción, confianza, campos corregidos y vínculo al registro final.
+Una operación explícita del usuario puede ejecutarse sin confirmación repetitiva si el permiso está preconfigurado; la operación sigue siendo trazable y reversible.
+2. Cierre nocturno: mínimo viable y sin fatiga
+El cierre debe ser una conversación breve y contextual, no un cuestionario exhaustivo. Se recomienda ofrecer tres preguntas principales y preguntas adicionales solo cuando exista una discrepancia relevante:
+Pregunta
+Opciones / resultado
+Aprendizaje que produce
+¿Qué quedó hecho?
+Completado / parcial / no realizado / no aplicó / no sé.
+Realidad de bloques y tareas.
+¿Qué cambió o qué lo impidió?
+Tiempo, salud, energía, trabajo, recurso, emergencia externa, decisión propia, otro.
+Causa de desviación; no penalizar causa externa.
+¿Qué dato vale la pena guardar?
+Gasto, comida, sueño, avance, compra, observación o ninguno.
+Captura incremental y contextual.
+Pregunta adicional solo si hace falta
+Ej.: “¿sigue la molestia de rodilla?” o “¿se confirmó el pago?”.
+Resolver incertidumbre activa sin repetir preguntas innecesarias.
+Objetivo de producto propuesto: que un cierre normal pueda completarse en 1–3 minutos y que el usuario pueda decir “sin novedades”. Esto es una meta de usabilidad a validar, no una cifra clínica ni una obligación.
+3. Causas de desviación
+Código
+Significado
+Tratamiento en aprendizaje
+USER_CHOICE
+El usuario decidió cambiar el plan.
+Aprender preferencia; no clasificar automáticamente como fallo.
+TIME_OVERFLOW
+La actividad previa ocupó más tiempo.
+Calibrar duración y buffers.
+EXTERNAL_EVENT
+Emergencia, interrupción o evento fuera de control.
+Excluir de penalización; recalcular capacidad.
+HEALTH_LIMITATION
+Dolor, malestar, enfermedad o fatiga.
+No inferir diagnóstico; activar restricción temporal conservadora y preguntar vigencia.
+RESOURCE_MISSING
+Falta de dinero, equipo, material o acceso.
+Generar dependencia o alternativa.
+SCHEDULE_CONFLICT
+Compromiso nuevo o colisión.
+Replanificar solo el periodo afectado.
+UNKNOWN
+No se sabe o no quiere informar.
+No inferir causa ni marcar como fallo.
+4. Plantillas de etapas para proyectos
+Tipo de proyecto
+Etapas típicas
+Evidencia que marca terminación
+Canción
+Brief → composición/letra → arreglo → grabación → edición → mezcla → master → portada/metadatos → distribución.
+Archivo de letra, proyecto DAW versionado, stems, master exportado, checklist de mezcla aprobado, ISRC/metadata o URL de publicación.
+Videoclip / animación
+Idea → guion → storyboard → animatic → assets → layout → animación → iluminación/render → edición → sonido → export.
+Storyboard aprobado, animatic, escenas renderizadas, render final, máster, checksum y URL.
+Personaje 3D
+Concepto → referencias → blockout → escultura/modelado → retopología → UV → texturas → rig → pruebas → export.
+Archivo fuente versionado, malla validada, UV/texture set, rig test, export interoperable y revisión.
+Curso
+Temario → objetivos → recursos → lecciones → ejercicios → evaluación → revisión → publicación.
+Temario versionado, lección aprobada, recursos, prueba ejecutada, rúbrica y versión publicada.
+Carrera / programa
+Plan curricular → materias → inscripción → cursado → evaluaciones → créditos aprobados → prácticas/servicio → titulación.
+Acta/certificado, créditos en historial oficial, constancia, liberación de requisitos y título/cédula cuando aplique.
+Proyecto de software
+Requisitos → diseño → implementación → pruebas → revisión → release → mantenimiento.
+Issue cerrada, commit/tag, build reproducible, pruebas, revisión aprobada y artefacto distribuido.
+Las etapas son plantillas editables: proyectos de distinto tamaño pueden agregar, quitar o fusionar etapas. Una IA puede sugerir descomposición, pero la finalización depende de evidencia y criterios de aceptación.
+5. Bibliotecas y reglas: propiedad por espacio
+Cada biblioteca temática debe tener un único espacio propietario. Esto responde a la regla de evitar duplicados sin impedir el uso transversal. Por ejemplo, la biblioteca de alimentos pertenece a Nutrición; Finanzas consulta los productos comerciales/precios asociados, Inventario consulta unidades y existencias, y Agenda consulta el menú. Los demás espacios guardan referencias por identificador y procedencia.
+Biblioteca
+Espacio propietario
+Consumidores principales
+Alimentos y productos de alimento
+Nutrición
+Finanzas, despensa/inventario, Agenda, Salud Física
+Recetas y platillos
+Nutrición
+Agenda, Finanzas, Inventario
+Ejercicios y anatomía aplicada
+Salud Física
+Metas, Agenda, Nutrición, Salud Mental
+Métodos de aprendizaje y temarios
+Aprendizaje
+Metas, Trabajo, Agenda, Creativo
+Plantillas de producción
+Creativo y Contenido
+Metas, Finanzas, Agenda, apps especializadas
+Catálogo de activos y mantenimiento
+Hogar, vehículos y documentos
+Finanzas, Agenda, Movilidad
+Ocupaciones y competencias
+Trabajo y empleo
+Aprendizaje, Metas, Finanzas
+Normativa laboral y de consumo
+Trabajo / Hogar según tema
+Finanzas, Agenda; acceso compartido por ID
+Seguridad digital y software
+Vida digital
+Todos los espacios y Nexus
+Movilidad y rutas
+Movilidad
+Agenda, Trabajo, Finanzas, Vida y ocio
+Cuidados y bienestar animal
+Cuidados y dependientes
+Agenda, Finanzas, Hogar, Vida y ocio
+6. Privacidad: lo que nunca debe salir por defecto
+Claves, contraseñas, tokens, PIN, CVV, secretos de API y archivos privados de autenticación.
+Historial clínico, medicación, resultados, notas emocionales, crisis, biometría y restricciones sensibles.
+Estados de cuenta completos, CFDI, identificadores bancarios, deudas, ingresos y documentos fiscales.
+Domicilio, ubicación precisa, patrones de movimiento, trayectos recurrentes y documentos oficiales completos.
+Conversaciones privadas y datos de terceros, especialmente menores o dependientes.
+Contenido creativo inédito, contratos, licencias privadas, voces clonadas y materiales de clientes.
+Toda salida a un agente externo debe ser opt-in por atributo y propósito, con minimización, destinatario, vigencia y registro. La clasificación legal mexicana de datos personales debe revisarse contra la LFPDPPP vigente y su última reforma; este documento no sustituye una evaluación jurídica [S28].
+7. Fuentes de datos: niveles de evidencia
+Nivel
+Descripción
+Uso en motor
+A — Oficial / normativa vigente
+DOF, Secretaría, OMS, NIH, INEGI, Banxico, organismo regulador.
+Puede alimentar reglas si vigencia, ámbito y unidad están claros.
+B — Académica / revisión sistemática
+Artículo revisado por pares, universidad, guía clínica.
+Puede alimentar modelos y recomendaciones con limitaciones explícitas.
+C — Fabricante / etiqueta / laboratorio
+Manual de equipo, etiqueta real, reporte del laboratorio.
+Aplicable al producto o medición específica; no universalizar.
+D — Práctica / plantilla
+Regla operativa sugerida por diseño o experiencia.
+Solo parámetro configurable; nunca mostrar como mandato oficial.
+E — Inferido por IA
+Extracción o interpretación probabilística sin confirmación.
+Provisional; no usar en operación crítica hasta validación.
+Las 10 mejoras de mayor valor para Nexus Lunar
+Prioridad
+Mejora
+Valor aportado
+Criterio de aceptación
+1
+Contrato canónico de demandas para la agenda
+Evita que los espacios registren datos pero no generen acciones planificables.
+Cada espacio puede emitir demandas con fecha, duración, recursos, prioridad y causa de no colocación.
+2
+Captura conversacional estructurada y sin fricción
+Reduce formularios; conserva procedencia y estado de inferencia.
+La mayoría de registros comunes puede llegar por voz/chat/foto y validarse sin escrituras directas del LLM.
+3
+Plan mensual/quincenal coherente con semanal
+Conecta prioridades y dinero disponible con la semana real.
+Un pago, cambio de ingreso o meta altera la propuesta futura sin reescribir planes sellados.
+4
+Modelo universal de unidades, fuentes y vigencia
+Evita cálculos falsos por unidades mezcladas o normas vencidas.
+Cada dato de biblioteca y regla tiene unidad, fuente, fecha, versión y población.
+5
+Bibliotecas con dependencias y propietario único
+Hace que recetas, ejercicios, equipos, reglas y plantillas sean reutilizables.
+Cambiar un elemento identifica todos los procesos que lo consumen.
+6
+Bóveda de tickets con conciliación
+Convierte capturas bancarias y tickets en gastos y compras trazables.
+Detecta duplicados, concilia monto/fecha/comercio y separa producto, gasto e inventario.
+7
+Aprendizaje plan vs realidad con causas
+Mejora estimaciones sin castigar emergencias o desconocidos.
+Calibra duración y carga con datos confirmados y exclusiones justificadas.
+8
+Integración externa mediante eventos versionados
+Permite PC apagada, agentes externos y futuras apps sin abrir SQLite.
+Eventos idempotentes, con cuarentena, permisos y procesamiento auditable.
+9
+Seguridad y privacidad por atributo y operación
+Protege datos clínicos, financieros, ubicación y credenciales.
+Matriz de permisos común a UI, MCP, HTTP y puente; exportación mínima.
+10
+Protocolo de etapas y evidencia para proyectos
+Permite que apps de música, animación y escuela reporten progreso real.
+Cada etapa tiene criterio de aceptación y evento de avance firmado por fuente.
+Recomendación de alcance y nuevas áreas
+No recomiendo abrir todos los nuevos espacios como módulos obligatorios. Mantener la navegación actual y preparar tres extensiones activables: Vida digital y seguridad, Movilidad y transporte, y Cuidados/dependientes/mascotas. Las funciones de administración legal y trámites deben incorporarse inicialmente como subárea de Hogar y Documentos; preparación ante emergencias, sostenibilidad, comunidad, espiritualidad y voluntariado pueden permanecer como subcategorías transversales hasta que exista una necesidad real que justifique un espacio propio.
+La decisión de separar Movilidad de Hogar es deliberada: Hogar conserva vehículos como activos con mantenimiento, pólizas y documentos; Movilidad registra trayectos, disponibilidad, tiempo y coste de transporte. Un mismo vehículo se referencia por ID, sin duplicarlo.
+Fuentes y referencias
+Las fuentes se revisaron el 11 de diciembre de 2026. La fecha indicada corresponde a publicación, actualización o vigencia visible en la fuente. Cuando el sitio no declara fecha de publicación se indica “consulta”. Los valores citados deben actualizarse si la fuente cambia.
+[S01] OMS — Actividad física, directrices para adultos. 25-11-2020. Consulta: 11-12-2026. https://www.who.int/publications/i/item/9789240015128
+[S02] OMS — Alimentación saludable (ficha en español). Actualización visible en 2026; consultar la ficha vigente. Consulta: 11-12-2026. https://www.who.int/es/news-room/fact-sheets/detail/healthy-diet
+[S03] DOF / Secretaría de Salud — NOM-043-SSA2-2012, orientación alimentaria. Publicada 22-01-2013; estado vigente consultado 11-12-2026. Consulta: 11-12-2026. https://sidof.segob.gob.mx/notas/docFuente/5285372
+[S04] OMS — Clasificación de IMC en adultos. Ficha consultada 11-12-2026; actualizada recientemente. Consulta: 11-12-2026. https://www.who.int/en/news-room/fact-sheets/detail/obesity-and-overweight
+[S05] NIH Office of Dietary Supplements — Exercise and Athletic Performance. Ficha consultada 11-12-2026. Consulta: 11-12-2026. https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/
+[S06] National Academies / Institute of Medicine — Dietary Reference Intakes: Protein and Amino Acids. 2005. Consulta: 11-12-2026. https://nap.nationalacademies.org/catalog/10490/dietary-reference-intakes-for-energy-carbohydrate-fiber-fat-fatty-acids-cholesterol-protein-and-amino-acids
+[S07] Mifflin et al. — A new predictive equation for resting energy expenditure. Febrero 1990. Consulta: 11-12-2026. https://pubmed.ncbi.nlm.nih.gov/2305711/
+[S08] 2024 Adult Compendium of Physical Activities. 2024. Consulta: 11-12-2026. https://pubmed.ncbi.nlm.nih.gov/38242596/
+[S09] CDC — About Sleep. 15-05-2024. Consulta: 11-12-2026. https://www.cdc.gov/sleep/about/
+[S10] OMS — Stress: preguntas y respuestas. Actualizada en 2026; consulta 11-12-2026. Consulta: 11-12-2026. https://www.who.int/en/news-room/questions-and-answers/item/stress
+[S11] IMSS — Salud Mental. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.imss.gob.mx/salud-en-linea/salud-mental
+[S12] OMS — Self-care for health and well-being. 03-06-2026. Consulta: 11-12-2026. https://www.who.int/news-room/fact-sheets/detail/self-care-health-interventions/
+[S13] OMS — From loneliness to social connection. 30-06-2025. Consulta: 11-12-2026. https://www.who.int/publications/i/item/978240112360
+[S14] CONDUSEF — Presupuesto. Consulta 11-12-2026. Consulta: 11-12-2026. https://webappsos.condusef.gob.mx/EducaTuCartera/presupuesto.html
+[S15] Banco de México — Cálculo de inflación con INPC. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.banxico.org.mx/footer-es/preguntas-frecuentes-dudas-ba.html
+[S16] Banco de México — Sistema de Información Económica: inflación / UDIS. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.banxico.org.mx/tipcamb/llenarInflacionAction.do?idioma=es
+[S17] DOF — Decreto de reducción gradual de jornada laboral, reforma LFT. 01-05-2026. Consulta: 11-12-2026. https://dof.gob.mx/abrirPDF.php?anio=2026&amp;archivo=01052026-VES.pdf&amp;repo=
+[S18] INEGI — ENOE. Publicación reciente 25-11-2026. Consulta: 11-12-2026. https://www.inegi.org.mx/programas/ENOE/15ymas/
+[S19] STPS — Observatorio Laboral, tendencias de empleo profesional. Datos segundo trimestre 2026; consulta 11-12-2026. Consulta: 11-12-2026. https://www.observatoriolaboral.gob.mx/static/estudios-publicaciones/Tendencias_empleo.html
+[S20] Dunlosky et al. — Improving Students’ Learning With Effective Learning Techniques. Enero 2013. Consulta: 11-12-2026. https://www.psychologicalscience.org/journals/pspi/1529100612453266/
+[S21] SEP — Marco Nacional de Cualificaciones y créditos académicos. Lineamientos consultados 11-12-2026. Consulta: 11-12-2026. https://educacionsuperior.sep.gob.mx/sites/default/files/2025-01/10sesion.pdf
+[S22] INDAUTOR — Registro de obra. Trámite consultado 11-12-2026. Consulta: 11-12-2026. https://www.gob.mx/public/tramites/detalleTramite.xhtml?homoclave=INDAUTOR-01-001
+[S23] YouTube — Políticas de monetización de canales. Actualización visible 15-07-2025; consulta 11-12-2026. Consulta: 11-12-2026. https://support.google.com/youtube/answer/1311392?hl=es
+[S24] YouTube — Umbrales y funciones de monetización. Consulta 11-12-2026. Consulta: 11-12-2026. https://support.google.com/youtube/answer/94522?hl=es
+[S25] NHTSA — Tire Safety / TireWise. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.nhtsa.gov/vehicle-safety/tires
+[S26] PROFECO — Conservar tickets de compra. 27-09-2025. Consulta: 11-12-2026. https://www.gob.mx/profeco/prensa/profeco-recuerda-a-las-y-los-consumidores-la-importancia-de-pedir-y-guardar-tickets-de-compra?idiom=es
+[S27] PROFECO — Garantía y comprobante de compra. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.gob.mx/profeco/prensa/la-garantia-es-un-derecho-profeco-orienta-a-las-personas-consumidoras-sobre-como-hacerla-efectiva?idiom=es
+[S28] México — Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Nueva Ley 20-03-2025; reforma Art. 4 publicada 14-11-2025. Consulta: 11-12-2026. https://www.te.gob.mx/legislacion/media/files/3cc41f81a66fca1.htm
+[S29] NIST — Cybersecurity Framework 2.0. 26-02-2024. Consulta: 11-12-2026. https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20
+[S30] CISA — Secure Our World. Material consultado 11-12-2026. Consulta: 11-12-2026. https://www.cisa.gov/secure-our-world
+[S31] WSAVA — Vaccination Guidelines for Dogs and Cats. 2024. Consulta: 11-12-2026. https://wsava.org/Global-Guidelines/Vaccination-Guidelines/
+[S32] SENASICA — Requisitos para viajar a México con mascota. 11-11-2026. Consulta: 11-12-2026. https://www.gob.mx/senasica/documentos/si-viajas-con-tu-mascota-194177?os=os&amp;state=published
+[S33] USDA — FoodData Central: documentación y tipos de datos. Datos Foundation Foods octubre 2026; consulta 11-12-2026. Consulta: 11-12-2026. https://fdc.nal.usda.gov/data-documentation/
+[S34] OMS — Guías de actividad física y sedentarismo. 25-11-2020. Consulta: 11-12-2026. https://www.who.int/publications/i/item/9789240015128
+[S35] IMSS — Guía para el Cuidado de la Salud Familiar 2024. 2024. Consulta: 11-12-2026. https://www.imss.gob.mx/sites/all/statics/salud/guias_salud/Guia-Cuidado-Salud-Familiar-2024.pdf
+[S36] OMS — Autocuidado en salud y bienestar. 03-06-2026. Consulta: 11-12-2026. https://www.who.int/news-room/fact-sheets/detail/self-care-health-interventions/
+[S37] OMS — Social connection report. 30-06-2025. Consulta: 11-12-2026. https://www.who.int/publications/i/item/978240112360
+[S38] OMS — Hypertension guideline (measurement and confirmation). 2020. Consulta: 11-12-2026. https://apps.who.int/iris/bitstream/handle/10665/260424/WHO-%20NMH-NVI-18.4-eng.pdf?sequence=1
+[S39] Banxico — Preguntas frecuentes sobre inflación. Consulta 11-12-2026. Consulta: 11-12-2026. https://www.banxico.org.mx/footer-es/preguntas-frecuentes-dudas-ba.html
+[S40] INEGI — ENOE resultados nacionales. 25-11-2026. Consulta: 11-12-2026. https://www.inegi.org.mx/programas/ENOE/15ymas/
+Notas metodológicas y límites
+Este documento especifica diseño funcional, no un dictamen médico, nutricional, psicológico, fiscal o jurídico. Las reglas clínicas deben ser validadas por profesionales y las normas deben verificarse por jurisdicción y vigencia.
+La clasificación por edad/sexo de requerimientos nutricionales debe implementarse mediante referencias por población y objetivo; el ejemplo de gramos diarios por sexo y década de edad no se asume válido. Para adultos sanos, la referencia RDA general de proteína es 0.8 g/kg/día y atletas pueden requerir rangos diferentes [S05][S06].
+Las ecuaciones de gasto energético son estimaciones poblacionales; no representan medición directa. La calibración con datos personales debe mostrarse como ajuste estimado y no como verdad clínica [S07].
+Los valores de MET son comparadores de coste energético y no calorías exactas por persona. El Compendium 2024 incluye actividades con valores medidos y estimados; guardar el código, descripción y versión [S08].
+Las fuentes oficiales pueden cambiar. Nexus debe mantener fecha de consulta, versión y un proceso de revisión de conocimiento externo, especialmente en empleo, impuestos, plataformas, viajes y salud.
+Las reglas de agenda como buffers, duración de sesiones o recordatorios son hipótesis de producto configurables hasta validar con uso real.
+Los 3 espacios propuestos deben activarse solo cuando aporten valor a la vida real del usuario; un módulo opcional no debe aumentar el ruido de la interfaz ni generar agenda vacía.
+

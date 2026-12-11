@@ -5,6 +5,7 @@ No son especificación: lo vigente está en `VISION.md`, `docs/NEXUS.md` y `docs
 
 | Archivo | Qué es |
 |---|---|
+| `expertos/` | Resultados de la investigación de expertos (A, B, C, D) y `SINTESIS.md` con lo que se toma |
 | `peticiones/` | Peticiones para los expertos (espacios) y para el modelo de pruebas (perfiles) |
 | `PENDIENTES.md` | Lo que falta, lo que está a medias, decisiones abiertas y propuestas |
 | `REPORTE_PROBLEMATICAS_2026-12-10.md` | Reporte para el equipo técnico: cambios, motivos y hallazgos H-1 a H-53 |

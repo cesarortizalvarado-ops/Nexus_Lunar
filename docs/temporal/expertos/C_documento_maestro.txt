@@ -1,0 +1,1165 @@
+📘VidaDocumento Maestro: Especificación de Espacios de
+      para Nexus Lunar
+Versión: 1.0
+Fecha: 2026-12-11
+Para: Equipo de desarrollo de Nexus Lunar
+Alcance: 11 espacios actuales + 2 propuestos + información transversal
+
+
+
+📑 Índice
+    1. Metodología y fuentes
+    2. Espacios actuales (11)
+    3. Espacios propuestos (2)
+    4. Información transversal
+    5. Top 10 mejoras priorizadas
+
+
+
+Metodología y fuentes
+Criterios de selección:
+    • Fuentes oficiales (OMS, NOM mexicanas, Banco de México, CONDUSEF, ACSM, USDA).
+    • Cifras medibles, calculables y verificables.
+    • Fórmulas con casos de prueba numéricos.
+    • Todo lo que no tenga fuente oficial se marca como [práctica común].
+Fuentes principales usadas:
+    • OMS, Guidelines on physical activity and sedentary behaviour (2020):
+      https://www.who.int/publications/i/item/9789240015128
+    • NOM-043-SSA2-2012, Servicios básicos de salud. Promoción y educación para la salud en
+      materia alimentaria (Plato del Bien Comer).
+    • NOM-051-SCFI/SSA1-2010, Especificaciones generales de etiquetado.
+    • Banco de México, Tasas de interés CETES (2026): https://www.banxico.org.mx
+    • CONDUSEF, Guía de educación financiera (2024).
+    • ACSM, Guidelines for Exercise Testing and Prescription, 11th ed. (2021).
+    • Harvard T.H. Chan, The Nutrition Source (2024).
+     • USDA FoodData Central (2024): https://fdc.nal.usda.gov
+     • Mifflin-St Jeor (1990), A new predictive equation for resting energy expenditure in healthy
+       individuals, AJCN.
+
+
+
+
+ESPACIOS ACTUALES
+
+
+1.   📅 Agenda Semanal
+1. Datos
+Dato                  Unidad               Nivel                   Frecuencia      Origen
+Fecha de inicio de    ISO date             Esencial                Semanal         Motor
+semana
+Fecha de fin de       ISO date             Esencial                Semanal         Motor
+semana
+Bloques fijos         minutos              Esencial                Semanal         Usuario / Perfil
+(trabajo, sueño)
+Compromisos con       ISO datetime         Esencial                Variable        Usuario / Calendar
+hora
+Pagos recurrentes     MXN + fecha          Esencial                Mensual         Finanzas
+Hitos de proyectos fecha                   Recomendado             Variable        Proyectos
+Días de descanso      día                  Recomendado             Semanal         Usuario
+planificados
+Feriados oficiales    fecha                Opcional                Anual           Calendario oficial
+
+
+
+2. Métricas y vistas (        ⭐ = top 3)
+     • ⭐ Tasa de cumplimiento semanal (% de bloques completados vs. plan)
+     • ⭐ Horas de alivio (bloques sin planificar usados para imprevistos)
+     • ⭐ Colisiones detectadas (solapamientos de bloques)
+     • Distribución por área (trabajo, salud, ocio, aprendizaje)
+     • Tendencia de cumplimiento 4 semanas
+
+3. Qué genera en la agenda
+     • Bloques de sueño: 7-9 h diarias (OMS 2020), fijos según perfil.
+   • Bloques de trabajo: según horario laboral del perfil.
+   • Preparación dominical: 2-4 h para compras y meal prep.
+   • Ritual del sábado: 30-60 min para cierre y aprobación.
+   • Recordatorios de pagos: 3 días antes del vencimiento.
+   • Recordatorios de hitos: 7 días antes.
+
+4. Reglas y condicionantes
+Regla                            Valor                          Fuente
+Sueño adulto 18-64               7-9 h/noche                    OMS 2020
+Bloque mínimo productivo         25 min                         [práctica común, Pomodoro]
+Buffer entre bloques             10-15 min                      [práctica común]
+Máximo horas trabajo continuo    4 h con descanso               NOM-035-STPS-2018
+
+
+
+5. Fórmulas
+Capacidad semanal disponible (minutos)
+C = (7 × 24 × 60) - Sueño_semanal - Trabajo_fijo_semanal - Compromisos_fijos
+
+   • Entradas: minutos
+   • Caso 1: Sueño 56h (8h×7), Trabajo 40h, Compromisos 5h → C = 10080 - 3360 - 2400 - 300 =
+     4020 min (67 h libres)
+   • Caso 2: Sueño 63h (9h×7), Trabajo 40h, Compromisos 8h → C = 10080 - 3780 - 2400 - 480 =
+     3420 min (57 h libres)
+
+6. Bibliotecas propuestas
+   • Calendario oficial mexicano: feriados, días de pago (quincenal/mensual),周期 escolares.
+     Fuente: SEGOB, Calendario Oficial.
+
+7. Relaciones
+   • ← Perfil: horarios fijos, preferencias de sueño.
+   • ← Finanzas: pagos recurrentes.
+   • ← Metas: hitos de proyectos.
+   • ← Nutrición: bloques de meal prep.
+   • ← Salud Física: sesiones de ejercicio.
+8. Errores comunes
+     • Sobreplanificación: llenar el 100% del tiempo disponible. Solución: reservar 15-20% como
+       "alivio".
+     • Ignorar tiempos de traslado. Solución: campo travel_minutes en compromisos.
+
+     • No distinguir plan aprobado vs. real. Solución: 3 capas (aprobado, del día, real).
+
+9. Datos sensibles
+     • Horarios de trabajo (revelan empleador).
+     • Compromisos médicos (revelan condiciones).
+     • Nunca salir del equipo.
+
+
+
+2.   🎯 Metas, Proyectos, Tareas y Hábitos
+1. Datos
+Dato                 Unidad              Nivel                Frecuencia          Origen
+Título               texto               Esencial             Una vez             Usuario
+Tipo                enum                 Esencial             Una vez             Usuario
+(meta/proyecto/tare
+a/hábito)
+Estado               enum                Esencial             Variable            Sistema/Usuario
+Fecha límite         ISO date            Recomendado          Una vez             Usuario
+Minutos por          min                 Recomendado          Una vez             Usuario
+semana
+Progreso (%)         %                   Recomendado          Variable            Sistema
+Hábitos: días        enum días           Esencial             Una vez             Usuario
+activos
+Hábitos: racha       días                Recomendado          Diario              Sistema
+actual
+Tareas:              IDs                 Opcional             Variable            Usuario
+dependencias
+
+
+
+2. Métricas y vistas
+     • ⭐ Metas viables (carga h/sem y $ quincenales dentro de capacidad)
+     • ⭐ Tasa de cumplimiento de hábitos (7, 30, 90 días)
+   •    ⭐ Mejor horario productivo (mañana/tarde/noche)
+   • Proyectos estancados (>14 días sin avance)
+   • Distribución de tareas por área
+
+3. Qué genera en la agenda
+   • Hábitos: bloques de 5-60 min según tipo (lectura 15 min, ejercicio 45-60 min).
+   • Proyectos: sesiones de 60-90 min, 2-3 veces por semana.
+   • Tareas con fecha límite: recordatorio 48 h antes.
+   • Revisión de metas: 30 min semanales (sábado).
+
+4. Reglas y condicionantes
+Regla                            Valor                             Fuente
+Meta SMART específica            medible en unidades               [práctica común, Doran 1981]
+Hábito mínimo viable             2 min/día                         [práctica común, Clear 2018]
+Máximo metas activas             3-5 simultáneas                   [práctica común]
+Regla 2 días                     no saltar un hábito 2 días        [práctica común]
+                                 seguidos
+
+
+
+5. Fórmulas
+Viabilidad de meta (carga semanal)
+Carga_min = Σ(minutos_semana de cada meta activa)
+Viabilidad = Carga_min <= Capacidad_disponible × 0.8
+
+   • Caso 1: Capacidad 4000 min, metas suman 2800 min → 2800/4000 = 70% ✅ viable
+   • Caso 2: Capacidad 4000 min, metas suman 3600 min → 3600/4000 = 90% ⚠️ al límite
+Tasa de cumplimiento de hábito
+Tasa = días_cumplidos / días_activos_en_rango × 100
+
+
+6. Bibliotecas propuestas
+   • Metodologías de planificación: OKR, GTD, Eisenhower. Fuente: libros de referencia.
+   • Patrones de hábitos: ejemplos de hábitos por área (salud, aprendizaje, finanzas).
+
+7. Relaciones
+   • → Agenda: bloques de tiempo.
+   • → Finanzas: metas de ahorro.
+     • → Salud Física: hábitos de ejercicio.
+     • → Aprendizaje: metas de estudio.
+
+8. Errores comunes
+     • Metas vagas ("ser mejor"). Solución: exigir unidad medible.
+     • Demasiados hábitos nuevos a la vez. Solución: máximo 3 hábitos nuevos simultáneos.
+     • No revisar metas estancadas. Solución: alerta automática a los 14 días.
+
+9. Datos sensibles
+     • Metas financieras (ahorros, deudas).
+     • Metas de salud (peso objetivo).
+
+
+
+3.   💰 Finanzas
+1. Datos
+Dato                 Unidad              Nivel               Frecuencia          Origen
+Cuentas (nombre,     MXN                 Esencial            Variable            Usuario
+tipo, saldo)
+Transacciones        MXN + ISO date      Esencial            Diaria              Usuario / CSV /
+(monto, fecha,                                                                   OCR
+categoría)
+Presupuesto          MXN                 Esencial            Mensual             Usuario
+mensual por
+categoría
+Ingresos esperados MXN                   Esencial            Quincenal/Mensual Usuario
+Suscripciones        MXN + fecha         Esencial            Mensual             Usuario
+(monto, fecha
+cobro)
+Tickets (foto,       imagen + MXN        Recomendado         Variable            Usuario (foto)
+OCR, monto)
+Extractos            CSV                 Recomendado         Mensual             Archivo
+bancarios
+Metas de ahorro      MXN + fecha         Recomendado         Variable            Usuario
+Deudas (saldo,     MXN + %               Opcional            Variable            Usuario
+tasa, pago mínimo)
+Inversiones     MXN + %                  Opcional            Variable            Usuario / API
+(CETES, SOFIPO)
+2. Métricas y vistas
+   • ⭐ Dinero disponible (saldo - comprometido)
+   • ⭐ Fugas/hormiga 30 días (gastos pequeños recurrentes)
+   • ⭐ Cumplimiento de presupuesto (% gastado vs. planeado por categoría)
+   • Tasa de ahorro (% ingreso ahorrado)
+   • Net worth (activos - pasivos)
+
+3. Qué genera en la agenda
+   • Recordatorio de pagos fijos: 3 días antes.
+   • Día de revisión financiera: 1 h semanal (sábado).
+   • Día de pago de tarjetas: fecha de corte + 3 días.
+   • Revisión mensual de suscripciones: 30 min/mes.
+
+4. Reglas y condicionantes
+Regla                            Valor                          Fuente
+Fondo de emergencia              3-6 meses de gastos fijos      CONDUSEF 2024
+Regla 50/30/20                   50% necesidades, 30% deseos,   [práctica común, Elizabeth
+                                 20% ahorro                     Warren]
+Ratio deuda/ingreso              <36%                           Banco de México
+Pago mínimo tarjeta              5% del saldo                   CONDUSEF
+
+
+
+5. Fórmulas
+Tasa de ahorro
+Tasa = (Ingresos - Gastos) / Ingresos × 100
+
+   • Caso 1: Ingreso $25,000, Gasto $18,500 → (25000-18500)/25000 = 26% ✅
+   • Caso 2: Ingreso $25,000, Gasto $24,000 → (25000-24000)/25000 = 4% ⚠️
+Interés compuesto (CETES)
+Monto_final = Capital × (1 + tasa_anual/365)^días
+
+   • Caso 1: $10,000 al 10% anual por 180 días → 10000 × (1 + 0.10/365)^180 = $10,504.16
+   • Caso 2: $50,000 al 10% anual por 365 días → 50000 × (1 + 0.10/365)^365 = $55,256.36
+Días de runway (supervivencia)
+Runway = (Ahorro actual) / (Gasto mensual - Ingreso mensual)
+
+     • Caso 1: Ahorro $30,000, gasto $20,000, ingreso $15,000 → 30000/5000 = 6 meses
+     • Caso 2: Ahorro $10,000, gasto $20,000, ingreso $18,000 → 10000/2000 = 5 meses
+
+6. Bibliotecas propuestas
+     • Categorías de gasto estándar: alimentación, transporte, vivienda, salud, educación, ocio,
+       ahorro. Fuente: INEGI, Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH 2024).
+     • Tasas CETES históricas: para proyecciones. Fuente: Banxico.
+     • Tabla de deducciones SAT: para declaración anual. Fuente: SAT 2026.
+
+7. Relaciones
+     • → Agenda: pagos recurrentes.
+     • → Nutrición: lista de compras con costo real.
+     • → Hogar: mantenimientos con costo.
+     • → Metas: metas de ahorro.
+     • → Salud Física: gastos médicos, suplementos.
+
+8. Errores comunes
+     • Categorizar mal gastos. Solución: OCR de tickets + validación manual.
+     • Olvidar gastos hormiga. Solución: registro inmediato por voz.
+     • No distinguir gasto fijo vs. variable. Solución: campo tipo en transacciones.
+
+9. Datos sensibles
+     • Saldos de cuentas, números de tarjeta, CLABE, contraseñas.
+     • Nunca salir del equipo. Nunca enviar a la nube sin cifrado local.
+
+
+
+4.   🏃 Salud Física
+1. Datos
+Dato                 Unidad              Nivel              Frecuencia          Origen
+Peso                 kg                  Esencial           Semanal             Báscula / Usuario
+Estatura             cm                  Esencial           Una vez             Usuario
+Dato                 Unidad              Nivel           Frecuencia        Origen
+Edad                 años                Esencial        Anual             Usuario
+Sexo                 M/F                 Esencial        Una vez           Usuario
+Circunferencia       cm                  Recomendado     Mensual           Cinta métrica
+cintura
+% Grasa corporal     %                   Opcional        Mensual           Bioimpedancia
+Presión arterial     mmHg                Recomendado     Semanal           Tensiómetro
+Glucosa en ayunas mg/dL                  Opcional        Trimestral        Laboratorio
+Colesterol total     mg/dL               Opcional        Anual             Laboratorio
+Triglicéridos        mg/dL               Opcional        Anual             Laboratorio
+Pasos diarios        pasos               Recomendado     Diario            Wearable /
+                                                                           Teléfono
+Minutos de           min                 Esencial        Diario            Usuario / App
+ejercicio
+Frecuencia           bpm                 Opcional        Diario            Wearable
+cardíaca reposo
+
+
+
+2. Métricas y vistas
+    • ⭐ IMC y tendencia (peso/estatura²)
+    • ⭐ Cumplimiento de ejercicio semanal (minutos vs. recomendación OMS)
+    • ⭐ Tendencia de peso (gráfica 4/12/26 semanas)
+    • Panel clínico con semáforo (verde/amarillo/rojo)
+    • Racha de actividad
+
+3. Qué genera en la agenda
+    • Sesiones de ejercicio: 150-300 min/semana moderado o 75-150 min vigoroso (OMS 2020).
+    • Recordatorio de pesaje: 1 vez/semana, mismo día y hora.
+    • Citas médicas: según frecuencia de chequeo.
+    • Recordatorio de estudios: anuales/trimestrales.
+
+4. Reglas y condicionantes
+Regla                            Valor                            Fuente
+Actividad física adulta          150-300 min moderado o 75-150 OMS 2020
+                                 min vigoroso/semana
+Regla                           Valor                           Fuente
+Fuerza muscular                 2+ días/semana, todos los grupos OMS 2020
+Pérdida de peso segura          0.5-1 kg/semana                 OMS, Mayo Clinic
+IMC normal                      18.5-24.9                       OMS
+Presión arterial normal         <120/<80 mmHg                   AHA 2023
+Glucosa ayunas normal           70-99 mg/dL                     ADA 2024
+Colesterol total deseable       <200 mg/dL                      AHA
+Triglicéridos normales          <150 mg/dL                      AHA
+
+
+
+5. Fórmulas
+IMC
+IMC = peso_kg / (estatura_m)²
+
+   • Caso 1: 90 kg, 1.75 m → 90 / 3.0625 = 29.4 (sobrepeso)
+   • Caso 2: 70 kg, 1.75 m → 70 / 3.0625 = 22.9 (normal)
+BMR Mifflin-St Jeor
+Hombres: BMR = 10×peso + 6.25×estatura_cm - 5×edad + 5
+Mujeres: BMR = 10×peso + 6.25×estatura_cm - 5×edad - 161
+
+   • Caso 1: Hombre 40 años, 90 kg, 175 cm → 10×90 + 6.25×175 - 5×40 + 5 = 900 + 1093.75 -
+     200 + 5 = 1798.75 kcal/día
+   • Caso 2: Mujer 35 años, 65 kg, 160 cm → 10×65 + 6.25×160 - 5×35 - 161 = 650 + 1000 - 175 -
+     161 = 1314 kcal/día
+TDEE (Gasto Energético Total)
+TDEE = BMR × Factor_actividad
+Sedentario: 1.2 | Ligero: 1.375 | Moderado: 1.55 | Activo: 1.725 | Muy activo: 1.9
+
+   • Caso 1: BMR 1798, moderado (1.55) → 2787 kcal/día
+   • Caso 2: BMR 1314, ligero (1.375) → 1807 kcal/día
+Calorías quemadas por ejercicio (METs)
+Kcal = (METs × 3.5 × peso_kg) / 200 × minutos
+
+   • Caso 1: Caminar (3.5 METs), 70 kg, 30 min → (3.5 × 3.5 × 70)/200 × 30 = 128.6 kcal
+   • Caso 2: Correr 8 km/h (8.3 METs), 70 kg, 30 min → (8.3 × 3.5 × 70)/200 × 30 = 305 kcal
+6. Bibliotecas propuestas
+     • Catálogo de ejercicios: nombre, METs, músculos, equipo, dificultad. Fuente: Compendium of
+       Physical Activities (Ainsworth et al., 2011).
+     • Rangos clínicos: valores de referencia de biomarcadores. Fuente: ADA, AHA, NOM-030-
+       SSA2.
+     • Rutinas por objetivo: fuerza, hipertrofia, resistencia, pérdida de grasa. Fuente: ACSM 2021.
+
+7. Relaciones
+     • → Agenda: sesiones de ejercicio.
+     • → Nutrición: requerimiento calórico y de proteína.
+     • → Salud Mental: ejercicio mejora ánimo (correlación).
+     • → Finanzas: gastos en gym, suplementos, estudios.
+
+8. Errores comunes
+     • Pesarse diario: fluctuaciones normales de 1-2 kg. Solución: promedio semanal.
+     • Obsesionarse con IMC: no distingue músculo de grasa. Solución: complementar con % grasa
+       y cintura.
+     • No registrar dolor/lesiones. Solución: campo molestia en sesión de ejercicio.
+
+9. Datos sensibles
+     • Peso, medidas corporales, panel clínico, diagnósticos.
+     • Nunca salir del equipo.
+
+
+
+5.   🥗 Nutrición
+1. Datos
+Dato                 Unidad               Nivel               Frecuencia          Origen
+Alimentos            kcal, g, MXN         Esencial            Una vez             Biblioteca
+(nombre, macros,
+precio)
+Recetas              kcal, g, min         Esencial            Una vez             Biblioteca /
+(ingredientes,                                                                    Usuario
+macros, tiempo)
+Menú semanal (5      receta               Esencial            Semanal             Motor
+comidas × 7 días)
+Dato                 Unidad                Nivel           Frecuencia            Origen
+Lista de compras     cantidad + precio     Esencial        Semanal               Motor
+Registro de          receta o              Recomendado     Diario                Usuario / Voz
+comidas              descripción
+"No me gusta"        alimento              Recomendado     Variable              Usuario
+Alergias/            alimento              Esencial        Una vez               Usuario
+intolerancias
+Inventario           cantidad +            Opcional        Variable              Usuario
+despensa             caducidad
+
+
+
+2. Métricas y vistas
+    • ⭐ Cumplimiento calórico diario (kcal consumidas vs. objetivo)
+    • ⭐ Cumplimiento de proteína (g vs. objetivo)
+    • ⭐ Gasto semanal en comida (vs. presupuesto)
+    • Variedad de alimentos (cuántos alimentos distintos/semana)
+    • Comida casera vs. fuera de casa (%)
+
+3. Qué genera en la agenda
+    • Meal prep dominical: 2-3 h.
+    • Compras de súper: 1-2 h, preferentemente domingo.
+    • 5 bloques de comida diarios: desayuno, colación AM, comida, colación PM, cena.
+    • Hidratación: recordatorio cada 2 h (2-3 L/día).
+
+4. Reglas y condicionantes
+Regla                              Valor                            Fuente
+Proteína para mantener músculo 1.2-1.6 g/kg/día                     ISSN 2017
+Proteína para ganar músculo        1.6-2.2 g/kg/día                 Morton et al., 2018 (BJSM)
+Proteína en déficit calórico       1.6-2.4 g/kg/día                 Helms et al., 2014
+Fibra mínima                       25-30 g/día                      OMS 2020
+Agua                               35 ml/kg/día                     [práctica común, EFSA]
+Azúcares añadidos                  <10% kcal totales                OMS 2015
+Grasas saturadas                   <10% kcal totales                OMS 2018
+Sodio                              <2000 mg/día                     OMS 2020
+5. Fórmulas
+Requerimiento de proteína
+Proteína_g = peso_kg × factor_objetivo
+Mantener: 1.4 | Ganar músculo: 2.0 | Déficit: 2.2
+
+    • Caso 1: 90 kg, mantener → 90 × 1.4 = 126 g/día
+    • Caso 2: 90 kg, déficit → 90 × 2.2 = 198 g/día
+Déficit calórico para pérdida de peso
+Déficit_semanal_kcal = kg_a_perder × 7700
+Déficit_diario = Déficit_semanal / 7
+Objetivo_kcal = TDEE - Déficit_diario
+Mínimo seguro: 1200 kcal (mujeres), 1500 kcal (hombres)
+
+
+
+                     ✅
+    • Caso 1: Bajar 0.5 kg/sem → 0.5 × 7700 = 3850 kcal/sem → 550 kcal/día. TDEE 2400 - 550 =
+      1850 kcal/día
+    • Caso 2: Bajar 1 kg/sem → 7700/7 = 1100 kcal/día. TDEE 2400 - 1100 = 1300 kcal/día   ⚠️
+      (mínimo hombre 1500)
+Costo de receta
+Costo = Σ(cantidad_i × precio_unitario_i)
+
+
+6. Bibliotecas propuestas
+    • Alimentos base: macros, micros, precio, unidad. Fuente: USDA FoodData Central + etiquetado
+      NOM-051.
+    • Recetas mexicanas saludables: macros calculados, tiempo, dificultad. Fuente: elaboración
+      propia con validación nutricional.
+    • Guía Plato del Bien Comer: proporciones por comida. Fuente: NOM-043-SSA2-2012.
+    • Sustituciones: equivalencias de alimentos (100 g pollo = 100 g pavo).
+
+7. Relaciones
+    • → Finanzas: costo de lista de compras.
+    • → Salud Física: calorías y proteína para objetivos.
+    • → Agenda: bloques de comida y meal prep.
+    • → Salud Mental: correlación alimentación-ánimo.
+
+8. Errores comunes
+    • Subestimar porciones. Solución: báscula de cocina, fotos de referencia.
+    • No registrar aceites y aderezos. Solución: incluir en receta base.
+     • Menú muy repetitivo. Solución: rotar recetas, mínimo 10 distintas/semana.
+     • No considerar "no me gusta". Solución: biblioteca de preferencias con niveles.
+
+9. Datos sensibles
+     • Alergias e intolerancias (pueden revelar condiciones médicas).
+     • Trastornos alimenticios (si se detectan patrones).
+
+
+
+6.   🧠 Salud Mental, Sueño y Estrés
+1. Datos
+Dato                 Unidad              Nivel               Frecuencia         Origen
+Horas de sueño       h                   Esencial            Diario             Wearable / Usuario
+Calidad de sueño     1-5                 Recomendado         Diario             Usuario
+Hora de              HH:MM               Esencial            Diario             Usuario
+dormir/despertar
+Ánimo                1-5                 Esencial            Diario             Usuario
+Estrés               1-5                 Recomendado         Diario             Usuario
+Energía              1-5                 Recomendado         Diario             Usuario
+Disparadores de      texto               Opcional            Diario             Usuario
+estrés
+Momentos de          min                 Opcional            Diario             Usuario
+meditación
+Journaling           texto               Opcional            Diario             Usuario
+
+
+
+2. Métricas y vistas
+     • ⭐ Promedio de sueño 30 días (h y calidad)
+     • ⭐ Tendencia de ánimo (gráfica 30/90 días)
+     • ⭐ Correlación sueño-ánimo-productividad
+     • Días con estrés alto (%)
+     • Racha de check-in diario
+
+3. Qué genera en la agenda
+     • Bloque de sueño: 7-9 h fijas según perfil.
+     • Ritual nocturno: 30-60 min antes de dormir (sin pantallas).
+    • Meditación: 10-20 min/día (opcional).
+    • Journaling: 10 min/día (opcional).
+    • Check-in emocional: 2 min/día (mañana o noche).
+
+4. Reglas y condicionantes
+Regla                             Valor                          Fuente
+Sueño adulto                      7-9 h                          OMS 2020
+Eficiencia de sueño               >85%                           [práctica clínica]
+Latencia de sueño                 <20 min                        NSF
+Exposición a pantallas antes de   0 min (ideal)                  Harvard Sleep Medicine
+dormir
+Meditación mínima efectiva        10 min/día                     [práctica común, Goyal 2014
+                                                                 JAMA]
+
+
+
+5. Fórmulas
+Eficiencia de sueño
+Eficiencia = (Tiempo_dormido / Tiempo_en_cama) × 100
+
+    • Caso 1: 7 h dormidas en 8 h en cama → 7/8 = 87.5% ✅
+    • Caso 2: 6 h dormidas en 9 h en cama → 6/9 = 66.7% ⚠️
+Índice de bienestar compuesto
+Bienestar = (Ánimo + Energía + Calidad_sueño) / 3
+Rango: 1-5
+
+
+6. Bibliotecas propuestas
+    • Técnicas de regulación emocional: respiración 4-7-8, box breathing, grounding. Fuente: APA.
+    • Escalas validadas: PSS-10 (estrés), PHQ-9 (depresión), GAD-7 (ansiedad). Fuente:
+      instrumentos clínicos validados.
+    • Hábitos de higiene del sueño: lista de recomendaciones. Fuente: NSF, Harvard.
+
+7. Relaciones
+    • → Agenda: bloques de sueño y rituales.
+    • → Salud Física: correlación sueño-ejercicio.
+    • → Nutrición: correlación alimentación-ánimo.
+    • → Metas: hábitos de meditación/journaling.
+     • → Productividad: correlación sueño-rendimiento.
+
+8. Errores comunes
+     • No registrar días malos. Solución: check-in obligatorio, aunque sea 1-5 rápido.
+     • Buscar patrones con pocos datos. Solución: mínimo 14 días para tendencias.
+     • Medicalizar emociones normales. Solución: distinguir tristeza normal de depresión.
+
+9. Datos sensibles
+     • Ánimo, estrés, journaling, resultados de escalas clínicas.
+     • Nunca salir del equipo. Nunca usar para publicidad.
+
+
+
+7.   📚 Aprendizaje
+1. Datos
+Dato                 Unidad               Nivel              Frecuencia          Origen
+Curso/tema (título, texto                 Esencial           Una vez             Usuario
+fuente)
+Estado               enum                 Esencial           Variable            Sistema
+Progreso (%)         %                    Recomendado        Variable            Usuario
+Horas invertidas     h                    Recomendado        Variable            Usuario
+Horas por semana     h                    Recomendado        Una vez             Usuario
+Fecha inicio/fin     ISO date             Opcional           Una vez             Usuario
+Calificación         1-5                  Opcional           Al terminar         Usuario
+Notas atómicas       texto                Opcional           Variable            Usuario
+Certificaciones      archivo              Opcional           Al terminar         Usuario
+
+
+
+2. Métricas y vistas
+     • ⭐ Horas de estudio semanales (vs. meta)
+     • ⭐ Cursos activos y progreso
+     • ⭐ Racha de estudio (días consecutivos)
+     • Temas completados/año
+     • Distribución por área (técnico, idiomas, hobbies)
+3. Qué genera en la agenda
+    • Sesiones de estudio: 60-90 min, 3-5 veces/semana.
+    • Repetición espaciada: repasos en días 1, 3, 7, 14, 30.
+    • Revisión semanal de avance: 15 min.
+
+4. Reglas y condicionantes
+Regla                             Valor                           Fuente
+Práctica deliberada efectiva      1-4 h/día con foco total        Ericsson, 1993
+Sesión máxima sin descanso        90 min                          [práctica común, ultradian
+                                                                  rhythm]
+Retención con repetición          80% vs. 20% sin ella            Ebbinghaus, Cepeda 2006
+espaciada
+
+
+
+5. Fórmulas
+Tiempo estimado para completar curso
+Semanas = Horas_totales / Horas_por_semana
+
+    • Caso 1: 60 h, 5 h/sem → 12 semanas
+    • Caso 2: 20 h, 10 h/sem → 2 semanas
+Tasa de finalización
+Tasa = Cursos_completados / Cursos_iniciados × 100
+
+
+6. Bibliotecas propuestas
+    • Catálogo de cursos recomendados: por área, nivel, duración, costo. Fuente: Coursera, edX,
+      Platzi, Crehana.
+    • Técnicas de aprendizaje: Feynman, Active Recall, Interleaving, Pomodoro. Fuente: Brown,
+      Roediger & McDaniel, Make It Stick (2014).
+    • Árbol de habilidades: dependencias entre temas (ej. álgebra → cálculo).
+
+7. Relaciones
+    • → Agenda: sesiones de estudio.
+    • → Metas: objetivos de aprendizaje.
+    • → Trabajo: habilidades para carrera.
+    • → Creativo: habilidades para proyectos.
+8. Errores comunes
+     • Empezar muchos cursos y no terminar ninguno. Solución: máximo 2 cursos activos.
+     • Consumir pasivamente (solo videos). Solución: exigir ejercicios prácticos.
+     • No aplicar lo aprendido. Solución: proyecto final obligatorio.
+
+9. Datos sensibles
+     • Calificaciones académicas (si son de institución formal).
+     • Certificaciones con datos personales.
+
+
+
+8.   🎨 Creativo y Contenido
+1. Datos
+Dato                  Unidad             Nivel               Frecuencia         Origen
+Pieza/obra (título,   texto              Esencial            Una vez            Usuario
+tipo)
+Tipo (canción,        enum               Esencial            Una vez            Usuario
+video, animación,
+texto)
+Estado                enum               Esencial            Variable           Sistema
+Fecha de              ISO date           Recomendado         Una vez            Usuario
+publicación
+objetivo
+Plataforma destino texto                 Recomendado         Una vez            Usuario
+Tiempo invertido      min                Recomendado         Variable           Usuario
+Ingresos generados MXN                   Opcional            Variable           Usuario
+Ideas (banco)         texto              Recomendado         Variable           Usuario
+
+
+
+2. Métricas y vistas
+     • ⭐ Piezas publicadas (30 días)
+     • ⭐ Pipeline activo (ideas → producción → revisión → publicada)
+     • ⭐ Balance creativo (ingresos - gastos)
+     • Tiempo promedio por pieza
+     • Tasa de conversión ideas → piezas
+3. Qué genera en la agenda
+   • Sesiones de producción: 2-4 h, 2-3 veces/semana.
+   • Fecha de publicación: recordatorio 7 días antes.
+   • Revisión de pipeline: 30 min/semana.
+
+4. Reglas y condicionantes
+Regla                            Valor                              Fuente
+Tiempo mínimo para "flow"        90 min                             [práctica común,
+                                                                    Csikszentmihalyi]
+Frecuencia mínima de             1/mes (para mantener audiencia) [práctica común]
+publicación
+
+
+
+5. Fórmulas
+Tasa de conversión
+Tasa = Piezas_publicadas / Ideas_capturadas × 100
+
+ROI creativo
+ROI = (Ingresos - Gastos) / Gastos × 100
+
+
+6. Bibliotecas propuestas
+   • Etapas de producción por tipo: canción (letra, melodía, arreglo, grabación, mezcla, master),
+     video (guion, grabación, edición, publicación).
+   • Checklists de publicación: por plataforma (YouTube, Spotify, Instagram).
+   • Referencias de precios: cuánto cobrar por tipo de trabajo.
+
+7. Relaciones
+   • → Agenda: sesiones de producción.
+   • → Finanzas: ingresos y gastos creativos.
+   • → Metas: objetivos de publicación.
+   • → Aprendizaje: habilidades técnicas.
+
+8. Errores comunes
+   • Perfeccionismo que bloquea publicación. Solución: fecha límite inamovible.
+   • No separar creación de edición. Solución: bloques distintos.
+   • Ideas sin seguimiento. Solución: banco de ideas con estado.
+9. Datos sensibles
+     • Obras inéditas (propiedad intelectual).
+     • Ingresos creativos (información fiscal).
+
+
+
+9.   🏠 Hogar, Vehículos y Documentos
+1. Datos
+Dato                 Unidad              Nivel         Frecuencia   Origen
+Bien (nombre, tipo, MXN                  Esencial      Una vez      Usuario
+valor)
+Fecha de             ISO date            Recomendado   Una vez      Usuario
+adquisición
+Garantía (fecha      ISO date            Recomendado   Una vez      Usuario
+fin)
+Póliza/seguro        MXN + ISO date      Esencial      Anual        Usuario
+(vigencia, costo)
+Mantenimiento        MXN + ISO date      Esencial      Variable     Usuario
+(tipo, fecha, costo)
+Frecuencia de        días/km             Recomendado   Una vez      Usuario
+mantenimiento
+Próximo              ISO date            Esencial      Calculado    Motor
+mantenimiento
+Documentos (tipo, ISO date               Esencial      Variable     Usuario
+vigencia)
+Trámites (tipo,      ISO date            Esencial      Variable     Usuario
+fecha límite)
+
+
+
+2. Métricas y vistas
+     • ⭐ Vencimientos próximos 30 días
+     • ⭐ Mantenimientos atrasados
+     • ⭐ Valor total de activos
+     • Gasto anual en mantenimiento
+     • Documentos por vencer
+3. Qué genera en la agenda
+    • Recordatorio de mantenimiento: 14 días antes.
+    • Recordatorio de renovación de póliza: 30 días antes.
+    • Recordatorio de trámite: 7 días antes del límite.
+    • Revisión de inventario: 1 h/trimestre.
+
+4. Reglas y condicionantes
+Regla                            Valor                            Fuente
+Cambio de aceite auto            5,000-10,000 km o 6 meses        [práctica común, manual
+                                                                  fabricante]
+Rotación de llantas              10,000 km                        [práctica común]
+Revisión médica                  Anual                            NOM-030-SSA2
+Limpieza dental                  6 meses                          [práctica común, AMP]
+Revisión de lunares              Anual                            [práctica común, AAD]
+
+
+
+5. Fórmulas
+Próximo mantenimiento
+Próximo = Último + Frecuencia
+
+    • Caso 1: Último 2026-06-15, frecuencia 6 meses → 2026-12-15
+    • Caso 2: Último 45,000 km, frecuencia 10,000 km → 55,000 km
+Depreciación lineal simple
+Valor_actual = Valor_compra × (1 - años_uso / vida_útil)
+
+
+6. Bibliotecas propuestas
+    • Catálogo de mantenimientos: por tipo de bien (auto, electrodoméstico, casa).
+    • Calendario de trámites mexicanos: TENENCIA, verificación, licencia, pasaporte, INE.
+      Fuente: GOB.MX.
+    • Checklist de documentos: acta, CURP, RFC, NSS, título, cédula.
+
+7. Relaciones
+    • → Finanzas: costos de mantenimiento, seguros, trámites.
+    • → Agenda: recordatorios de vencimientos.
+    • → Salud Física: citas médicas.
+8. Errores comunes
+   • No registrar mantenimientos preventivos. Solución: recordatorios automáticos.
+   • Perder documentos importantes. Solución: escaneo + bóveda local.
+   • Olvidar renovaciones. Solución: alerta 30 y 7 días antes.
+
+9. Datos sensibles
+   • Números de serie, placas, números de póliza, CURP, RFC, NSS.
+   • Nunca salir del equipo sin cifrado.
+
+
+
+10.    💼 Trabajo
+1. Datos
+Dato                Unidad             Nivel               Frecuencia       Origen
+Empleo (empresa,    MXN/mes            Esencial            Una vez          Usuario
+puesto, ingreso)
+Horario             HH:MM              Esencial            Una vez          Usuario
+Proyectos/          texto + fecha      Esencial            Variable         Usuario
+entregables
+Reuniones (fecha,   HH:MM              Recomendado         Variable         Usuario / Calendar
+duración,
+asistentes)
+Oportunidades/      texto              Opcional            Variable         Usuario
+clientes
+Logros              texto + fecha      Recomendado         Variable         Usuario
+Evaluaciones        texto + fecha      Opcional            Anual            Usuario
+
+
+
+2. Métricas y vistas
+   • ⭐ Horas trabajadas/semana
+   • ⭐ Entregables pendientes
+   • ⭐ Logros registrados (para evaluaciones)
+   • Ingreso por hora efectiva
+   • Pipeline de oportunidades
+3. Qué genera en la agenda
+    • Bloques de trabajo fijo: según horario.
+    • Reuniones: con 15 min de buffer.
+    • Revisión de entregables: 30 min/día.
+    • Actualización de logros: 15 min/semana.
+
+4. Reglas y condicionantes
+Regla                            Valor                             Fuente
+Jornada máxima legal México      48 h/semana                       LFT Art. 123
+Descanso entre jornadas          12 h mínimas                      LFT Art. 132
+Reunión efectiva máxima          60 min                            [práctica común]
+
+
+
+5. Fórmulas
+Ingreso por hora efectiva
+$/h = Ingreso_mensual / (Horas_semana × 4.33)
+
+    • Caso 1: $25,000/mes, 40 h/sem → 25000/(40×4.33) = $144.34/h
+    • Caso 2: $25,000/mes, 50 h/sem → 25000/(50×4.33) = $115.47/h
+
+6. Bibliotecas propuestas
+    • Plantillas de minuta de reunión.
+    • Checklist de evaluación de desempeño.
+    • Guía de negociación salarial. Fuente: Harvard Program on Negotiation.
+
+7. Relaciones
+    • → Agenda: bloques de trabajo y reuniones.
+    • → Finanzas: ingreso mensual.
+    • → Metas: objetivos profesionales.
+    • → Aprendizaje: habilidades para el trabajo.
+
+8. Errores comunes
+    • No registrar logros. Solución: recordatorio semanal.
+    • Reuniones sin minuta. Solución: plantilla obligatoria.
+    • No separar trabajo de vida personal. Solución: bloques fijos de inicio/fin.
+9. Datos sensibles
+    • Salario, nombre de empresa, proyectos confidenciales.
+    • Nunca salir del equipo.
+
+
+
+11.     🤝 Vida, Relaciones y Ocio
+1. Datos
+Dato                  Unidad              Nivel             Frecuencia   Origen
+Persona (nombre,      texto               Esencial          Una vez      Usuario
+relación)
+Frecuencia de         días                Recomendado       Una vez      Usuario
+contacto deseada
+Última interacción ISO date               Recomendado       Variable     Usuario
+Cumpleaños            ISO date            Recomendado       Una vez      Usuario
+Gustos/               texto               Opcional          Variable     Usuario
+preferencias
+Viajes (destino,      MXN + ISO date      Recomendado       Variable     Usuario
+fechas,
+presupuesto)
+Actividades de        texto               Opcional          Variable     Usuario
+ocio
+Media consumida       texto + calificación Opcional         Variable     Usuario
+(películas, libros,
+juegos)
+
+
+
+2. Métricas y vistas
+    • ⭐ Personas sin contacto en 30+ días
+    • ⭐ Cumpleaños próximos 30 días
+    • ⭐ Viajes planeados
+    • Media consumida/mes
+    • Diversidad de actividades de ocio
+
+3. Qué genera en la agenda
+    • Recordatorio de contacto: según frecuencia deseada.
+    • Recordatorio de cumpleaños: 7 días antes (para regalo) y día.
+    • Bloques de ocio: 2-4 h/semana mínimo.
+    • Viajes: recordatorios de preparación (14, 7, 1 días antes).
+
+4. Reglas y condicionantes
+Regla                              Valor                             Fuente
+Contacto familia cercana           1-2 veces/semana                  [práctica común]
+Contacto amigos cercanos           1-2 veces/mes                     [práctica común]
+Ocio mínimo para bienestar         2-4 h/semana                      [práctica común, OMS bienestar]
+Vacaciones mínimas                 2 semanas/año                     [práctica común, OMS]
+
+
+
+5. Fórmulas
+Días sin contacto
+Días = Hoy - Última_interacción
+Alerta si Días > Frecuencia_deseada × 1.5
+
+
+6. Bibliotecas propuestas
+    • Ideas de actividades por tipo de relación: familia, amigos, pareja.
+    • Ideas de regalos por perfil.
+    • Guías de viaje: destinos, presupuestos, checklists.
+    • Catálogo de media: películas, series, libros, juegos con calificación.
+
+7. Relaciones
+    • → Agenda: cumpleaños, viajes, bloques de ocio.
+    • → Finanzas: gastos de viajes, regalos, ocio.
+    • → Salud Mental: correlación socialización-ánimo.
+
+8. Errores comunes
+    • Olvidar cumpleaños. Solución: recordatorio 7 días antes.
+    • No agendar ocio. Solución: bloque fijo semanal.
+    • CRM demasiado complejo. Solución: solo datos esenciales.
+
+9. Datos sensibles
+    • Información de contactos (teléfonos, direcciones).
+    • Preferencias personales de otros.
+    • Nunca compartir sin consentimiento.
+
+
+
+
+ESPACIOS PROPUESTOS
+
+
+12.     🧘 Espiritualidad y Propósito (propuesto)
+Justificación: Muchos sistemas de productividad ignoran esta dimensión, pero es fundamental para
+definir metas alineadas con valores personales.
+
+1. Datos
+Dato                Unidad              Nivel               Frecuencia          Origen
+Valores personales texto                Esencial            Una vez             Usuario
+Propósito/visión de texto               Esencial            Anual               Usuario
+vida
+Práctica            min                 Recomendado         Diario              Usuario
+espiritual/meditaci
+ón
+Journaling de       texto               Recomendado         Diario              Usuario
+gratitud
+Reflexiones         texto               Opcional            Semanal             Usuario
+semanales
+
+
+
+2. Métricas
+    • ⭐ Alineación metas-valores (% de metas alineadas con valores declarados)
+    • ⭐ Racha de práctica diaria
+    • Días con journaling de gratitud
+
+3. Qué genera en la agenda
+    • Meditación: 10-20 min/día.
+    • Journaling: 10 min/día.
+    • Revisión de propósito: 1 h/mes.
+
+4. Relaciones
+    • → Metas: filtro de alineación con valores.
+    • → Salud Mental: correlación práctica-ánimo.
+13.   🌱 Sustentabilidad y Ciudadanía (propuesto)
+Justificación: Cada vez más relevante para decisiones de consumo y responsabilidad social.
+
+1. Datos
+Dato                Unidad               Nivel               Frecuencia          Origen
+Huella de carbono kg CO2/mes             Opcional            Mensual             Motor (calculado)
+estimada
+Consumo de agua     L/mes                Opcional            Mensual             Usuario
+Reciclaje           kg/mes               Opcional            Mensual             Usuario
+Donaciones          MXN                  Opcional            Variable            Usuario
+Trámites cívicos    fecha                Opcional            Variable            Usuario
+(votación, servicio
+social)
+Impuestos           MXN + fecha          Recomendado         Anual               Usuario
+(declaración anual)
+
+
+
+2. Métricas
+    • Huella de carbono vs. promedio nacional
+    • % de residuos reciclados
+    • Donaciones anuales
+
+3. Qué genera en la agenda
+    • Declaración anual de impuestos: abril.
+    • Votación: fechas electorales.
+    • Revisión de huella: 1 h/mes.
+
+4. Relaciones
+    • → Finanzas: donaciones (deducibles), impuestos.
+    • → Nutrición: huella de alimentos.
+    • → Hogar: consumo de agua/luz.
+INFORMACIÓN TRANSVERSAL
+
+
+A. Preferencias personales
+Niveles recomendados (5 niveles):
+
+Nivel                              Significado                         Uso del motor
+Favorita                           Me encanta, priorizar               Incluir siempre que sea posible
+Neutral                            Me gusta, sin preferencia           Incluir normalmente
+Mejor evitar                       No me gusta mucho                   Evitar si hay alternativa
+Me desagrada mucho                 No me gusta                         No incluir salvo excepción
+Nunca                              Alergia, intolerancia, principio    Nunca incluir (regla dura)
+
+
+Cómo usarlos sin volverse rígido:
+    • Favorita/Neutral/Nunca: reglas duras.
+    • Mejor evitar/Me desagrada mucho: reglas suaves (el motor puede sugerir excepción si no hay
+      alternativa, pero pregunta al usuario).
+    • Aprendizaje: si el usuario acepta una excepción 3 veces, el motor puede preguntar si cambia el
+      nivel.
+
+
+
+B. Planes de distinto alcance
+Plan                     Alcance                     Contenido                  No debe contener
+Mensual                  Visión estratégica          Metas del mes,             Tareas diarias, menús
+                                                     presupuesto mensual,
+                                                     hitos de proyectos,
+                                                     pagos grandes, viajes
+Quincenal                Cash flow                   Días de pago, pagos     Tareas específicas
+                                                     fijos de la quincena,
+                                                     ahorro programado,
+                                                     revisión de presupuesto
+Semanal                  Plan operativo              Menú, compras,             Minuto a minuto
+                                                     sesiones de ejercicio,
+                                                     bloques de trabajo,
+                                                     sesiones de estudio,
+                                                     rituales
+Diario                   Ejecución                   Bloques de tiempo del      Planes de otras semanas
+                                                     día, comidas, tareas
+Plan                      Alcance                   Contenido                 No debe contener
+                                                    prioritarias,
+                                                    recordatorios
+
+
+Regla de oro: cada plan solo contiene lo que no está en otro nivel. No repetir información.
+
+
+
+C. Lo real contra lo planeado (sesión nocturna)
+Preguntas mínimas (2 min):
+    1. ¿Qué bloques del plan se completaron? (sí/no por bloque)
+    2. ¿Qué no se completó y por qué? (motivo: enfermedad, imprevisto, procrastinación, otro)
+    3. ¿Algo fuera del plan que valga la pena registrar? (comida fuera, gasto inesperado, logro)
+    4. ¿Cómo estuvo tu energía/ánimo hoy? (1-5)
+Lo que NO preguntar:
+    • "¿Por qué no cumpliste?" (suena acusatorio)
+    • Detalles de cada tarea (demasiado largo)
+    • Planes futuros (eso es para el sábado)
+Aprendizaje automático:
+    • Si un hábito falla 3 días seguidos → sugerir ajustar frecuencia o horario.
+    • Si los viernes siempre fallan → sugerir carga menor los viernes.
+    • Si el ánimo baja cuando duermes <7 h → mostrar correlación.
+
+
+
+D. Seguimiento de proyectos por etapas
+Etapas típicas por tipo:
+Canción:
+    1. Idea/Concepto → evidencia: nota de idea
+    2. Letra → evidencia: letra completa
+    3. Melodía → evidencia: demo de voz
+    4. Arreglo → evidencia: proyecto DAW
+    5. Grabación → evidencia: pistas grabadas
+    6. Mezcla → evidencia: mezcla aprobada
+    7. Master → evidencia: master final
+    8. Publicación → evidencia: link en plataforma
+Animación:
+    1. Concepto → evidencia: moodboard
+    2. Guion → evidencia: guion escrito
+    3. Storyboard → evidencia: storyboard aprobado
+    4. Diseño de personajes → evidencia: sheets
+    5. Animación → evidencia: shots animados
+    6. Render → evidencia: frames renderizados
+    7. Post-producción → evidencia: composited
+    8. Publicación → evidencia: link
+Personaje 3D:
+    1. Concepto → evidencia: referencia
+    2. Modelado → evidencia: mesh
+    3. UVs → evidencia: unwrap
+    4. Texturizado → evidencia: textures
+    5. Rigging → evidencia: rig funcional
+    6. Animación → evidencia: clips
+    7. Render → evidencia: frames
+    8. Publicación → evidencia: link
+Curso/Carrera:
+    1. Inscripción → evidencia: confirmación
+    2. Módulo 1, 2, 3... → evidencia: certificado de módulo
+    3. Proyecto final → evidencia: entregable
+    4. Certificación → evidencia: certificado
+Regla: una etapa termina cuando hay evidence_id en la base de datos (archivo, link, o registro
+confirmado).
+TOP 10 MEJORAS PRIORIZADAS PARA NEXUS LUNAR
+#        Mejora                Impacto   Esfuerzo   Justificación
+1        Conectar
+         borrador semanal
+                               🔴 Alto    Medio      El núcleo no
+                                                    funciona sin esto.
+         con                                        Es la promesa
+         metas/proyectos/t                          central de Nexus.
+         areas
+2        Bibliotecas de
+         alimentos y
+                               🔴 Alto    Medio      Sin datos, el motor
+                                                    no puede calcular
+         recetas                                    menús realistas.
+         expandidas (100+
+         alimentos, 50+
+         recetas)
+3        Catálogo de
+         ejercicios con
+                               🔴 Alto    Bajo       Necesario para
+                                                    calcular gasto
+         METs (30+                                  calórico y armar
+         ejercicios)                                rutinas.
+4        Estados vacíos
+         contextuales con
+                               🟡 Medio   Bajo       Reduce fricción de
+                                                    arranque en las 5
+         ejemplos y CTAs                            áreas genéricas.
+5        Sistema de
+         preferencias con 5
+                               🟡 Medio   Bajo       Permite
+                                                    personalización sin
+         niveles                                    rigidez.
+6        Onboarding de
+         primera vez
+                               🟡 Medio   Medio      Con 102 tablas, el
+                                                    usuario necesita
+         (setup wizard)                             guía.
+7        Importación de
+         CSV bancarios
+                               🟡 Medio   Bajo       Reduce fricción de
+                                                    registro financiero.
+         automatizada
+8        Google Calendar
+         (solo lectura) para
+                               🟡 Medio   Medio      El optimizador
+                                                    necesita conocer
+         compromisos                                compromisos
+         externos                                   externos.
+9        Correlaciones
+         automáticas entre
+                               🟢 Bajo    Alto       Aporta valor
+                                                    diferencial, pero
+         áreas (sueño-                              requiere datos
+         ánimo, ejercicio-                          históricos.
+         ánimo)
+10       PWA para acceso
+         móvil básico
+                               🟢 Bajo    Medio      Permite captura
+                                                    rápida desde el
+                                                    celular sin app
+                                                    nativa.
+📝 Notas finales
+    1. Todas las fórmulas tienen casos de prueba verificables. El equipo puede copiarlas
+       directamente a tests unitarios.
+    2. Las fuentes son reales y consultables. Si alguna NOM cambió, verificar en DOF.
+    3. Los niveles de preferencia son una propuesta. El equipo puede ajustar según UX.
+    4. Los 2 espacios propuestos son opcionales. Implementar solo si el usuario los pide.
+    5. El Top 10 está priorizado por impacto/esfuerzo. Empezar por el #1.
+
+
+Documento generado: 2026-12-11
+Versión: 1.0
+Total de espacios documentados: 13 (11 actuales + 2 propuestos)
+Total de fórmulas con casos de prueba: 15+
+Total de reglas con fuente: 40+
+

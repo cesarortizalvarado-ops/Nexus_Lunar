@@ -1,0 +1,3553 @@
+Índice y convenciones
+
+Nexus Lunar: investigación por espacios de
+vida
+ Dec 11, 2026 · Cesar Ortiz
+
+
+
+Cómo leer este documento
+Cada espacio tiene su pestaña con las 10 secciones pedidas, en el mismo orden; las cifras
+llevan enlace y año, y todo lo que es propuesta propia u opinión está marcado.
+
+Etiquetas que aparecen en las tablas
+
+
+ Etiqueta                     Significa
+
+ Fuente con enlace y año      Cifra tomada de una institución oficial, una norma o
+                              un artículo académico
+
+ Criterio de diseño           Regla que propongo para el motor, sin fuente
+                              externa; es decisión del equipo
+
+ Práctica común               Costumbre muy extendida que no verifiqué con
+                              fuente en esta revisión
+
+ Por verificar                Dato típico que hay que confirmar en el sitio oficial
+                              antes de cargarlo a una biblioteca
+
+
+Qué verifiqué y qué no. Consulté todos los enlaces el 2026-12-11. El entorno solo me dejó
+leer los extractos que devuelve la búsqueda de cada página, no las páginas completas, así
+que para cualquier cifra de salud o dinero el equipo debe abrir la fuente antes de cargarla
+a una biblioteca. Los casos de prueba de las fórmulas los calculé con código ese mismo
+día.
+
+Alcance. Los 11 espacios actuales, 3 espacios que propongo agregar (familia y mascotas,
+fiscal y trámites, vida digital y respaldos), los temas transversales y una lista de las 10
+mejoras de mayor valor. Nexus no diagnostica ni da asesoría médica o financiera: los
+rangos clínicos se muestran como información con su fuente, y lo que salga de rango
+remite a un profesional. Unidades: kg, cm, mg/dL, pesos mexicanos (MXN).
+
+
+
+
+                                                                                          1 / 81
+Índice de espacios
+Los 11 espacios actuales
+
+     Agenda semanal : junta lo de todos los espacios en bloques de tiempo; mide carga y
+    cumplimiento.
+     Metas y hábitos : metas con número y fecha, hábitos con versión mínima.
+     Finanzas : ingresos, gastos, deudas y vencimientos; Nexus solo recuerda.
+
+     Salud física : actividad, peso, presión y estudios con sus rangos oficiales.
+     Nutrición : menús, calorías, proteína, despensa y compras.
+     Salud mental : ánimo, sueño, cuestionarios opcionales y protocolo de crisis.
+
+     Aprendizaje : cursos, repasos espaciados y avance por evidencia.
+     Creativo y contenido : proyectos por etapas, calendario editorial y licencias.
+     Hogar, vehículos y documentos : documentos, vehículo, mantenimiento y vencimientos.
+     Trabajo : jornada, horas extra, vacaciones y la reducción de jornada desde 2027.
+     Vida, relaciones y ocio : personas importantes, ocio protegido y conexión social.
+
+Los 3 espacios que propongo agregar
+
+     Nuevo: Familia y mascotas : citas, vacunas, escuela y gastos de cuidado de otros.
+     Nuevo: Fiscal y trámites : deducciones, e.firma y declaración anual.
+     Nuevo: Vida digital y respaldos : regla 3-2-1, edad del respaldo y cuentas; sin respaldos
+    automáticos.
+
+Al final
+
+     Temas transversales : niveles de preferencia, contenido de cada plan, preguntas de la
+    noche y etapas de proyectos.
+     Top 10 de mejoras : las 10 mejoras de mayor valor para todo Nexus.
+
+
+
+Hallazgos que cruzan varios espacios y límites
+Hallazgos
+
+    Las reglas tienen fecha de vencimiento. La jornada laboral máxima baja de 48 a 46
+    horas el 2027-01-01 (y a 40 en 2030); la UMA se actualiza cada febrero. Una regla sin
+    año de vigencia produce cálculos falsos sin avisar.
+    Las páginas secundarias se contradicen. Para la UMA anual 2026, una página da
+    $43,794.64 y otra $206,418.60 como 5 UMA; el boletín del INEGI da $42,794.64 al año,
+    de donde sale $213,973.20. Por eso las bibliotecas deben guardar la fuente primaria y
+    calcular desde ella.
+
+
+
+
+                                                                                             2 / 81
+   Seguridad antes que optimización. Alergias, crisis de salud mental y dosis de
+   medicamentos se resuelven con filtros duros y texto fijo, nunca con un puntaje ni con
+   un modelo.
+   Pocas reglas tienen fuente oficial. Lo que no la tiene está marcado como criterio de
+   diseño (carga de 75 %, calendario de repasos, pesos de etapas, avisos a 90/30/7 días)
+   o práctica común (fondo de emergencia de 3 a 6 meses, reparto 50/30/20, factores de
+   actividad).
+   Hay espacios con casi ninguna cifra verificada (Creativo, Familia, Vida y ocio) porque
+   no existe una norma que las respalde; no las inventamos.
+   Los datos de terceros (contactos, menores, familiares) y los de salud necesitan una
+   clasificación propia de sensibilidad, igual que el dinero y la identidad.
+
+Límites de esta investigación
+
+   Leí los extractos que devolvió cada búsqueda y abrí completa solo la NOM-008-SSA3-
+   2017 en el DOF. Las demás cifras deben abrirse en su fuente antes de cargarse a una
+   biblioteca.
+   Quedan por verificar: vigencias de INE, licencia, seguro y tenencia; prima vacacional y
+   tabla de vacaciones por antigüedad; texto del artículo 66 reformado; plazo de
+   derechos de autor; calendarios de vacunación; licencias y versión en español de PHQ-
+   9, GAD-7 y WHO-5; la cifra del 92 % vegetal de la guía alimentaria; teléfono de SAPTEL;
+   y las tablas de alimentos.
+   Los casos de prueba de las fórmulas los calculé con código el 2026-12-11.
+   Nada de este documento es asesoría médica, legal, fiscal ni financiera: son reglas para
+   que Nexus informe y recuerde.
+
+
+
+
+                                                                                       3 / 81
+Agenda semanal
+Es el espacio que junta a todos los demás: toma lo que cada espacio pide y lo acomoda en
+bloques de tiempo. Todo lo que hace es aritmética sobre horas y reglas.
+
+
+1. Datos
+
+ Dato                           Unidad        Nivel         Frecuencia   Origen
+
+ Bloque: título, espacio de     fecha-        Esencial      Al planear   Motor o
+ origen, inicio, fin            hora                                     usuario
+
+ Tipo de bloque: fijo (cita,    categoría     Esencial      Al planear   Usuario
+ clase, turno) o flexible
+
+ Estado del bloque:             categoría     Esencial      Diario       Usuario
+ planeado, hecho, movido,                                   (noche)
+ omitido
+
+ Hora real de inicio y fin      fecha-        Esencial      Diario       Usuario
+                                hora
+
+ Horas dormidas                 horas         Esencial      Diario       Usuario
+
+ Prioridad del bloque (1 a 3)   entero        Recomendado   Al planear   Usuario o regla
+                                                                         del espacio
+
+ Motivo si se movió u           lista corta   Recomendado   Diario       Usuario
+ omitió
+
+ Hora del día con más           franja        Opcional      Una vez,     Usuario
+ energía                                                    revisable
+
+ Traslados entre lugares        minutos       Opcional      Al planear   Usuario
+
+
+
+2. Métricas y vistas
+   Cumplimiento semanal (bloques hechos ÷ bloques planeados). Una de las 3 más
+   importantes.
+   Carga semanal (horas planeadas ÷ horas disponibles). Una de las 3 más importantes.
+   Precisión de estimación (minutos reales ÷ minutos estimados, por espacio). Una de
+   las 3 más importantes.
+   Bloques movidos por semana y motivo más frecuente.
+   Holgura: horas libres no asignadas.
+
+
+
+                                                                                       4 / 81
+   Vistas: semana Dom–Sáb, día, y una vista de «qué cambió respecto al plan sellado».
+
+
+3. Qué genera en la agenda
+
+ Regla                                          Valor
+
+ Sueño protegido cada noche                     7 horas como mínimo; nunca se programa
+                                                dentro de esa ventana
+
+ Carga máxima planeada                          75 % de las horas disponibles; el resto queda
+                                                como holgura
+
+ Margen entre bloques de lugares distintos      15 minutos más el traslado declarado
+
+ Bloques fijos                                  Se colocan primero y no se mueven por el
+                                                motor
+
+ Cada espacio con meta semanal (por             Se reparte en bloques de 20 a 60 minutos en
+ ejemplo minutos de actividad)                  los días con más holgura
+
+ Semana con carga mayor a 90 %                  El borrador avisa y propone qué bloque
+                                                flexible quitar; no quita nada solo
+
+
+
+4. Reglas y condicionantes
+
+ Regla                            Valor                       Fuente
+
+ Adultos duermen al menos 7 h     ≥7h                         Watson y cols., AASM y SRS, J
+ por noche                                                    Clin Sleep Med 2015
+
+ Jornada máxima diurna            8 h (diurna), 7 h           Ley Federal del Trabajo, art. 61,
+                                  (nocturna), 7.5 h (mixta)   copia en sitio UNAM; texto en
+                                                              gob.mx (consultado 2026-12-
+                                                              11; confirmar contra el DOF
+                                                              vigente)
+
+ Descanso dentro de la            al menos 30 min             Mismo texto, art. 63
+ jornada continua
+
+ El trabajador no está obligado   art. 73                     Mismo texto
+ a trabajar en su día de
+ descanso
+
+ Carga máxima de 75 % y           valores propuestos          Criterio de diseño (no tiene
+ margen de 15 min                                             fuente externa)
+
+
+
+
+                                                                                              5 / 81
+5. Fórmulas
+
+ Nombre           Expresión                  Entradas     Fuente        Casos de prueba
+
+ Horas            168 − 7 × horas de         horas        Aritmética    Con sueño 7 h y 20
+ disponibles      sueño − horas fijas de                                h fijas: 168 − 49 − 20
+                  otros compromisos                                     = 99 h. Con sueño 8
+                                                                        h y 0 fijas: 168 − 56 =
+                                                                        112 h
+
+ Carga semanal    horas planeadas ÷          horas        Criterio de   84 h ÷ 119 h = 70.6
+                  horas disponibles ×                     diseño        %. 100 h ÷ 119 h =
+                  100                                                   84.0 % (avisa por
+                                                                        pasar de 75 %)
+
+ Cumplimiento     bloques hechos ÷           conteo       Criterio de   18 de 24 = 75 %. 0
+                  bloques planeados ×                     diseño        planeados = sin
+                  100                                                   dato (no es 0 %, no
+                                                                        se divide)
+
+ Precisión de     minutos reales ÷           min          Criterio de   90 ÷ 60 = 1.5. 45 ÷
+ estimación       minutos estimados                       diseño        60 = 0.75
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca        Qué contiene cada pieza                    Fuentes
+
+ Plantillas de     Distribución típica por perfil             Criterio de diseño, ajustada
+ semana            (estudiante, empleado, mixto):             por el usuario
+                   bloques fijos, ventanas de sueño,
+                   reparto por espacio. Cada pieza trae
+                   sus horas y un caso de prueba de
+                   carga
+
+ Reglas de         Qué choca con qué y cómo se resuelve       Criterio de diseño
+ conflicto         (dos fijos solapados, flexible contra
+                   fijo, traslado imposible)
+
+
+
+7. Relaciones con otros espacios
+   Recibe de todos los espacios sus bloques y metas semanales.
+   Salud física y Nutrición: aportan bloques de ejercicio y preparación de comida.
+   Finanzas: aporta fechas de pago y revisión.
+   Trabajo y Aprendizaje: aportan bloques fijos y de estudio.
+
+
+                                                                                              6 / 81
+   Devuelve a todos: cumplimiento real y horas realmente usadas.
+
+
+8. Errores comunes
+   Planear el 100 % de las horas y no dejar holgura.
+   Subestimar la duración de lo nuevo (la precisión de estimación sirve para corregir).
+   Contar horas de sueño como disponibles.
+   Meter un bloque flexible a la hora de un fijo porque «cabía».
+   Tratar un bloque omitido como fracaso en vez de como dato.
+
+
+9. Datos sensibles
+Citas médicas, terapia, ubicaciones y horarios de traslado revelan hábitos y salud. Se
+guardan solo en la computadora; si se exporta algo a una agenda externa, el bloque sale
+con título genérico («Cita») y sin lugar.
+
+
+10. Ideas extra
+   Semana de prueba: simular qué pasa si se agrega un compromiso antes de aceptarlo.
+   Día de rescate: si el miércoles se descompone, el motor propone mover solo bloques
+   flexibles al fin de semana, y espera aprobación.
+   Aprender la duración real de cada tipo de bloque a partir de la bitácora nocturna.
+
+
+
+
+                                                                                          7 / 81
+Metas y hábitos
+Convierte una intención en algo medible: una meta tiene un número y una fecha, un hábito
+tiene un día, una señal y una cantidad mínima.
+
+
+1. Datos
+
+ Dato                       Unidad      Nivel         Frecuencia       Origen
+
+ Meta: nombre,              según la    Esencial      Una vez          Usuario
+ espacio dueño, valor       meta
+ inicial, valor objetivo,
+ unidad, fecha límite
+
+ Valor actual de la         según la    Esencial      Semanal o        Otro espacio
+ meta                       meta                      cuando           (peso, ahorro,
+                                                      cambie           minutos) o usuario
+
+ Hábito: nombre, días       días, min   Esencial      Una vez          Usuario
+ objetivo por semana,
+ versión mínima
+
+ Señal del hábito           texto,      Recomendado   Una vez          Usuario
+ («después de ___,          hora
+ hago ___») y hora
+
+ Registro diario:           categoría   Esencial      Diario (noche)   Usuario
+ hecho, versión
+ mínima o no hecho
+
+ Obstáculo anticipado       texto       Recomendado   Una vez,         Usuario
+ y plan «si pasa X,                                   revisable
+ hago Y»
+
+ Motivo de la meta          texto       Opcional      Una vez          Usuario
+ (para qué)
+
+
+
+2. Métricas y vistas
+    Progreso de la meta (cuánto del camino ya se recorrió). Una de las 3 más
+    importantes.
+    Cumplimiento semanal del hábito (días hechos ÷ días objetivo). Una de las 3 más
+    importantes.
+
+
+
+
+                                                                                       8 / 81
+   Ritmo requerido contra ritmo real (cuánto falta por semana para llegar a tiempo). Una
+   de las 3 más importantes.
+   Racha actual y racha más larga (informativas; no son la meta).
+   Día número del hábito (para la ventana de formación).
+   Vistas: tablero de metas con semáforo de ritmo, calendario de hábito por mes.
+
+
+3. Qué genera en la agenda
+
+ Regla                                           Valor
+
+ Bloque de hábito en la hora de su señal         Se coloca solo si la señal tiene hora; si no,
+                                                 queda como tarea del día sin hora
+
+ Máximo de hábitos nuevos activos a la vez       3 (criterio de diseño)
+
+ Hábito con 2 días seguidos sin hacer            Mañana aparece su versión mínima (2
+                                                 minutos o equivalente), no la versión
+                                                 completa
+
+ Meta con ritmo real menor al 70 % del           El borrador pregunta si se ajusta la fecha o el
+ requerido por 2 semanas                         esfuerzo; no se ajusta solo
+
+ Revisión de metas                               Un bloque de 20 min el domingo antes de
+                                                 sellar la semana
+
+ Hito de 66 días de un hábito                    Mensaje de revisión: ¿sigue siendo útil? ¿se
+                                                 pasa a modo mantenimiento?
+
+
+
+4. Reglas y condicionantes
+
+ Regla                             Valor                           Fuente
+
+ Tiempo medio para que un          66 días en promedio, rango      Lally y cols., Eur J Soc
+ hábito sea automático             de 18 a 254                     Psychol 2010, resumen de
+                                                                   UCL
+
+ Planes tipo «si pasa X,           efecto d = 0.65 en 94           Gollwitzer y Sheeran, Adv
+ entonces hago Y» mejoran el       pruebas independientes          Exp Soc Psychol 2006
+ logro de metas
+
+ Máximo 3 hábitos nuevos a la      valores propuestos              Criterio de diseño
+ vez; 2 días fallidos activan la
+ versión mínima
+
+
+
+
+                                                                                                 9 / 81
+La cifra de 66 días es un promedio con muchas variaciones: Nexus la muestra como
+referencia, nunca como fecha límite.
+
+
+5. Fórmulas
+
+ Nombre                 Expresión         Entradas       Fuente          Casos de prueba
+
+ Progreso de meta       (actual −         unidad de la   Aritmética      Peso inicial 80,
+                        inicial) ÷        meta                           objetivo 70, actual 76
+                        (objetivo −                                      kg: (76−80)÷(70−80)
+                        inicial)                                         = 40 %. Libros: inicial
+                                                                         0, objetivo 12, actual 3:
+                                                                         25 %
+
+ Cumplimiento           días hechos ÷     días           Criterio de     5 de 7 objetivo: 71.4
+ semanal del hábito     días objetivo                    diseño          %. 4 hechos con
+                        (máximo 100                                      objetivo 3: 100 % (no
+                        %)                                               pasa de 100)
+
+ Ritmo requerido        (objetivo −       unidad de la   Aritmética      Faltan 9 libros y 36
+                        actual) ÷         meta por                       semanas: 0.25
+                        semanas           semana                         libros/semana. Faltan
+                        restantes                                        6 kg y 12 semanas: 0.5
+                                                                         kg/semana
+
+ Fecha de               fecha de inicio   días           Lally y cols.   Inicio 2026-12-14:
+ referencia de          + 66 días                        2010            2027-02-18. Inicio
+ automatización                                                          2027-01-01: 2027-03-
+                                                                         08
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca                    Qué contiene cada pieza                         Fuentes
+
+ Versiones mínimas de          Por tipo de hábito (ejercicio, lectura,         Criterio de
+ hábitos                       estudio, orden), una versión de 2 a 5           diseño
+                               minutos con ejemplo y un caso de prueba
+
+ Plantillas de meta medible    Tipo de meta (peso, ahorro, hora, proyecto),    Aritmética
+                               unidades válidas, fórmula de progreso y 2
+                               casos de prueba
+
+
+
+
+                                                                                               10 / 81
+7. Relaciones con otros espacios
+   Es dependiente de todos: el valor actual de una meta lo escribe el espacio dueño
+   (Finanzas el ahorro, Salud física el peso).
+   Agenda semanal: recibe los bloques de hábitos y la revisión dominical.
+   Salud mental: si el ánimo baja varios días, Nexus sugiere reducir hábitos a su versión
+   mínima, no sumar más.
+
+
+8. Errores comunes
+   Metas sin número ni fecha («estar mejor»).
+   Empezar 6 hábitos a la vez.
+   Usar la racha como juez: una falla no borra el avance.
+   Ponerse una fecha rigurosa de 66 días cuando es un promedio.
+   Dos metas que compiten por las mismas horas y nadie lo avisa.
+
+
+9. Datos sensibles
+Metas sobre peso, dinero, salud mental o relaciones se guardan solo en la computadora.
+Los motivos personales («para qué») son texto libre y no se mandan a un modelo externo.
+
+
+10. Ideas extra
+   Meta con carril de seguridad: si el progreso se estanca, Nexus ofrece reducir la meta
+   en lugar de abandonarla.
+   Puente entre metas: ver qué hábito empuja a qué meta, para no medir hábitos que no
+   llevan a nada.
+   Pausa declarada: el usuario marca viaje o enfermedad y la racha no se rompe.
+
+
+
+
+                                                                                       11 / 81
+Finanzas
+Sabe cuánto entra, cuánto sale y cuándo vence cada cosa. Nexus no paga, no invierte ni
+transfiere: solo registra, calcula y recuerda. Todo se mide en pesos mexicanos (MXN).
+
+
+1. Datos
+
+ Dato                         Unidad     Nivel             Frecuencia     Origen
+
+ Movimiento: fecha,           MXN        Esencial          Cada gasto o   Usuario, foto
+ monto, categoría, medio                                   diario         de ticket
+ de pago, comercio                                                        revisada
+
+ Ingresos: monto y fecha      MXN,       Esencial          Cada pago      Usuario
+ de pago (quincena,           fecha
+ mensual, extra)
+
+ Gastos fijos: concepto,      MXN, día   Esencial          Una vez,       Usuario
+ monto, día de                                             revisable
+ vencimiento
+
+ Presupuesto por              MXN        Esencial          Mensual y      Usuario con
+ categoría y por periodo                                   quincenal      ayuda del
+                                                                          motor
+
+ Saldo de cuentas             MXN        Recomendado       Semanal        Usuario
+ (efectivo, débito, ahorro)
+
+ Deudas: saldo, tasa anual,   MXN, %,    Esencial si hay   Mensual        Usuario
+ pago mínimo, fecha de        fecha      deuda                            (estado de
+ corte y fecha límite de                                                  cuenta)
+ pago
+
+ Suscripciones: servicio,     MXN,       Recomendado       Una vez        Usuario
+ monto, fecha de cobro        fecha
+
+ Metas de ahorro: monto       MXN,       Recomendado       Una vez        Metas y
+ objetivo, fecha              fecha                                       hábitos
+
+ Inversiones: institución,    MXN        Opcional          Mensual        Usuario
+ saldo, tipo
+
+ Foto del ticket              imagen     Opcional          Cuando haya    Usuario; solo
+                                                                          se guarda local
+
+
+
+
+                                                                                          12 / 81
+Captura de un gasto en dos pasos: primero lo que dice el ticket (monto, fecha, comercio) y
+luego la categoría, que el usuario confirma. Un gasto sin confirmar no cuenta en los
+totales.
+
+
+2. Métricas y vistas
+    Dinero disponible por día del periodo (presupuesto restante ÷ días restantes). Una
+    de las 3 más importantes.
+    Tasa de ahorro del mes. Una de las 3 más importantes.
+    Meses de fondo de emergencia (ahorro líquido ÷ gasto mensual esencial). Una de las
+    3 más importantes.
+    Gasto por categoría contra presupuesto.
+    Próximos vencimientos (30 días).
+    Deuda total y pago de intereses del mes.
+    Vistas: quincena actual (a partir del día de pago), mes, año; gastos sin confirmar.
+
+
+3. Qué genera en la agenda
+
+ Regla                                          Valor
+
+ Recordatorio de vencimiento de pago            7 días antes y 1 día antes de la fecha límite
+                                                (criterio de diseño)
+
+ Revisión de gastos del día                     Bloque de 5 minutos en la noche si hay
+                                                gastos sin confirmar
+
+ Revisión semanal de dinero                     Bloque de 20 minutos en el fin de semana
+
+ Plan de la quincena                            El día de pago, un bloque de 15 minutos que
+                                                reparte el ingreso entre gastos fijos, ahorro
+                                                y variables
+
+ Presupuesto de una categoría agotado antes     Aviso en la agenda; no bloquea nada
+ del 75 % del periodo
+
+ Cobro de suscripción próximo                   Aviso 3 días antes para decidir si se cancela
+
+ Aguinaldo                                      Aviso en diciembre para planear su uso (ver
+                                                espacio Trabajo)
+
+
+
+
+                                                                                                13 / 81
+4. Reglas y condicionantes
+
+ Regla                               Valor                            Fuente
+
+ UMA 2026 (para topes de             diaria $117.31, mensual          INEGI, boletín UMA 2026,
+ leyes)                              $3,566.22, anual $42,794.64,     2026
+                                     vigente desde 2026-02-01
+
+ Aguinaldo mínimo                    15 días de salario, antes del    LFT art. 87, copia en sitio
+                                     20 de diciembre                  UNAM, consultado 2026-12-
+                                                                      11
+
+ Fondo de emergencia de 3 a 6        3 a 6 meses                      Práctica común; no
+ meses de gasto esencial                                              verifiqué una fuente oficial
+                                                                      en esta revisión
+
+ Reparto 50 % necesidades,           50/30/20                         Práctica común; sirve como
+ 30 % deseos, 20 % ahorro                                             punto de partida editable
+
+ Recordatorios 7 días y 1 día        valores propuestos               Criterio de diseño
+ antes del vencimiento
+
+
+Para tasas de crédito y costos, la fuente oficial a cargar es CONDUSEF y Banxico. No
+transcribí cifras de ellas en este documento: es un dato que cambia y debe cargarse con
+fecha en la biblioteca.
+
+
+5. Fórmulas
+
+ Nombre            Expresión              Entradas           Fuente            Casos de prueba
+
+ Disponible por    presupuesto            MXN, días          Aritmética        $3,000 y 10 días:
+ día               restante ÷ días                                             $300/día. $4,500 y
+                   restantes                                                   15 días: $300/día
+
+ Tasa de ahorro    (ingreso −             MXN                Aritmética        Ingreso 24,000 y
+                   gasto) ÷ ingreso                                            gasto 19,200: 20 %.
+                                                                               Ingreso 18,000 y
+                                                                               gasto 18,900: −5 %
+                                                                               (está gastando
+                                                                               más de lo que
+                                                                               gana)
+
+ Meses de          ahorro líquido ÷       MXN                Aritmética        45,000 ÷ 15,000 =
+ fondo             gasto mensual                                               3.0. 20,000 ÷
+                   esencial                                                    16,000 = 1.25
+
+
+
+
+                                                                                                 14 / 81
+ Nombre            Expresión            Entradas          Fuente           Casos de prueba
+
+ Valor futuro      VF = P × (1 + i)^n   MXN, tasa por     Matemática       P = 10,000, i = 8 %
+ con interés                            periodo,          financiera       anual, n = 5:
+ compuesto                              periodos          estándar         $14,693.28.
+                                                                           Aportaciones de
+                                                                           1,000 al mes con
+                                                                           0.5 % mensual por
+                                                                           12 meses (al final
+                                                                           de cada mes): VF =
+                                                                           1,000 × ((1.005^12
+                                                                           − 1) ÷ 0.005) =
+                                                                           $12,335.56
+
+ Meses para        n = −ln(1 −          B saldo, r tasa   Matemática       B = 10,000, r = 2 %,
+ liquidar una      r×B÷P) ÷ ln(1 +      mensual, P        financiera       P = 1,000: 11.27
+ deuda             r)                   pago mensual      estándar         meses. B = 5,000, r
+                                        (MXN)                              = 1.5 %, P = 500:
+                                                                           10.92 meses. Si P ≤
+                                                                           r×B no se liquida
+                                                                           nunca: la fórmula
+                                                                           se bloquea y avisa
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca             Qué contiene cada pieza              Fuentes
+
+ Categorías de          Nombre, ejemplos, si es esencial     Criterio de diseño; puede
+ gasto                  o no, regla para clasificar un       alinearse a los rubros de la
+                        comercio                             ENIGH del INEGI (por verificar)
+
+ Tasas y costos con     Tasa de referencia, fecha de         CONDUSEF y Banxico, cargado
+ fecha                  captura, institución                 a mano con fecha
+
+ Calendario fiscal y    Vencimientos recurrentes del         Cada pieza apunta al sitio oficial;
+ de pagos               mexicano promedio (predial,          ver espacio Fiscal
+                        tenencia, servicios)
+
+
+
+7. Relaciones con otros espacios
+   Fiscal y trámites: recibos deducibles y fechas del SAT salen de aquí.
+   Trabajo: fechas de pago, aguinaldo, vacaciones pagadas.
+   Hogar y vehículos: gastos fijos, seguros, mantenimiento.
+
+
+
+
+                                                                                              15 / 81
+   Nutrición: presupuesto de despensa.
+   Salud: gasto médico y recibos deducibles.
+   Metas y hábitos: metas de ahorro.
+
+
+8. Errores comunes
+   Mezclar el ahorro con «dinero que sobra»: se aparta primero.
+   Olvidar gastos anuales (seguro, predial) y que parezcan sorpresa.
+   Categorizar a ojo sin revisar y tener totales falsos.
+   Calcular el pago de una deuda solo con el pago mínimo.
+   Duplicar un gasto (ticket y estado de cuenta): usar monto, fecha y comercio para
+   detectar duplicados.
+
+
+9. Datos sensibles
+Saldos, deudas, números de cuenta y fotos de tickets no salen de la computadora. Nunca
+se guardan contraseñas, NIP ni números completos de tarjeta. Si un asistente externo
+ayuda a leer un ticket, recibe la imagen solo con permiso del usuario en ese momento y sin
+otros datos.
+
+
+10. Ideas extra
+   Gastos anuales prorrateados: el seguro de $6,000 al año aparece como $500 al mes
+   en el presupuesto.
+   Semana más cara del mes: Nexus avisa con anticipación por los vencimientos que se
+   juntan.
+   Costo en horas: mostrar un gasto grande también como horas de trabajo (opcional).
+
+
+
+
+                                                                                      16 / 81
+Salud física
+Mide el cuerpo y el movimiento: actividad, peso, signos y estudios. Nexus muestra rangos
+con su fuente; no diagnostica ni receta. Si un valor sale de rango, el mensaje es «conviene
+verlo con un profesional».
+
+
+1. Datos
+
+ Dato                         Unidad   Nivel             Frecuencia      Origen
+
+ Sesión de actividad:         min      Esencial          Cada sesión     Usuario o reloj
+ tipo, minutos,
+ intensidad (ligera,
+ moderada, vigorosa)
+
+ Entrenamiento de             kg,      Recomendado       Cada sesión     Usuario
+ fuerza: ejercicio, series,   conteo
+ repeticiones, carga
+
+ Pasos del día                pasos    Recomendado       Diario          Reloj o teléfono
+
+ Peso                         kg       Esencial si hay   Semanal,        Usuario
+                                       meta de peso      misma hora y
+                                                         condiciones
+
+ Estatura                     cm       Esencial (una     Una vez,        Usuario
+                                       vez)              revisable
+
+ Cintura                      cm       Opcional          Mensual         Usuario
+
+ Presión arterial             mmHg     Opcional          Según           Usuario con
+ (sistólica/diastólica)                                  indicación      medidor
+
+ Estudios de laboratorio:     mg/dL    Opcional          Anual o         Usuario
+ glucosa en ayunas,                                      cuando haya     (resultado del
+ colesterol total, LDL,                                                  laboratorio)
+ HDL, triglicéridos
+
+ Dolor o molestia: zona,      0–10     Recomendado       Cuando ocurra   Usuario
+ intensidad 0 a 10, fecha
+
+ Citas y vacunas: fecha,      fecha    Recomendado       Cuando ocurra   Usuario
+ tipo, próxima fecha
+
+
+
+
+                                                                                           17 / 81
+ Dato                         Unidad   Nivel                Frecuencia         Origen
+
+ Medicamentos que             texto    Opcional             Una vez,           Usuario; solo
+ toma (nombre, horario)                                     revisable          recordatorio, sin
+                                                                               dosis calculada
+
+
+
+2. Métricas y vistas
+   Minutos de actividad moderada equivalente por semana (moderada + 2 × vigorosa).
+   Una de las 3 más importantes.
+   Días de fuerza por semana. Una de las 3 más importantes.
+   Peso: tendencia de 4 semanas (no el dato de un día). Una de las 3 más importantes.
+   Pasos promedio de 7 días.
+   Índice de masa corporal (IMC) y su clasificación oficial.
+   Presión y laboratorios contra rango, con fecha del estudio.
+   Vistas: semana de actividad contra meta, línea de peso con media móvil, calendario de
+   citas.
+
+
+3. Qué genera en la agenda
+
+ Regla                                            Valor
+
+ Meta de actividad aeróbica                       150 min por semana, repartidos en bloques
+                                                  de 30 min en 5 días (únicamente el repartido
+                                                  es criterio de diseño)
+
+ Fuerza muscular                                  2 días por semana, no seguidos (lo de «no
+                                                  seguidos» es práctica común)
+
+ Si la semana va con menos del 50 % de la         El borrador sugiere bloques cortos de 10 min
+ meta el jueves                                   el viernes y sábado; cualquier bloque cuenta
+
+ Peso                                             Recordatorio semanal el mismo día y a la
+                                                  misma hora
+
+ Presión arterial                                 Solo si el usuario la activó; bloque de 5 min
+                                                  con la frecuencia que él indique
+
+ Citas y vacunas                                  Recordatorio 14 días y 2 días antes; bloque
+                                                  de traslado incluido
+
+ Dolor de 7 o más sobre 10, o que dure más de     Mensaje de ver a un profesional; no se
+ 3 días                                           programa ejercicio de esa zona
+
+
+
+
+                                                                                                  18 / 81
+4. Reglas y condicionantes
+
+ Regla                          Valor                            Fuente
+
+ Actividad en adultos de 18 a   150 a 300 min moderada o 75 a    OMS, hoja informativa de
+ 64 años                        150 min vigorosa por semana;     actividad física; guía OMS
+                                fuerza muscular al menos 2       2020 en PMC
+                                días; cualquier duración de
+                                sesión cuenta
+
+ Intensidad por METs            ligera 1.5 a 3; moderada 3 a     Mismo artículo de PMC
+                                menos de 6; vigorosa 6 o más
+
+ Pasos y salud                  Entre 5,000 y 7,000 pasos al     Lancet Public Health 2025,
+                                día hay un punto de inflexión;   metaanálisis
+                                a 7,000 el riesgo de muerte
+                                por cualquier causa fue 47 %
+                                menor que a 2,000 (estudios
+                                observacionales)
+
+ IMC (adultos 20 a 59 años,     sobrepeso 25 a 29.9; obesidad    NOM-008-SSA3-2017, DOF
+ talla normal)                  30 o más                         2018-05-18
+
+ IMC con talla baja (menos      sobrepeso 23 a 24.9; obesidad    Misma norma
+ de 1.60 m hombres, menos       25 o más
+ de 1.50 m mujeres)
+
+ IMC en 60 años o más           sobrepeso 28 a 31.9; obesidad    Misma norma
+                                32 o más
+
+ La norma aclara que un IMC     nota al pie                      Misma norma
+ alto puede deberse a masa
+ muscular
+
+ Hipertensión en adultos        140/90 mmHg o más en dos         OMS, hipertensión, 2025-
+                                días distintos; meta menor a     09-25
+                                130/80 si hay diabetes,
+                                enfermedad renal o
+                                cardiovascular
+
+ Diabetes y prediabetes         Glucosa en ayunas 126 o más      ADA, Standards of Care
+                                es diabetes; 100 a 125           2026, Diabetes Care 49 Supl
+                                prediabetes; HbA1c 6.5 % o       1
+                                más diabetes, 5.7 a 6.4 %
+                                prediabetes
+
+
+
+
+                                                                                              19 / 81
+ Regla                           Valor                               Fuente
+
+ Lípidos deseables               Colesterol total menos de           Manual MSD (Merck),
+                                 200; LDL menos de 100; HDL          lípidos deseables en
+                                 más de 60; triglicéridos menos      adultos y MedlinePlus
+                                 de 150 mg/dL
+
+ Pérdida de peso segura          0.5 a 1 kg por semana (1 a 2        CDC, Losing weight
+                                 libras), déficit de 500 a 1,000
+                                 kcal al día; 5 a 10 % del peso ya
+                                 da beneficios
+
+
+Las cifras de laboratorio son para información del usuario. Los objetivos personales los fija
+su médico (por ejemplo, el LDL objetivo es distinto si hay enfermedad del corazón, según
+MedlinePlus).
+
+
+5. Fórmulas
+
+ Nombre              Expresión            Entradas    Fuente                  Casos de prueba
+
+ IMC                 peso ÷               kg, m       NOM-008-SSA3-           70 kg y 1.75 m:
+                     estatura²                        2017                    22.86, normal. 95
+                                                                              kg y 1.70 m: 32.87,
+                                                                              obesidad
+
+ Minutos             moderados + 2        min         Equivalencia común      100 moderados y
+ moderados           × vigorosos                      que se deduce de        40 vigorosos: 180
+ equivalentes                                         los rangos de la        min, cumple. 0
+                                                      OMS (150–300            moderados y 75
+                                                      moderada contra         vigorosos: 150
+                                                      75–150 vigorosa)        min, cumple el
+                                                                              mínimo
+
+ Gasto de una        kcal = MET × kg      MET, kg,    Compendium of           6 MET, 70 kg, 0.5
+ actividad           × horas              h           Physical Activities     h: 210 kcal. 3 MET,
+                                                      2024 (MET               60 kg, 1 h: 180 kcal
+                                                      estándar); la
+                                                      conversión a kcal es
+                                                      la convención más
+                                                      usada
+
+ Cambio de peso      kg por semana        kcal, kg    CDC (1 libra ≈ 3,500    Déficit de 500:
+ por déficit         = déficit diario ×               kcal, es decir 7,716    0.45 kg/sem. De
+                     7 ÷ 7,716                        kcal por kg); es        1,000: 0.91 kg/sem
+                                                      aproximación
+
+
+
+
+                                                                                                20 / 81
+ Nombre               Expresión          Entradas     Fuente                Casos de prueba
+
+ Promedio de          suma de 7 días     pasos        Aritmética            7,000 todos los
+ pasos                ÷7                                                    días: 7,000. [4000,
+                                                                            8000, 6000, 7000,
+                                                                            9000, 5000,
+                                                                            7000]: 6,571
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca             Qué contiene cada pieza            Fuentes
+
+ Actividades con        Nombre, código del                 Compendium 2024, sitio
+ MET                    Compendium, MET, intensidad.       pacompendium.com (por abrir;
+                        Empezar con 30 a 50                verificar licencia de uso)
+                        actividades comunes
+
+ Rangos clínicos        Variable, rango, unidad,           Las de la sección 4
+ con fuente             institución, año, texto del
+                        mensaje (sin diagnóstico)
+
+ Rutinas de ejemplo     Ejercicio, repeticiones,           Criterio de diseño, revisado por un
+                        descanso; marcadas como            profesional si se publica
+                        ejemplo, no prescripción
+
+ Calendario             Qué chequeo toca por edad y        Por cargar desde fuentes oficiales:
+ preventivo             sexo (por ejemplo, vacunas)        Secretaría de Salud
+
+
+
+7. Relaciones con otros espacios
+   Nutrición: el gasto de ejercicio y el peso alimentan las calorías; la proteína depende
+   del peso.
+   Salud mental: el movimiento y el sueño se cruzan con el ánimo.
+   Agenda semanal: aporta bloques y recibe los días con menos holgura.
+   Finanzas y Fiscal: gastos médicos y recibos deducibles.
+   Trabajo: días de mucha carga laboral bajan la meta de ese día.
+
+
+8. Errores comunes
+   Pesarse a diario y reaccionar al dato de un día.
+   Tomar el IMC como diagnóstico: no distingue músculo de grasa y la norma tiene reglas
+   por talla y edad.
+
+
+
+
+                                                                                            21 / 81
+    Medir la presión una sola vez; el criterio de la OMS usa dos días distintos.
+    Copiar metas de otra persona sin considerar lesiones.
+    Meter ejercicio vigoroso sin base después de semanas sin actividad: conviene subir
+    de forma gradual.
+
+
+9. Datos sensibles
+Peso, presión, laboratorios, medicamentos, lesiones y citas son datos de salud y no salen
+de la computadora. Si un asistente externo va a opinar, recibe valores sin nombre ni fecha
+de nacimiento y solo con permiso en ese momento. Nexus no calcula dosis de ningún
+medicamento.
+
+
+10. Ideas extra
+    Tendencia en vez de día: mostrar siempre media móvil de peso y ocultar el valor diario
+    por defecto.
+    Resumen para la cita médica: una hoja con presión, peso y síntomas de los últimos 90
+    días para imprimir.
+    Lesión como restricción: si hay dolor de rodilla, el motor excluye bloques de correr y
+    sugiere alternativas, sin diagnosticar.
+
+
+
+
+                                                                                        22 / 81
+Nutrición
+Planea qué se come, qué se compra y qué se prepara, respetando gustos, alergias y
+presupuesto. Nexus propone y mide; no receta dietas. Una dieta para una enfermedad la
+define un profesional de la nutrición.
+
+
+1. Datos
+
+ Dato                    Unidad        Nivel           Frecuencia     Origen
+
+ Comida: fecha, hora,    g,            Esencial        Cada comida    Usuario (texto,
+ alimentos, porción      porciones                                    foto o voz
+                                                                      revisada)
+
+ Calorías, proteína,     kcal, g, mg   Recomendado     Cada comida    Calculado desde
+ fibra, azúcar libre y                                                la biblioteca de
+ sodio estimados de la                                                alimentos
+ comida
+
+ Fruta y verdura del     g             Recomendado     Diario         Calculado
+ día
+
+ Agua                    ml            Recomendado     Diario         Usuario
+
+ Alergias e              lista         Esencial        Una vez,       Usuario
+ intolerancias (nunca)                                 revisable
+
+ Preferencias por        nivel         Recomendado     Se aprende y   Usuario
+ alimento (5 niveles;                                  se confirma
+ ver Transversal)
+
+ Peso, estatura, edad,   kg, cm,       Esencial para   Según Salud    Salud física
+ sexo, nivel de          años          calorías        física
+ actividad
+
+ Despensa: producto,     pza, fecha    Recomendado     Al comprar y   Usuario o ticket
+ cantidad, caducidad                                   usar           revisado
+
+ Lista de compras y      MXN           Recomendado     Semanal        Motor
+ costo estimado
+
+ Recetas:                min,          Recomendado     Al agregar     Usuario
+ ingredientes, tiempo,   porciones
+ porciones
+
+
+
+
+                                                                                        23 / 81
+2. Métricas y vistas
+   Plato semanal frente a la guía mexicana (qué proporción de la semana fue verdura,
+   fruta, cereal, leguminosa, origen animal). Una de las 3 más importantes.
+   Proteína diaria contra meta (g/kg). Una de las 3 más importantes.
+   Gasto de despensa contra presupuesto y desperdicio (lo que se tiró por caducidad).
+   Una de las 3 más importantes.
+   Fruta y verdura promedio por día (meta de 400 g).
+   Azúcar libre y sodio promedio de 7 días.
+   Vistas: menú semanal, lista de compras por pasillo, caducidades próximas.
+
+
+3. Qué genera en la agenda
+
+ Regla                                           Valor
+
+ Menú del día                                    Lo escoge el motor entre recetas
+                                                 permitidas, con score de preferencia y
+                                                 variedad (ver Transversal)
+
+ Bloque de compras                               1 por semana, de 60 min, antes del día con
+                                                 menos despensa
+
+ Bloque de preparación por lote                  1 o 2 por semana, de 60 a 90 min, si el menú
+                                                 tiene recetas que se repiten
+
+ Producto con caducidad en 3 días o menos        Entra al menú de esos días con prioridad
+
+ Alergia o «nunca»                               Filtro duro: ninguna receta con ese
+                                                 ingrediente llega al menú, nunca por puntaje
+
+ Recordatorio de agua                            Solo si el usuario lo activó, con intervalos que
+                                                 él elija
+
+ Semana con gasto de despensa mayor al           Aviso en la revisión semanal y propuesta de
+ presupuesto                                     recetas más baratas
+
+
+
+4. Reglas y condicionantes
+
+ Regla                            Valor                           Fuente
+
+ Azúcares libres                  menos del 10 % de la energía    OMS, dieta saludable
+                                  (mejor menos del 5 %, unos
+                                  50 g con 2,000 kcal)
+
+
+
+
+                                                                                                24 / 81
+Regla                          Valor                              Fuente
+
+Grasa total, saturada, trans   menos de 30 %, menos de 10         Misma hoja de la OMS
+                               %, menos de 1 % de la
+                               energía
+
+Sal                            menos de 5 g al día (sodio         Misma hoja de la OMS
+                               menos de 2 g)
+
+Fruta y verdura                al menos 400 g al día              Misma hoja de la OMS
+
+Fibra                          al menos 25 g al día               Misma hoja de la OMS
+
+Guía mexicana                  Guías Alimentarias                 Aviso en el DOF y infografía
+                               Saludables y Sostenibles           oficial, 2023. La cifra del 92
+                               2023: Plato del Bien Comer         % de origen vegetal la tomé
+                               con mayor proporción de            de un blog de un grupo
+                               verduras y alimentos de            vegetariano, no de la guía;
+                               origen vegetal                     por verificar en la guía
+                                                                  completa antes de usarla
+
+Proteína recomendada para      0.8 g/kg al día (RDA)              ISSN 2007, J Int Soc Sports
+adultos                                                           Nutr, que cita el RDA
+
+Proteína en personas que       1.4 a 2.0 g/kg al día; dosis por   ISSN 2017, J Int Soc Sports
+entrenan                       comida de 0.25 g/kg o 20 a         Nutr 14:20
+                               40 g
+
+Metabolismo en reposo          Mifflin–St Jeor: hombres           Mifflin y cols., Am J Clin
+                               10×kg + 6.25×cm − 5×edad +         Nutr 1990
+                               5; mujeres igual con −161
+
+Déficit caloríco               máximo 500 a 1,000 kcal/día        CDC
+
+Factores de actividad (1.2     rango típico                       Práctica común; no verifiqué
+sedentario a 1.9 muy activo)                                      una fuente oficial en esta
+                                                                  revisión
+
+
+
+
+                                                                                                25 / 81
+5. Fórmulas
+
+ Nombre               Expresión             Entradas    Fuente               Casos de prueba
+
+ Metabolismo en       hombre: 10×kg +       kg, cm,     Mifflin 1990         Hombre 30 años,
+ reposo (Mifflin–     6.25×cm − 5×edad      años                             80 kg, 180 cm:
+ St Jeor)             + 5; mujer: … − 161                                    1,780 kcal. Mujer
+                                                                             35 años, 60 kg,
+                                                                             165 cm: 1,295.25
+                                                                             kcal
+
+ Gasto diario total   metabolismo en        kcal,       Práctica común       1,780 × 1.55 =
+                      reposo × factor de    factor      para el factor       2,759 kcal.
+                      actividad                                              1,295.25 × 1.375 =
+                                                                             1,781 kcal
+
+ Proteína diaria      g/kg × peso           g/kg, kg    ISSN                 1.6 g/kg y 80 kg:
+                                                                             128 g. 0.8 g/kg y
+                                                                             60 kg: 48 g
+
+ Máximo de            kcal × porcentaje     kcal, %     OMS                  2,000 kcal y 10
+ azúcar libre         ÷4                                                     %: 50 g. 1,800
+                                                                             kcal y 5 %: 22.5
+                                                                             g
+
+ Sodio a partir de    sal en g × 0.4        g           Convención           5 g de sal: 2.0 g
+ sal                                                    química (el sodio    de sodio. 7.5 g
+                                                        es el 40 % de la     de sal: 3.0 g de
+                                                        sal)                 sodio
+
+ Costo por            costo de la receta    MXN         Aritmética           $120 y 4
+ porción              ÷ porciones                                            porciones: $30.
+                                                                             $75 y 3
+                                                                             porciones: $25
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca                Qué contiene cada pieza             Fuentes
+
+ Alimentos con             Nombre, porción, kcal, proteína,    Tabla oficial del INCMNSZ o la
+ nutrientes                fibra, azúcar, sodio por 100 g,     de USDA FoodData Central
+                           fuente y año                        (por verificar licencia y
+                                                               cobertura de alimentos
+                                                               mexicanos)
+
+
+
+
+                                                                                             26 / 81
+ Biblioteca               Qué contiene cada pieza            Fuentes
+
+ Recetas con costo        Ingredientes con gramos,           Usuario; calculado con la
+                          tiempo, kcal y proteína por        anterior
+                          porción calculados, costo
+                          estimado
+
+ Equivalencias de         1 taza, 1 cucharada en gramos      Tabla propia con caso de
+ cocina                   por alimento                       prueba por pieza
+
+ Alergias y               Alergeno, nombres alternos en      NOM-051 de etiquetado (por
+ ingredientes ocultos     etiquetas                          verificar)
+
+
+
+7. Relaciones con otros espacios
+   Salud física: peso, actividad y laboratorios entran a las calorías y la proteína.
+   Finanzas: presupuesto de despensa y tickets del súper.
+   Agenda semanal: bloques de compras y preparación.
+   Hogar: inventario, refrigerador y alacena.
+   Salud mental: el estrés y el ánimo cambian lo que se come; Nexus no lo interpreta.
+
+
+8. Errores comunes
+   Contar calorías como si fueran exactas: son estimaciones con error amplio.
+   Aplicar una fórmula de adulto sano a una persona con enfermedad o embarazo.
+   Bajar calorías por debajo de lo seguro por hacerlo rápido.
+   Planear menús sin mirar qué hay ya en la despensa.
+   Ignorar que «desagrada mucho» no es lo mismo que «alergia».
+
+
+9. Datos sensibles
+Alergias, condiciones de salud y peso son datos de salud y se quedan en la computadora.
+Protección propia: si el usuario muestra señales de trastorno alimentario (omitir comidas
+de forma repetida, mensajes de culpa), Nexus deja de mostrar números de calorías y
+metas de peso y sugiere hablar con un profesional. Esta regla es criterio de diseño; la
+deben validar especialistas.
+
+
+10. Ideas extra
+   Menú con lo que ya tengo: primero lo que caduca pronto.
+   Dos recetas comodín por semana que casi nunca fallan, para los días de menos
+   energía.
+
+
+
+                                                                                          27 / 81
+Foto de etiqueta: leer la tabla nutrimental con revisión del usuario y guardarla en la
+biblioteca.
+
+
+
+
+                                                                                         28 / 81
+Salud mental
+Acompaña el ánimo, el estrés, el sueño y el descanso. Nexus no diagnostica ni da terapia.
+Los cuestionarios se usan solo si el usuario los activa, y un resultado alto se traduce en
+«conviene hablarlo con un profesional» más un recurso de ayuda, nunca en una etiqueta.
+
+
+1. Datos
+
+ Dato                     Unidad      Nivel               Frecuencia       Origen
+
+ Ánimo del día            1a5         Esencial            Diario (noche)   Usuario
+
+ Nivel de energía         1a5         Recomendado         Diario           Usuario
+
+ Nivel de estrés          1a5         Recomendado         Diario           Usuario
+
+ Horas dormidas y hora    h, hora     Esencial            Diario           Usuario o reloj
+ de acostarse
+
+ Calidad del sueño        1a5         Opcional            Diario           Usuario
+ percibida
+
+ Cuestionario PHQ-9 (9    puntos 0    Opcional, solo si   Cada 2 semanas   Usuario
+ preguntas, 0 a 3)        a 27        lo activa           como máximo
+
+ Cuestionario GAD-7 (7    puntos 0    Opcional, solo si   Cada 2 semanas   Usuario
+ preguntas, 0 a 3)        a 21        lo activa           como máximo
+
+ Índice de bienestar      puntos 0    Opcional            Cada 2 semanas   Usuario
+ WHO-5 (5 preguntas, 0    a 100
+ a 5)
+
+ Sesión de terapia o      fecha       Recomendado         Cuando ocurra    Usuario
+ apoyo: fecha, próxima
+ cita
+
+ Actividades que          lista       Recomendado         Una vez,         Usuario
+ ayudan (caminar,                                         revisable
+ hablar con alguien,
+ música)
+
+ Notas de diario          texto       Opcional            Cuando quiera    Usuario;
+ personal                 libre                                            nunca se
+                                                                           manda fuera
+
+
+
+
+                                                                                       29 / 81
+2. Métricas y vistas
+   Promedio de ánimo de 7 días y su tendencia. Una de las 3 más importantes.
+   Horas de sueño promedio y déficit semanal. Una de las 3 más importantes.
+   Días seguidos con ánimo bajo (2 o menos). Una de las 3 más importantes porque
+   dispara el cuidado de la agenda.
+   Resultado de PHQ-9, GAD-7 y WHO-5 con su fecha (solo si se activaron).
+   Qué actividades coinciden con ánimo más alto (correlación informativa, sin
+   causalidad).
+   Vistas: línea de ánimo y sueño, calendario de colores, próxima cita.
+
+
+3. Qué genera en la agenda
+
+ Regla                                         Valor
+
+ Registro de ánimo                             1 minuto en la noche, dentro de la bitácora
+                                               diaria
+
+ Ventana de sueño                              7 horas como mínimo, protegidas en la
+                                               agenda (ver Agenda semanal)
+
+ Ánimo de 2 o menos durante 3 días seguidos    El borrador de la semana sugiere bajar la
+                                               carga flexible un 20 % y ofrece un bloque
+                                               para contactar a alguien; el usuario aprueba
+                                               o no
+
+ Pausa breve                                   Bloque de 10 minutos en días con 6 horas o
+                                               más de bloques seguidos
+
+ Cuestionarios activados                       Recordatorio cada 14 días con el
+                                               cuestionario listo
+
+ Terapia o cita                                Recordatorio 2 días y 2 horas antes, con
+                                               traslado
+
+ Pregunta 9 del PHQ-9 distinta de cero, o el   Se muestra al instante un mensaje fijo con la
+ usuario escribe palabras de crisis            Línea de la Vida (800 911 2000, 24 horas) y
+                                               el 911; no lo redacta ningún modelo
+
+
+
+
+                                                                                             30 / 81
+4. Reglas y condicionantes
+
+ Regla                          Valor                          Fuente
+
+ PHQ-9: rangos de               5 leve, 10 moderada, 15        Kroenke y cols., J Gen Intern
+ severidad                      moderadamente grave, 20        Med 2001
+                                grave; con 10 o más la
+                                sensibilidad y especificidad
+                                fueron 88 %
+
+ PHQ-9, pregunta 9 positiva     requiere evaluación de         Universidad de Washington,
+                                riesgo adicional               guía de tamizaje
+
+ GAD-7: rangos                  5, 10, 15; con 10 o más        Spitzer y cols., Arch Intern
+                                conviene evaluación            Med 2006;166:1092 (enlace
+                                (sensibilidad 89 %,            por DOI, por verificar)
+                                especificidad 82 %)
+
+ WHO-5: puntaje bruto 0 a       menos de 50                    Formato original de la OMS
+ 25 multiplicado por 4;
+ menos de 50 sugiere mal
+ bienestar y evaluación
+
+ Sueño de adultos               7 h o más por noche            AASM y SRS, Watson 2015
+
+ Línea de la Vida (Secretaría   800 911 2000, 24 horas, 365    OPS, 2024; verificar en
+ de Salud, CONASAMA)            días                           gob.mx/conasama antes de
+                                                               publicar
+
+ SAPTEL (organización           (55) 5259-8121                 Dato de búsqueda; por
+ civil)                                                        verificar en su sitio oficial
+
+ Ánimo bajo 3 días = 20 %       valores propuestos             Criterio de diseño
+ menos carga flexible
+
+
+La licencia de uso de cada cuestionario (PHQ-9, GAD-7 y WHO-5) debe confirmarse antes
+de integrarlos en el producto.
+
+
+
+
+                                                                                               31 / 81
+5. Fórmulas
+
+ Nombre          Expresión                 Entradas     Fuente         Casos de prueba
+
+ PHQ-9           suma de 9 respuestas      puntos       Kroenke        [1,1,2,1,1,0,1,2,0] = 9,
+                 (0 a 3); banda: 0–4                    2001           leve. [2,2,3,2,2,1,2,2,0]
+                 mínima, 5–9 leve, 10–14                               = 16, moderadamente
+                 moderada, 15–19                                       grave.
+                 moderadamente                                         [0,0,0,0,0,0,0,0,1] = 1 y
+                 grave, 20–27 grave;                                   alerta por pregunta 9
+                 alerta aparte si la
+                 pregunta 9 > 0
+
+ GAD-7           suma de 7 respuestas      puntos       Spitzer 2006   [1,1,1,1,0,1,1] = 6, leve.
+                 (0 a 3); banda: 0–4, 5–                               [2,2,3,2,2,2,2] = 15,
+                 9, 10–14, 15–21                                       grave
+
+ WHO-5           suma de 5 respuestas      puntos       OMS            [3,4,2,3,3] = 15 × 4 =
+                 (0 a 5) × 4                                           60. [2,3,2,2,2] = 11 × 4 =
+                                                                       44, menor de 50
+
+ Déficit de      máximo(0; 49 − suma       h            AASM (7 h      Siete noches de 6 h: 7
+ sueño           de horas de 7 noches)                  por noche)     h. [6, 6.5, 7, 5.5, 8, 9, 7]
+ semanal                                                               = 49 h: 0 h (aunque
+                                                                       haya noches cortas)
+
+ Activación      3 días seguidos con       1a5          Criterio de    [2,2,2,4,3,3,3] activa.
+ por ánimo       ánimo ≤ 2                              diseño         [2,2,3,2,2,3,3] no
+ bajo                                                                  activa
+
+ Promedio de     suma ÷ días               1a5          Aritmética     [3,4,2,3,3,4,3] = 3.14.
+ ánimo           registrados                                           Con 5 registros
+                                                                       [4,4,3,5,4] = 4.0 (se
+                                                                       promedia solo lo
+                                                                       registrado)
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca         Qué contiene cada pieza                Fuentes
+
+ Cuestionarios      Texto de preguntas, escala, forma      Las de la sección 4; versión en
+                    de puntuar, rangos, idioma             español por verificar
+                    validado en español, licencia
+
+ Recursos de        Nombre, teléfono, horario, fecha       CONASAMA, OPS
+ ayuda              de verificación, país
+
+
+
+                                                                                                    32 / 81
+ Biblioteca          Qué contiene cada pieza              Fuentes
+
+ Prácticas de        Respiración, caminata corta,         Criterio de diseño; no son
+ pausa               llamada a alguien; duración y qué    tratamiento
+                     anotar
+
+
+
+7. Relaciones con otros espacios
+    Salud física: el sueño y el movimiento se cruzan con el ánimo.
+    Agenda semanal: puede reducir la carga si el ánimo baja, siempre con aprobación del
+    usuario.
+    Trabajo y Aprendizaje: la carga se cruza con el estrés declarado.
+    Vida, relaciones y ocio: las actividades sociales aparecen como «altas» en el registro
+    de qué ayuda.
+    Metas y hábitos: si el ánimo baja, los hábitos pasan a su versión mínima.
+
+
+8. Errores comunes
+    Tratar el puntaje como diagnóstico: es un tamizaje.
+    Repetir el cuestionario todos los días (el PHQ-9 y el GAD-7 preguntan por las últimas 2
+    semanas).
+    Mostrar la alerta de crisis con texto inventado por un modelo.
+    Premiar rachas de «ser feliz»: el registro debe poder ser «mal día» sin culpa.
+    Mandar el diario personal a un asistente externo.
+
+
+9. Datos sensibles
+El espacio más sensible de Nexus. Ánimo, cuestionarios, terapia, notas y mensajes de
+crisis no salen de la computadora ni se resumen con un modelo externo. Un modelo local
+solo puede ayudar a escribir si el usuario lo pide, y el mensaje de crisis es texto fijo. El
+usuario puede borrar este espacio completo con un solo comando suyo.
+
+
+10. Ideas extra
+    Tarjeta de día difícil: el usuario escribe cuando está bien qué le ayuda, y Nexus se la
+    muestra cuando el ánimo baje.
+    Resumen para el terapeuta: ánimo y sueño de 30 días en una hoja para llevar, con
+    permiso del usuario.
+    Señal de cansancio de agenda: si omite 3 bloques seguidos de distintos espacios,
+    Nexus pregunta cómo está, sin etiquetar.
+
+
+
+
+                                                                                          33 / 81
+Aprendizaje
+Organiza cursos, lecturas, idiomas y la carrera: qué estudiar, cuándo repasar y cuánto
+avance real hay. Aquí se mide evidencia de que se aprendió (una prueba, un entregable),
+no solo horas sentado.
+
+
+1. Datos
+
+ Dato                          Unidad     Nivel            Frecuencia    Origen
+
+ Curso o materia: nombre,      texto,     Esencial         Una vez       Usuario o plan
+ tipo (carrera, curso,         créditos                                  de estudios
+ idioma, autoestudio),
+ créditos, fecha de inicio y
+ fin
+
+ Lecciones o temas: lista y    conteo     Esencial         Al avanzar    Usuario
+ estado (pendiente, visto,
+ practicado, dominado)
+
+ Sesión de estudio: tema,      min        Esencial         Cada sesión   Usuario
+ minutos, tipo (lectura,
+ práctica, repaso)
+
+ Resultado de práctica:        conteo     Recomendado      Cada          Usuario o app
+ aciertos y total                                          práctica      de tarjetas
+
+ Evaluación: fecha,            número,    Esencial en      Cuando        Usuario
+ calificación, peso            %          carrera          ocurra
+
+ Entregas y fechas límite      fecha      Esencial         Al            Usuario
+                                                           inscribirse
+
+ Tarjetas de repaso:           fecha      Recomendado      Al repasar    Usuario
+ pregunta, respuesta,
+ último repaso, próximo
+ repaso
+
+ Nivel de idioma (A1 a C2)     nivel      Opcional         Cada 3        Usuario o
+                                                           meses         examen
+
+ Libros y lecturas: páginas    páginas    Opcional         Semanal       Usuario
+ totales y leídas
+
+
+
+
+                                                                                     34 / 81
+2. Métricas y vistas
+   Avance de cada curso o de la carrera (por evidencia, no por horas). Una de las 3 más
+   importantes.
+   Repasos vencidos (tarjetas o temas cuyo repaso ya tocaba). Una de las 3 más
+   importantes.
+   Porcentaje de aciertos en práctica por tema. Una de las 3 más importantes.
+   Horas de estudio por semana contra meta.
+   Promedio ponderado por créditos.
+   Fecha estimada de término del curso.
+   Vistas: calendario de entregas y exámenes, mapa de temas dominados, avance de
+   carrera por semestre.
+
+
+3. Qué genera en la agenda
+
+ Regla                                    Valor
+
+ Bloques de estudio                       De 25 a 50 minutos, con pausa de 5 a 10 (rango
+                                          habitual de práctica, no es regla oficial)
+
+ Calendario de repasos de un tema         A 1, 3, 7, 14 y 30 días después de verlo (criterio de
+ nuevo                                    diseño)
+
+ Cada bloque de estudio                   Incluye al menos 10 minutos de práctica con
+                                          preguntas, no solo lectura
+
+ Entrega o examen con fecha               Se divide hacia atrás: la última semana queda libre
+                                          de temas nuevos; avisos a 14, 7, 3 y 1 día
+
+ Tarjetas nuevas por día                  Máximo 20 (criterio de diseño) para no acumular
+                                          repasos
+
+ Repasos vencidos mayores a 3 días        Se priorizan sobre temas nuevos en el bloque
+                                          siguiente
+
+ Revisión de avance                       15 minutos al final de la semana
+
+
+
+
+                                                                                              35 / 81
+4. Reglas y condicionantes
+
+ Regla                          Valor                             Fuente
+
+ Técnicas de estudio con        Practicar con preguntas y         Dunlosky y cols.,
+ mayor utilidad                 repartir el estudio en el         Psychological Science in the
+                                tiempo tuvieron utilidad alta;    Public Interest 2013;
+                                releer y subrayar no mejoran      resumen en Duke
+                                de forma consistente
+
+ Preguntas de respuesta         recomendación del resumen         Universidad de New
+ generada (recordar,            de la UNB                         Brunswick, resumen de
+ respuesta corta) rinden                                          Dunlosky
+ más que las de opción
+ múltiple
+
+ Calendario 1-3-7-14-30 días;   valores propuestos                Criterio de diseño (el
+ 20 tarjetas nuevas; bloques                                      principio, repartir el estudio,
+ de 25 a 50 min                                                   sí tiene fuente; los números
+                                                                  exactos no)
+
+ Créditos y horas de una        por materia                       Por verificar con el plan de
+ carrera en México                                                estudios de la institución y el
+                                                                  acuerdo vigente de la SEP;
+                                                                  no transcribí cifras
+
+ Niveles de idioma A1 a C2      escala común                      Marco Común Europeo,
+                                                                  Consejo de Europa (por
+                                                                  verificar contenido de cada
+                                                                  nivel antes de cargarlo)
+
+
+
+5. Fórmulas
+
+ Nombre           Expresión                   Entradas           Fuente         Casos de
+                                                                                prueba
+
+ Avance de        temas dominados ÷           conteo             Aritmética     12 de 40: 30 %.
+ curso            temas totales                                                 40 de 40: 100 %
+
+
+
+
+                                                                                               36 / 81
+ Nombre          Expresión                  Entradas            Fuente         Casos de
+                                                                               prueba
+
+ Fecha           hoy + (temas               temas,              Aritmética     28 restantes y
+ estimada de     restantes ÷ ritmo por      temas/semana                       4 por semana: 7
+ término         semana) × 7 días                                              semanas, 49
+                                                                               días. 10
+                                                                               restantes y 5
+                                                                               por semana: 14
+                                                                               días
+
+ Próximos        fecha + 1, 3, 7, 14, 30    fecha               Criterio de    Desde 2026-12-
+ repasos         días                                           diseño         14: 12-15, 12-17,
+ desde una                                                                     12-21, 12-28,
+ fecha                                                                         2027-01-13
+
+ Promedio        suma(calificación ×        calif, créditos     Aritmética     (9×6 + 8×4 +
+ ponderado       créditos) ÷                                                   10×5) ÷ 15 =
+                 suma(créditos)                                                9.07. (7×5 +
+                                                                               8×5) ÷ 10 = 7.5
+
+ Aciertos        aciertos ÷ intentos        conteo              Aritmética     18 de 20: 90 %.
+                                                                               0 intentos: sin
+                                                                               dato
+
+ Avance de       créditos aprobados ÷       créditos            Plan de        36 de 300: 12 %.
+ carrera         créditos totales                               estudios       150 de 300: 50
+                                                                               %
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca               Qué contiene cada pieza                Fuentes
+
+ Planes de estudio        Materias, créditos, seriación,         Documento oficial de la
+                          semestre. Cada plan lo carga el        institución
+                          usuario desde el documento de su
+                          escuela
+
+ Bancos de preguntas      Pregunta, respuesta, fuente, nivel;    Usuario, libros de texto,
+ por tema                 al menos 2 casos de prueba de la       cursos
+                          respuesta
+
+ Niveles de idioma        Descriptores por nivel y ejemplos      Marco Común Europeo
+                          de tareas
+
+
+
+
+                                                                                             37 / 81
+ Biblioteca              Qué contiene cada pieza             Fuentes
+
+ Rutas de aprendizaje    Orden sugerido de temas con         Cada pieza apunta a su
+                         prerrequisitos                      programa de origen
+
+
+
+7. Relaciones con otros espacios
+   Metas y hábitos: el hábito de estudio y metas tipo «terminar el curso».
+   Creativo y contenido: aprender una herramienta (3D, música) y proyectos que
+   reportan etapas.
+   Trabajo: cursos de capacitación y horas protegidas.
+   Finanzas: costo de colegiaturas y libros.
+   Salud mental: carga de exámenes y sueño.
+   Agenda semanal: fechas de entrega fijas.
+
+
+8. Errores comunes
+   Medir horas de estudio en lugar de lo aprendido.
+   Releer y subrayar y llamarlo repaso.
+   Dejar todo para la semana del examen (estudio concentrado, no repartido).
+   Crear 100 tarjetas de golpe y abandonar al tercer día.
+   Contar un tema como «dominado» sin una práctica que lo demuestre.
+
+
+9. Datos sensibles
+Calificaciones, historial escolar y números de matrícula son datos personales y se quedan
+en la computadora. Los bancos de preguntas propios no tienen restricción; los materiales
+con derechos de autor no se copian a bibliotecas que se compartan.
+
+
+10. Ideas extra
+   Pregunta del día: 3 tarjetas vencidas al empezar el bloque de estudio.
+   Evidencia de etapa: cada hito de curso o carrera se cierra con una nota de calificación
+   o un entregable (ver pestaña Transversal).
+   Cuenta regresiva de examen con temas por cubrir y repasos que caben.
+
+
+
+
+                                                                                       38 / 81
+Creativo y contenido
+Sigue proyectos creativos (canciones, animaciones, personajes 3D, videos, escritos) y el
+calendario de lo que se publica. Nexus no publica nada: recuerda la fecha y registra que el
+usuario ya lo hizo. El avance se mide por etapas con evidencia (un archivo, un enlace, una
+nota).
+
+
+1. Datos
+
+ Dato                       Unidad       Nivel           Frecuencia     Origen
+
+ Proyecto: nombre,          texto,       Esencial        Una vez        Usuario
+ tipo, objetivo, fecha      fecha
+ meta
+
+ Etapas del proyecto:       %, estado    Esencial        Al avanzar     Usuario; apps del
+ nombre, peso, estado,                                                  ecosistema
+ evidencia                                                              (música,
+                                                                        animación, 3D)
+
+ Evidencia de etapa:        referencia   Esencial        Al cerrar la   Usuario o app del
+ archivo o enlace,                                       etapa          ecosistema
+ fecha, huella del
+ archivo
+
+ Sesión de trabajo:         min          Recomendado     Cada           Usuario
+ proyecto, minutos                                       sesión
+
+ Banco de ideas: texto,     texto        Recomendado     Cuando         Usuario (nota o
+ tipo, estado (nueva,                                    surja          voz)
+ usada, descartada)
+
+ Calendario editorial:      fecha        Recomendado     Semanal        Usuario
+ pieza, canal, fecha                     si publica
+ planeada, fecha real
+
+ Activos: archivos de       texto        Recomendado     Al agregar     Usuario
+ apoyo y su licencia
+ (propio, licencia libre,
+ comprado)
+
+ Métricas de                conteo       Opcional        Semanal        Usuario
+ publicación (vistas,
+ reproducciones)
+
+
+
+
+                                                                                          39 / 81
+ Dato                     Unidad       Nivel              Frecuencia      Origen
+
+ Colaboradores y          texto        Opcional           Cuando          Usuario
+ acuerdos                                                 haya
+
+
+
+2. Métricas y vistas
+   Avance ponderado del proyecto (suma de pesos de etapas con evidencia). Una de las
+   3 más importantes.
+   Horas por semana dedicadas y fecha estimada de entrega. Una de las 3 más
+   importantes.
+   Ritmo de publicación (piezas publicadas por semana contra el plan). Una de las 3 más
+   importantes.
+   Banco de ideas sin usar (semanas de contenido que alcanzan).
+   Etapas atoradas (más de 14 días sin evidencia nueva).
+   Vistas: tablero de proyectos por etapa, calendario editorial, línea de tiempo de un
+   proyecto.
+
+
+3. Qué genera en la agenda
+
+ Regla                                     Valor
+
+ Bloques de trabajo creativo               De 60 a 120 minutos, en la franja de más energía
+                                           que declaró el usuario
+
+ Cada proyecto activo                      Al menos 1 bloque por semana; máximo 3
+                                           proyectos activos a la vez (criterio de diseño)
+
+ Etapa atorada más de 14 días              Se sugiere un bloque corto de 25 minutos para
+                                           reducir el siguiente paso, o pausar el proyecto
+
+ Fecha de publicación del calendario       Recordatorio 3 días y 1 día antes con lo que falta
+ editorial                                 (por ejemplo, portada, texto, subida)
+
+ Idea nueva                                Va a un banco; no entra a la agenda hasta que se
+                                           promueva a proyecto
+
+ Revisión de proyectos                     20 minutos al final del mes
+
+
+
+
+                                                                                             40 / 81
+4. Reglas y condicionantes
+
+ Regla                           Valor                           Fuente
+
+ Protección de una obra y        La Ley Federal del Derecho      Por verificar en la ley
+ plazo de derechos               de Autor protege la obra        vigente: INDAUTOR. No lo
+ patrimoniales en México         desde que se crea; el plazo     leyó en esta revisión
+                                 patrimonial recordado es la
+                                 vida del autor más 100 años
+
+ Licencia de materiales ajenos   Debe constar en el activo; si   Criterio de diseño
+ (samples, imágenes, fuentes)    no hay licencia, no se marca
+                                 como «segura para publicar»
+
+ Máximo 3 proyectos activos;     valores propuestos              Criterio de diseño
+ etapa atorada a los 14 días
+
+ Cierre de etapa solo con        regla propia                    Criterio de diseño (ver
+ evidencia                                                       pestaña Transversal)
+
+
+No encontré números oficiales para producción creativa: aquí las reglas son del diseño del
+producto y la lista de fuentes es corta a propósito.
+
+
+5. Fórmulas
+
+ Nombre           Expresión              Entradas          Fuente         Casos de prueba
+
+ Avance           suma de pesos de       %                 Criterio de    Pesos guión 20,
+ ponderado        etapas con                               diseño         grabación 40,
+                  evidencia + peso ×                                      edición 30,
+                  fracción de la                                          publicación 10. Con
+                  etapa en curso                                          guión y grabación
+                                                                          listos: 60 %. Con
+                                                                          edición a la mitad:
+                                                                          20 + 40 + 15 = 75 %
+
+ Fecha            hoy + (horas           h, h/semana       Aritmética     30 h restantes y 6 h
+ estimada de      restantes ÷ horas                                       por semana: 5
+ entrega          por semana) × 7                                         semanas, 35 días.
+                                                                          10 h y 5 h por
+                                                                          semana: 14 días
+
+
+
+
+                                                                                            41 / 81
+ Nombre            Expresión             Entradas            Fuente        Casos de prueba
+
+ Ritmo de          piezas publicadas     conteo              Aritmética    6 piezas en 4
+ publicación       ÷ semanas                                               semanas: 1.5 por
+                                                                           semana. 0 piezas
+                                                                           en 3 semanas: 0
+
+ Horas por         horas totales ÷       h                   Aritmética    24 h y 6 piezas: 4 h.
+ pieza             piezas                                                  10 h y 4 piezas: 2.5
+                                                                           h
+
+ Cobertura del     ideas sin usar ÷      ideas,              Aritmética    12 ideas y 2 por
+ banco de ideas    ritmo semanal         ideas/semana                      semana: 6
+                                                                           semanas. 3 ideas y
+                                                                           2 por semana: 1.5
+                                                                           semanas (avisa)
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca                  Qué contiene cada pieza            Fuentes
+
+ Plantillas de etapas por    Etapas, pesos propuestos y la      Criterio de diseño, ajustable
+ tipo de proyecto            evidencia que prueba cada
+                             etapa (ver Transversal)
+
+ Catálogo de licencias       Nombre de licencia, qué            Por cargar desde la fuente de
+                             permite, si exige atribución       cada licencia (por ejemplo,
+                                                                Creative Commons); verificar
+
+ Listas de verificación de   Pasos por canal (título,           Criterio de diseño
+ publicación                 portada, descripción, subida)
+
+
+
+7. Relaciones con otros espacios
+   Aprendizaje: aprender herramientas y técnicas; cursos que alimentan proyectos.
+   Metas y hábitos: hábito de crear 4 días por semana.
+   Agenda semanal: bloques largos que piden holgura.
+   Finanzas: licencias, equipo, ingresos del contenido.
+   Fiscal: si el contenido genera ingresos, entran a obligaciones fiscales.
+   Ecosistema de apps: música, animación y 3D mandan etapas completadas con
+   evidencia.
+
+
+
+
+                                                                                                42 / 81
+8. Errores comunes
+   Medir avance por horas y no por etapas cerradas.
+   Empezar un proyecto nuevo cada vez que aparece una idea.
+   Poner pesos de etapa que no corresponden al esfuerzo real (se recalibran con la
+   bitácora).
+   Publicar con materiales sin licencia clara.
+   No registrar versiones: cada entrega se guarda con fecha.
+
+
+9. Datos sensibles
+Los borradores sin publicar y las ideas son propiedad intelectual del usuario: se guardan
+solo en la computadora y no se mandan a un asistente externo sin permiso. Acuerdos con
+colaboradores y contratos entran al espacio Fiscal o Trabajo según el caso.
+
+
+10. Ideas extra
+   Capítulo muerto: cuando una etapa se atora, ofrecer «la versión más fea que ya sirve»
+   para seguir.
+   Historial de versiones con huella: ver exactamente qué archivo cerró qué etapa.
+   Resumen mensual: qué se terminó, qué se atoró y qué se descartó, sin comparar con
+   otros.
+
+
+
+
+                                                                                      43 / 81
+Hogar, vehículos y documentos
+Es el espacio de los vencimientos y el mantenimiento: lo que se acaba, caduca o toca
+revisar. Su valor está en que casi todo es una fecha o un kilometraje, así que se puede
+calcular exacto.
+
+
+1. Datos
+
+ Dato                       Unidad     Nivel               Frecuencia     Origen
+
+ Documento: tipo (INE,      fecha      Esencial            Una vez,       Usuario (lee el
+ pasaporte, licencia,                                      revisable      documento)
+ e.firma, seguro, tarjeta
+ de circulación), fecha
+ de vencimiento
+
+ Foto o copia del           archivo    Opcional            Una vez        Usuario; solo se
+ documento                                                                guarda local
+
+ Vehículo: marca,           texto      Esencial si hay     Una vez        Usuario
+ modelo, año, placa,                   vehículo
+ engomado y
+ terminación de placa
+
+ Kilometraje actual         km         Esencial            Mensual        Usuario
+
+ Servicio del vehículo:     fecha,     Esencial            Al ocurrir     Usuario
+ fecha, km, qué se hizo,    km, MXN
+ costo
+
+ Verificación, seguro,      fecha      Esencial            Anual o        Usuario
+ tenencia, refrendo:                                       semestral
+ fecha límite
+
+ Presión de llantas         psi        Recomendado         Mensual        Usuario
+
+ Combustible: litros,       L, MXN,    Recomendado         Cada carga     Usuario o ticket
+ monto, km                  km                                            revisado
+
+ Tareas del hogar:          días       Recomendado         Al hacerla     Usuario
+ nombre, frecuencia,
+ última vez
+
+
+
+
+                                                                                            44 / 81
+ Dato                       Unidad        Nivel                  Frecuencia       Origen
+
+ Detectores de humo:        fecha         Recomendado            Mensual          Usuario
+ fecha de fabricación,
+ última prueba, último
+ cambio de batería
+
+ Garantías y facturas de    fecha         Opcional               Al comprar       Usuario
+ aparatos
+
+ Pagos del hogar (luz,      MXN,          Esencial               Mensual          Finanzas
+ agua, gas, renta)          fecha
+
+
+
+2. Métricas y vistas
+   Días para el próximo vencimiento de cada documento y trámite. Una de las 3 más
+   importantes.
+   Km o días restantes para el próximo servicio. Una de las 3 más importantes.
+   Tareas vencidas del hogar (pasaron su frecuencia). Una de las 3 más importantes.
+   Consumo de combustible (L por 100 km) y costo por km.
+   Costo anual del vehículo entre 12.
+   Vistas: tablero de vencimientos a 90 días, historial de servicios, lista de tareas por
+   habitación.
+
+
+3. Qué genera en la agenda
+
+ Regla                                               Valor
+
+ Aviso de vencimiento de documento o                 A 90, 30 y 7 días (criterio de diseño); el de
+ trámite                                             90 incluye cuánto tarda el trámite
+
+ Revisión de presión y banda de llantas              Cada mes, bloque de 10 minutos
+
+ Prueba de detectores de humo                        Cada mes, bloque de 5 minutos
+
+ Cambio de batería de detectores                     Cada año (los de batería de 9 V y los
+                                                     cableados)
+
+ Verificación vehicular                              Recordatorio al inicio del periodo que le
+                                                     toca al vehículo y otro a 14 días del cierre
+
+ Servicio del vehículo                               Aviso cuando falten 1,000 km o 30 días para
+                                                     el intervalo
+
+
+
+
+                                                                                                     45 / 81
+ Regla                                         Valor
+
+ Tarea del hogar vencida                       Se agenda en el día con más holgura, en
+                                               bloques de 15 a 30 minutos
+
+ Trabajo de mantenimiento mayor (pintura,      Bloque propuesto fuera de temporada de
+ impermeabilización)                           lluvias, a confirmar
+
+
+
+4. Reglas y condicionantes
+
+ Regla                        Valor                          Fuente
+
+ Presión de llantas           Revisarla al menos una vez     NHTSA, Tires y TireWise
+                              al mes, en frío (3 horas sin   (consultado 2026-12-11)
+                              usar), incluida la de
+                              refacción; la presión
+                              correcta está en la etiqueta
+                              del marco de la puerta o en
+                              el manual
+
+ Banda de rodamiento          Revisarla al menos una vez     Mismas páginas de NHTSA
+                              al mes junto con la presión
+
+ Detectores de humo           Probarlos cada mes;            Administración de Bomberos
+                              cambiar batería de 9 V al      de EE. UU. (USFA) y NFPA vía
+                              menos cada año;                Cruz Roja
+                              reemplazar el detector
+                              completo a los 10 años de su
+                              fabricación
+
+ Pasaporte mexicano           Vigencias de 1 (menores de     SRE, consulado, vigente
+                              3 años), 3, 6 o 10 años (10    desde 2026-01-01;
+                              solo mayores de 18)            Reglamento de Pasaportes,
+                                                             art. 12 (copia en un sitio
+                                                             estatal; por verificar contra el
+                                                             DOF)
+
+ e.firma del SAT              Vigencia de 4 años; se         SAT, ficha de renovación; la
+                              renueva con certificado        cifra de 4 años está en notas
+                              vigente desde el portal        de prensa y blogs que la
+                                                             atribuyen al SAT, por lo que
+                                                             debe confirmarse en el sitio
+                                                             del SAT
+
+
+
+
+                                                                                           46 / 81
+ Regla                           Valor                         Fuente
+
+ Verificación vehicular          Cada semestre según           Sedema CDMX (por abrir);
+ (CDMX y Edomex)                 engomado y terminación de     aviso de N+ del segundo
+                                 placa, salvo holograma 00     semestre de 2026. Cambia
+                                                               cada año y por estado
+
+ INE, licencia de conducir,      Vigencias distintas por       Por verificar en el sitio oficial
+ seguro obligatorio y            estado o tipo                 de cada trámite; no las
+ tenencia                                                      transcribí
+
+ Intervalo de servicio del       Lo que marque el manual       Manual del vehículo; la
+ vehículo                        del fabricante (como          referencia es práctica común
+                                 referencia común: 10,000      sin fuente verificada
+                                 km o 6 meses)
+
+ Avisos a 90, 30 y 7 días        valores propuestos            Criterio de diseño
+
+
+
+5. Fórmulas
+
+ Nombre             Expresión              Entradas   Fuente              Casos de prueba
+
+ Días para          fecha de               fechas     Calendario          Hoy 2026-12-11 y
+ vencer             vencimiento −                                         vence 2027-03-15:
+                    fecha de hoy                                          94 días (sin aviso; el
+                                                                          primero es a 90).
+                                                                          Vence 2026-12-31:
+                                                                          20 días (aviso de 30
+                                                                          activo)
+
+ Km para el         km del último          km         Aritmética          Último servicio
+ próximo            servicio + intervalo                                  42,000, intervalo
+ servicio           − km actual                                           10,000, actual
+                                                                          49,300: 2,700 km.
+                                                                          Actual 52,500: −500
+                                                                          (vencido)
+
+ Consumo de         litros ÷ km × 100      L, km      Aritmética          40 L en 520 km:
+ combustible                                                              7.69 L/100 km. 35 L
+                                                                          en 400 km: 8.75
+                                                                          L/100 km
+
+ Costo por km       gasto en               MXN,       Aritmética          $1,100 en 520 km:
+                    combustible ÷ km       km                             $2.12/km. $800 en
+                                                                          400 km: $2.00/km
+
+
+
+
+                                                                                              47 / 81
+ Nombre           Expresión               Entradas     Fuente               Casos de prueba
+
+ Déficit de       (recomendada −          psi          NHTSA (el            Recomendada 32 y
+ presión          medida) ÷                            indicador de         medida 29: 9.4 %.
+                  recomendada × 100                    presión actúa        Recomendada 32 y
+                                                       cuando falta más     medida 23: 28.1 %
+                                                       del 25 %)            (urgente)
+
+ Vida de un       fecha de                fecha        USFA                 Fabricado 2018-05:
+ detector de      fabricación + 10                                          reemplazo en 2028-
+ humo             años                                                      05. Fabricado 2019-
+                                                                            03: 2029-03
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca              Qué contiene cada pieza                Fuentes
+
+ Vigencias de            Documento, vigencia, dónde se          Las de la sección 4, cada una a
+ documentos              renueva, enlace oficial, fecha de      confirmar en su sitio oficial
+                         verificación
+
+ Mantenimiento de        Servicio, intervalo en km y            Manual del fabricante; se carga
+ vehículo                meses, de dónde sale (manual)          por el usuario
+
+ Mantenimiento del       Tarea, frecuencia, tiempo              NHTSA, USFA; el resto es
+ hogar                   estimado, fuente cuando la hay         criterio de diseño
+
+ Calendarios locales     Verificación, días sin circular, por   Gobierno de cada entidad
+                         estado y año
+
+
+
+7. Relaciones con otros espacios
+   Finanzas: seguros, tenencia, mantenimiento y gastos fijos del hogar.
+   Fiscal y trámites: e.firma, constancias y documentos que piden en el SAT.
+   Agenda semanal: bloques de trámites con traslado y citas previas.
+   Trabajo: los trámites con cita en horario de oficina requieren permiso o un día libre.
+   Vida digital: fotos de documentos y sus copias de respaldo.
+   Familia: documentos de menores y mascotas.
+
+
+8. Errores comunes
+   Enterarse del vencimiento el día en que se necesita (pasaporte o e.firma).
+   Tomar la presión de la llanta caliente.
+
+
+
+                                                                                              48 / 81
+    Usar la presión máxima del costado de la llanta como si fuera la recomendada.
+    Dejar vencer un trámite porque «solo toma 10 minutos» y requiere cita con semanas de
+    anticipación.
+    Confundir fecha de fabricación con fecha de compra del detector.
+
+
+9. Datos sensibles
+Números de documentos (INE, pasaporte, CURP, licencia), placas, dirección y fotos de
+documentos son identidad y no salen de la computadora. Los avisos hacia otras apps salen
+como «Trámite que vence» sin número ni imagen. Nexus no guarda contraseñas de
+portales.
+
+
+10. Ideas extra
+    Día de trámites: juntar en una misma salida todos los pendientes cercanos.
+    Tablero de renovaciones en cadena: si un documento requiere otro (el pasaporte pide
+    acta), mostrar el orden.
+    Hoja de emergencia: una página local con contactos, seguros y dónde están los
+    documentos, lista para imprimir.
+
+
+
+
+                                                                                    49 / 81
+Trabajo
+Registra el tiempo y los compromisos laborales y cuida que no se coman el resto de la vida.
+Dato clave para diciembre de 2026: la jornada semanal máxima baja de 48 a 46 horas el 1
+de enero de 2027, y seguirá bajando hasta 40 en 2030. La biblioteca de reglas debe tener
+el año como entrada.
+
+
+1. Datos
+
+ Dato                           Unidad      Nivel            Frecuencia      Origen
+
+ Jornada: hora de entrada y     hora        Esencial         Diario          Usuario
+ salida reales, comida
+
+ Horas trabajadas en el día y   h           Esencial         Calculado       Motor
+ en la semana
+
+ Tipo de día: presencial,       categoría   Esencial         Diario          Usuario
+ remoto, descanso,
+ vacaciones, incapacidad
+
+ Contrato: jornada pactada      h,          Esencial (una    Una vez,        Usuario
+ (horas por semana), tipo       categoría   vez)             revisable       (contrato)
+ (diurna, nocturna, mixta),
+ día de descanso
+
+ Vacaciones: días que le        días        Esencial         Anual           Usuario
+ corresponden, días
+ tomados, fecha de
+ aniversario
+
+ Proyectos y tareas             fecha       Recomendado      Al cambiar      Usuario
+ laborales: nombre, fecha
+ límite, estado
+
+ Reuniones: duración y tipo     min         Opcional         Semanal         Usuario
+
+ Horas de trabajo profundo      h           Opcional         Diario          Usuario
+ (sin interrupciones)
+
+ Traslado a la oficina          min         Recomendado      Diario          Usuario
+
+ Ingresos laborales y fecha     MXN         Esencial         Cada pago       Finanzas
+ de pago
+
+
+
+
+                                                                                          50 / 81
+ Dato                          Unidad        Nivel             Frecuencia       Origen
+
+ Meta laboral u objetivo       texto, %      Opcional          Trimestral       Usuario
+ trimestral
+
+
+
+2. Métricas y vistas
+   Horas trabajadas contra la jornada legal vigente (semanal). Una de las 3 más
+   importantes.
+   Horas extra de la semana y del mes. Una de las 3 más importantes.
+   Días de vacaciones restantes. Una de las 3 más importantes.
+   Horas de reuniones contra horas de trabajo profundo.
+   Horas de traslado por semana.
+   Cumplimiento de fechas límite.
+   Vistas: semana laboral, calendario de vacaciones, histórico de horas extra.
+
+
+3. Qué genera en la agenda
+
+ Regla                                          Valor
+
+ Bloques fijos de trabajo                       Se colocan primero (turno y traslado), y el
+                                                motor no los mueve
+
+ Salida del trabajo                             Bloque de cierre de 10 minutos: pendientes
+                                                de mañana y desconexión
+
+ Semana con horas por encima de la jornada      Aviso en la revisión dominical; sugiere qué
+ vigente                                        día recuperar descanso
+
+ Horas extra mayores al tope legal semanal      Aviso informativo; Nexus no da asesoría
+                                                legal, solo muestra el dato y su fuente
+
+ Vacaciones                                     Recordatorio 60 días antes del aniversario si
+                                                quedan días sin tomar, y sugerencia de
+                                                bloques de al menos 6 días continuos (valor
+                                                propuesto)
+
+ Aguinaldo                                      Aviso al acercarse el 20 de diciembre para
+                                                confirmar que se recibió el pago
+
+ Fecha límite laboral                           Se divide hacia atrás en bloques de trabajo
+                                                profundo de 60 a 90 minutos
+
+
+
+
+                                                                                              51 / 81
+4. Reglas y condicionantes
+
+ Regla                        Valor                             Fuente
+
+ Jornada semanal máxima       2026: 48 h; 2027: 46; 2028: 44;   Decreto LFT, DOF 2026-05-01,
+ (reducción gradual)          2029: 42; 2030: 40                texto en Diputados y nota del
+                                                                DOF; reforma constitucional
+                                                                DOF 2026-03-03 (vía aviso de
+                                                                Holland & Knight)
+
+ Jornada diaria               8 h diurna, 7 h nocturna, 7.5 h   LFT art. 61 (el texto reformado
+                              mixta                             conserva esta distribución)
+
+ Horas extra semanales        2026: 9; 2027: 9; 2028: 10;       Mismo decreto del DOF;
+ permitidas                   2029: 11; 2030: 12                confirmar en el texto del
+                                                                artículo 66 reformado antes
+                                                                de cargarlo
+
+ Pago de horas extra          El decreto menciona un pago       N+; por verificar en el
+                              de 200 % adicional cuando se      decreto; Nexus no calcula
+                              supera el tope del art. 66 y un   pago
+                              límite de 4 h por semana en
+                              esa prolongación
+
+ Descanso dentro de la        Al menos 30 min                   LFT art. 63, copia UNAM; por
+ jornada continua                                               verificar en la versión vigente
+
+ Vacaciones                   Mínimo 12 días continuos al       LFT arts. 76 y 78, reforma DOF
+                              cumplir el primer año, y          2022-12-27 y explicación de
+                              aumentan con la antigüedad        Justia; la tabla por
+                                                                antigüedad, por verificar
+
+ Prima vacacional             La ley la establece; el           Por verificar en el art. 80
+                              porcentaje no lo verifiqué en     vigente
+                              esta revisión
+
+ Aguinaldo                    Mínimo 15 días de salario,        LFT art. 87 (copia UNAM); N+
+                              pagado antes del 20 de
+                              diciembre
+
+ Aviso 60 días, bloque de 6   valores propuestos                Criterio de diseño
+ días continuos
+
+
+El régimen de cada persona depende de su contrato (apartado A o B, plataformas,
+honorarios). Nexus pide el tipo de contrato y no aplica estas reglas a quien esté fuera de
+ellas.
+
+
+
+
+                                                                                              52 / 81
+5. Fórmulas
+
+ Nombre              Expresión               Entradas     Fuente            Casos de prueba
+
+ Jornada semanal     tabla por año: 2026     año          Decreto LFT       Para 2026-12-14: 48.
+ vigente             → 48, 2027 → 46,                     2026              Para 2027-01-04: 46
+                     2028 → 44, 2029 →
+                     42, 2030 → 40
+
+ Horas por encima    máximo(0; horas         h            Decreto LFT       2027 y 50 h: 4 h.
+ de la jornada       trabajadas − jornada                 2026              2027 y 45 h: 0 h.
+                     vigente)                                               2027 y 58 h: 12 h,
+                                                                            que supera el tope
+                                                                            de 9 y se marca
+
+ Vacaciones          derecho − días          días         LFT art. 76       12 − 5 = 7. 12 − 12 = 0
+ restantes           tomados
+
+ Aguinaldo           salario mensual ÷ 30    MXN,         LFT art. 87       $15,000 al mes, año
+ mínimo              × 15 × días             días                           completo: 500 × 15 =
+ proporcional        trabajados ÷ 365                                       $7,500. 200 días:
+                                                                            $4,109.59
+
+ Proporción de       horas de trabajo        h            Aritmética        12 de 40: 30 %. 20
+ trabajo profundo    profundo ÷ horas                                       de 45: 44.4 %
+                     trabajadas
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca                           Qué contiene cada pieza                  Fuentes
+
+ Reglas laborales por año             Jornada semanal, tope de horas           Decreto LFT
+                                      extra, vigencia, artículo y enlace;      2026, DOF
+                                      una fila por año
+
+ Vacaciones por antigüedad            Años de servicio y días que              Art. 76 LFT, por
+                                      corresponden                             verificar
+
+ Calendario de días inhábiles y       Fecha, nombre, artículo                  Art. 74 LFT, por
+ descansos obligatorios                                                        cargar
+
+
+
+7. Relaciones con otros espacios
+   Finanzas: pagos, aguinaldo, horas extra pagadas.
+   Salud física y mental: jornadas largas bajan el ánimo y el sueño.
+
+
+
+                                                                                                  53 / 81
+   Agenda semanal: bloques fijos que ocupan el centro de la semana.
+   Aprendizaje: capacitación y carrera dentro o fuera del horario.
+   Fiscal: constancia de ingresos, retenciones.
+   Hogar y documentos: trámites que piden día libre.
+
+
+8. Errores comunes
+   Usar la jornada de 48 h en 2027 por no actualizar la regla.
+   Contar el traslado como tiempo libre.
+   Aplicar las reglas de un contrato a quien trabaja por honorarios o plataforma.
+   Suponer que las vacaciones se pueden cobrar en lugar de tomarse: la ley prohíbe
+   compensarlas con dinero (art. 79, citado por Expansión).
+   No guardar el registro de horas reales, que sirve si hay una disputa.
+
+
+9. Datos sensibles
+Salario, contrato, evaluaciones y mensajes del trabajo son confidenciales. No se mandan a
+un asistente externo. Si el empleador tiene datos de clientes, esos nunca entran a Nexus.
+
+
+10. Ideas extra
+   Aviso de cambio de ley: la biblioteca incluye fecha de vigencia y Nexus avisa cuando
+   una regla cambia de año (por ejemplo, 2027-01-01).
+   Costo de oportunidad de una reunión: sumar horas de reuniones por semana contra
+   trabajo profundo.
+   Plan de desconexión de vacaciones: lista de pendientes a cerrar antes de irse.
+
+
+
+
+                                                                                      54 / 81
+Vida, relaciones y ocio
+Cuida lo que no es productivo pero sí importante: las personas, el descanso y el gusto por
+hacer cosas. Aquí Nexus no pone metas por el usuario: la frecuencia con la que quiere ver
+a alguien o cuánto ocio quiere tener la decide él, y Nexus solo lo vuelve visible.
+
+
+1. Datos
+
+ Dato                               Unidad      Nivel           Frecuencia       Origen
+
+ Persona importante: nombre o       texto,      Esencial        Una vez,         Usuario
+ apodo, relación, cada cuánto       días                        revisable
+ quiere contactarla
+
+ Último contacto con esa persona    fecha       Esencial        Al ocurrir       Usuario
+ (fecha y medio)
+
+ Fechas importantes: cumpleaños,    fecha       Esencial        Una vez          Usuario
+ aniversarios
+
+ Evento social: qué, cuándo, con    fecha       Recomendado     Al ocurrir       Usuario
+ quién
+
+ Actividad de ocio: tipo, horas,    h, MXN      Recomendado     Cada vez         Usuario
+ costo, con quién
+
+ Tiempo a solas elegido             h           Opcional        Semanal          Usuario
+
+ Sensación de conexión de la        1a5         Recomendado     Semanal          Usuario
+ semana
+
+ Pasatiempos y lista de cosas por   texto       Opcional        Cuando quiera    Usuario
+ probar
+
+ Viajes y salidas planeadas:        fecha,      Opcional        Al planear       Usuario
+ destino, fechas, presupuesto       MXN
+
+ Ideas de regalo por persona        texto       Opcional        Cuando surjan    Usuario
+
+
+
+2. Métricas y vistas
+   Personas con contacto vencido (pasaron los días que el usuario quiso). Una de las 3
+   más importantes.
+   Horas de ocio y convivencia por semana contra su propia meta. Una de las 3 más
+   importantes.
+
+
+
+                                                                                      55 / 81
+   Sensación de conexión semanal y su tendencia. Una de las 3 más importantes.
+   Fechas importantes de los próximos 30 días.
+   Gasto de ocio contra su presupuesto.
+   Vistas: lista de personas ordenada por contacto vencido, calendario de fechas, línea
+   de conexión.
+
+
+3. Qué genera en la agenda
+
+ Regla                                       Valor
+
+ Contacto vencido                            Un bloque de 15 minutos para escribir o
+                                             llamar, en el día con más holgura
+
+ Cumpleaños y fechas                         Recordatorio 7 días antes (por si hay que
+                                             comprar algo) y el mismo día
+
+ Ocio protegido                              Al menos una franja libre por semana, que el
+                                             motor no llena con tareas (tamaño la define
+                                             el usuario)
+
+ Evento social con traslado                  Se agenda con traslado y margen de 15
+                                             minutos antes de lo siguiente
+
+ Sensación de conexión de 2 o menos          El borrador sugiere un contacto o una salida;
+ durante 2 semanas                           no lo impone
+
+ Viaje planeado                              Bloques de preparación 14, 7 y 2 días antes
+                                             (documentos, maleta, gastos), según lo que
+                                             haya en Hogar y Finanzas
+
+
+
+
+                                                                                         56 / 81
+4. Reglas y condicionantes
+
+ Regla                           Valor                            Fuente
+
+ La soledad y el aislamiento     Se estima que la soledad se      OMS, Comisión sobre
+ social afectan la salud         asoció con más de 871,000        Conexión Social, 2025-06-30
+                                 muertes al año entre 2014 y      y comentario de la OMS,
+                                 2019; 1 de cada 6 personas la    2025-07-14
+                                 experimenta
+
+ Frecuencia de contacto con      La define el usuario             No hay una cifra universal;
+ cada persona                                                     no la inventé
+
+ Recordatorios a 7 días y el     valores propuestos               Criterio de diseño
+ día; bloque de 15 min
+
+
+El dato de la OMS es de población general; no se traduce a un número de amigos ni de
+horas, y Nexus no debe presentarlo como regla personal.
+
+
+5. Fórmulas
+
+ Nombre            Expresión               Entradas     Fuente         Casos de prueba
+
+ Contacto          hoy − último            días         Aritmética     Último contacto 2026-
+ vencido           contacto −                                          10-27 (45 días), deseo
+                   frecuencia deseada                                  cada 30: vencido por
+                   (si es mayor que 0,                                 15 días. 20 días atrás
+                   está vencido por ese                                con deseo cada 30: al
+                   número de días)                                     corriente
+
+ Días para una     fecha − hoy             fechas       Calendario     De 2026-12-11 a 2026-
+ fecha                                                                 12-18: 7 días
+                                                                       (recordatorio). A 2027-
+                                                                       01-05: 25 días
+
+ Proporción de     horas de ocio ÷         h            Criterio de    10 h de 99 h: 10.1 %. 0 h:
+ ocio              horas disponibles                    diseño         0 % (avisa solo si el
+                                                                       usuario puso meta)
+
+ Gasto de ocio     gasto de ocio ÷         MXN          Aritmética     $1,200 de $24,000: 5 %.
+ sobre ingreso     ingreso del periodo                                 Ingreso 0: sin dato
+
+ Conexión          promedio de las         1a5          Aritmética     [3,4,2,3]: 3.0. [2,2,3,2]:
+ promedio          últimas 4 semanas                                   2.25
+
+
+
+
+                                                                                                57 / 81
+6. Bibliotecas propuestas
+
+ Biblioteca       Qué contiene cada pieza               Fuentes
+
+ Ideas de ocio    Actividad, costo aproximado,          Criterio de diseño, hecha por el
+                  duración, si es solo o con otros,     usuario
+                  época del año
+
+ Plantillas de    Documentos que se necesitan,          Criterio de diseño; los documentos
+ viaje            gastos típicos, lista de equipaje     se leen del espacio Hogar
+
+ Fechas           Nombre, fecha, tipo (día inhábil,     Calendario oficial por verificar,
+ festivas         tradición)                            gob.mx
+
+
+
+7. Relaciones con otros espacios
+   Salud mental: la conexión social alimenta el ánimo; lo que «ayuda» sale de aquí.
+   Finanzas: presupuesto de ocio, regalos y viajes.
+   Agenda semanal: franjas protegidas y bloques de contacto.
+   Familia y mascotas: los vencimientos de cuidado de otros comparten calendario.
+   Hogar: documentos para viajar.
+   Trabajo: límites de horario que dejan lugar a la vida personal.
+
+
+8. Errores comunes
+   Medir amistades como tareas y sentir culpa por cada alerta.
+   Rellenar las franjas libres con pendientes «productivos».
+   Poner la misma frecuencia a todas las personas.
+   Guardar notas privadas sobre otras personas que no sabrían que existen.
+   Decir que sí a todo y agotar la energía social.
+
+
+9. Datos sensibles
+Los datos de otras personas (nombres, cumpleaños, notas, teléfonos) son datos de
+terceros: se guardan en la computadora y no se mandan a un asistente externo; si se
+necesitan, se usan iniciales o apodos. Nexus no califica ni ordena a las personas por
+«importancia». La nota sobre una persona se escribe pensando que ésta podría leerla.
+
+
+10. Ideas extra
+   Rutina de agradecimiento: una nota breve a la semana a alguien, opcional.
+
+
+
+
+                                                                                            58 / 81
+Salida sin agenda: una franja marcada «sin plan» que se protege también de las ideas
+del motor.
+Recuerdo del año: resumen de eventos y viajes del año para el cierre anual.
+
+
+
+
+                                                                                  59 / 81
+Nuevo: Familia y mascotas
+
+Familia, mascotas y cuidado de otros (espacio nuevo propuesto)
+Por qué se propone: hoy los compromisos con hijos, padres mayores o mascotas caen
+sueltos en Hogar o Vida social. Tienen citas, vacunas, escuela y gastos propios, y son
+fechas que no se pueden mover. Si el usuario no tiene a nadie a su cargo, este espacio
+queda apagado.
+
+
+1. Datos
+
+ Dato                         Unidad   Nivel                Frecuencia      Origen
+
+ Persona a cargo o            fecha    Esencial             Una vez         Usuario
+ mascota: nombre o
+ apodo, relación o especie,
+ fecha de nacimiento
+
+ Citas médicas y vacunas:     fecha    Esencial             Al ocurrir      Usuario
+ fecha, tipo, próxima fecha                                                 (carnet o
+                                                                            cartilla)
+
+ Calendario escolar,          fecha    Esencial si hay      Por ciclo       Usuario o
+ juntas, entregas                      hijos en escuela                     escuela
+
+ Horarios de cuidado:         hora,    Recomendado          Semanal         Usuario
+ quién recoge, quién cuida    texto
+
+ Medicamentos: nombre y       hora     Opcional             Una vez,        Usuario
+ horario (solo                                              revisable       (receta)
+ recordatorio)
+
+ Peso de la mascota           kg       Opcional             Mensual         Usuario
+
+ Gastos de cuidado            MXN      Recomendado          Cada gasto      Finanzas
+ (veterinario, colegiatura,
+ alimento)
+
+ Contactos de                 texto    Recomendado          Una vez         Usuario
+ emergencia: médico,
+ veterinario, escuela
+
+
+
+
+                                                                                         60 / 81
+2. Métricas y vistas
+   Próximos vencimientos de salud (vacunas y citas) de cada persona o mascota. Una
+   de las 3 más importantes.
+   Gasto mensual de cuidado por persona o mascota. Una de las 3 más importantes.
+   Compromisos fijos de la semana (escuela, citas) que reducen la holgura. Una de las 3
+   más importantes.
+   Edad de cada uno en meses o años.
+   Vistas: calendario familiar, tarjeta de cada persona o mascota con su carnet, lista de
+   contactos de emergencia.
+
+
+3. Qué genera en la agenda
+
+ Regla                                         Valor
+
+ Cita o vacuna                                 Recordatorio 14 días, 3 días y la víspera; bloque
+                                               con traslado
+
+ Juntas y entregas de escuela                  Bloque fijo; aviso 7 días antes
+
+ Recoger o cuidar                              Bloque fijo que el motor no mueve
+
+ Medicamento                                   Recordatorio a la hora indicada en la receta;
+                                               Nexus no calcula dosis
+
+ Gasto grande (colegiatura, cirugía de         Aviso en la revisión de la quincena anterior
+ mascota)
+
+
+
+4. Reglas y condicionantes
+
+ Regla                          Valor                           Fuente
+
+ Esquema de vacunación de       Lo marca la Cartilla Nacional   Por verificar en gob.mx/salud;
+ personas                       de Salud de la Secretaría de    no transcribí fechas ni
+                                Salud                           intervalos
+
+ Vacunación de mascotas         Calendario por especie y        Por verificar con el
+                                edad que define el              veterinario y la Secretaría de
+                                veterinario; la vacuna          Salud
+                                antirrabía se aplica en
+                                campañas nacionales
+
+
+
+
+                                                                                               61 / 81
+ Regla                            Valor                               Fuente
+
+ Dosis de medicamentos de         Las define el profesional y el      Decisión de diseño por
+ niños o mascotas                 prospecto; Nexus no las             seguridad
+                                  calcula nunca
+
+ Recordatorios 14, 3 y 1 día      valores propuestos                  Criterio de diseño
+ antes
+
+
+Este espacio tiene pocas cifras verificadas a propósito: cualquier regla médica de otra
+persona o de un animal debe venir de su profesional.
+
+
+5. Fórmulas
+
+ Nombre               Expresión               Entradas       Fuente            Casos de prueba
+
+ Próxima fecha        última fecha +          fecha,         Aritmética de     Última 2026-03-10 +
+ de vacuna o cita     intervalo indicado      meses          calendario        12 meses: 2027-03-
+ periódica            por el profesional                                       10. Última 2026-01-
+                                                                               31 + 1 mes: 2026-02-
+                                                                               28 (si no existe el
+                                                                               día, el último del
+                                                                               mes)
+
+ Días para la         fecha − hoy             fechas         Calendario        De 2026-12-11 a
+ fecha                                                                         2027-03-10: 89 días.
+                                                                               De 2026-12-11 a
+                                                                               2026-12-12: 1 día
+
+ Edad en meses        meses completos         fechas         Calendario        Nacido 2025-06-15:
+ cumplidos            entre nacimiento y                                       17 meses al 2026-12-
+                      hoy                                                      11. Nacido 2026-09-
+                                                                               30: 2 meses
+
+ Gasto mensual        gasto total ÷ meses     MXN            Aritmética        $3,600 en 3 meses:
+ de cuidado                                                                    $1,200/mes. $0: $0
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca              Qué contiene cada pieza                   Fuentes
+
+ Calendarios de          Vacuna, edad en que se aplica,            Secretaría de Salud (personas) y
+ vacunación              refuerzos, fecha de verificación,         veterinario (mascotas); por
+                         enlace oficial                            cargar
+
+
+
+
+                                                                                                 62 / 81
+ Biblioteca            Qué contiene cada pieza              Fuentes
+
+ Calendario escolar    Fechas de inicio, vacaciones, días   SEP, por verificar cada ciclo
+ oficial               sin clase
+
+
+
+7. Relaciones con otros espacios
+   Agenda semanal: bloques fijos de cuidado que ocupan horas.
+   Finanzas y Fiscal: gasto médico y colegiaturas deducibles (ver pestaña Fiscal).
+   Salud física: citas propias y de otros en un solo calendario.
+   Vida y ocio: eventos familiares.
+   Hogar: documentos de menores y papeles de mascotas.
+
+
+8. Errores comunes
+   Tratar la carga de cuidado como tiempo libre.
+   Guardar datos de menores sin necesitarlos.
+   Poner dosis en un recordatorio por comodidad: el recordatorio dice «dar medicamento
+   según receta».
+   Olvidar los gastos que llegan una vez al año (seguro, inscripción).
+
+
+9. Datos sensibles
+Datos de menores, de adultos mayores y de salud de otros son de terceros: solo en la
+computadora y sin copia a asistentes externos. La información de menores se limita a lo
+necesario para el recordatorio (nombre o apodo y fechas).
+
+
+10. Ideas extra
+   Plan B de cuidado: quién cubre si el usuario no puede, con contacto.
+   Carpeta de emergencia por persona con alergias y contactos.
+   Calendario compartido de solo lectura (una exportación con solo fecha y título, a
+   decisión del usuario).
+
+
+
+
+                                                                                            63 / 81
+Nuevo: Fiscal y trámites
+
+Fiscal y trámites (espacio nuevo propuesto)
+Por qué se propone: las obligaciones con el SAT son fechas duras, afectan dinero y hoy
+están repartidas entre Finanzas, Trabajo y Hogar. Con un espacio propio, los recibos
+deducibles se juntan durante el año y no en abril. Nexus no presenta declaraciones ni da
+asesoría fiscal: junta, calcula y recuerda; la persona (o su contador) declara.
+
+
+1. Datos
+
+ Dato                         Unidad      Nivel          Frecuencia      Origen
+
+ Tipo de ingresos del         categoría   Esencial       Una vez,        Usuario
+ usuario (sueldos,                                       revisable
+ honorarios,
+ arrendamiento, otros)
+
+ Ingresos del año por tipo    MXN         Esencial       Mensual         Finanzas y
+                                                                         Trabajo
+
+ Recibo o factura (CFDI)      MXN         Esencial       Cada recibo     Usuario
+ de gasto deducible:                                                     (archivo o foto
+ fecha, monto, tipo, emisor                                              revisada)
+
+ Impuestos retenidos          MXN         Recomendado    Cada pago       Recibo de
+                                                                         nómina
+
+ Fecha de emisión de la       fecha       Esencial       Una vez         Usuario
+ e.firma y de la contraseña
+ del SAT
+
+ Constancia de situación      fecha       Recomendado    Anual           Usuario
+ fiscal: fecha de última
+ descarga
+
+ Declaraciones                fecha,      Recomendado    Anual           Usuario
+ presentadas: año, fecha,     MXN
+ resultado (pago o saldo a
+ favor)
+
+ Pagos provisionales          MXN,        Esencial si    Mensual         Usuario o
+ mensuales si aplica          fecha       aplica                         contador
+ (honorarios,
+ arrendamiento)
+
+
+
+
+                                                                                       64 / 81
+ Dato                            Unidad      Nivel              Frecuencia       Origen
+
+ Nombre del contador y           texto       Opcional           Una vez          Usuario
+ contacto
+
+
+
+2. Métricas y vistas
+   Deducciones acumuladas contra el tope permitido. Una de las 3 más importantes.
+   Días para la fecha límite de la declaración anual. Una de las 3 más importantes.
+   Días para el vencimiento de la e.firma y la contraseña. Una de las 3 más importantes.
+   Recibos sin clasificar o sin archivo.
+   Impuestos retenidos contra ingresos.
+   Vistas: carpeta del año fiscal por tipo de gasto, calendario de obligaciones.
+
+
+3. Qué genera en la agenda
+
+ Regla                              Valor
+
+ Revisión de recibos                Bloque de 15 minutos al mes para clasificar y
+                                    archivar
+
+ Aviso de la declaración anual      60, 30 y 7 días antes del 30 de abril; bloque de 90
+                                    minutos para prepararla en la primera semana de
+                                    abril
+
+ e.firma y contraseña               Aviso 90, 30 y 7 días antes del vencimiento, porque
+                                    renovarlas con el certificado vigente es un trámite
+                                    en línea
+
+ Pagos provisionales                Recordatorio 7 y 2 días antes de la fecha límite que
+                                    defina el usuario o su contador
+
+ Diciembre                          Bloque para revisar deducciones faltantes del año
+                                    (quedan pocos días para pagar lo que se pueda
+                                    deducir)
+
+ Constancia de situación fiscal     Recordatorio anual para descargarla
+
+
+
+
+                                                                                           65 / 81
+4. Reglas y condicionantes
+
+ Regla                     Valor                              Fuente
+
+ Declaración anual de      Del 1 al 30 de abril del año       Expansión, 2026-01-05, que
+ personas físicas          siguiente al ejercicio             cita al SAT; confirmar en
+                                                              sat.gob.mx cada año
+
+ Tope de deducciones       El menor entre 5 UMA anuales       SAT, deducciones personales
+ personales                y 15 % del ingreso total del año   (LISR art. 151)
+
+ UMA 2026                  anual $42,794.64 (vigente          INEGI, boletín UMA 2026
+                           desde 2026-02-01)
+
+ 5 UMA anuales 2026        5 × 42,794.64 = $213,973.20        Algunas páginas secundarias
+                           (cálculo propio)                   traen cifras distintas (por
+                                                              ejemplo 43,794.64 y 218,973);
+                                                              no se usan, se calcula desde
+                                                              INEGI
+
+ Gastos que se pueden      Entre otros, gastos médicos,       Uno TV, guía de la declaración
+ deducir                   colegiaturas y seguros             2025; la lista y los límites por
+                                                              rubro están en el artículo 151 de
+                                                              la LISR y deben verificarse en
+                                                              el SAT
+
+ Vigencia de la e.firma    4 años; vencida más de un año      SAT, ficha de renovación; la
+                           requiere ir a oficina              cifra de 4 años y el plazo de un
+                                                              año vienen de notas de prensa
+                                                              (El Imparcial, 2026-10-13); por
+                                                              verificar
+
+ Avisos 60, 30 y 7 días    valores propuestos                 Criterio de diseño
+
+
+Las reglas fiscales cambian cada año (UMA, límites, calendario). La biblioteca debe llevar
+el ejercicio fiscal en cada fila.
+
+
+
+
+                                                                                            66 / 81
+5. Fórmulas
+
+ Nombre                Expresión                Entradas      Fuente        Casos de prueba
+
+ Tope de               mínimo(5 × UMA           MXN           SAT; INEGI    Ingreso 400,000: 15
+ deducciones           anual; 15 % × ingreso                                % = 60,000, tope
+ personales            anual)                                               $60,000. Ingreso
+                                                                            2,000,000: 15 % =
+                                                                            300,000, 5 UMA =
+                                                                            213,973.20, tope
+                                                                            $213,973.20
+
+ Deducciones           mínimo(suma de           MXN           SAT           Suma 80,000 e
+ aplicables            deducciones; tope)                                   ingreso 400,000:
+                                                                            $60,000. Suma
+                                                                            40,000 e ingreso
+                                                                            400,000: $40,000
+
+ Días para la          30 de abril − hoy        fechas        Calendario    De 2026-12-11 a 2027-
+ declaración                                                                04-30: 140 días. De
+                                                                            2027-04-01 a 2027-
+                                                                            04-30: 29 días
+
+ Días para vencer      fecha de emisión + 4     fechas        SAT           Emitida 2023-02-10:
+ la e.firma            años − hoy                                           vence 2027-02-10, 61
+                                                                            días desde 2026-12-
+                                                                            11. Emitida 2022-12-
+                                                                            20: vence 2026-12-
+                                                                            20, 9 días (aviso de
+                                                                            30 activo)
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca                 Qué contiene cada pieza                        Fuentes
+
+ Reglas fiscales por        Regla, valor, ejercicio, artículo, enlace y    SAT, LISR (por cargar)
+ ejercicio                  fecha de verificación
+
+ Tipos de gasto             Rubro, requisitos (por ejemplo, pagar          Artículo 151 LISR, por
+ deducible                  por medio electrónico), límite                 verificar
+
+ Calendario de              Declaración anual, pagos provisionales,        SAT
+ obligaciones               constancia
+
+
+
+
+                                                                                                    67 / 81
+7. Relaciones con otros espacios
+   Finanzas: recibos y gastos de todo el año; metas de ahorro para retiro.
+   Trabajo: constancias de sueldo y retenciones; ingresos de honorarios.
+   Salud física y Familia: gastos médicos propios y de familiares.
+   Aprendizaje: colegiaturas.
+   Hogar y documentos: e.firma, contraseña, constancia.
+   Creativo y contenido: ingresos del contenido.
+
+
+8. Errores comunes
+   Guardar los recibos hasta abril y no encontrar la mitad.
+   Dar por hecho que todo recibo es deducible: hay requisitos por rubro.
+   Usar cifras de UMA de otro año.
+   Dejar vencer la e.firma y quedar sin poder declarar.
+   Copiar el «consejo fiscal» de una persona sin saber el tipo de ingresos propio.
+
+
+9. Datos sensibles
+RFC, CURP, e.firma (archivos .cer y .key), contraseña del SAT, ingresos y retenciones
+nunca salen de la computadora ni se pasan a un asistente externo. Nexus no guarda la
+contraseña ni la llave privada de la e.firma; solo la fecha de vigencia.
+
+
+10. Ideas extra
+   Simulador local del tope de deducciones con lo acumulado hasta hoy, para decidir en
+   diciembre qué gastos faltan.
+   Carpeta del ejercicio con facturas organizadas por rubro lista para el contador.
+   Alerta de datos precargados: comparar los recibos propios contra lo que muestra el
+   SAT para detectar faltantes.
+
+
+
+
+                                                                                        68 / 81
+Nuevo: Vida digital y respaldos
+
+Vida digital y respaldos (espacio nuevo propuesto)
+Por qué se propone: Nexus guarda toda la vida del usuario en una computadora. Si el disco
+falla o se pierde, se pierde el segundo cerebro. El dueño decidió no tener respaldos
+automáticos dentro de Nexus; por eso este espacio solo registra, recuerda y revisa la
+edad de las copias que el usuario hace por su cuenta.
+
+
+1. Datos
+
+ Dato                          Unidad    Nivel          Frecuencia      Origen
+
+ Copias de seguridad:          texto     Esencial       Una vez,        Usuario
+ dónde está (disco externo,                             revisable
+ USB, nube), medio, fuera
+ de casa sí o no
+
+ Fecha del último respaldo     fecha     Esencial       Cada            Usuario
+ de cada copia                                          respaldo
+
+ Fecha de la última prueba     fecha     Recomendado    Cada prueba     Usuario
+ de restauración
+
+ Espacio libre y total del     GB        Recomendado    Mensual         Usuario o
+ disco principal                                                        lectura local
+
+ Dispositivos: computadora,    años      Recomendado    Una vez         Usuario
+ teléfono, tablet, edad
+
+ Cuentas importantes           sí o no   Recomendado    Anual           Usuario; sin
+ (correo, banco, SAT, nube):                                            contraseñas
+ nombre y si tiene
+ verificación en dos pasos
+
+ ¿Usa gestor de                sí o no   Opcional       Anual           Usuario
+ contraseñas?
+
+ Actualizaciones del           conteo    Opcional       Mensual         Usuario
+ sistema pendientes
+
+ Suscripciones digitales y     MXN,      Recomendado    Una vez         Finanzas
+ su fecha de cobro             fecha
+
+
+
+
+                                                                                        69 / 81
+ Dato                          Unidad      Nivel               Frecuencia         Origen
+
+ Fotos y documentos            conteo      Opcional            Mensual            Usuario
+ pendientes de pasar al
+ respaldo
+
+
+
+2. Métricas y vistas
+   Cumplimiento de la regla 3-2-1 (copias, medios y copia fuera de casa). Una de las 3
+   más importantes.
+   Edad del respaldo más reciente en días. Una de las 3 más importantes.
+   Días desde la última prueba de restauración. Una de las 3 más importantes.
+   Espacio libre del disco (porcentaje).
+   Cuentas sin verificación en dos pasos.
+   Vistas: tablero de copias con semáforo, inventario de cuentas, suscripciones.
+
+
+3. Qué genera en la agenda
+
+ Regla                                             Valor
+
+ Recordatorio de respaldo                          Cada 30 días por defecto; el usuario elige la
+                                                   frecuencia
+
+ Prueba de restauración                            Cada 180 días, bloque de 30 minutos (criterio
+                                                   de diseño)
+
+ Copia fuera de casa                               Recordatorio de llevarla o actualizarla
+                                                   cuando su edad pase de 90 días
+
+ Disco con menos del 15 % libre                    Aviso en la revisión semanal
+
+ Revisión anual de cuentas y verificación en       Bloque de 45 minutos en enero
+ dos pasos
+
+ Suscripción digital que cobra pronto              Aviso 3 días antes, ligado a Finanzas
+
+
+Nexus no ejecuta el respaldo ni copia archivos: solo agenda el recordatorio y guarda
+cuándo lo hizo el usuario.
+
+
+
+
+                                                                                               70 / 81
+4. Reglas y condicionantes
+
+ Regla                            Valor                             Fuente
+
+ Regla 3-2-1 de respaldos         3 copias de los archivos          CISA, respaldo de datos y
+                                  importantes, en 2 tipos de        Oficina de Privacidad de
+                                  medio distintos, con 1 copia      California, 2026-04
+                                  fuera del lugar
+
+ Variante 3-2-1-1-0 (una          Extensión para ransomware         Cámara de Comercio de EE.
+ copia sin conexión o                                               UU. y SentinelOne; son
+ inmutable y cero errores                                           artículos de industria, no
+ verificados)                                                       norma oficial
+
+ Copia cifrada si es un disco     Recomendación                     Oficina de Privacidad de
+ externo                                                            California (enlace de arriba)
+
+ Frecuencia de 30 días;           valores propuestos                Criterio de diseño
+ prueba cada 180 días; aviso
+ con menos de 15 % libre
+
+
+
+5. Fórmulas
+
+ Nombre               Expresión                Entradas    Fuente            Casos de prueba
+
+ Cumple 3-2-1         copias ≥ 3 y medios      conteo      CISA              3 copias, 2 medios, 1
+                      distintos ≥ 2 y                                        fuera: cumple. 2
+                      copias fuera de casa                                   copias, 2 medios, 1
+                      ≥1                                                     fuera: no cumple
+                                                                             (falta una copia)
+
+ Edad del             hoy − fecha del          días        Calendario        Último 2026-11-20 y
+ respaldo             último respaldo                                        hoy 2026-12-11: 21
+                                                                             días (en tiempo).
+                                                                             Último 2026-10-01: 71
+                                                                             días (vencido para
+                                                                             frecuencia de 30)
+
+ Espacio libre        libre ÷ total × 100      GB          Aritmética        120 de 500 GB: 24 %.
+                                                                             60 de 500 GB: 12 %
+                                                                             (avisa por menos de
+                                                                             15 %)
+
+
+
+
+                                                                                                71 / 81
+ Nombre              Expresión               Entradas    Fuente             Casos de prueba
+
+ Prueba de           hoy − última prueba     días        Criterio de        Última prueba hace
+ restauración        − 180                               diseño             200 días: vencida
+ vencida                                                                    por 20 días. Hace 90:
+                                                                            al corriente
+
+
+
+6. Bibliotecas propuestas
+
+ Biblioteca           Qué contiene cada pieza                     Fuentes
+
+ Regla de respaldo    Nombre (3-2-1, 3-2-1-1-0),                  CISA y artículos de industria
+                      condiciones, caso de prueba, fuente
+
+ Lista de cuentas     Tipo de cuenta, riesgo si se pierde, si     Criterio de diseño, llenada
+ críticas             lleva verificación en dos pasos             por el usuario
+
+
+
+7. Relaciones con otros espacios
+   Todos los espacios: la copia de seguridad cubre toda la información local.
+   Hogar y documentos: fotos de documentos y su copia.
+   Finanzas: suscripciones digitales y cuentas bancarias.
+   Fiscal: e.firma y archivos que hay que conservar fuera de la computadora.
+   Creativo y contenido: proyectos grandes que ocupan espacio.
+
+
+8. Errores comunes
+   Tener la copia en el mismo disco o en el mismo cuarto que el original.
+   No probar nunca la restauración: una copia que no se ha probado no se sabe si sirve.
+   Dejar la unidad de respaldo conectada todo el tiempo si hay riesgo de ransomware.
+   Guardar contraseñas en Nexus o en una nota de texto.
+   Pensar que «la nube» es un respaldo cuando solo sincroniza: si se borra un archivo, se
+   borra en todos lados.
+
+
+9. Datos sensibles
+El inventario de cuentas no lleva contraseñas, NIP, llaves privadas ni códigos de
+recuperación. Una copia de la base de Nexus contiene la vida completa del usuario: debe
+estar cifrada y guardada con el mismo cuidado que el original.
+
+
+
+
+                                                                                                72 / 81
+10. Ideas extra
+   Cifrado del disco de la computadora (en Kubuntu se puede elegir al instalar): práctica
+   común que protege si la computadora se pierde; por verificar la guía de la distribución.
+   Simulacro de pérdida: una vez al año, abrir el respaldo en otra computadora y
+   comprobar que Nexus arranca.
+   Hoja «qué hacer si pierdo la computadora» con pasos en orden, impresa.
+
+
+
+
+                                                                                       73 / 81
+Temas transversales
+Cuatro temas que cruzan todos los espacios. Todo lo de esta pestaña es criterio de
+diseño propuesto, sin fuente externa salvo donde se indica; son decisiones del equipo, no
+hechos.
+
+
+A. Niveles de preferencia personal
+Qué niveles usar: los cinco que pidió el dueño, más un valor «sin dato» por defecto. La
+diferencia importante es entre gusto y seguridad: una alergia no es una preferencia
+fuerte, es una restricción.
+
+
+ Nivel               Qué significa        Cómo lo usa el motor                 Peso
+                                                                               propuesto
+
+ Sin dato            Aún no se sabe       Se trata como neutral y se           0
+                                          pregunta cuando aparezca
+
+ Favorita            Le gusta             Sube su puntaje; no se repite más    +3
+                                          de 2 veces por semana para que
+                                          no se vuelva rutina
+
+ Neutral             Le da igual          Entra por variedad, costo o          0
+                                          tiempo
+
+ Mejor evitar        Prefiere no, pero    Solo entra si no hay mejor opción    −2
+                     lo tolera            y como máximo 1 vez por semana
+
+ Me desagrada        Lo rechaza           Casi nunca se propone; si se         −6
+ mucho                                    propone, el borrador lo marca y
+                                          pide confirmar
+
+ Nunca (gusto)       No lo quiere         Filtro duro: no aparece en ninguna   excluido
+                                          propuesta; el usuario puede
+                                          quitarlo
+
+ Nunca (alergia o    Riesgo para la       Filtro duro que ningún puntaje ni    excluido
+ salud)              salud                modelo puede saltar; es dato de
+                                          salud sensible, se confirma al
+                                          registrarlo y se revisa una vez al
+                                          año
+
+
+Cómo evitar la rigidez:
+
+
+
+
+                                                                                           74 / 81
+    El motor siempre ofrece una alternativa por cada propuesta, para que el usuario
+    cambie sin explicar.
+    Si no hay opciones permitidas, el borrador lo dice («no hay recetas que cumplan tus
+    reglas con lo que hay») en lugar de relajar un filtro duro.
+    Las preferencias se revisan cada 90 días: Nexus propone cambios a partir de lo que el
+    usuario realmente aceptó u omitió, y solo los aplica si el usuario confirma.
+    Una preferencia tiene fecha y origen (dicha por el usuario o sugerida); lo sugerido no
+    se trata como dicho.
+    Aplica a comidas, ejercicios, actividades de ocio y música de estudio. No aplica a
+    personas: Nexus no ordena amistades.
+
+
+ Fórmula                   Expresión                         Casos de prueba
+
+ Puntaje de una            peso de preferencia + mínimo(2;   Favorita usada ayer: 3 + 0.33 =
+ opción                    días desde el último uso ÷ 3)     3.33. Neutral usada hace 9 días:
+                                                             0 + 2 = 2.0. Mejor evitar hace 30
+                                                             días: −2 + 2 = 0.0. Me desagrada
+                                                             mucho hace 30 días: −6 + 2 = −4,
+                                                             no se propone (umbral −3)
+
+ Límite semanal de         usos de la semana < 2             Si ya salió 2 veces: excluida
+ una favorita                                                hasta la próxima semana. Si
+                                                             salió 1: entra
+
+
+
+B. Qué contiene cada plan sin repetirse
+Regla que evita repetir: cada dato vive en un solo plan. Los planes de abajo se refieren a
+él por identificador; no lo copian. Cuando se sobrescribe la copia que vive en Drive, el
+historial queda completo en Nexus.
+
+
+ Plan                 Qué decide         Qué contiene                 Qué no contiene
+
+ Mensual              Hacia dónde        Máximo 5 objetivos del       Horas, tareas ni montos
+                      va el mes          mes por todos los            de cada gasto
+                                         espacios; fechas duras
+                                         (vencimientos, citas,
+                                         viajes, aguinaldo);
+                                         presupuesto macro
+                                         (ingreso contra gastos
+                                         fijos y ahorro); mapa de
+                                         carga por semana; hábitos
+                                         activos
+
+
+
+                                                                                             75 / 81
+ Plan                    Qué decide      Qué contiene                   Qué no contiene
+
+ Quincenal (de           Cómo se         Ingreso esperado y fecha;      Horas de trabajo ni
+ pago a pago)            reparte el      gastos fijos por fecha;        bloques de agenda
+                         dinero          presupuesto variable por
+                                         categoría; ahorro
+                                         apartado; compras
+                                         grandes; pagos de deudas
+                                         y despensa estimada
+
+ Semanal (domingo        Qué se hace     Bloques con hora de todos      Cada gasto individual
+ a sábado; sellado)      cada día        los espacios; metas            (se remite al plan
+                                         semanales (minutos de          quincenal)
+                                         actividad, días de estudio);
+                                         menú; holgura y carga;
+                                         revisiones
+
+ Diario                  Qué se hace     Los bloques del día            Nada que no esté ya
+                         hoy             sacados del semanal, 3         planeado; los cambios
+                                         prioridades, el menú del       del día se anotan como
+                                         día, recordatorios de          ajustes sin tocar el plan
+                                         medicinas y citas,             sellado
+                                         preguntas de la noche
+
+
+La quincena se define como «periodo entre dos fechas de pago» y el usuario escribe sus
+fechas de pago reales (por ejemplo días 15 y último). Si cobra una sola vez al mes o cada
+semana, el plan «quincenal» se vuelve del periodo que le corresponda.
+
+
+C. Preguntas de la noche: real contra planeado
+Máximo 8 preguntas, 2 minutos; todas se pueden omitir; las de espacios apagados no se
+hacen; si el dato ya viene de un reloj, no se pregunta.
+
+
+ #        Pregunta                         Tipo de respuesta                 Alimenta
+
+ 1        De cada bloque del día:          Un toque por bloque               Agenda, todos los
+          ¿hecho, parcial o no hecho?                                        espacios
+
+ 2        Si no: ¿por qué? (cansancio,     Lista                             Agenda, Salud
+          imprevisto, faltó tiempo, no                                       mental
+          quise, otro)
+
+ 3        Minutos reales si cambió la      Número                            Precisión de
+          duración                                                           estimación
+
+
+
+
+                                                                                                76 / 81
+ #      Pregunta                          Tipo de respuesta                  Alimenta
+
+ 4      ¿Hubo algo no planeado que        Texto corto; el motor lo           Todos
+        importó?                          clasifica y el usuario lo
+                                          confirma
+
+ 5      Gastos pendientes de              Lista                              Finanzas
+        confirmar
+
+ 6      Hora de acostarse y de            Hora                               Salud mental,
+        levantarse                                                           Salud física
+
+ 7      Ánimo y energía (1 a 5)           Dos números                        Salud mental
+
+ 8      ¿Algo que mover para              Una opción                         Plan diario
+        mañana?
+
+
+Domingo, revisión semanal de 5 minutos: cumplimiento, qué funcionó, qué se quitaría,
+preferencias a ajustar y qué va a la semana siguiente.
+
+
+D. Seguimiento de proyectos por etapas y su evidencia
+Modelo único: proyecto → etapas con peso → cada etapa se cierra con evidencia
+verificable (un archivo con huella y fecha, una calificación registrada, una constancia, un
+enlace) → el avance es la suma de los pesos de las etapas cerradas. Las horas no cierran
+etapas. Ni un modelo de lenguaje ni una app marcan una etapa como hecha sin que el
+usuario lo confirme.
+
+
+ Tipo           Etapas y pesos propuestos                 Evidencia que cierra cada etapa
+
+ Canción        Idea y letra 10; demo 20; arreglo y       Nota con la letra o grabación de voz;
+                grabación 30; mezcla 20;                  archivo de demo; carpeta de pistas;
+                masterización 10; publicación 10          archivo de la mezcla; archivo final;
+                                                          enlace o registro de publicación
+
+ Animación      Guion 10; storyboard 10; animatic 10;     Documento de guion; imágenes de
+                escenas (layout y animación) 40;          storyboard; video del animatic;
+                render y composición 15; sonido 10;       archivo de cada escena; video de
+                entrega 5                                 render; mezcla de audio; archivo final
+
+ Personaje      Concepto 10; bloque de formas 10;         Imagen de concepto; archivo del
+ 3D             modelado detallado 25; retopología y      modelo con huella; capturas por
+                mapa UV 15; texturas 20; rig y prueba     vista; malla limpia; texturas; video de
+                de poses 15; render final 5               prueba de poses; render
+
+
+
+
+                                                                                               77 / 81
+ Tipo            Etapas y pesos propuestos                Evidencia que cierra cada etapa
+
+ Curso           Un módulo = lecciones vistas (20 %)      Calificación registrada, entregable,
+                 + evaluación aprobada (60 %) +           constancia. Visto no es dominado
+                 entrega (20 %); y un cierre con
+                 constancia
+
+ Carrera         Una etapa por semestre; avance por       Historial o constancia de
+                 créditos aprobados                       calificaciones de la escuela
+
+
+Los pesos son un punto de partida y se recalibran con el tiempo real que cada etapa tomó
+(bitácora nocturna). Las apps del ecosistema reportan «etapa terminada» con un evento
+que lleva identificador único, proyecto, etapa, evidencia y fecha, para que reenviarlo no
+duplique avance.
+
+
+ Fórmula            Expresión                               Casos de prueba
+
+ Avance             suma de pesos de etapas cerradas +      Canción con idea, demo y arreglo
+ ponderado          peso × fracción de la etapa abierta     cerrados: 10 + 20 + 30 = 60 %. Con
+                    (si el usuario declara la fracción)     la mezcla a la mitad: 70 %
+
+ Avance de          suma(módulos aprobados) ÷               3 de 8: 37.5 %. 8 de 8: 100 % y se
+ curso              módulos totales                         pide la constancia
+
+ Etapa atorada      días desde la última evidencia > 14     Última evidencia hace 20 días:
+                                                            atorada. Hace 5: en curso
+
+
+
+
+                                                                                                 78 / 81
+Top 10 de mejoras
+
+Las 10 mejoras de mayor valor para todo Nexus
+Ordenadas por valor para el usuario dividido entre el esfuerzo estimado. El orden y el
+esfuerzo (Bajo, Medio, Alto) son mi juicio sobre lo que investigué, no una medición; el
+equipo técnico debe re-estimarlo contra el código.
+
+
+ #      Mejora                      Qué resuelve                Esfuerzo   Depende de
+
+ 1      Biblioteca de reglas        Evita cifras viejas o       Medio      Nada; es la base de
+        con vigencia, fuente y      inventadas. Ejemplo real:              varias de abajo
+        casos de prueba. Cada       la jornada máxima
+        regla trae valor, unidad,   cambia a 46 h el 2027-01-
+        fuente con enlace,          01; la UMA se actualiza
+        fecha de verificación,      cada febrero
+        año desde el que vale y
+        2 casos de prueba
+
+ 2      Bitácora nocturna de 2      Es la fuente de datos de    Bajo       Plan semanal
+        minutos (real contra        casi todos los espacios y              sellado
+        planeado) con las 8         calibra estimaciones
+        preguntas de la
+        pestaña Transversal
+
+ 3      Clasificar cada campo       Protege salud, dinero,      Medio      Nada
+        por sensibilidad            identidad y datos de
+        (nunca sale / sale con      terceros ante cualquier
+        permiso del momento /       asistente externo
+        libre) y hacerlo cumplir
+        en un solo punto
+
+ 4      Preferencias de 5           Evita menús y rutinas       Bajo       Biblioteca de
+        niveles con filtro duro     inseguras o rígidas                    alimentos
+        de alergias y revisión
+        cada 90 días
+
+ 5      Protocolo de crisis con     Seguridad de la persona     Bajo       Verificar teléfonos
+        texto fijo en Salud         en el momento más                      antes de publicar
+        mental (Línea de la         delicado
+        Vida y 911) que ningún
+        modelo puede
+        reescribir
+
+
+
+
+                                                                                            79 / 81
+ #       Mejora                     Qué resuelve                Esfuerzo   Depende de
+
+ 6       Calendario único de        Es lo que más daño hace     Bajo       Bibliotecas de
+         vencimientos               olvidar y lo más fácil de              vigencias
+         (documentos, trámites,     calcular exacto
+         SAT, seguros,
+         verificación) con
+         avisos a 90, 30 y 7 días
+
+ 7       Planes por alcance sin     Menos ruido, menos          Medio      Convergencia con
+         repetición (mensual,       contradicciones, copia                 el ecosistema
+         quincenal, semanal,        de Drive mínima
+         diario) con una sola
+         fuente por dato
+
+ 8       Evidencia para cerrar      Avance real y no            Medio      Eventos con
+         etapas de proyectos        estimado; sirve para las               identificador único
+         (archivo con huella,       apps de música,
+         calificación,              animación, 3D y la
+         constancia)                escuela
+
+ 9       Carga semanal con          Semanas realistas;          Medio      Mejora 2
+         holgura y simulación       menos bloques omitidos
+         (75 % como tope, aviso
+         sobre 90 %, probar un
+         compromiso antes de
+         aceptarlo)
+
+ 10      Recordatorios de           Protege todo lo demás;      Bajo       Nada
+         respaldo y de prueba       respeta que no haya
+         de restauración (3-2-1)    respaldo automático
+         como espacio propio
+
+
+
+Qué dejar para después
+      Integración directa con apps de bancos o relojes: es mucho esfuerzo y aumenta el
+      riesgo de datos; el usuario puede capturar a mano al inicio.
+      Cuestionarios clínicos (PHQ-9, GAD-7, WHO-5) hasta confirmar licencias y versión en
+      español validada.
+      Calendarios de vacunas y cálculos de salud de otras personas: requieren profesional.
+
+
+Qué no hacer
+      Calcular dosis de medicamentos, pagos de impuestos o recomendaciones de
+      inversión.
+
+
+
+                                                                                            80 / 81
+Etiquetar a una persona («depresión», «obesidad») a partir de un número.
+Dejar que un modelo decida alergias, crisis o cierre de etapas.
+
+
+
+
+                                                                           81 / 81
+
