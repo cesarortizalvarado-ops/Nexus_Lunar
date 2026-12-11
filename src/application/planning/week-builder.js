@@ -1,4 +1,5 @@
 import { inventoryCheck } from '../../domain/planning/inventory.js';
+import { AGENDA_RULES, CAPPED_TIERS, loadSummary, placeMarginNotices, sleepNotices } from '../../domain/planning/agenda-rules.js';
 import { scaleDemands } from '../../domain/planning/demand-scaling.js';
 import { makeDemand } from '../../domain/planning/demand-contract.js';
 import { collectAllDemands } from './demand-sources/index.js';
@@ -294,6 +295,14 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
   const sleepMin = rules.sleepStartMin ?? 1380;
   const unplaced = [];
   const placedByKey = new Map();
+  // C1: tope de carga. Horas libres de la semana antes de colocar nada; lo
+  // complementario y opcional no pasa del 75 % (lo demás es holgura).
+  const wakeSlot0 = Math.floor(wakeMin / slotMin);
+  const sleepSlot0 = Math.floor(sleepMin / slotMin);
+  const capacityMin = grid.days.reduce((s, d) => s + d.slots.slice(wakeSlot0, sleepSlot0).filter((x) => x.occupiedBy === null).length * slotMin, 0);
+  grid.capacityMin = capacityMin;
+  const cargaMax = rules.agenda?.cargaMax ?? AGENDA_RULES.cargaMax;
+  let plannedMin = 0;
 
   const sorted = [...demands].sort((a, b) => {
     const ta = TIER_ORDER[a.priorityTier] ?? 9;
@@ -321,6 +330,17 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
     while (remaining >= slotMin) {
       const targetMin = remaining >= ideal ? ideal : Math.max(minSession, Math.floor(remaining / slotMin) * slotMin);
       const slotCount = Math.max(1, Math.round(targetMin / slotMin));
+      if (CAPPED_TIERS.has(demand.priorityTier) && plannedMin + slotCount * slotMin > cargaMax * capacityMin) {
+        unplaced.push({
+          demandId: demand.id,
+          title: demand.title,
+          kind: demand.kind,
+          missingMinutes: remaining,
+          reason: `Para dejar holgura: la semana ya llegó al ${Math.round(cargaMax * 100)} % de tus horas libres con lo más importante`,
+        });
+        noSpace = true;
+        break;
+      }
 
       let best = null;
       for (const day of grid.days) {
@@ -383,6 +403,7 @@ export function placeDemands(grid, demands = [], rules = DEFAULT_WEEK_RULES, lea
       }
 
       remaining -= slotCount * slotMin;
+      plannedMin += slotCount * slotMin;
     }
 
     // H-8: los minutos que no llenan un bloque no se pierden en silencio
@@ -547,6 +568,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
     ...(rules || {}),
     scoring: { ...DEFAULT_WEEK_RULES.scoring, ...(rules?.scoring || {}) },
     fill: { ...DEFAULT_WEEK_RULES.fill, ...(rules?.fill || {}) },
+    agenda: { ...AGENDA_RULES, ...(rules?.agenda || {}), ...(ctx.agendaRules || {}) },
   };
   const grid = buildWeekGrid(ctx.weekStart, ctx.timezone || 'America/Mexico_City', mergedRules.slotMinutes);
   const anchorConflicts = expandProfileAnchors(grid, ctx.anchors || {}) ?? [];
@@ -568,6 +590,11 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   notices.push(...inventory.notices.map((reason) => ({ reason })));
 
   const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  // C1: sueño, carga y margen entre lugares (avisan; no cambian nada)
+  const capacity = loadSummary({ disponibles: grid.capacityMin ?? 0, items, rules: mergedRules.agenda });
+  notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));
+  if (capacity.aviso) notices.push({ reason: capacity.aviso });
+  notices.push(...placeMarginNotices({ items, rules: mergedRules.agenda }).map((reason) => ({ reason })));
   const datedActions = Array.isArray(ctx.datedActions?.acciones) ? ctx.datedActions.acciones : [];
   const scheduleByDay = grid.days.map((d) => ({
     dayIndex: d.dayIndex,
@@ -581,6 +608,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
     weekEnd: addDaysIso(grid.weekStart, 6),
     timezone: grid.timezone,
     load,
+    capacity,
     // Lo que cambió por alivio o por lo aprendido, y lo que se sugiere al usuario (K-5)
     adjustments: scaled.cambios,
     learning: learning

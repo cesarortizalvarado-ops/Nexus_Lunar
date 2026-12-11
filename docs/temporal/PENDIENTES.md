@@ -94,7 +94,7 @@ Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios p
 
 | # | Paso | Estado |
 |---|---|---|
-| C1 | Reglas de agenda de los expertos: sueño ≥ 7 h, carga 75 % con aviso > 90 %, margen de 15 min entre lugares, noche por excepción (máx. 8 preguntas) | ⏳ |
+| C1 | Reglas de agenda de los expertos: sueño ≥ 7 h, carga 75 % con aviso > 90 %, margen de 15 min entre lugares, noche por excepción (máx. 8 preguntas) | ✅ |
 | C2 | Motor: dependencias entre tareas, proyectos por etapas, ritmo de peso con fecha meta, IMC y perfil de salud opcional, manifiesto de entradas del borrador | ⏳ |
 | C3 | Reglas y datos de cada espacio según `SINTESIS.md` §6 | ⏳ |
 | C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ⏳ |

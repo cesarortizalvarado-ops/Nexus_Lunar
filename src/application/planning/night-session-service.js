@@ -6,6 +6,7 @@
 // toca: lo real va a reality_entries y los cambios a day_adjustments.
 
 import { validatePlanningFields } from '../../domain/personal/planning-profile-fields.js';
+import { CAUSAS_NO_HECHO, nightQuestions } from '../../domain/planning/agenda-rules.js';
 import { dayIntake, realDayLedger, realWeekLedger, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { MEAL_STATE_LABELS, mealRealityFields, mealsOfDay } from '../../domain/planning/meals.js';
 import { randomUUID } from 'node:crypto';
@@ -176,7 +177,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       const checkin = repo.findCheckin(date);
       // Paso 12 (I-2, I-3): primero lo que solo se mencionó y lo destacado
       const menciones = actionLogService.listMentions({ state: 'PENDING', to: dayBounds(date).to });
-      return {
+      const ctx = {
         date,
         plan_id: plan?.id ?? null,
         sin_plan: !plan,
@@ -206,6 +207,10 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         comidas: service.mealsOfDay(date),
         recetas: recipeOptions(),
       };
+      // C1: la noche por excepción. Lo planeado cuenta como hecho; solo se
+      // pregunta lo distinto, máximo 8 preguntas, y las causas van en lista corta.
+      const q = nightQuestions(ctx);
+      return { ...ctx, preguntas: q.preguntas, preguntas_omitidas: q.omitidas, causas: CAUSAS_NO_HECHO };
     },
 
     // Qué pasó con un bloque (o algo fuera de plan si no hay item_id)
@@ -617,6 +622,13 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       }
       if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
       for (const m of form.molestias ?? []) service.addMolestia(date, m);
+      // C1: lo que no marcaste distinto se hizo como estaba planeado
+      if (form.resto_hecho) {
+        const ctx = service.nightContext(date);
+        // Los pagos no: un pago marcado como hecho sin estarlo es un dato falso
+        const pagos = new Set(ctx.bloques.filter((b) => /finance|payment|pago/.test(String(b.tipo))).map((b) => b.id));
+        for (const id of ctx.sin_registrar) if (!pagos.has(id)) service.recordReality(date, { item_id: id, status: 'completed', details: { por_excepcion: true } });
+      }
       // O-45: respuestas a "¿sigue la molestia?" ({ rodilla: true|false })
       for (const [zona, sigue] of Object.entries(form.molestias_siguen ?? {})) service.answerMolestia(date, zona, Boolean(sigue));
       return service.closeNight(date, { answers: form.ajustes ?? {} });

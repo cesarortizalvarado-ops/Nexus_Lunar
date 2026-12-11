@@ -6,13 +6,13 @@
     "hasta": "2026-04-04"
   },
   "borrador_completo": {
-    "plan_id": "d184171f-438a-4dc5-84d4-05b952b7cc85",
+    "plan_id": "3f43683e-7a80-4c13-816f-ad6ef6132a6b",
     "semana_inicio": "2026-03-29",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "b605b1fc70a2b3abe219e711a1ab9cc02df92a762496737d9c4c52efecd6b3d0",
+    "sello": "2a4a8168443010164fefe60872d27eeccbf0fb52d3509f42a4891f31ad627dfb",
     "restricciones": [
       {
         "date": "2026-03-31",
@@ -106,8 +106,8 @@
         "explanation": "Preparar Avena con plátano y yogur griego (×1), Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 70 min activos."
       },
       {
-        "id": "task:55e2867a-477c-4140-84c0-5cdf819b6d17#1",
-        "db_id": "2026-03-29:v3:task:55e2867a-477c-4140-84c0-5cdf819b6d17#1",
+        "id": "task:83e135df-d9cf-432d-bbf9-cf9c936639ea#1",
+        "db_id": "2026-03-29:v3:task:83e135df-d9cf-432d-bbf9-cf9c936639ea#1",
         "kind": "task",
         "title": "Responder cinco correos pendientes",
         "starts_at": "2026-03-29T07:30:00",
@@ -116,15 +116,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "55e2867a-477c-4140-84c0-5cdf819b6d17",
+        "source_entity_id": "83e135df-d9cf-432d-bbf9-cf9c936639ea",
         "details": {
-          "demand_id": "task:55e2867a-477c-4140-84c0-5cdf819b6d17"
+          "demand_id": "task:83e135df-d9cf-432d-bbf9-cf9c936639ea"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:0b9a2bf2-0608-4921-a849-a9a5bfc50e47#1",
-        "db_id": "2026-03-29:v3:task:0b9a2bf2-0608-4921-a849-a9a5bfc50e47#1",
+        "id": "task:742ef415-a514-4b94-9b50-4966a8701fe5#1",
+        "db_id": "2026-03-29:v3:task:742ef415-a514-4b94-9b50-4966a8701fe5#1",
         "kind": "task",
         "title": "Pagar servicio del hogar",
         "starts_at": "2026-03-29T08:30:00",
@@ -133,15 +133,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "0b9a2bf2-0608-4921-a849-a9a5bfc50e47",
+        "source_entity_id": "742ef415-a514-4b94-9b50-4966a8701fe5",
         "details": {
-          "demand_id": "task:0b9a2bf2-0608-4921-a849-a9a5bfc50e47"
+          "demand_id": "task:742ef415-a514-4b94-9b50-4966a8701fe5"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:8fc9440f-878b-4e11-ad12-902a05e938f2#1",
-        "db_id": "2026-03-29:v3:task:8fc9440f-878b-4e11-ad12-902a05e938f2#1",
+        "id": "task:d4482ffe-50a2-46ce-9c14-5e61aa0edc79#1",
+        "db_id": "2026-03-29:v3:task:d4482ffe-50a2-46ce-9c14-5e61aa0edc79#1",
         "kind": "task",
         "title": "Preparar presentación",
         "starts_at": "2026-03-29T09:30:00",
@@ -150,15 +150,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "8fc9440f-878b-4e11-ad12-902a05e938f2",
+        "source_entity_id": "d4482ffe-50a2-46ce-9c14-5e61aa0edc79",
         "details": {
-          "demand_id": "task:8fc9440f-878b-4e11-ad12-902a05e938f2"
+          "demand_id": "task:d4482ffe-50a2-46ce-9c14-5e61aa0edc79"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:e8eebc01-0468-4ee0-852a-09c42ca9db42#1",
-        "db_id": "2026-03-29:v3:task:e8eebc01-0468-4ee0-852a-09c42ca9db42#1",
+        "id": "task:06987a00-4ca5-4281-872b-bbc406f7a94e#1",
+        "db_id": "2026-03-29:v3:task:06987a00-4ca5-4281-872b-bbc406f7a94e#1",
         "kind": "task",
         "title": "Organizar documentos",
         "starts_at": "2026-03-29T10:30:00",
@@ -167,15 +167,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "e8eebc01-0468-4ee0-852a-09c42ca9db42",
+        "source_entity_id": "06987a00-4ca5-4281-872b-bbc406f7a94e",
         "details": {
-          "demand_id": "task:e8eebc01-0468-4ee0-852a-09c42ca9db42"
+          "demand_id": "task:06987a00-4ca5-4281-872b-bbc406f7a94e"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:e7ab6630-3360-41ee-a8bc-d85ffbf6d063#1",
-        "db_id": "2026-03-29:v3:task:e7ab6630-3360-41ee-a8bc-d85ffbf6d063#1",
+        "id": "task:bd78d9b1-518f-46f1-b76b-e1c961c47d40#1",
+        "db_id": "2026-03-29:v3:task:bd78d9b1-518f-46f1-b76b-e1c961c47d40#1",
         "kind": "task",
         "title": "Revisar reparación",
         "starts_at": "2026-03-29T11:30:00",
@@ -184,15 +184,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "e7ab6630-3360-41ee-a8bc-d85ffbf6d063",
+        "source_entity_id": "bd78d9b1-518f-46f1-b76b-e1c961c47d40",
         "details": {
-          "demand_id": "task:e7ab6630-3360-41ee-a8bc-d85ffbf6d063"
+          "demand_id": "task:bd78d9b1-518f-46f1-b76b-e1c961c47d40"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:afbe4079-d997-4372-8be3-2c63dc4556bf#1",
-        "db_id": "2026-03-29:v3:task:afbe4079-d997-4372-8be3-2c63dc4556bf#1",
+        "id": "task:ea120b7f-1b7d-4b56-903d-233e4a8881c9#1",
+        "db_id": "2026-03-29:v3:task:ea120b7f-1b7d-4b56-903d-233e4a8881c9#1",
         "kind": "task",
         "title": "Llamar a proveedor",
         "starts_at": "2026-03-29T12:30:00",
@@ -201,68 +201,68 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "afbe4079-d997-4372-8be3-2c63dc4556bf",
+        "source_entity_id": "ea120b7f-1b7d-4b56-903d-233e4a8881c9",
         "details": {
-          "demand_id": "task:afbe4079-d997-4372-8be3-2c63dc4556bf"
+          "demand_id": "task:ea120b7f-1b7d-4b56-903d-233e4a8881c9"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:883f4f9d-9348-41c8-8deb-bb1d1558e653#1",
-        "db_id": "2026-03-29:v3:task:883f4f9d-9348-41c8-8deb-bb1d1558e653#1",
+        "id": "task:ee9bf4cc-1db3-43a4-bffa-7fe135c8e836#1",
+        "db_id": "2026-03-29:v3:task:ee9bf4cc-1db3-43a4-bffa-7fe135c8e836#1",
         "kind": "task",
-        "title": "Ordenar calendario familiar",
+        "title": "Avanzar curso",
         "starts_at": "2026-03-29T13:30:00",
         "ends_at": "2026-03-29T14:30:00",
         "priority_tier": "IMPORTANT",
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "883f4f9d-9348-41c8-8deb-bb1d1558e653",
+        "source_entity_id": "ee9bf4cc-1db3-43a4-bffa-7fe135c8e836",
         "details": {
-          "demand_id": "task:883f4f9d-9348-41c8-8deb-bb1d1558e653"
+          "demand_id": "task:ee9bf4cc-1db3-43a4-bffa-7fe135c8e836"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:b83be6bc-088b-4b1e-ae84-6e42fd7231c6#1",
-        "db_id": "2026-03-29:v3:task:b83be6bc-088b-4b1e-ae84-6e42fd7231c6#1",
+        "id": "task:fadc04fb-2492-4e19-89be-c2911f1f4a56#1",
+        "db_id": "2026-03-29:v3:task:fadc04fb-2492-4e19-89be-c2911f1f4a56#1",
         "kind": "task",
-        "title": "Avanzar curso",
+        "title": "Ordenar calendario familiar",
         "starts_at": "2026-03-29T14:30:00",
         "ends_at": "2026-03-29T15:30:00",
         "priority_tier": "IMPORTANT",
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "b83be6bc-088b-4b1e-ae84-6e42fd7231c6",
+        "source_entity_id": "fadc04fb-2492-4e19-89be-c2911f1f4a56",
         "details": {
-          "demand_id": "task:b83be6bc-088b-4b1e-ae84-6e42fd7231c6"
+          "demand_id": "task:fadc04fb-2492-4e19-89be-c2911f1f4a56"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691#1",
-        "db_id": "2026-03-29:v3:space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691#1",
-        "kind": "admin",
-        "title": "Reparar patio",
+        "id": "space:208b1bce-ba95-497c-bac4-27718a10fde1#1",
+        "db_id": "2026-03-29:v3:space:208b1bce-ba95-497c-bac4-27718a10fde1#1",
+        "kind": "creative",
+        "title": "Proyecto personal de escritura",
         "starts_at": "2026-03-29T15:30:00",
         "ends_at": "2026-03-29T16:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "home_logistics",
+        "source_area": "creative",
         "source_entity_type": "space_item",
-        "source_entity_id": "248ac9a7-59a9-4b1c-b1d3-2dab4fb35691",
+        "source_entity_id": "208b1bce-ba95-497c-bac4-27718a10fde1",
         "details": {
-          "espacio": "home_logistics",
-          "tipo_elemento": "maintenance",
-          "demand_id": "space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691"
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:208b1bce-ba95-497c-bac4-27718a10fde1"
         },
-        "explanation": "Hogar: dedicas 180 min por semana a \"Reparar patio\". Reparar patio: 180 → 120 min esta semana por ser de alivio (carga 70 %)."
+        "explanation": "Creativo: dedicas 120 min por semana a \"Proyecto personal de escritura\". Proyecto personal de escritura: 120 → 60 min esta semana por ser de alivio (carga 70 %)."
       },
       {
-        "id": "space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691#2",
-        "db_id": "2026-03-29:v3:space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691#2",
+        "id": "space:59b524a7-161a-4984-a1ec-3a5722efc9f7#1",
+        "db_id": "2026-03-29:v3:space:59b524a7-161a-4984-a1ec-3a5722efc9f7#1",
         "kind": "admin",
         "title": "Reparar patio",
         "starts_at": "2026-03-29T16:30:00",
@@ -271,17 +271,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "248ac9a7-59a9-4b1c-b1d3-2dab4fb35691",
+        "source_entity_id": "59b524a7-161a-4984-a1ec-3a5722efc9f7",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "maintenance",
-          "demand_id": "space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691"
+          "demand_id": "space:59b524a7-161a-4984-a1ec-3a5722efc9f7"
         },
         "explanation": "Hogar: dedicas 180 min por semana a \"Reparar patio\". Reparar patio: 180 → 120 min esta semana por ser de alivio (carga 70 %)."
       },
       {
-        "id": "space:e581e573-b980-4c5f-bb31-574a41847726#1",
-        "db_id": "2026-03-29:v3:space:e581e573-b980-4c5f-bb31-574a41847726#1",
+        "id": "space:5d57633f-324b-4781-a5de-4f53201d8d87#1",
+        "db_id": "2026-03-29:v3:space:5d57633f-324b-4781-a5de-4f53201d8d87#1",
         "kind": "social",
         "title": "Contactar a hermana",
         "starts_at": "2026-03-29T17:30:00",
@@ -290,21 +290,42 @@
         "flexibility": "FLEXIBLE",
         "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "e581e573-b980-4c5f-bb31-574a41847726",
+        "source_entity_id": "5d57633f-324b-4781-a5de-4f53201d8d87",
         "details": {
           "espacio": "social",
           "tipo_elemento": "person",
-          "demand_id": "space:e581e573-b980-4c5f-bb31-574a41847726"
+          "demand_id": "space:5d57633f-324b-4781-a5de-4f53201d8d87"
         },
         "explanation": "Relaciones: dedicas 30 min por semana a \"Contactar a hermana\"."
+      },
+      {
+        "id": "dated:pago:16e0d8b6-e5cf-4417-89d1-ef0180cc3ab5:2026-03-31#1",
+        "db_id": "2026-03-29:v3:dated:pago:16e0d8b6-e5cf-4417-89d1-ef0180cc3ab5:2026-03-31#1",
+        "kind": "finance_action",
+        "title": "Pagar Pago de prueba de Persona sobrecargada",
+        "starts_at": "2026-03-29T18:00:00",
+        "ends_at": "2026-03-29T18:30:00",
+        "priority_tier": "ESSENTIAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "finance",
+        "source_entity_type": "pago_unico",
+        "source_entity_id": "16e0d8b6-e5cf-4417-89d1-ef0180cc3ab5",
+        "details": {
+          "tipo": "pago",
+          "monto_centavos": 32000,
+          "vence": "2026-03-31",
+          "periodo": null,
+          "demand_id": "dated:pago:16e0d8b6-e5cf-4417-89d1-ef0180cc3ab5:2026-03-31"
+        },
+        "explanation": "Pago de prueba de Persona sobrecargada ($320) vence el martes 31 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
         "id": "dated:pago:Crédito del hogar:2026-03#1",
         "db_id": "2026-03-29:v3:dated:pago:Crédito del hogar:2026-03#1",
         "kind": "finance_action",
         "title": "Pagar Crédito del hogar",
-        "starts_at": "2026-03-29T18:00:00",
-        "ends_at": "2026-03-29T18:30:00",
+        "starts_at": "2026-03-29T18:30:00",
+        "ends_at": "2026-03-29T19:00:00",
         "priority_tier": "ESSENTIAL",
         "flexibility": "FLEXIBLE",
         "source_area": "finance",
@@ -320,59 +341,38 @@
         "explanation": "Crédito del hogar ($3,200) vence el martes 31 de marzo. El aviso sale 2 días antes. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "dated:pago:fe3ee0a8-1709-4946-9665-dcb429f2ec5e:2026-03-31#1",
-        "db_id": "2026-03-29:v3:dated:pago:fe3ee0a8-1709-4946-9665-dcb429f2ec5e:2026-03-31#1",
-        "kind": "finance_action",
-        "title": "Pagar Pago de prueba de Persona sobrecargada",
-        "starts_at": "2026-03-29T18:30:00",
-        "ends_at": "2026-03-29T19:00:00",
-        "priority_tier": "ESSENTIAL",
-        "flexibility": "FLEXIBLE",
-        "source_area": "finance",
-        "source_entity_type": "pago_unico",
-        "source_entity_id": "fe3ee0a8-1709-4946-9665-dcb429f2ec5e",
-        "details": {
-          "tipo": "pago",
-          "monto_centavos": 32000,
-          "vence": "2026-03-31",
-          "periodo": null,
-          "demand_id": "dated:pago:fe3ee0a8-1709-4946-9665-dcb429f2ec5e:2026-03-31"
-        },
-        "explanation": "Pago de prueba de Persona sobrecargada ($320) vence el martes 31 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
-      },
-      {
-        "id": "habit:8b68f7d7-4af8-45f4-a7f0-bcd28f13d6ff#1",
-        "db_id": "2026-03-29:v3:habit:8b68f7d7-4af8-45f4-a7f0-bcd28f13d6ff#1",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#1",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#1",
         "kind": "habit",
-        "title": "Planear comidas",
+        "title": "Estirar cinco minutos",
         "starts_at": "2026-03-29T19:00:00",
         "ends_at": "2026-03-29T19:30:00",
         "priority_tier": "IMPORTANT",
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "8b68f7d7-4af8-45f4-a7f0-bcd28f13d6ff",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:8b68f7d7-4af8-45f4-a7f0-bcd28f13d6ff"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
-        "explanation": "Hábito: 1 sesión por semana los días 0 (30 min)."
+        "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#1",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#1",
+        "id": "habit:77000b11-4237-4d67-b474-87f94ad83cf1#1",
+        "db_id": "2026-03-29:v3:habit:77000b11-4237-4d67-b474-87f94ad83cf1#1",
         "kind": "habit",
-        "title": "Estirar cinco minutos",
+        "title": "Planear comidas",
         "starts_at": "2026-03-29T19:30:00",
         "ends_at": "2026-03-29T20:00:00",
         "priority_tier": "IMPORTANT",
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "77000b11-4237-4d67-b474-87f94ad83cf1",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:77000b11-4237-4d67-b474-87f94ad83cf1"
         },
-        "explanation": "Hábito: 7 sesiones por semana (30 min)."
+        "explanation": "Hábito: 1 sesión por semana los días 0 (30 min)."
       },
       {
         "id": "rest:evening-disconnect#1",
@@ -392,23 +392,23 @@
         "explanation": "Espacio diario protegido para bajar activación antes de dormir Desconexión y descanso vespertino: 210 → 120 min esta semana por ser de alivio (carga 70 %)."
       },
       {
-        "id": "space:6c14ae99-1adf-4dc3-ab39-15cc33f61f29#1",
-        "db_id": "2026-03-29:v3:space:6c14ae99-1adf-4dc3-ab39-15cc33f61f29#1",
-        "kind": "creative",
-        "title": "Proyecto personal de escritura",
+        "id": "space:59b524a7-161a-4984-a1ec-3a5722efc9f7#2",
+        "db_id": "2026-03-29:v3:space:59b524a7-161a-4984-a1ec-3a5722efc9f7#2",
+        "kind": "admin",
+        "title": "Reparar patio",
         "starts_at": "2026-03-29T20:30:00",
         "ends_at": "2026-03-29T21:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "creative",
+        "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "6c14ae99-1adf-4dc3-ab39-15cc33f61f29",
+        "source_entity_id": "59b524a7-161a-4984-a1ec-3a5722efc9f7",
         "details": {
-          "espacio": "creative",
-          "tipo_elemento": "creative_project",
-          "demand_id": "space:6c14ae99-1adf-4dc3-ab39-15cc33f61f29"
+          "espacio": "home_logistics",
+          "tipo_elemento": "maintenance",
+          "demand_id": "space:59b524a7-161a-4984-a1ec-3a5722efc9f7"
         },
-        "explanation": "Creativo: dedicas 120 min por semana a \"Proyecto personal de escritura\". Proyecto personal de escritura: 120 → 60 min esta semana por ser de alivio (carga 70 %)."
+        "explanation": "Hogar: dedicas 180 min por semana a \"Reparar patio\". Reparar patio: 180 → 120 min esta semana por ser de alivio (carga 70 %)."
       },
       {
         "id": "fill-rest-2026-03-29-43",
@@ -538,8 +538,8 @@
         "explanation": "Según tu regla de ahorro, deposita $100 el lunes 30 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#2",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#2",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#2",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#2",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-03-30T18:30:00",
@@ -548,15 +548,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#1",
-        "db_id": "2026-03-29:v3:habit:f96419a8-01d7-480d-8511-07b64fb5cc99#1",
+        "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#1",
+        "db_id": "2026-03-29:v3:habit:a8a39862-9f35-4def-bff6-6826857e8b2a#1",
         "kind": "habit",
         "title": "Leer certificación",
         "starts_at": "2026-03-30T19:00:00",
@@ -565,9 +565,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f96419a8-01d7-480d-8511-07b64fb5cc99",
+        "source_entity_id": "a8a39862-9f35-4def-bff6-6826857e8b2a",
         "details": {
-          "demand_id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99"
+          "demand_id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a"
         },
         "explanation": "Hábito: 5 sesiones por semana los días 1, 2, 3, 4, 5 (30 min)."
       },
@@ -664,8 +664,8 @@
         "explanation": "Anclaje fijo laboral (recortado por un evento)"
       },
       {
-        "id": "cal-ca76a553-c5b7-4561-a396-b4551ff9e315",
-        "db_id": "2026-03-29:v3:cal-ca76a553-c5b7-4561-a396-b4551ff9e315",
+        "id": "cal-a9d527ac-c6ba-4860-a9cc-c132021e24cf",
+        "db_id": "2026-03-29:v3:cal-a9d527ac-c6ba-4860-a9cc-c132021e24cf",
         "kind": "calendar_event",
         "title": "Reunión de equipo",
         "starts_at": "2026-03-31T12:00:00",
@@ -674,7 +674,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-ca76a553-c5b7-4561-a396-b4551ff9e315",
+        "source_entity_id": "cal-a9d527ac-c6ba-4860-a9cc-c132021e24cf",
         "details": {},
         "explanation": "Evento fijo"
       },
@@ -694,8 +694,8 @@
         "explanation": "Anclaje fijo laboral (recortado por un evento)"
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#7",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#7",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#7",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#7",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-03-31T18:00:00",
@@ -704,15 +704,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#5",
-        "db_id": "2026-03-29:v3:habit:f96419a8-01d7-480d-8511-07b64fb5cc99#5",
+        "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#5",
+        "db_id": "2026-03-29:v3:habit:a8a39862-9f35-4def-bff6-6826857e8b2a#5",
         "kind": "habit",
         "title": "Leer certificación",
         "starts_at": "2026-03-31T18:30:00",
@@ -721,9 +721,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f96419a8-01d7-480d-8511-07b64fb5cc99",
+        "source_entity_id": "a8a39862-9f35-4def-bff6-6826857e8b2a",
         "details": {
-          "demand_id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99"
+          "demand_id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a"
         },
         "explanation": "Hábito: 5 sesiones por semana los días 1, 2, 3, 4, 5 (30 min)."
       },
@@ -790,8 +790,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:49221953-7f25-4165-9cfb-ea3057616478#1",
-        "db_id": "2026-03-29:v3:project:49221953-7f25-4165-9cfb-ea3057616478#1",
+        "id": "project:7aee2934-b737-48fd-84b2-7281e302c3be#1",
+        "db_id": "2026-03-29:v3:project:7aee2934-b737-48fd-84b2-7281e302c3be#1",
         "kind": "project_work",
         "title": "Avance: Reparar el patio",
         "starts_at": "2026-04-01T06:00:00",
@@ -800,9 +800,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "49221953-7f25-4165-9cfb-ea3057616478",
+        "source_entity_id": "7aee2934-b737-48fd-84b2-7281e302c3be",
         "details": {
-          "demand_id": "project:49221953-7f25-4165-9cfb-ea3057616478"
+          "demand_id": "project:7aee2934-b737-48fd-84b2-7281e302c3be"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
@@ -853,8 +853,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#3",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#3",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#3",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#3",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-04-01T18:00:00",
@@ -863,15 +863,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#2",
-        "db_id": "2026-03-29:v3:habit:f96419a8-01d7-480d-8511-07b64fb5cc99#2",
+        "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#2",
+        "db_id": "2026-03-29:v3:habit:a8a39862-9f35-4def-bff6-6826857e8b2a#2",
         "kind": "habit",
         "title": "Leer certificación",
         "starts_at": "2026-04-01T18:30:00",
@@ -880,9 +880,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f96419a8-01d7-480d-8511-07b64fb5cc99",
+        "source_entity_id": "a8a39862-9f35-4def-bff6-6826857e8b2a",
         "details": {
-          "demand_id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99"
+          "demand_id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a"
         },
         "explanation": "Hábito: 5 sesiones por semana los días 1, 2, 3, 4, 5 (30 min)."
       },
@@ -979,8 +979,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#4",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#4",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#4",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#4",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-04-02T18:00:00",
@@ -989,15 +989,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "cal-283c7ca1-31b6-4135-9bf6-8ed88fa6d771",
-        "db_id": "2026-03-29:v3:cal-283c7ca1-31b6-4135-9bf6-8ed88fa6d771",
+        "id": "cal-ece0ff82-27e8-4ebe-9626-a149d2e6754b",
+        "db_id": "2026-03-29:v3:cal-ece0ff82-27e8-4ebe-9626-a149d2e6754b",
         "kind": "calendar_event",
         "title": "Cita de servicio",
         "starts_at": "2026-04-02T18:30:00",
@@ -1006,13 +1006,13 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-283c7ca1-31b6-4135-9bf6-8ed88fa6d771",
+        "source_entity_id": "cal-ece0ff82-27e8-4ebe-9626-a149d2e6754b",
         "details": {},
         "explanation": "Evento fijo"
       },
       {
-        "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#3",
-        "db_id": "2026-03-29:v3:habit:f96419a8-01d7-480d-8511-07b64fb5cc99#3",
+        "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#3",
+        "db_id": "2026-03-29:v3:habit:a8a39862-9f35-4def-bff6-6826857e8b2a#3",
         "kind": "habit",
         "title": "Leer certificación",
         "starts_at": "2026-04-02T19:00:00",
@@ -1021,9 +1021,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f96419a8-01d7-480d-8511-07b64fb5cc99",
+        "source_entity_id": "a8a39862-9f35-4def-bff6-6826857e8b2a",
         "details": {
-          "demand_id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99"
+          "demand_id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a"
         },
         "explanation": "Hábito: 5 sesiones por semana los días 1, 2, 3, 4, 5 (30 min)."
       },
@@ -1073,8 +1073,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:49221953-7f25-4165-9cfb-ea3057616478#2",
-        "db_id": "2026-03-29:v3:project:49221953-7f25-4165-9cfb-ea3057616478#2",
+        "id": "project:7aee2934-b737-48fd-84b2-7281e302c3be#2",
+        "db_id": "2026-03-29:v3:project:7aee2934-b737-48fd-84b2-7281e302c3be#2",
         "kind": "project_work",
         "title": "Avance: Reparar el patio",
         "starts_at": "2026-04-03T06:00:00",
@@ -1083,9 +1083,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "49221953-7f25-4165-9cfb-ea3057616478",
+        "source_entity_id": "7aee2934-b737-48fd-84b2-7281e302c3be",
         "details": {
-          "demand_id": "project:49221953-7f25-4165-9cfb-ea3057616478"
+          "demand_id": "project:7aee2934-b737-48fd-84b2-7281e302c3be"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
@@ -1120,8 +1120,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#5",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#5",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#5",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#5",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-04-03T18:00:00",
@@ -1130,15 +1130,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#4",
-        "db_id": "2026-03-29:v3:habit:f96419a8-01d7-480d-8511-07b64fb5cc99#4",
+        "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#4",
+        "db_id": "2026-03-29:v3:habit:a8a39862-9f35-4def-bff6-6826857e8b2a#4",
         "kind": "habit",
         "title": "Leer certificación",
         "starts_at": "2026-04-03T18:30:00",
@@ -1147,9 +1147,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f96419a8-01d7-480d-8511-07b64fb5cc99",
+        "source_entity_id": "a8a39862-9f35-4def-bff6-6826857e8b2a",
         "details": {
-          "demand_id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99"
+          "demand_id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a"
         },
         "explanation": "Hábito: 5 sesiones por semana los días 1, 2, 3, 4, 5 (30 min)."
       },
@@ -1230,8 +1230,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:9f54de6d-4214-4fad-b293-46619fd4b963#1",
-        "db_id": "2026-03-29:v3:project:9f54de6d-4214-4fad-b293-46619fd4b963#1",
+        "id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#1",
+        "db_id": "2026-03-29:v3:project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#1",
         "kind": "project_work",
         "title": "Avance: Certificación profesional",
         "starts_at": "2026-04-04T06:00:00",
@@ -1240,15 +1240,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "9f54de6d-4214-4fad-b293-46619fd4b963",
+        "source_entity_id": "df889474-f9d8-4f8e-8434-3ce9b9cfb6c4",
         "details": {
-          "demand_id": "project:9f54de6d-4214-4fad-b293-46619fd4b963"
+          "demand_id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
       {
-        "id": "project:9f54de6d-4214-4fad-b293-46619fd4b963#2",
-        "db_id": "2026-03-29:v3:project:9f54de6d-4214-4fad-b293-46619fd4b963#2",
+        "id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#2",
+        "db_id": "2026-03-29:v3:project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#2",
         "kind": "project_work",
         "title": "Avance: Certificación profesional",
         "starts_at": "2026-04-04T07:30:00",
@@ -1257,15 +1257,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "9f54de6d-4214-4fad-b293-46619fd4b963",
+        "source_entity_id": "df889474-f9d8-4f8e-8434-3ce9b9cfb6c4",
         "details": {
-          "demand_id": "project:9f54de6d-4214-4fad-b293-46619fd4b963"
+          "demand_id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
       {
-        "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#1",
-        "db_id": "2026-03-29:v3:space:2926222d-8182-4711-9a19-6c568d9a25f4#1",
+        "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#1",
+        "db_id": "2026-03-29:v3:space:90492af0-241f-4e4f-ac91-04a0908005dc#1",
         "kind": "learning",
         "title": "Certificación profesional",
         "starts_at": "2026-04-04T09:00:00",
@@ -1274,17 +1274,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "2926222d-8182-4711-9a19-6c568d9a25f4",
+        "source_entity_id": "90492af0-241f-4e4f-ac91-04a0908005dc",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:2926222d-8182-4711-9a19-6c568d9a25f4"
+          "demand_id": "space:90492af0-241f-4e4f-ac91-04a0908005dc"
         },
         "explanation": "Aprendizaje: dedicas 300 min por semana a \"Certificación profesional\"."
       },
       {
-        "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#2",
-        "db_id": "2026-03-29:v3:space:2926222d-8182-4711-9a19-6c568d9a25f4#2",
+        "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#2",
+        "db_id": "2026-03-29:v3:space:90492af0-241f-4e4f-ac91-04a0908005dc#2",
         "kind": "learning",
         "title": "Certificación profesional",
         "starts_at": "2026-04-04T10:00:00",
@@ -1293,17 +1293,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "2926222d-8182-4711-9a19-6c568d9a25f4",
+        "source_entity_id": "90492af0-241f-4e4f-ac91-04a0908005dc",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:2926222d-8182-4711-9a19-6c568d9a25f4"
+          "demand_id": "space:90492af0-241f-4e4f-ac91-04a0908005dc"
         },
         "explanation": "Aprendizaje: dedicas 300 min por semana a \"Certificación profesional\"."
       },
       {
-        "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#3",
-        "db_id": "2026-03-29:v3:space:2926222d-8182-4711-9a19-6c568d9a25f4#3",
+        "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#3",
+        "db_id": "2026-03-29:v3:space:90492af0-241f-4e4f-ac91-04a0908005dc#3",
         "kind": "learning",
         "title": "Certificación profesional",
         "starts_at": "2026-04-04T11:00:00",
@@ -1312,17 +1312,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "2926222d-8182-4711-9a19-6c568d9a25f4",
+        "source_entity_id": "90492af0-241f-4e4f-ac91-04a0908005dc",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:2926222d-8182-4711-9a19-6c568d9a25f4"
+          "demand_id": "space:90492af0-241f-4e4f-ac91-04a0908005dc"
         },
         "explanation": "Aprendizaje: dedicas 300 min por semana a \"Certificación profesional\"."
       },
       {
-        "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#4",
-        "db_id": "2026-03-29:v3:space:2926222d-8182-4711-9a19-6c568d9a25f4#4",
+        "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#4",
+        "db_id": "2026-03-29:v3:space:90492af0-241f-4e4f-ac91-04a0908005dc#4",
         "kind": "learning",
         "title": "Certificación profesional",
         "starts_at": "2026-04-04T12:00:00",
@@ -1331,17 +1331,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "2926222d-8182-4711-9a19-6c568d9a25f4",
+        "source_entity_id": "90492af0-241f-4e4f-ac91-04a0908005dc",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:2926222d-8182-4711-9a19-6c568d9a25f4"
+          "demand_id": "space:90492af0-241f-4e4f-ac91-04a0908005dc"
         },
         "explanation": "Aprendizaje: dedicas 300 min por semana a \"Certificación profesional\"."
       },
       {
-        "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#5",
-        "db_id": "2026-03-29:v3:space:2926222d-8182-4711-9a19-6c568d9a25f4#5",
+        "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#5",
+        "db_id": "2026-03-29:v3:space:90492af0-241f-4e4f-ac91-04a0908005dc#5",
         "kind": "learning",
         "title": "Certificación profesional",
         "starts_at": "2026-04-04T13:00:00",
@@ -1350,17 +1350,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "2926222d-8182-4711-9a19-6c568d9a25f4",
+        "source_entity_id": "90492af0-241f-4e4f-ac91-04a0908005dc",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:2926222d-8182-4711-9a19-6c568d9a25f4"
+          "demand_id": "space:90492af0-241f-4e4f-ac91-04a0908005dc"
         },
         "explanation": "Aprendizaje: dedicas 300 min por semana a \"Certificación profesional\"."
       },
       {
-        "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#1",
-        "db_id": "2026-03-29:v3:space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#1",
+        "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#1",
+        "db_id": "2026-03-29:v3:space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#1",
         "kind": "project_work",
         "title": "Informe trimestral laboral",
         "starts_at": "2026-04-04T14:00:00",
@@ -1369,17 +1369,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "e2623ddb-4007-45e9-ab7b-6b13155a1aa2",
+        "source_entity_id": "b3b1e672-fa27-4a58-a5f9-74050d8034ad",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2"
+          "demand_id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad"
         },
         "explanation": "Trabajo: dedicas 180 min por semana a \"Informe trimestral laboral\"."
       },
       {
-        "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#2",
-        "db_id": "2026-03-29:v3:space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#2",
+        "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#2",
+        "db_id": "2026-03-29:v3:space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#2",
         "kind": "project_work",
         "title": "Informe trimestral laboral",
         "starts_at": "2026-04-04T15:00:00",
@@ -1388,17 +1388,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "e2623ddb-4007-45e9-ab7b-6b13155a1aa2",
+        "source_entity_id": "b3b1e672-fa27-4a58-a5f9-74050d8034ad",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2"
+          "demand_id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad"
         },
         "explanation": "Trabajo: dedicas 180 min por semana a \"Informe trimestral laboral\"."
       },
       {
-        "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#3",
-        "db_id": "2026-03-29:v3:space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#3",
+        "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#3",
+        "db_id": "2026-03-29:v3:space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#3",
         "kind": "project_work",
         "title": "Informe trimestral laboral",
         "starts_at": "2026-04-04T16:00:00",
@@ -1407,11 +1407,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "e2623ddb-4007-45e9-ab7b-6b13155a1aa2",
+        "source_entity_id": "b3b1e672-fa27-4a58-a5f9-74050d8034ad",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2"
+          "demand_id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad"
         },
         "explanation": "Trabajo: dedicas 180 min por semana a \"Informe trimestral laboral\"."
       },
@@ -1433,8 +1433,8 @@
         "explanation": "Tiempo de descanso intencional de fin de semana Ocio y recarga de domingo: 120 → 60 min esta semana por ser de alivio (carga 70 %)."
       },
       {
-        "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#6",
-        "db_id": "2026-03-29:v3:habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#6",
+        "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#6",
+        "db_id": "2026-03-29:v3:habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#6",
         "kind": "habit",
         "title": "Estirar cinco minutos",
         "starts_at": "2026-04-04T18:00:00",
@@ -1443,9 +1443,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "b585bbc2-686f-45ae-8937-4ad7fbfcaabe",
+        "source_entity_id": "1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d",
         "details": {
-          "demand_id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe"
+          "demand_id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -2228,7 +2228,7 @@
           "desde": "2026-03-29",
           "origen": {
             "tipo": "pago_unico",
-            "id": "fe3ee0a8-1709-4946-9665-dcb429f2ec5e",
+            "id": "16e0d8b6-e5cf-4417-89d1-ef0180cc3ab5",
             "nombre": "Pago de prueba de Persona sobrecargada"
           },
           "explicacion": "Pago de prueba de Persona sobrecargada ($320) vence el martes 31 de marzo."
@@ -2257,14 +2257,14 @@
       },
       "ajustes_por_carga": [
         {
-          "demandId": "space:6c14ae99-1adf-4dc3-ab39-15cc33f61f29",
+          "demandId": "space:208b1bce-ba95-497c-bac4-27718a10fde1",
           "tipo": "alivio",
           "de": 120,
           "a": 60,
           "texto": "Proyecto personal de escritura: 120 → 60 min esta semana por ser de alivio (carga 70 %)."
         },
         {
-          "demandId": "space:248ac9a7-59a9-4b1c-b1d3-2dab4fb35691",
+          "demandId": "space:59b524a7-161a-4984-a1ec-3a5722efc9f7",
           "tipo": "alivio",
           "de": 180,
           "a": 120,
@@ -2288,7 +2288,14 @@
       "faltantes": [],
       "avisos_horario": [
         "Reunión de equipo ocupa parte de tu horario de trabajo del 2026-03-31; ese día se recortó."
-      ]
+      ],
+      "holgura": {
+        "disponibles_min": 3990,
+        "planeadas_min": 2370,
+        "porcentaje": 59,
+        "tope_pct": 75,
+        "aviso": null
+      }
     },
     "sin_espacio": [
       {
@@ -2317,13 +2324,13 @@
           "a": "2026-03-30T19:30:00–20:00"
         },
         {
-          "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#7",
+          "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#7",
           "titulo": "Estirar cinco minutos",
           "de": "2026-04-04T18:00:00–18:30",
           "a": "2026-03-31T18:00:00–18:30"
         },
         {
-          "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#5",
+          "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#5",
           "titulo": "Leer certificación",
           "de": "2026-04-03T18:30:00–19:00",
           "a": "2026-03-31T18:30:00–19:00"
@@ -2335,7 +2342,7 @@
           "a": "2026-03-31T19:00:00–19:30"
         },
         {
-          "id": "project:49221953-7f25-4165-9cfb-ea3057616478#1",
+          "id": "project:7aee2934-b737-48fd-84b2-7281e302c3be#1",
           "titulo": "Avance: Reparar el patio",
           "de": "2026-03-31T06:00:00–07:30",
           "a": "2026-04-01T06:00:00–07:30"
@@ -2347,13 +2354,13 @@
           "a": "2026-04-01T07:30:00–08:00"
         },
         {
-          "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#3",
+          "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#3",
           "titulo": "Estirar cinco minutos",
           "de": "2026-03-31T18:00:00–18:30",
           "a": "2026-04-01T18:00:00–18:30"
         },
         {
-          "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#2",
+          "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#2",
           "titulo": "Leer certificación",
           "de": "2026-03-31T18:30:00–19:00",
           "a": "2026-04-01T18:30:00–19:00"
@@ -2365,31 +2372,31 @@
           "a": "2026-04-01T19:00:00–19:30"
         },
         {
-          "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#4",
+          "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#4",
           "titulo": "Estirar cinco minutos",
           "de": "2026-04-01T18:00:00–18:30",
           "a": "2026-04-02T18:00:00–18:30"
         },
         {
-          "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#3",
+          "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#3",
           "titulo": "Leer certificación",
           "de": "2026-04-01T18:30:00–19:00",
           "a": "2026-04-02T19:00:00–19:30"
         },
         {
-          "id": "project:49221953-7f25-4165-9cfb-ea3057616478#2",
+          "id": "project:7aee2934-b737-48fd-84b2-7281e302c3be#2",
           "titulo": "Avance: Reparar el patio",
           "de": "2026-04-01T06:00:00–06:30",
           "a": "2026-04-03T06:00:00–06:30"
         },
         {
-          "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#5",
+          "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#5",
           "titulo": "Estirar cinco minutos",
           "de": "2026-04-02T18:00:00–18:30",
           "a": "2026-04-03T18:00:00–18:30"
         },
         {
-          "id": "habit:f96419a8-01d7-480d-8511-07b64fb5cc99#4",
+          "id": "habit:a8a39862-9f35-4def-bff6-6826857e8b2a#4",
           "titulo": "Leer certificación",
           "de": "2026-04-02T19:00:00–19:30",
           "a": "2026-04-03T18:30:00–19:00"
@@ -2401,61 +2408,61 @@
           "a": "2026-04-03T19:00:00–20:00"
         },
         {
-          "id": "project:9f54de6d-4214-4fad-b293-46619fd4b963#1",
+          "id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#1",
           "titulo": "Avance: Certificación profesional",
           "de": "2026-04-03T06:00:00–07:30",
           "a": "2026-04-04T06:00:00–07:30"
         },
         {
-          "id": "project:9f54de6d-4214-4fad-b293-46619fd4b963#2",
+          "id": "project:df889474-f9d8-4f8e-8434-3ce9b9cfb6c4#2",
           "titulo": "Avance: Certificación profesional",
           "de": "2026-04-04T06:00:00–07:30",
           "a": "2026-04-04T07:30:00–09:00"
         },
         {
-          "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#1",
+          "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#1",
           "titulo": "Certificación profesional",
           "de": "2026-04-04T07:30:00–08:30",
           "a": "2026-04-04T09:00:00–10:00"
         },
         {
-          "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#2",
+          "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#2",
           "titulo": "Certificación profesional",
           "de": "2026-04-04T08:30:00–09:30",
           "a": "2026-04-04T10:00:00–11:00"
         },
         {
-          "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#3",
+          "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#3",
           "titulo": "Certificación profesional",
           "de": "2026-04-04T09:30:00–10:30",
           "a": "2026-04-04T11:00:00–12:00"
         },
         {
-          "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#4",
+          "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#4",
           "titulo": "Certificación profesional",
           "de": "2026-04-04T10:30:00–11:30",
           "a": "2026-04-04T12:00:00–13:00"
         },
         {
-          "id": "space:2926222d-8182-4711-9a19-6c568d9a25f4#5",
+          "id": "space:90492af0-241f-4e4f-ac91-04a0908005dc#5",
           "titulo": "Certificación profesional",
           "de": "2026-04-04T11:30:00–12:30",
           "a": "2026-04-04T13:00:00–14:00"
         },
         {
-          "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#1",
+          "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#1",
           "titulo": "Informe trimestral laboral",
           "de": "2026-04-04T12:30:00–13:30",
           "a": "2026-04-04T14:00:00–15:00"
         },
         {
-          "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#2",
+          "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#2",
           "titulo": "Informe trimestral laboral",
           "de": "2026-04-04T13:30:00–14:30",
           "a": "2026-04-04T15:00:00–16:00"
         },
         {
-          "id": "space:e2623ddb-4007-45e9-ab7b-6b13155a1aa2#3",
+          "id": "space:b3b1e672-fa27-4a58-a5f9-74050d8034ad#3",
           "titulo": "Informe trimestral laboral",
           "de": "2026-04-04T14:30:00–15:30",
           "a": "2026-04-04T16:00:00–17:00"
@@ -2467,7 +2474,7 @@
           "a": "2026-04-04T17:00:00–18:00"
         },
         {
-          "id": "habit:b585bbc2-686f-45ae-8937-4ad7fbfcaabe#6",
+          "id": "habit:1a5158ec-e7c5-4e39-9e74-f2fd2e74b34d#6",
           "titulo": "Estirar cinco minutos",
           "de": "2026-04-03T18:00:00–18:30",
           "a": "2026-04-04T18:00:00–18:30"
@@ -2476,21 +2483,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "d184171f-438a-4dc5-84d4-05b952b7cc85",
+        "week_plan_id": "3f43683e-7a80-4c13-816f-ad6ef6132a6b",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "d184171f-438a-4dc5-84d4-05b952b7cc85",
+        "week_plan_id": "3f43683e-7a80-4c13-816f-ad6ef6132a6b",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "d184171f-438a-4dc5-84d4-05b952b7cc85",
+        "week_plan_id": "3f43683e-7a80-4c13-816f-ad6ef6132a6b",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -2505,8 +2512,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "b605b1fc70a2b3abe219e711a1ab9cc02df92a762496737d9c4c52efecd6b3d0",
-    "recalculado": "b605b1fc70a2b3abe219e711a1ab9cc02df92a762496737d9c4c52efecd6b3d0"
+    "sello": "2a4a8168443010164fefe60872d27eeccbf0fb52d3509f42a4891f31ad627dfb",
+    "recalculado": "2a4a8168443010164fefe60872d27eeccbf0fb52d3509f42a4891f31ad627dfb"
   },
   "reglas": [
     {
@@ -2815,7 +2822,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (b605b1fc70a2…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (2a4a81684430…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

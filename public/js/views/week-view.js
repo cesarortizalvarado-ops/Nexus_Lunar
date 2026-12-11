@@ -169,7 +169,8 @@ function renderDeliverables(draft) {
   const costo = compras.reduce((acc, c) => acc + (c.dinero_centavos ?? 0), 0);
   return `
     <div class="week-deliverables">
-      ${(e.avisos_horario ?? []).length ? `<div class="card"><strong>Ajustes a tu horario de siempre</strong>${e.avisos_horario.map((t) => `<p class="muted">${escapeHtml(t)}</p>`).join('')}</div>` : ''}
+      ${e.holgura ? `<p class="muted">Carga de la semana: ${e.holgura.porcentaje} % de tus horas libres (${Math.round(e.holgura.planeadas_min / 60)} h de ${Math.round(e.holgura.disponibles_min / 60)} h). Lo complementario se detiene en ${e.holgura.tope_pct} % para dejar holgura.</p>` : ''}
+      ${(e.avisos_horario ?? []).length ? `<div class="card"><strong>Ajustes a tu horario y avisos de la semana</strong>${e.avisos_horario.map((t) => `<p class="muted">${escapeHtml(t)}</p>`).join('')}</div>` : ''}
       <details class="card" open>
         <summary><strong>Menú de la semana</strong></summary>
         ${(e.nutricion_avisos ?? []).map((t) => `<p class="muted">${escapeHtml(typeof t === 'string' ? t : t.texto ?? '')}</p>`).join('')}
@@ -271,20 +272,22 @@ function renderNightForm(ctx) {
   return `
     <form id="night-form" class="card" data-date="${escapeHtml(ctx.date)}">
       <h3>Cerrar el día — ${escapeHtml(dayLabel(ctx.date))}</h3>
-      <p class="muted">Sin IA: marca qué pasó. Nexus guarda todo en la bitácora y calcula los ajustes de mañana.</p>
+      <p class="muted">Sin IA y por excepción: lo planeado cuenta como hecho; marca solo lo que salió distinto. Nexus guarda todo en la bitácora y calcula los ajustes de mañana.</p>
+      <datalist id="night-causas">${(ctx.causas ?? []).map((c) => `<option value="${escapeHtml(c)}">`).join('')}</datalist>
       ${renderMentions(ctx)}
       <div class="list-stack">
         ${bloques.map((b) => `
           <div class="list-row night-row" data-item-id="${escapeHtml(b.id)}">
             <span><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span>
             <select class="night-status" aria-label="Qué pasó con ${escapeHtml(b.titulo)}">
-              <option value="">— sin cambio —</option>
+              <option value="">— como se planeó —</option>
               ${REALITY_OPTIONS.map(([v, l]) => `<option value="${v}" ${b.realidad?.status === v ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
-            <input class="night-reason" placeholder="Motivo (opcional)" aria-label="Motivo de ${escapeHtml(b.titulo)}" value="${escapeHtml(b.realidad?.motivo ?? '')}">
+            <input class="night-reason" list="night-causas" placeholder="Motivo (opcional)" aria-label="Motivo de ${escapeHtml(b.titulo)}" value="${escapeHtml(b.realidad?.motivo ?? '')}">
             <label class="checkbox-inline" title="Una emergencia, el clima, otra persona… No cuenta como falla para el aprendizaje"><input type="checkbox" class="night-external" ${b.realidad?.causa_externa ? 'checked' : ''}> Pasó algo externo</label>
           </div>`).join('')}
       </div>
+      <label class="checkbox-inline"><input type="checkbox" name="resto_hecho" checked> Lo que no marqué se hizo como estaba planeado</label>
       ${renderMealsSection(ctx)}
       ${ctx.ajustes_por_confirmar.length ? `
         <h4>Ajustes de hoy: ¿pasaron?</h4>
@@ -565,7 +568,7 @@ export async function handleWeekSubmit(form, rerender) {
       const marcado = fs.querySelector('input[type="radio"]:checked');
       if (marcado) molestias_siguen[fs.dataset.zona] = marcado.value === 'si';
     });
-    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, molestias_siguen, comidas } }) });
+    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, molestias_siguen, comidas, resto_hecho: Boolean(fd.get('resto_hecho')) } }) });
     state.weekNightResult = { ...res, date };
     showToast('Día cerrado.', { type: 'ok' });
     await rerender();

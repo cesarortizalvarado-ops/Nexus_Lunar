@@ -6,13 +6,13 @@
     "hasta": "2026-04-04"
   },
   "borrador_completo": {
-    "plan_id": "d0948b1c-0aa5-47af-956f-e1e6fd5071f4",
+    "plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
     "semana_inicio": "2026-03-29",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "be4b992ea00109b3fa6cfbe7b745f819d2bfa095bcd888839ed55ad9e135a4a6",
+    "sello": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d",
     "restricciones": [
       {
         "date": "2026-03-31",
@@ -626,7 +626,14 @@
         "Horario de trabajo del perfil: no hay; la semana no reserva trabajo.",
         "Meta corporal del perfil: no hay; sin menú ni rutina."
       ],
-      "avisos_horario": []
+      "avisos_horario": [],
+      "holgura": {
+        "disponibles_min": 7020,
+        "planeadas_min": 330,
+        "porcentaje": 5,
+        "tope_pct": 75,
+        "aviso": null
+      }
     },
     "sin_espacio": [],
     "cambio": "Restricción: 2026-03-31 Nada después de las 21:00",
@@ -637,21 +644,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "d0948b1c-0aa5-47af-956f-e1e6fd5071f4",
+        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "d0948b1c-0aa5-47af-956f-e1e6fd5071f4",
+        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "d0948b1c-0aa5-47af-956f-e1e6fd5071f4",
+        "week_plan_id": "0f7024ed-b8e9-4903-b307-9ec4297c1ade",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -666,8 +673,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "be4b992ea00109b3fa6cfbe7b745f819d2bfa095bcd888839ed55ad9e135a4a6",
-    "recalculado": "be4b992ea00109b3fa6cfbe7b745f819d2bfa095bcd888839ed55ad9e135a4a6"
+    "sello": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d",
+    "recalculado": "d85dc5bf9cf1e0312eb3c60dea679e44cf66cf71f5dd28dbafb2c7fce0871e3d"
   },
   "reglas": [
     {
@@ -723,7 +730,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (be4b992ea001…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (d85dc5bf9cf1…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

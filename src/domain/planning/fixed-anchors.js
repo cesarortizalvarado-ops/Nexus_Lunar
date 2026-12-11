@@ -9,11 +9,12 @@ const addDays = (dateStr, n) => {
 const toMin = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const fromMin = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-function block({ id, title, kind, entityType, start, end }) {
+function block({ id, title, kind, entityType, start, end, lugar = null, traslado = null }) {
   return {
     id,
     title,
     kind,
+    details: { ...(lugar ? { lugar } : {}), ...(traslado ? { traslado_min: traslado } : {}) },
     startsAt: `${start.date}T${start.time}:00`,
     endsAt: `${end.date}T${end.time}:00`,
     source: { area: 'calendar', entityType },
@@ -45,7 +46,7 @@ export function fixedAnchorsFrom({ events = [], commitments = [], weekStart, toL
     // Un evento que cruza la medianoche (una guardia nocturna) se parte en dos días
     const endSame = end.date === start.date ? end : { date: start.date, time: '23:59' };
     if (inWeek(start.date) && toMin(endSame.time) > toMin(start.time)) {
-      out.push(block({ id: `cal-${ev.id}`, title, kind: 'calendar_event', entityType: 'calendar_event', start, end: endSame }));
+      out.push(block({ id: `cal-${ev.id}`, title, kind: 'calendar_event', entityType: 'calendar_event', start, end: endSame, lugar: ev.location || null, traslado: Number(ev.travel_minutes ?? ev.traslado_min ?? 0) || null }));
     }
     if (end.date === addDays(start.date, 1) && inWeek(end.date) && toMin(end.time) > 0) {
       out.push(block({ id: `cal-${ev.id}-b`, title, kind: 'calendar_event', entityType: 'calendar_event', start: { date: end.date, time: '00:00' }, end }));
@@ -64,7 +65,7 @@ export function fixedAnchorsFrom({ events = [], commitments = [], weekStart, toL
     let end = c.end_at ? toLocal(c.end_at) : { date: start.date, time: fromMin(Math.min(toMin(start.time) + 60, 23 * 60 + 59)) };
     if (end.date !== start.date) end = { date: start.date, time: '23:59' };
     if (toMin(end.time) <= toMin(start.time)) continue;
-    out.push(block({ id: `com-${c.id}`, title: c.title || c.name || 'Compromiso', kind: 'commitment', entityType: 'commitment', start, end }));
+    out.push(block({ id: `com-${c.id}`, title: c.title || c.name || 'Compromiso', kind: 'commitment', entityType: 'commitment', start, end, lugar: c.location || null }));
   }
 
   out.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));

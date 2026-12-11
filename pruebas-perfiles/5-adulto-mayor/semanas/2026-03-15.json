@@ -6,13 +6,13 @@
     "hasta": "2026-03-21"
   },
   "borrador_completo": {
-    "plan_id": "3ee6f554-ef92-4a8e-b1c4-7208278b478b",
+    "plan_id": "7c617a8d-85f2-4d7d-9a87-47eb23b0e3f3",
     "semana_inicio": "2026-03-15",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "7aae2f9b4829458acf1f62fa5b1c583fe126ef41f4b4d78eafe419e3d0938e7c",
+    "sello": "10d96ad48667810e72042fbbc9c3f53ba9b4e33238c925277b872d6e68c58ec4",
     "restricciones": [
       {
         "date": "2026-03-17",
@@ -95,8 +95,8 @@
         "explanation": "Preparar Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 65 min activos."
       },
       {
-        "id": "task:15c9cc28-8158-43f2-8ab9-da9bb8b1c643#1",
-        "db_id": "2026-03-15:v3:task:15c9cc28-8158-43f2-8ab9-da9bb8b1c643#1",
+        "id": "task:fb21017a-bfeb-4fe8-973a-96113ab4dcb3#1",
+        "db_id": "2026-03-15:v3:task:fb21017a-bfeb-4fe8-973a-96113ab4dcb3#1",
         "kind": "task",
         "title": "Preparar preguntas para consulta",
         "starts_at": "2026-03-15T07:30:00",
@@ -105,15 +105,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "15c9cc28-8158-43f2-8ab9-da9bb8b1c643",
+        "source_entity_id": "fb21017a-bfeb-4fe8-973a-96113ab4dcb3",
         "details": {
-          "demand_id": "task:15c9cc28-8158-43f2-8ab9-da9bb8b1c643"
+          "demand_id": "task:fb21017a-bfeb-4fe8-973a-96113ab4dcb3"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "project:da07155e-1bf6-4d3f-bf45-364221283be0#1",
-        "db_id": "2026-03-15:v3:project:da07155e-1bf6-4d3f-bf45-364221283be0#1",
+        "id": "project:e5c1e8be-578e-42d3-90c5-4c75f771e76b#1",
+        "db_id": "2026-03-15:v3:project:e5c1e8be-578e-42d3-90c5-4c75f771e76b#1",
         "kind": "project_work",
         "title": "Avance: Ordenar documentos médicos ficticios",
         "starts_at": "2026-03-15T08:30:00",
@@ -122,15 +122,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "da07155e-1bf6-4d3f-bf45-364221283be0",
+        "source_entity_id": "e5c1e8be-578e-42d3-90c5-4c75f771e76b",
         "details": {
-          "demand_id": "project:da07155e-1bf6-4d3f-bf45-364221283be0"
+          "demand_id": "project:e5c1e8be-578e-42d3-90c5-4c75f771e76b"
         },
         "explanation": "Presupuesto semanal restante del proyecto (1 h/sem)"
       },
       {
-        "id": "space:73b0ab0c-6b24-4d9e-aea6-95778c87eefc#1",
-        "db_id": "2026-03-15:v3:space:73b0ab0c-6b24-4d9e-aea6-95778c87eefc#1",
+        "id": "space:4703f146-e5b7-430a-bf1e-22bb562846a6#1",
+        "db_id": "2026-03-15:v3:space:4703f146-e5b7-430a-bf1e-22bb562846a6#1",
         "kind": "social",
         "title": "Llamar a familiar de apoyo",
         "starts_at": "2026-03-15T09:30:00",
@@ -139,17 +139,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "73b0ab0c-6b24-4d9e-aea6-95778c87eefc",
+        "source_entity_id": "4703f146-e5b7-430a-bf1e-22bb562846a6",
         "details": {
           "espacio": "social",
           "tipo_elemento": "person",
-          "demand_id": "space:73b0ab0c-6b24-4d9e-aea6-95778c87eefc"
+          "demand_id": "space:4703f146-e5b7-430a-bf1e-22bb562846a6"
         },
         "explanation": "Relaciones: dedicas 30 min por semana a \"Llamar a familiar de apoyo\"."
       },
       {
-        "id": "space:ea5afcf6-c1ab-4ae6-80f3-a5d143df7a05#1",
-        "db_id": "2026-03-15:v3:space:ea5afcf6-c1ab-4ae6-80f3-a5d143df7a05#1",
+        "id": "space:7af1fb85-4d7c-4fce-8a1f-e2c994ac87bb#1",
+        "db_id": "2026-03-15:v3:space:7af1fb85-4d7c-4fce-8a1f-e2c994ac87bb#1",
         "kind": "admin",
         "title": "Revisar calendario de medicamentos ficticios",
         "starts_at": "2026-03-15T10:00:00",
@@ -158,11 +158,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "ea5afcf6-c1ab-4ae6-80f3-a5d143df7a05",
+        "source_entity_id": "7af1fb85-4d7c-4fce-8a1f-e2c994ac87bb",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "obligation",
-          "demand_id": "space:ea5afcf6-c1ab-4ae6-80f3-a5d143df7a05"
+          "demand_id": "space:7af1fb85-4d7c-4fce-8a1f-e2c994ac87bb"
         },
         "explanation": "Hogar: dedicas 30 min por semana a \"Revisar calendario de medicamentos ficticios\"."
       },
@@ -214,8 +214,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#1",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#1",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#1",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#1",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-15T18:00:00",
@@ -224,9 +224,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -339,8 +339,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#2",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#2",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#2",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#2",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-16T18:00:00",
@@ -349,9 +349,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -433,8 +433,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#3",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#3",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#3",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#3",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-17T18:00:00",
@@ -443,9 +443,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -558,8 +558,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#4",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#4",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#4",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#4",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-18T18:00:00",
@@ -568,9 +568,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -652,8 +652,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#5",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#5",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#5",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#5",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-19T18:00:00",
@@ -662,9 +662,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -777,8 +777,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#6",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#6",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#6",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#6",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-20T18:00:00",
@@ -787,9 +787,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -871,8 +871,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#7",
-        "db_id": "2026-03-15:v3:habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e#7",
+        "id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#7",
+        "db_id": "2026-03-15:v3:habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2#7",
         "kind": "habit",
         "title": "Registrar presión para prueba",
         "starts_at": "2026-03-21T18:00:00",
@@ -881,9 +881,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e",
+        "source_entity_id": "d8fc705b-b937-4084-85ed-ea0df0a0f0d2",
         "details": {
-          "demand_id": "habit:7fa8a17c-4f7c-4eef-9b65-4f6b8b5da75e"
+          "demand_id": "habit:d8fc705b-b937-4084-85ed-ea0df0a0f0d2"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -1635,7 +1635,14 @@
       "faltantes": [
         "Horario de trabajo del perfil: no hay; la semana no reserva trabajo."
       ],
-      "avisos_horario": []
+      "avisos_horario": [],
+      "holgura": {
+        "disponibles_min": 6660,
+        "planeadas_min": 990,
+        "porcentaje": 15,
+        "tope_pct": 75,
+        "aviso": null
+      }
     },
     "sin_espacio": [],
     "cambio": "Restricción: 2026-03-17 Nada después de las 21:00",
@@ -1646,21 +1653,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "3ee6f554-ef92-4a8e-b1c4-7208278b478b",
+        "week_plan_id": "7c617a8d-85f2-4d7d-9a87-47eb23b0e3f3",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "3ee6f554-ef92-4a8e-b1c4-7208278b478b",
+        "week_plan_id": "7c617a8d-85f2-4d7d-9a87-47eb23b0e3f3",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "3ee6f554-ef92-4a8e-b1c4-7208278b478b",
+        "week_plan_id": "7c617a8d-85f2-4d7d-9a87-47eb23b0e3f3",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -1675,8 +1682,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "7aae2f9b4829458acf1f62fa5b1c583fe126ef41f4b4d78eafe419e3d0938e7c",
-    "recalculado": "7aae2f9b4829458acf1f62fa5b1c583fe126ef41f4b4d78eafe419e3d0938e7c"
+    "sello": "10d96ad48667810e72042fbbc9c3f53ba9b4e33238c925277b872d6e68c58ec4",
+    "recalculado": "10d96ad48667810e72042fbbc9c3f53ba9b4e33238c925277b872d6e68c58ec4"
   },
   "reglas": [
     {
@@ -1985,7 +1992,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (7aae2f9b4829…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (10d96ad48667…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",
