@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { eventIdFor, sha256, stableJson } from '../../domain/integration/external-events.js';
 import { ACTION_ORIGINS } from '../../domain/actions/action-log-rules.js';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -83,6 +84,7 @@ export function createEcosystemHubService({
   filesDir = null,
   ollamaRuntimeService = null,
   actionLogService = null,
+  externalEventsRepository = null,
   clock,
 }) {
   const todayDate = () => (clock ? clock.todayDate() : new Date().toISOString().slice(0, 10));
@@ -763,12 +765,22 @@ export function createEcosystemHubService({
     }
     const applied = [];
     const errors = [];
+    const duplicates = [];
+    const source = `app:${String(appId).slice(0, 60)}`;
 
     for (const [index, item] of updates.entries()) {
       try {
         if (!item || typeof item !== 'object') {
           throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `updates[${index}] inválido.`);
         }
+        // Idempotencia (v30): el mismo evento no se aplica dos veces
+        const eventId = eventIdFor(source, item);
+        const seen = externalEventsRepository?.find(eventId);
+        if (seen && seen.status === 'APPLIED') {
+          duplicates.push({ index, type: item.type, event_id: eventId, applied_at: seen.received_at });
+          continue;
+        }
+        const before = applied.length;
         const type = item.type;
         const p = item.payload || {};
         if (type === 'create_task') {
@@ -791,6 +803,14 @@ export function createEcosystemHubService({
         } else {
           throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Tipo de actualización no soportado en ecosistema: ${type}`);
         }
+        if (externalEventsRepository && applied.length > before) {
+          applied[applied.length - 1].event_id = eventId;
+          externalEventsRepository.insert({
+            event_id: eventId, source, event_type: type, status: 'APPLIED',
+            payload_sha256: sha256(stableJson(item.payload ?? null)), occurred_at: item.occurred_at ?? item.recordedAt ?? null,
+            result_json: JSON.stringify(applied[applied.length - 1]), received_at: nowIso(),
+          });
+        }
       } catch (err) {
         errors.push({ index, type: item?.type ?? 'unknown', error: err.message });
       }
@@ -801,8 +821,10 @@ export function createEcosystemHubService({
       receivedAt: nowIso(),
       appliedCount: applied.length,
       errorCount: errors.length,
+      duplicateCount: duplicates.length,
       applied,
       errors,
+      duplicates,
     };
   }
 

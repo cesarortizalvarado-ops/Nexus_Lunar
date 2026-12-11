@@ -57,7 +57,7 @@ test('Phase 7 · 1 — Esquema v26 (112 tablas), 5 espacios estructurados, recur
 
   const roDb = core.persistenceService.getReadDatabase();
   const tblRow = roDb.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 113);
+  assert.equal(tblRow.cnt, 114);
 
   // Cuenta base para probar enlace financiero
   core.financialAccountService.createAccount({

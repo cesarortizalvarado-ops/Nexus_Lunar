@@ -82,6 +82,7 @@ import { createDatedActionsService } from '../application/planning/dated-actions
 import { createWeekSignalsService } from '../application/planning/week-signals-service.js';
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
 import { createFoodProductLinksRepository } from '../infrastructure/repositories/food-product-links-repository.js';
+import { createExternalEventsRepository } from '../infrastructure/repositories/external-events-repository.js';
 import { createFoodPriceService } from '../application/knowledge/food-price-service.js';
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
@@ -509,6 +510,8 @@ export function createNexusCore(configOverrides = {}) {
     memoryService,
     clock,
   });
+  // v30: eventos que llegan de fuera (móvil, agentes, bandeja de entrada)
+  const externalEventsRepository = createExternalEventsRepository(persistenceService);
   const syncBundleService = createSyncBundleService({
     specializedSpacesService,
     getActiveWeek: (refDate) => {
@@ -519,6 +522,7 @@ export function createNexusCore(configOverrides = {}) {
     proactiveReadinessService,
     wellbeingService,
     cioBridge,
+    externalEventsRepository,
     clock,
   });
   const ecosystemHubService = createEcosystemHubService({
@@ -541,6 +545,7 @@ export function createNexusCore(configOverrides = {}) {
     filesDir: cfg.filesDir,
     ollamaRuntimeService,
     actionLogService,
+    externalEventsRepository,
     clock,
   });
   // Purga aislada (R-19): solo accesible desde core.purgeService por la ruta dedicada de la UI
@@ -637,6 +642,7 @@ export function createNexusCore(configOverrides = {}) {
     proactiveReadinessService,
     productivityLearner,
     syncBundleService,
+    externalEventsRepository,
     ecosystemHubService,
     structuredSpacesService,
     purgeService,
