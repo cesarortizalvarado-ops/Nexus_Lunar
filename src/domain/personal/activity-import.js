@@ -25,7 +25,8 @@ export function parseFitCsv(text) {
   const delim = (clean.split(/\r?\n/)[0].match(/;/g) ?? []).length > (clean.split(/\r?\n/)[0].match(/,/g) ?? []).length ? ';' : ',';
   const rows = parseDelimited(clean, delim).filter((r) => r.some((c) => c.trim()));
   if (rows.length < 2) return { ok: false, motivo: 'El archivo no tiene días.' };
-  const header = rows[0].map(strip);
+  // "minutos_activos" y "minutos activos" valen igual
+  const header = rows[0].map((h) => strip(h).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim());
   const col = {};
   for (const [k, names] of Object.entries(COLS)) {
     const i = header.findIndex((h) => names.includes(h));

@@ -113,3 +113,10 @@ test('clima — apagado no consulta; activo sugiere sin cambiar el plan; servici
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('actividad — encabezados con guion bajo (minutos_activos) también se leen', async () => {
+  const { parseFitCsv } = await import('../src/domain/personal/activity-import.js');
+  const r = parseFitCsv('fecha,pasos,minutos_activos\n2026-12-08,7400,35\n');
+  assert.equal(r.ok, true);
+  assert.equal(r.dias[0].minutos_activos, 35);
+});
