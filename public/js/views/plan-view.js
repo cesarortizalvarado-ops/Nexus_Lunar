@@ -2,6 +2,7 @@ import { apiFetch, escapeHtml, isTodaySaturday, todayLocalIso } from '../api.js'
 import { state } from '../state.js';
 import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
 import { handleWeekChange, handleWeekClick, handleWeekSubmit, renderWeekSubMode } from './week-view.js';
+import { handlePeriodSubmit, renderPeriodSubMode } from './period-view.js';
 
 // O-28: las subpestañas del motor anterior ("Semana Activa" y "Ritual del Sábado") se retiraron;
 // la vista "Semana" (week-view.js) las reemplaza.
@@ -24,8 +25,9 @@ export async function renderPlanView(contentEl) {
   const activeGoalsCount = Array.isArray(goalsList) ? goalsList.filter((g) => g.status === 'ACTIVE').length : 0;
 
   let subContent = '';
-  if (!['week', 'dates', 'schedules'].includes(state.planSubMode)) state.planSubMode = 'week';
+  if (!['week', 'period', 'dates', 'schedules'].includes(state.planSubMode)) state.planSubMode = 'week';
   if (state.planSubMode === 'week') subContent = await renderWeekSubMode();
+  else if (state.planSubMode === 'period') subContent = await renderPeriodSubMode();
   else if (state.planSubMode === 'dates') subContent = renderImportantDatesCard();
   else if (state.planSubMode === 'schedules') {
     const snap = state.snapshot;
@@ -70,6 +72,7 @@ export async function renderPlanView(contentEl) {
       <button type="button" class="subtab ${state.planSubMode === 'week' ? 'active' : ''}" data-plan-submode="week">
         Semana ${isSat ? '<span class="badge badge-warn">Revisión del sábado</span>' : ''}
       </button>
+      <button type="button" class="subtab ${state.planSubMode === 'period' ? 'active' : ''}" data-plan-submode="period">Mes y quincena</button>
       <button type="button" class="subtab ${state.planSubMode === 'schedules' ? 'active' : ''}" data-plan-submode="schedules">Horarios Fijos y Ritual Mensual</button>
       <button type="button" class="subtab ${state.planSubMode === 'dates' ? 'active' : ''}" data-plan-submode="dates">Fechas Importantes (${state.importantDates.length})</button>
     </div>
@@ -95,5 +98,6 @@ export async function handlePlanChange(e) {
 
 export async function handlePlanSubmit(form, rerender) {
   if (state.planSubMode === 'week' && (await handleWeekSubmit(form, rerender))) return true;
+  if (state.planSubMode === 'period' && (await handlePeriodSubmit(form, rerender))) return true;
   return false;
 }

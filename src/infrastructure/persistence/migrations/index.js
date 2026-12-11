@@ -22,6 +22,7 @@ import { migrationV28FoodProductLinks } from './v28-food-product-links.js';
 import { migrationV29ActionLogCompensation } from './v29-action-log-compensation.js';
 import { migrationV30ExternalEvents } from './v30-external-events.js';
 import { migrationV31ActionLogExternalOrigin } from './v31-action-log-external-origin.js';
+import { migrationV32PeriodArchives } from './v32-period-archives.js';
 
 export const BASE_MIGRATIONS = [
   {
@@ -317,7 +318,7 @@ export const BASE_MIGRATIONS = [
 ];
 
 export function getAllMigrations(extraMigrations = []) {
-  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, migrationV28FoodProductLinks, migrationV29ActionLogCompensation, migrationV30ExternalEvents, migrationV31ActionLogExternalOrigin, ...extraMigrations].sort((a, b) => a.version - b.version);
+  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, migrationV28FoodProductLinks, migrationV29ActionLogCompensation, migrationV30ExternalEvents, migrationV31ActionLogExternalOrigin, migrationV32PeriodArchives, ...extraMigrations].sort((a, b) => a.version - b.version);
 }
 
 // Versión de esquema más reciente (las pruebas la usan en lugar de un número fijo).

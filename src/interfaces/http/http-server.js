@@ -519,6 +519,10 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'night.foodLog',
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
+  // Fase D: mes y quincena
+  { method: 'GET', path: '/api/periods', status: 200, operation_type: 'period.get', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
+  { method: 'GET', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.get' },
+  { method: 'PATCH', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.set', readBody: true },
   // Fase C: puente por carpetas
   { method: 'GET', path: '/api/bridge', status: 200, operation_type: 'bridge.status' },
   { method: 'PATCH', path: '/api/bridge/folder', status: 200, operation_type: 'bridge.folder.set', readBody: true },

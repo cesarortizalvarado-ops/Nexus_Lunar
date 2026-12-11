@@ -87,6 +87,7 @@ import { createFoodPriceService } from '../application/knowledge/food-price-serv
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
+import { createPeriodViewService } from '../application/planning/period-view-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -574,6 +575,8 @@ export function createNexusCore(configOverrides = {}) {
 
   // Fase B: qué puede salir de la computadora, por destino y por campo
   const exportPolicyService = createExportPolicyService({ systemRepository, auditService });
+  // Fase D: mes y quincena calculados desde las semanas
+  const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, clock });
   // Fase C: puente por carpetas con agentes externos
   const bridgeService = createBridgeService({
     systemRepository,
@@ -660,6 +663,7 @@ export function createNexusCore(configOverrides = {}) {
     externalEventsRepository,
     exportPolicyService,
     bridgeService,
+    periodViewService,
     ecosystemHubService,
     structuredSpacesService,
     purgeService,

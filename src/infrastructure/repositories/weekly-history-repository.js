@@ -5,6 +5,23 @@ export function createWeeklyHistoryRepository(persistenceService) {
   const db = () => persistenceService.getDatabase();
   return {
     // Registros diarios entre dos fechas (inclusive)
+    // Fase D: gastos vigentes por categoría entre dos fechas
+    expensesByCategory(fromDate, toDate) {
+      return db()
+        .prepare(`
+          SELECT COALESCE(category, 'sin categoría') AS categoria, SUM(amount_minor) AS total_centavos, COUNT(*) AS movimientos
+          FROM financial_transactions
+          WHERE transaction_type = 'EXPENSE' AND status = 'POSTED' AND substr(occurred_at, 1, 10) BETWEEN ? AND ?
+          GROUP BY categoria ORDER BY total_centavos DESC
+        `)
+        .all(fromDate, toDate)
+        .map((r) => ({ ...r }));
+    },
+
+    listWeekPlans(fromWeekStart, toWeekStart) {
+      return db().prepare('SELECT week_start, status FROM week_plans WHERE week_start BETWEEN ? AND ? ORDER BY week_start').all(fromWeekStart, toWeekStart).map((r) => ({ ...r }));
+    },
+
     listCheckins(from, to) {
       return db()
         .prepare('SELECT date, sleep_hours, sleep_quality, mood, energy, stress FROM daily_checkins WHERE date BETWEEN ? AND ? ORDER BY date')

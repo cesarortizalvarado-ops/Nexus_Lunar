@@ -345,6 +345,10 @@ export function createOperationRegistry(core) {
   // Fase B: política de salida por destino y por campo (lo de NUNCA no se puede activar)
   q('export.policy.get', 'system', () => core.exportPolicyService.get(), { bypassModuleCheck: true, description: 'Qué puede salir de la computadora, por destino y por campo.' });
   m('export.policy.set', 'system', 'UPDATE', req => core.exportPolicyService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  // Fase D: mes y quincena
+  q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
+  q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });
+  m('period.paydays.set', 'finance', 'UPDATE', req => core.periodViewService.setPaydays(req.payload?.paydays), { atomic: false, bypassModuleCheck: true });
   // Fase C: puente por carpetas con agentes externos
   q('bridge.status', 'system', () => core.bridgeService.status(), { bypassModuleCheck: true, description: 'Carpeta del puente, pendientes y formato.' });
   m('bridge.folder.set', 'system', 'UPDATE', req => core.bridgeService.setFolder(req.payload?.carpeta ?? null), { atomic: false, bypassModuleCheck: true });
