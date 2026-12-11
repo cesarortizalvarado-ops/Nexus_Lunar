@@ -5,52 +5,70 @@ import os from 'node:os';
 import path from 'node:path';
 import { createNexusCore } from '../../src/core/nexus-core.js';
 import { seedDemoDatabase } from '../../scripts/seed-demo.js';
+import { createConfig } from '../../src/config.js';
+import { createPersistenceService } from '../../src/infrastructure/persistence/persistence-service.js';
+import { createMigrationService } from '../../src/infrastructure/persistence/migration-service.js';
+import { getAllMigrations } from '../../src/infrastructure/persistence/migrations/index.js';
 
 function makeTmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test('F1.1 — Migración v22 sobre copia de la base real conserva baseline, hash y migra ejecuciones', () => {
-  const realDbPath = path.resolve(process.cwd(), 'data/real/db/nexus-lunar.sqlite');
-  assert.equal(fs.existsSync(realDbPath), true, 'Debe existir la copia de respaldo real en data/real/db/nexus-lunar.sqlite');
+// H-50: antes copiaba la base REAL (data/real) y fallaba en una instalación limpia.
+// Ahora arma, en una carpeta temporal, una base v21 con una semana sellada FICTICIA
+// del motor anterior y comprueba que la migración v22 la conserva.
+function buildFictitiousV21(dataDir) {
+  const cfg = createConfig({ dataDir, backupDir: path.join(dataDir, 'b') });
+  const persistence = createPersistenceService(cfg);
+  persistence.initializeStorage();
+  const migrations = createMigrationService({
+    persistenceService: persistence,
+    migrations: getAllMigrations().filter((m) => m.version <= 21),
+  });
+  migrations.executeMigration({ skipPreBackup: true });
+  assert.equal(persistence.getSchemaVersion(), 21);
+  const db = persistence.getDatabase();
+  const baselineJson = JSON.stringify({
+    plan: {
+      dailySchedules: [
+        { dayOfWeek: 1, blocks: [{ id: 'blk_lun_ej', title: 'Ejercicio (ficticio)', category: 'exercise', startHour: 18, endHour: 19 }] },
+        { dayOfWeek: 2, blocks: [{ id: 'blk_mar_trab', title: 'Trabajo (ficticio)', category: 'work', startHour: 9, endHour: 17.5, hard: true }] },
+      ],
+    },
+  });
+  db.prepare(`INSERT INTO specialized_weekly_baselines (baseline_id, week_start_date, status, approved_at, approved_by, integrity_hash, baseline_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`).run('baseline-ficticia-2026-11-16', '2026-11-16', 'APPROVED', '2026-11-14T22:00:00.000Z', 'usuario_demo', 'hash-ficticio-0001', baselineJson);
+  db.prepare(`INSERT INTO specialized_baseline_executions (baseline_id, block_id, status, reason, notes, recorded_at)
+    VALUES (?, ?, ?, ?, ?, ?)`).run('baseline-ficticia-2026-11-16', 'blk_lun_ej', 'skipped', 'cansancio', null, '2026-11-16T03:00:00.000Z');
+  persistence.shutdownStorage();
+}
 
+test('F1.1 — Migración v22 sobre una base v21 ficticia conserva la semana sellada, su hash y migra ejecuciones', () => {
   const tmpDataDir = makeTmpDir('nexus-f11-data-');
   const tmpBackupDir = makeTmpDir('nexus-f11-bkp-');
-  const tmpDbSubdir = path.join(tmpDataDir, 'db');
-  fs.mkdirSync(tmpDbSubdir, { recursive: true });
-  fs.copyFileSync(realDbPath, path.join(tmpDbSubdir, 'nexus-lunar.sqlite'));
+  buildFictitiousV21(tmpDataDir);
 
   const core = createNexusCore({ dataDir: tmpDataDir, backupDir: tmpBackupDir });
   try {
     const db = core.persistenceService.getReadDatabase();
     assert.equal(core.persistenceService.getSchemaVersion(), 27);
 
-    const tblRow = db
-      .prepare("SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
-      .get();
-    assert.equal(tblRow.cnt, 112);
-
-    const plan = db
-      .prepare('SELECT * FROM week_plans WHERE id = ?')
-      .get('baseline-2026-12-14-305922b9');
-    assert.ok(plan, 'La baseline real debe migrarse a week_plans');
+    const plan = db.prepare('SELECT * FROM week_plans WHERE id = ?').get('baseline-ficticia-2026-11-16');
+    assert.ok(plan, 'La semana sellada debe migrarse a week_plans');
     assert.equal(plan.status, 'APPROVED');
-    assert.equal(plan.week_start, '2026-12-13');
-    assert.equal(
-      plan.sealed_hash,
-      '550a6168f68fd57f112ced00bb48883bef3ca3c632a47be6b7caa36227dfee38'
-    );
+    assert.equal(plan.week_start, '2026-11-15');
+    assert.equal(plan.sealed_hash, 'hash-ficticio-0001');
 
-    const items = db
-      .prepare('SELECT starts_at, ends_at FROM week_items WHERE week_plan_id = ?')
-      .all('baseline-2026-12-14-305922b9');
-    assert.ok(items.length > 0, 'Deben migrarse los bloques a week_items');
-    assert.ok(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(items[0].starts_at));
+    const items = db.prepare('SELECT id, kind, starts_at, ends_at, flexibility FROM week_items WHERE week_plan_id = ? ORDER BY starts_at').all('baseline-ficticia-2026-11-16');
+    assert.equal(items.length, 2, 'Deben migrarse los bloques a week_items');
+    assert.equal(items[0].starts_at, '2026-11-16T18:00:00');
+    assert.equal(items[1].flexibility, 'FIXED');
+    assert.ok(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(items[1].ends_at));
 
-    const reality = db
-      .prepare('SELECT COUNT(*) AS cnt FROM reality_entries WHERE week_plan_id = ?')
-      .get('baseline-2026-12-14-305922b9');
-    assert.ok(reality.cnt > 0, 'Deben migrarse las ejecuciones a reality_entries');
+    const reality = db.prepare('SELECT * FROM reality_entries WHERE week_plan_id = ?').all('baseline-ficticia-2026-11-16');
+    assert.equal(reality.length, 1, 'Deben migrarse las ejecuciones a reality_entries');
+    assert.equal(reality[0].item_id, 'baseline-ficticia-2026-11-16::blk_lun_ej');
+    assert.equal(reality[0].reason, 'cansancio');
   } finally {
     core.shutdown();
     fs.rmSync(tmpDataDir, { recursive: true, force: true });
