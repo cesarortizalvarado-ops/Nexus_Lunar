@@ -7,6 +7,8 @@ const AREA_TO_KIND = {
   health_medical: 'health',
   social: 'social',
   career: 'project_work',
+  family_care: 'admin',
+  fiscal: 'admin',
 };
 
 export function collectSpaceDemands({ spaceItems = [] } = {}) {

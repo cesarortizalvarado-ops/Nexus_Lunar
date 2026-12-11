@@ -6,13 +6,13 @@
     "hasta": "2026-03-28"
   },
   "borrador_completo": {
-    "plan_id": "9aa4693a-4ee7-4b62-b7f4-a7393128b314",
+    "plan_id": "8cabd2ea-66be-4a81-a97b-389aa77480f2",
     "semana_inicio": "2026-03-22",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "50758c4b56fb640b471fab437483b2fba67805731c5a1d8fc85a40533387802e",
+    "sello": "6ce99618cdf494ba3245d274670125cb13ee3f3740c645d9f82033ff995c2f33",
     "restricciones": [
       {
         "date": "2026-03-24",
@@ -77,8 +77,8 @@
         "explanation": "Preparar Lentejas con verduras y arroz (×5): 15 min activos."
       },
       {
-        "id": "task:0ee468b4-7b0e-4740-bc0f-7da78fd069b7#1",
-        "db_id": "2026-03-22:v3:task:0ee468b4-7b0e-4740-bc0f-7da78fd069b7#1",
+        "id": "task:dc971d56-dfbc-4fdd-b922-858bba89ae2a#1",
+        "db_id": "2026-03-22:v3:task:dc971d56-dfbc-4fdd-b922-858bba89ae2a#1",
         "kind": "task",
         "title": "Leer capítulo de historia",
         "starts_at": "2026-03-22T07:30:00",
@@ -87,15 +87,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "0ee468b4-7b0e-4740-bc0f-7da78fd069b7",
+        "source_entity_id": "dc971d56-dfbc-4fdd-b922-858bba89ae2a",
         "details": {
-          "demand_id": "task:0ee468b4-7b0e-4740-bc0f-7da78fd069b7"
+          "demand_id": "task:dc971d56-dfbc-4fdd-b922-858bba89ae2a"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:610896d9-d581-426a-aa65-77017fc771a8#1",
-        "db_id": "2026-03-22:v3:task:610896d9-d581-426a-aa65-77017fc771a8#1",
+        "id": "task:9c4ad314-77a1-4820-85f7-951bb41546fc#1",
+        "db_id": "2026-03-22:v3:task:9c4ad314-77a1-4820-85f7-951bb41546fc#1",
         "kind": "task",
         "title": "Preparar exposición",
         "starts_at": "2026-03-22T08:30:00",
@@ -104,15 +104,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "610896d9-d581-426a-aa65-77017fc771a8",
+        "source_entity_id": "9c4ad314-77a1-4820-85f7-951bb41546fc",
         "details": {
-          "demand_id": "task:610896d9-d581-426a-aa65-77017fc771a8"
+          "demand_id": "task:9c4ad314-77a1-4820-85f7-951bb41546fc"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#1",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#1",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#1",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#1",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-22T09:30:00",
@@ -121,15 +121,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#2",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#2",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#2",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#2",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-22T10:30:00",
@@ -138,15 +138,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#3",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#3",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#3",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#3",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-22T11:30:00",
@@ -155,15 +155,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#1",
-        "db_id": "2026-03-22:v3:space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#1",
+        "id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118#1",
+        "db_id": "2026-03-22:v3:space:c84f81f6-1a3a-484c-9127-bdb8045e4118#1",
         "kind": "learning",
         "title": "Curso universitario ficticio",
         "starts_at": "2026-03-22T12:30:00",
@@ -172,17 +172,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "0c1018a3-c20a-4856-98a1-6c5326ee02a2",
+        "source_entity_id": "c84f81f6-1a3a-484c-9127-bdb8045e4118",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2"
+          "demand_id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118"
         },
         "explanation": "Aprendizaje: dedicas 240 min por semana a \"Curso universitario ficticio\"."
       },
       {
-        "id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#2",
-        "db_id": "2026-03-22:v3:space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#2",
+        "id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118#2",
+        "db_id": "2026-03-22:v3:space:c84f81f6-1a3a-484c-9127-bdb8045e4118#2",
         "kind": "learning",
         "title": "Curso universitario ficticio",
         "starts_at": "2026-03-22T13:30:00",
@@ -191,17 +191,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "0c1018a3-c20a-4856-98a1-6c5326ee02a2",
+        "source_entity_id": "c84f81f6-1a3a-484c-9127-bdb8045e4118",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2"
+          "demand_id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118"
         },
         "explanation": "Aprendizaje: dedicas 240 min por semana a \"Curso universitario ficticio\"."
       },
       {
-        "id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#3",
-        "db_id": "2026-03-22:v3:space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#3",
+        "id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118#3",
+        "db_id": "2026-03-22:v3:space:c84f81f6-1a3a-484c-9127-bdb8045e4118#3",
         "kind": "learning",
         "title": "Curso universitario ficticio",
         "starts_at": "2026-03-22T14:30:00",
@@ -210,17 +210,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "0c1018a3-c20a-4856-98a1-6c5326ee02a2",
+        "source_entity_id": "c84f81f6-1a3a-484c-9127-bdb8045e4118",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2"
+          "demand_id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118"
         },
         "explanation": "Aprendizaje: dedicas 240 min por semana a \"Curso universitario ficticio\"."
       },
       {
-        "id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#4",
-        "db_id": "2026-03-22:v3:space:0c1018a3-c20a-4856-98a1-6c5326ee02a2#4",
+        "id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118#4",
+        "db_id": "2026-03-22:v3:space:c84f81f6-1a3a-484c-9127-bdb8045e4118#4",
         "kind": "learning",
         "title": "Curso universitario ficticio",
         "starts_at": "2026-03-22T15:30:00",
@@ -229,11 +229,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "0c1018a3-c20a-4856-98a1-6c5326ee02a2",
+        "source_entity_id": "c84f81f6-1a3a-484c-9127-bdb8045e4118",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:0c1018a3-c20a-4856-98a1-6c5326ee02a2"
+          "demand_id": "space:c84f81f6-1a3a-484c-9127-bdb8045e4118"
         },
         "explanation": "Aprendizaje: dedicas 240 min por semana a \"Curso universitario ficticio\"."
       },
@@ -340,8 +340,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#4",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#4",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#4",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#4",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-23T07:00:00",
@@ -350,15 +350,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#5",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#5",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#5",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#5",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-23T08:00:00",
@@ -367,15 +367,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#6",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#6",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#6",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#6",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-23T09:00:00",
@@ -384,15 +384,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#7",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#7",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#7",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#7",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-23T10:00:00",
@@ -401,15 +401,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
       {
-        "id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d#8",
-        "db_id": "2026-03-22:v3:goal:6c1fea7a-981f-4398-9672-dcb88ede361d#8",
+        "id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1#8",
+        "db_id": "2026-03-22:v3:goal:09ccd963-9c3c-41ad-8671-637e95810dc1#8",
         "kind": "project_work",
         "title": "Meta: Terminar el semestre ficticio",
         "starts_at": "2026-03-23T11:00:00",
@@ -418,9 +418,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "6c1fea7a-981f-4398-9672-dcb88ede361d",
+        "source_entity_id": "09ccd963-9c3c-41ad-8671-637e95810dc1",
         "details": {
-          "demand_id": "goal:6c1fea7a-981f-4398-9672-dcb88ede361d"
+          "demand_id": "goal:09ccd963-9c3c-41ad-8671-637e95810dc1"
         },
         "explanation": "Dedicación semanal declarada en meta (8 h/sem)"
       },
@@ -456,8 +456,8 @@
         "explanation": "Rutina Cuerpo completo A (60 min). Al menos 48 h entre sesiones del mismo músculo."
       },
       {
-        "id": "space:9521adf9-f5b9-472c-a1e2-456fbba4c46c#1",
-        "db_id": "2026-03-22:v3:space:9521adf9-f5b9-472c-a1e2-456fbba4c46c#1",
+        "id": "space:0cf48f5e-69c0-480f-b6ff-4f174e1975a0#1",
+        "db_id": "2026-03-22:v3:space:0cf48f5e-69c0-480f-b6ff-4f174e1975a0#1",
         "kind": "admin",
         "title": "Renovar credencial estudiantil ficticia",
         "starts_at": "2026-03-23T13:00:00",
@@ -466,17 +466,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "9521adf9-f5b9-472c-a1e2-456fbba4c46c",
+        "source_entity_id": "0cf48f5e-69c0-480f-b6ff-4f174e1975a0",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "obligation",
-          "demand_id": "space:9521adf9-f5b9-472c-a1e2-456fbba4c46c"
+          "demand_id": "space:0cf48f5e-69c0-480f-b6ff-4f174e1975a0"
         },
         "explanation": "Hogar: dedicas 30 min por semana a \"Renovar credencial estudiantil ficticia\"."
       },
       {
-        "id": "space:e29f923c-45c6-4436-ac90-d71cb423625f#1",
-        "db_id": "2026-03-22:v3:space:e29f923c-45c6-4436-ac90-d71cb423625f#1",
+        "id": "space:62c479d6-fa9d-4fdd-9ae8-31516eeb8d43#1",
+        "db_id": "2026-03-22:v3:space:62c479d6-fa9d-4fdd-9ae8-31516eeb8d43#1",
         "kind": "social",
         "title": "Contactar a compañera de equipo",
         "starts_at": "2026-03-23T13:30:00",
@@ -485,11 +485,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "e29f923c-45c6-4436-ac90-d71cb423625f",
+        "source_entity_id": "62c479d6-fa9d-4fdd-9ae8-31516eeb8d43",
         "details": {
           "espacio": "social",
           "tipo_elemento": "person",
-          "demand_id": "space:e29f923c-45c6-4436-ac90-d71cb423625f"
+          "demand_id": "space:62c479d6-fa9d-4fdd-9ae8-31516eeb8d43"
         },
         "explanation": "Relaciones: dedicas 30 min por semana a \"Contactar a compañera de equipo\"."
       },
@@ -526,8 +526,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#1",
-        "db_id": "2026-03-22:v3:habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#1",
+        "id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#1",
+        "db_id": "2026-03-22:v3:habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#1",
         "kind": "habit",
         "title": "Lectura de estudio",
         "starts_at": "2026-03-23T18:00:00",
@@ -536,9 +536,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5d509021-4393-46fd-ab11-8fbe5d6f1b2a",
+        "source_entity_id": "2641dbe8-6b45-47bf-912a-cbcdb1533985",
         "details": {
-          "demand_id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a"
+          "demand_id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -590,8 +590,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:071d67a9-53d0-47dc-8a2c-96cc2d22e054#1",
-        "db_id": "2026-03-22:v3:project:071d67a9-53d0-47dc-8a2c-96cc2d22e054#1",
+        "id": "project:0f269ba3-f2c1-4e26-bd92-4c378251e832#1",
+        "db_id": "2026-03-22:v3:project:0f269ba3-f2c1-4e26-bd92-4c378251e832#1",
         "kind": "project_work",
         "title": "Avance: Proyecto final de historia ficticio",
         "starts_at": "2026-03-24T07:00:00",
@@ -600,9 +600,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "071d67a9-53d0-47dc-8a2c-96cc2d22e054",
+        "source_entity_id": "0f269ba3-f2c1-4e26-bd92-4c378251e832",
         "details": {
-          "demand_id": "project:071d67a9-53d0-47dc-8a2c-96cc2d22e054"
+          "demand_id": "project:0f269ba3-f2c1-4e26-bd92-4c378251e832"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
@@ -622,8 +622,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "cal-5f8a2f0c-4949-4840-ab64-5a91e33a0603",
-        "db_id": "2026-03-22:v3:cal-5f8a2f0c-4949-4840-ab64-5a91e33a0603",
+        "id": "cal-04cd2fe4-585a-4345-b446-96743e445bbd",
+        "db_id": "2026-03-22:v3:cal-04cd2fe4-585a-4345-b446-96743e445bbd",
         "kind": "calendar_event",
         "title": "Clase de laboratorio",
         "starts_at": "2026-03-24T09:00:00",
@@ -632,13 +632,13 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-5f8a2f0c-4949-4840-ab64-5a91e33a0603",
+        "source_entity_id": "cal-04cd2fe4-585a-4345-b446-96743e445bbd",
         "details": {},
         "explanation": "Evento fijo"
       },
       {
-        "id": "project:071d67a9-53d0-47dc-8a2c-96cc2d22e054#2",
-        "db_id": "2026-03-22:v3:project:071d67a9-53d0-47dc-8a2c-96cc2d22e054#2",
+        "id": "project:0f269ba3-f2c1-4e26-bd92-4c378251e832#2",
+        "db_id": "2026-03-22:v3:project:0f269ba3-f2c1-4e26-bd92-4c378251e832#2",
         "kind": "project_work",
         "title": "Avance: Proyecto final de historia ficticio",
         "starts_at": "2026-03-24T11:00:00",
@@ -647,9 +647,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "071d67a9-53d0-47dc-8a2c-96cc2d22e054",
+        "source_entity_id": "0f269ba3-f2c1-4e26-bd92-4c378251e832",
         "details": {
-          "demand_id": "project:071d67a9-53d0-47dc-8a2c-96cc2d22e054"
+          "demand_id": "project:0f269ba3-f2c1-4e26-bd92-4c378251e832"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
@@ -716,8 +716,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "space:c184a3d0-62a8-4c99-89bc-4fd48cb48674#1",
-        "db_id": "2026-03-22:v3:space:c184a3d0-62a8-4c99-89bc-4fd48cb48674#1",
+        "id": "space:654493ae-e8ce-4ac9-b905-300239cf780a#1",
+        "db_id": "2026-03-22:v3:space:654493ae-e8ce-4ac9-b905-300239cf780a#1",
         "kind": "project_work",
         "title": "Turno eventual de cafetería",
         "starts_at": "2026-03-25T07:00:00",
@@ -726,17 +726,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "c184a3d0-62a8-4c99-89bc-4fd48cb48674",
+        "source_entity_id": "654493ae-e8ce-4ac9-b905-300239cf780a",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:c184a3d0-62a8-4c99-89bc-4fd48cb48674"
+          "demand_id": "space:654493ae-e8ce-4ac9-b905-300239cf780a"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Turno eventual de cafetería\"."
       },
       {
-        "id": "space:c184a3d0-62a8-4c99-89bc-4fd48cb48674#2",
-        "db_id": "2026-03-22:v3:space:c184a3d0-62a8-4c99-89bc-4fd48cb48674#2",
+        "id": "space:654493ae-e8ce-4ac9-b905-300239cf780a#2",
+        "db_id": "2026-03-22:v3:space:654493ae-e8ce-4ac9-b905-300239cf780a#2",
         "kind": "project_work",
         "title": "Turno eventual de cafetería",
         "starts_at": "2026-03-25T08:00:00",
@@ -745,11 +745,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "c184a3d0-62a8-4c99-89bc-4fd48cb48674",
+        "source_entity_id": "654493ae-e8ce-4ac9-b905-300239cf780a",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:c184a3d0-62a8-4c99-89bc-4fd48cb48674"
+          "demand_id": "space:654493ae-e8ce-4ac9-b905-300239cf780a"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Turno eventual de cafetería\"."
       },
@@ -815,8 +815,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#2",
-        "db_id": "2026-03-22:v3:habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#2",
+        "id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#2",
+        "db_id": "2026-03-22:v3:habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#2",
         "kind": "habit",
         "title": "Lectura de estudio",
         "starts_at": "2026-03-25T18:00:00",
@@ -825,9 +825,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5d509021-4393-46fd-ab11-8fbe5d6f1b2a",
+        "source_entity_id": "2641dbe8-6b45-47bf-912a-cbcdb1533985",
         "details": {
-          "demand_id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a"
+          "demand_id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -894,8 +894,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "cal-138c3801-dc06-45d9-ba65-b3398a321ad7",
-        "db_id": "2026-03-22:v3:cal-138c3801-dc06-45d9-ba65-b3398a321ad7",
+        "id": "cal-93b00723-f547-4987-8924-69c773e5ba01",
+        "db_id": "2026-03-22:v3:cal-93b00723-f547-4987-8924-69c773e5ba01",
         "kind": "calendar_event",
         "title": "Seminario variable",
         "starts_at": "2026-03-26T13:00:00",
@@ -904,7 +904,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-138c3801-dc06-45d9-ba65-b3398a321ad7",
+        "source_entity_id": "cal-93b00723-f547-4987-8924-69c773e5ba01",
         "details": {},
         "explanation": "Evento fijo"
       },
@@ -1032,8 +1032,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#3",
-        "db_id": "2026-03-22:v3:habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a#3",
+        "id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#3",
+        "db_id": "2026-03-22:v3:habit:2641dbe8-6b45-47bf-912a-cbcdb1533985#3",
         "kind": "habit",
         "title": "Lectura de estudio",
         "starts_at": "2026-03-27T18:00:00",
@@ -1042,9 +1042,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "5d509021-4393-46fd-ab11-8fbe5d6f1b2a",
+        "source_entity_id": "2641dbe8-6b45-47bf-912a-cbcdb1533985",
         "details": {
-          "demand_id": "habit:5d509021-4393-46fd-ab11-8fbe5d6f1b2a"
+          "demand_id": "habit:2641dbe8-6b45-47bf-912a-cbcdb1533985"
         },
         "explanation": "Hábito: 3 sesiones por semana los días 1, 3, 5 (30 min)."
       },
@@ -1819,7 +1819,7 @@
           "dia_completo": true,
           "origen": {
             "tipo": "fecha_importante",
-            "id": "64f3197d-b64f-4043-b7cd-9a6c09602207",
+            "id": "159764ea-af57-4364-8f3f-911d264b2f90",
             "categoria": "birthday"
           },
           "explicacion": "Aviso: el sábado 4 de abril es Cumpleaños de compañera ficticia."
@@ -1889,21 +1889,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "9aa4693a-4ee7-4b62-b7f4-a7393128b314",
+        "week_plan_id": "8cabd2ea-66be-4a81-a97b-389aa77480f2",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "9aa4693a-4ee7-4b62-b7f4-a7393128b314",
+        "week_plan_id": "8cabd2ea-66be-4a81-a97b-389aa77480f2",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "9aa4693a-4ee7-4b62-b7f4-a7393128b314",
+        "week_plan_id": "8cabd2ea-66be-4a81-a97b-389aa77480f2",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -1918,8 +1918,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "50758c4b56fb640b471fab437483b2fba67805731c5a1d8fc85a40533387802e",
-    "recalculado": "50758c4b56fb640b471fab437483b2fba67805731c5a1d8fc85a40533387802e"
+    "sello": "6ce99618cdf494ba3245d274670125cb13ee3f3740c645d9f82033ff995c2f33",
+    "recalculado": "6ce99618cdf494ba3245d274670125cb13ee3f3740c645d9f82033ff995c2f33"
   },
   "reglas": [
     {
@@ -2228,7 +2228,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (50758c4b56fb…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (6ce99618cdf4…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

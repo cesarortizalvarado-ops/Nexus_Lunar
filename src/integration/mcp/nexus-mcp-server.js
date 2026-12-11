@@ -667,7 +667,7 @@ function buildToolDefinitions() {
         properties: {
           area: {
             type: 'string',
-            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical', 'family_care', 'fiscal'],
           },
           kind: { type: 'string' },
           status: { type: 'string' },
@@ -688,7 +688,7 @@ function buildToolDefinitions() {
         properties: {
           area: {
             type: 'string',
-            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical', 'family_care', 'fiscal'],
           },
           referenceDate: { type: 'string', description: 'YYYY-MM-DD opcional.' },
         },
@@ -708,7 +708,7 @@ function buildToolDefinitions() {
           id: { type: 'string', description: 'Opcional: ID para actualizar un registro existente.' },
           area: {
             type: 'string',
-            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical'],
+            enum: ['creative', 'career', 'learning', 'home_logistics', 'social', 'health_medical', 'family_care', 'fiscal'],
           },
           kind: { type: 'string', description: 'Subtipo según catálogo del área (ej. idea, piece, course, atomic_note, work_item, asset, obligation, maintenance, provider, person, plan, leisure, medical_appointment, medication).' },
           title: { type: 'string' },

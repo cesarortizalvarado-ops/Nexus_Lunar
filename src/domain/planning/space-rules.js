@@ -20,6 +20,8 @@ export const SPACE_RULES = Object.freeze({
   maxProyectosCreativos: 3,
   etapaAtoradaDias: 14,
   avisoTramiteDias: [90, 30, 7],
+  avisoFiscalDias: [60, 30, 7],
+  declaracionAnual: '04-30', // personas físicas (SAT); cámbialo si cambia la fecha
   cumpleanosAvisoDias: 7,
   viajePreparacionDias: [14, 7, 2],
   citaAvisoDias: [14, 2],
@@ -97,21 +99,38 @@ export function spaceRuleDemands({ items = [], weekStart, rules = SPACE_RULES })
     }));
   }
 
-  // Hogar: avisos a 90, 30 y 7 días del vencimiento, con lo que tarda el trámite
-  for (const it of live.filter((x) => x.area === 'home_logistics' && x.kind === 'obligation' && !['completed', 'archived'].includes(x.status))) {
-    if (!DATE.test(String(it.due_date ?? ''))) continue;
-    const dias = daysBetween(weekStart, it.due_date);
-    const tarda = Number(attrsOf(it).diasTramite ?? 0);
-    const umbral = rules.avisoTramiteDias.find((u) => dias <= u && dias > u - 7);
-    if (tarda > 0 && dias >= 0 && dias <= tarda) {
-      avisos.push(`Hogar: "${it.title}" vence el ${it.due_date} y el trámite tarda unos ${tarda} días: empieza ya.`);
-    } else if (umbral !== undefined && dias >= 0) {
-      avisos.push(`Hogar: "${it.title}" vence el ${it.due_date} (en ${dias} días)${tarda ? `; el trámite tarda unos ${tarda} días` : ''}.`);
+  // Hogar (90, 30 y 7 días) y Fiscal (60, 30 y 7 días): avisos de vencimiento, con lo que tarda el trámite
+  const RENOVABLES = [
+    { area: 'home_logistics', kinds: ['obligation'], label: 'Hogar', dias: rules.avisoTramiteDias },
+    { area: 'fiscal', kinds: ['document', 'tax_obligation'], label: 'Fiscal', dias: rules.avisoFiscalDias },
+  ];
+  for (const r of RENOVABLES) {
+    for (const it of live.filter((x) => x.area === r.area && r.kinds.includes(x.kind) && !['completed', 'archived'].includes(x.status))) {
+      if (!DATE.test(String(it.due_date ?? ''))) continue;
+      const dias = daysBetween(weekStart, it.due_date);
+      const tarda = Number(attrsOf(it).diasTramite ?? 0);
+      const umbral = r.dias.find((u) => dias <= u && dias > u - 7);
+      if (tarda > 0 && dias >= 0 && dias <= tarda) {
+        avisos.push(`${r.label}: "${it.title}" vence el ${it.due_date} y el trámite tarda unos ${tarda} días: empieza ya.`);
+      } else if (umbral !== undefined && dias >= 0) {
+        avisos.push(`${r.label}: "${it.title}" vence el ${it.due_date} (en ${dias} días)${tarda ? `; el trámite tarda unos ${tarda} días` : ''}.`);
+      }
+    }
+  }
+  // Fiscal: si usas el espacio Fiscal, la declaración anual avisa 60, 30 y 7 días antes
+  if (live.some((x) => x.area === 'fiscal')) {
+    for (const year of new Set([weekStart.slice(0, 4), weekEnd.slice(0, 4)])) {
+      const fecha = `${year}-${rules.declaracionAnual}`;
+      const yaRegistrada = live.some((x) => x.area === 'fiscal' && x.kind === 'tax_obligation' && x.due_date === fecha);
+      const dias = daysBetween(weekStart, fecha);
+      if (!yaRegistrada && rules.avisoFiscalDias.some((u) => dias <= u && dias > u - 7)) {
+        avisos.push(`Fiscal: la declaración anual vence el ${fecha} (en ${dias} días). Junta tus constancias y deducibles.`);
+      }
     }
   }
 
   // Relaciones: cumpleaños (aviso 7 días antes y bloque corto el mismo día)
-  for (const it of live.filter((x) => x.area === 'social' && x.kind === 'person' && x.status !== 'archived')) {
+  for (const it of live.filter((x) => ((x.area === 'social' && x.kind === 'person') || (x.area === 'family_care' && ['dependent', 'pet'].includes(x.kind))) && x.status !== 'archived')) {
     const c = String(attrsOf(it).cumpleanos ?? '');
     const md = /^\d{4}-\d{2}-\d{2}$/.test(c) ? c.slice(5) : /^\d{2}-\d{2}$/.test(c) ? c : null;
     if (!md) continue;
@@ -124,7 +143,7 @@ export function spaceRuleDemands({ items = [], weekStart, rules = SPACE_RULES })
           priorityTier: 'IMPORTANT', explanation: `Hoy es el cumpleaños de ${it.title}.`, details: { espacio: 'social', cumpleanos: fecha },
         }));
       } else if (between(fecha, addDays(weekEnd, 1), addDays(weekEnd, rules.cumpleanosAvisoDias))) {
-        avisos.push(`Relaciones: el cumpleaños de ${it.title} es el ${fecha}.`);
+        avisos.push(`${it.area === 'family_care' ? 'Familia' : 'Relaciones'}: el cumpleaños de ${it.title} es el ${fecha}.`);
       }
     }
   }
@@ -142,14 +161,14 @@ export function spaceRuleDemands({ items = [], weekStart, rules = SPACE_RULES })
     }
   }
 
-  // Salud: citas 14 y 2 días antes, con el traslado
-  for (const it of live.filter((x) => x.area === 'health_medical' && x.kind === 'medical_appointment' && x.status === 'scheduled')) {
+  // Salud y Familia: citas 14 y 2 días antes, con el traslado
+  for (const it of live.filter((x) => ((x.area === 'health_medical' && x.kind === 'medical_appointment') || (x.area === 'family_care' && x.kind === 'appointment')) && x.status === 'scheduled')) {
     if (!DATE.test(String(it.due_date ?? ''))) continue;
     const dias = daysBetween(weekStart, it.due_date);
     for (const d of rules.citaAvisoDias) {
       if (dias >= d && dias < d + 7) {
-        const nombre = it.is_sensitive ? 'Cita médica' : it.title;
-        avisos.push(`Salud: ${nombre} el ${it.due_date} (en ${dias} días). Considera el traslado.`);
+        const nombre = it.is_sensitive ? 'Cita' + (it.area === 'health_medical' ? ' médica' : '') : it.title;
+        avisos.push(`${it.area === 'family_care' ? 'Familia' : 'Salud'}: ${nombre} el ${it.due_date} (en ${dias} días). Considera el traslado.`);
         break;
       }
     }

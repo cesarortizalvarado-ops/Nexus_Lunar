@@ -6,13 +6,13 @@
     "hasta": "2026-04-11"
   },
   "borrador_completo": {
-    "plan_id": "0c46dd51-92a7-4c73-b276-bced10d8cad8",
+    "plan_id": "f9f8dd9a-479b-4b67-928b-b72bcca70d96",
     "semana_inicio": "2026-04-05",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "789e4c2e182043762e186f572638a1b1a4db6b4896c9f1e297d6fc69b58c3f51",
+    "sello": "5e9acb1741d9c985277ac951b53b5e59c9be2f80345b9b2ab586a4f35cbd06d4",
     "restricciones": [
       {
         "date": "2026-04-07",
@@ -106,8 +106,8 @@
         "explanation": "Preparar Avena con plátano y yogur griego (×1), Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 70 min activos."
       },
       {
-        "id": "task:2e62b31b-7dac-40b6-bdfa-b7c5cbf7b75c#1",
-        "db_id": "2026-04-05:v3:task:2e62b31b-7dac-40b6-bdfa-b7c5cbf7b75c#1",
+        "id": "task:d1baf5d2-0e7e-4e89-b860-e64eb95ed7b8#1",
+        "db_id": "2026-04-05:v3:task:d1baf5d2-0e7e-4e89-b860-e64eb95ed7b8#1",
         "kind": "task",
         "title": "Revisar protocolo de turno",
         "starts_at": "2026-04-05T08:00:00",
@@ -116,15 +116,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "2e62b31b-7dac-40b6-bdfa-b7c5cbf7b75c",
+        "source_entity_id": "d1baf5d2-0e7e-4e89-b860-e64eb95ed7b8",
         "details": {
-          "demand_id": "task:2e62b31b-7dac-40b6-bdfa-b7c5cbf7b75c"
+          "demand_id": "task:d1baf5d2-0e7e-4e89-b860-e64eb95ed7b8"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "project:e1f668d5-a793-4916-b702-3656d78b696b#1",
-        "db_id": "2026-04-05:v3:project:e1f668d5-a793-4916-b702-3656d78b696b#1",
+        "id": "project:5ffa4604-7ca6-4fba-9eed-7043861b84da#1",
+        "db_id": "2026-04-05:v3:project:5ffa4604-7ca6-4fba-9eed-7043861b84da#1",
         "kind": "project_work",
         "title": "Avance: Completar capacitación de enfermería",
         "starts_at": "2026-04-05T09:00:00",
@@ -133,15 +133,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "e1f668d5-a793-4916-b702-3656d78b696b",
+        "source_entity_id": "5ffa4604-7ca6-4fba-9eed-7043861b84da",
         "details": {
-          "demand_id": "project:e1f668d5-a793-4916-b702-3656d78b696b"
+          "demand_id": "project:5ffa4604-7ca6-4fba-9eed-7043861b84da"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
       {
-        "id": "project:e1f668d5-a793-4916-b702-3656d78b696b#2",
-        "db_id": "2026-04-05:v3:project:e1f668d5-a793-4916-b702-3656d78b696b#2",
+        "id": "project:5ffa4604-7ca6-4fba-9eed-7043861b84da#2",
+        "db_id": "2026-04-05:v3:project:5ffa4604-7ca6-4fba-9eed-7043861b84da#2",
         "kind": "project_work",
         "title": "Avance: Completar capacitación de enfermería",
         "starts_at": "2026-04-05T10:30:00",
@@ -150,9 +150,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "e1f668d5-a793-4916-b702-3656d78b696b",
+        "source_entity_id": "5ffa4604-7ca6-4fba-9eed-7043861b84da",
         "details": {
-          "demand_id": "project:e1f668d5-a793-4916-b702-3656d78b696b"
+          "demand_id": "project:5ffa4604-7ca6-4fba-9eed-7043861b84da"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
@@ -174,8 +174,8 @@
         "explanation": "Una compra por semana con la lista del menú."
       },
       {
-        "id": "space:55d17557-ede1-49db-ad55-ac27d6044169#1",
-        "db_id": "2026-04-05:v3:space:55d17557-ede1-49db-ad55-ac27d6044169#1",
+        "id": "space:ece639dc-dd7e-40a7-9d7a-aeda4e79fa53#1",
+        "db_id": "2026-04-05:v3:space:ece639dc-dd7e-40a7-9d7a-aeda4e79fa53#1",
         "kind": "admin",
         "title": "Renovar certificación ficticia",
         "starts_at": "2026-04-05T12:00:00",
@@ -184,11 +184,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "55d17557-ede1-49db-ad55-ac27d6044169",
+        "source_entity_id": "ece639dc-dd7e-40a7-9d7a-aeda4e79fa53",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "obligation",
-          "demand_id": "space:55d17557-ede1-49db-ad55-ac27d6044169"
+          "demand_id": "space:ece639dc-dd7e-40a7-9d7a-aeda4e79fa53"
         },
         "explanation": "Hogar: dedicas 30 min por semana a \"Renovar certificación ficticia\"."
       },
@@ -227,40 +227,40 @@
         "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
       },
       {
-        "id": "space:0832b324-5cc0-4651-8d49-3dabb1aaa433#1",
-        "db_id": "2026-04-05:v3:space:0832b324-5cc0-4651-8d49-3dabb1aaa433#1",
-        "kind": "learning",
-        "title": "Capacitación clínica ficticia",
+        "id": "space:30c4d43d-0b47-4264-a909-be3cdd1dac8b#1",
+        "db_id": "2026-04-05:v3:space:30c4d43d-0b47-4264-a909-be3cdd1dac8b#1",
+        "kind": "social",
+        "title": "Llamar a familiar",
         "starts_at": "2026-04-05T14:30:00",
-        "ends_at": "2026-04-05T15:30:00",
+        "ends_at": "2026-04-05T15:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "learning",
+        "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "0832b324-5cc0-4651-8d49-3dabb1aaa433",
+        "source_entity_id": "30c4d43d-0b47-4264-a909-be3cdd1dac8b",
         "details": {
-          "espacio": "learning",
-          "tipo_elemento": "course",
-          "demand_id": "space:0832b324-5cc0-4651-8d49-3dabb1aaa433"
+          "espacio": "social",
+          "tipo_elemento": "person",
+          "demand_id": "space:30c4d43d-0b47-4264-a909-be3cdd1dac8b"
         },
-        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Capacitación clínica ficticia\". Capacitación clínica ficticia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
+        "explanation": "Relaciones: dedicas 30 min por semana a \"Llamar a familiar\"."
       },
       {
-        "id": "space:0832b324-5cc0-4651-8d49-3dabb1aaa433#2",
-        "db_id": "2026-04-05:v3:space:0832b324-5cc0-4651-8d49-3dabb1aaa433#2",
+        "id": "space:bd62587e-0349-498b-a99d-4dc179707445#1",
+        "db_id": "2026-04-05:v3:space:bd62587e-0349-498b-a99d-4dc179707445#1",
         "kind": "learning",
         "title": "Capacitación clínica ficticia",
-        "starts_at": "2026-04-05T15:30:00",
+        "starts_at": "2026-04-05T15:00:00",
         "ends_at": "2026-04-05T16:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "0832b324-5cc0-4651-8d49-3dabb1aaa433",
+        "source_entity_id": "bd62587e-0349-498b-a99d-4dc179707445",
         "details": {
           "espacio": "learning",
           "tipo_elemento": "course",
-          "demand_id": "space:0832b324-5cc0-4651-8d49-3dabb1aaa433"
+          "demand_id": "space:bd62587e-0349-498b-a99d-4dc179707445"
         },
         "explanation": "Aprendizaje: dedicas 120 min por semana a \"Capacitación clínica ficticia\". Capacitación clínica ficticia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
       },
@@ -280,8 +280,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "dated:pago_vencido:397c0aab-013c-4856-80fe-14858a22ab11:2026-03-31#1",
-        "db_id": "2026-04-05:v3:dated:pago_vencido:397c0aab-013c-4856-80fe-14858a22ab11:2026-03-31#1",
+        "id": "dated:pago_vencido:f4f5a389-7ef3-4f3b-9b43-97c5f3d252bb:2026-03-31#1",
+        "db_id": "2026-04-05:v3:dated:pago_vencido:f4f5a389-7ef3-4f3b-9b43-97c5f3d252bb:2026-03-31#1",
         "kind": "finance_action",
         "title": "Pagar Pago de prueba de Enfermero con turnos rotativos (vencido)",
         "starts_at": "2026-04-05T18:00:00",
@@ -290,13 +290,13 @@
         "flexibility": "FLEXIBLE",
         "source_area": "finance",
         "source_entity_type": "pago_unico",
-        "source_entity_id": "397c0aab-013c-4856-80fe-14858a22ab11",
+        "source_entity_id": "f4f5a389-7ef3-4f3b-9b43-97c5f3d252bb",
         "details": {
           "tipo": "pago_vencido",
           "monto_centavos": 32000,
           "vence": "2026-03-31",
           "periodo": null,
-          "demand_id": "dated:pago_vencido:397c0aab-013c-4856-80fe-14858a22ab11:2026-03-31"
+          "demand_id": "dated:pago_vencido:f4f5a389-7ef3-4f3b-9b43-97c5f3d252bb:2026-03-31"
         },
         "explanation": "Pago de prueba de Enfermero con turnos rotativos ($320) venció el martes 31 de marzo y sigue pendiente. Nexus solo lo recuerda; el pago lo haces tú."
       },
@@ -322,8 +322,8 @@
         "explanation": "Renta ($7,200) vence el domingo 5 de abril. El aviso sale 2 días antes. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#1",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#1",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#1",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#1",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-05T19:00:00",
@@ -332,9 +332,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -432,61 +432,61 @@
         "explanation": "Rutina Cuerpo completo A (50 min). Al menos 48 h entre sesiones del mismo músculo. Cumpliste 100 % en la mañana. Menos series por semana de alivio."
       },
       {
-        "id": "space:1d8a13bf-22de-45f9-b632-dc6f554a901d#1",
-        "db_id": "2026-04-05:v3:space:1d8a13bf-22de-45f9-b632-dc6f554a901d#1",
-        "kind": "project_work",
-        "title": "Entrega de reporte de guardia",
+        "id": "space:bd62587e-0349-498b-a99d-4dc179707445#2",
+        "db_id": "2026-04-05:v3:space:bd62587e-0349-498b-a99d-4dc179707445#2",
+        "kind": "learning",
+        "title": "Capacitación clínica ficticia",
         "starts_at": "2026-04-06T07:30:00",
-        "ends_at": "2026-04-06T08:30:00",
+        "ends_at": "2026-04-06T08:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "career",
+        "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "1d8a13bf-22de-45f9-b632-dc6f554a901d",
+        "source_entity_id": "bd62587e-0349-498b-a99d-4dc179707445",
         "details": {
-          "espacio": "career",
-          "tipo_elemento": "work_item",
-          "demand_id": "space:1d8a13bf-22de-45f9-b632-dc6f554a901d"
+          "espacio": "learning",
+          "tipo_elemento": "course",
+          "demand_id": "space:bd62587e-0349-498b-a99d-4dc179707445"
         },
-        "explanation": "Trabajo: dedicas 120 min por semana a \"Entrega de reporte de guardia\". Entrega de reporte de guardia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Capacitación clínica ficticia\". Capacitación clínica ficticia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
       },
       {
-        "id": "space:1d8a13bf-22de-45f9-b632-dc6f554a901d#2",
-        "db_id": "2026-04-05:v3:space:1d8a13bf-22de-45f9-b632-dc6f554a901d#2",
+        "id": "space:ec98e968-d357-4090-9a4a-66033bdc45ad#1",
+        "db_id": "2026-04-05:v3:space:ec98e968-d357-4090-9a4a-66033bdc45ad#1",
         "kind": "project_work",
         "title": "Entrega de reporte de guardia",
-        "starts_at": "2026-04-06T08:30:00",
+        "starts_at": "2026-04-06T08:00:00",
         "ends_at": "2026-04-06T09:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "1d8a13bf-22de-45f9-b632-dc6f554a901d",
+        "source_entity_id": "ec98e968-d357-4090-9a4a-66033bdc45ad",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:1d8a13bf-22de-45f9-b632-dc6f554a901d"
+          "demand_id": "space:ec98e968-d357-4090-9a4a-66033bdc45ad"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Entrega de reporte de guardia\". Entrega de reporte de guardia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
       },
       {
-        "id": "space:b3606d0b-bfed-4c15-a6ee-ebbae4975839#1",
-        "db_id": "2026-04-05:v3:space:b3606d0b-bfed-4c15-a6ee-ebbae4975839#1",
-        "kind": "social",
-        "title": "Llamar a familiar",
+        "id": "space:ec98e968-d357-4090-9a4a-66033bdc45ad#2",
+        "db_id": "2026-04-05:v3:space:ec98e968-d357-4090-9a4a-66033bdc45ad#2",
+        "kind": "project_work",
+        "title": "Entrega de reporte de guardia",
         "starts_at": "2026-04-06T09:00:00",
         "ends_at": "2026-04-06T09:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "social",
+        "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "b3606d0b-bfed-4c15-a6ee-ebbae4975839",
+        "source_entity_id": "ec98e968-d357-4090-9a4a-66033bdc45ad",
         "details": {
-          "espacio": "social",
-          "tipo_elemento": "person",
-          "demand_id": "space:b3606d0b-bfed-4c15-a6ee-ebbae4975839"
+          "espacio": "career",
+          "tipo_elemento": "work_item",
+          "demand_id": "space:ec98e968-d357-4090-9a4a-66033bdc45ad"
         },
-        "explanation": "Relaciones: dedicas 30 min por semana a \"Llamar a familiar\"."
+        "explanation": "Trabajo: dedicas 120 min por semana a \"Entrega de reporte de guardia\". Entrega de reporte de guardia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
       },
       {
         "id": "fill-leisure-2026-04-06-19",
@@ -536,8 +536,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#2",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#2",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#2",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#2",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-06T18:00:00",
@@ -546,9 +546,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -585,8 +585,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "cal-138e4e3b-3afc-43bf-9c73-84445e97121a",
-        "db_id": "2026-04-05:v3:cal-138e4e3b-3afc-43bf-9c73-84445e97121a",
+        "id": "cal-a2a57bda-b795-43bd-b40b-04740c29491d",
+        "db_id": "2026-04-05:v3:cal-a2a57bda-b795-43bd-b40b-04740c29491d",
         "kind": "calendar_event",
         "title": "Guardia: Enfermero con turnos rotativos",
         "starts_at": "2026-04-06T20:00:00",
@@ -595,13 +595,13 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-138e4e3b-3afc-43bf-9c73-84445e97121a",
+        "source_entity_id": "cal-a2a57bda-b795-43bd-b40b-04740c29491d",
         "details": {},
         "explanation": "Evento fijo"
       },
       {
-        "id": "cal-9bdc8986-0622-40ff-9d57-ec6aedfb9a26",
-        "db_id": "2026-04-05:v3:cal-9bdc8986-0622-40ff-9d57-ec6aedfb9a26",
+        "id": "cal-d4dfe7af-fce4-422b-94a3-aeee9ddcb69d",
+        "db_id": "2026-04-05:v3:cal-d4dfe7af-fce4-422b-94a3-aeee9ddcb69d",
         "kind": "calendar_event",
         "title": "Guardia: Enfermero con turnos rotativos",
         "starts_at": "2026-04-07T00:00:00",
@@ -610,7 +610,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-9bdc8986-0622-40ff-9d57-ec6aedfb9a26",
+        "source_entity_id": "cal-d4dfe7af-fce4-422b-94a3-aeee9ddcb69d",
         "details": {},
         "explanation": "Evento fijo"
       },
@@ -630,8 +630,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#3",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#3",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#3",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#3",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-07T18:00:00",
@@ -640,9 +640,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -755,8 +755,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#4",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#4",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#4",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#4",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-08T18:00:00",
@@ -765,9 +765,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -849,8 +849,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#5",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#5",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#5",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#5",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-09T18:00:00",
@@ -859,9 +859,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -974,8 +974,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#6",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#6",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#6",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#6",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-10T18:00:00",
@@ -984,9 +984,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -1051,8 +1051,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0#7",
-        "db_id": "2026-04-05:v3:habit:e574480a-ec61-44b8-ac60-9202bc9816a0#7",
+        "id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d#7",
+        "db_id": "2026-04-05:v3:habit:9b9797e0-d5cc-4383-a331-8b671486592d#7",
         "kind": "habit",
         "title": "Registrar horas de sueño",
         "starts_at": "2026-04-11T18:00:00",
@@ -1061,9 +1061,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "e574480a-ec61-44b8-ac60-9202bc9816a0",
+        "source_entity_id": "9b9797e0-d5cc-4383-a331-8b671486592d",
         "details": {
-          "demand_id": "habit:e574480a-ec61-44b8-ac60-9202bc9816a0"
+          "demand_id": "habit:9b9797e0-d5cc-4383-a331-8b671486592d"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -1830,7 +1830,7 @@
           "desde": "2026-04-05",
           "origen": {
             "tipo": "pago_unico",
-            "id": "397c0aab-013c-4856-80fe-14858a22ab11",
+            "id": "f4f5a389-7ef3-4f3b-9b43-97c5f3d252bb",
             "nombre": "Pago de prueba de Enfermero con turnos rotativos"
           },
           "explicacion": "Pago de prueba de Enfermero con turnos rotativos ($320) venció el martes 31 de marzo y sigue pendiente."
@@ -1873,14 +1873,14 @@
       },
       "ajustes_por_carga": [
         {
-          "demandId": "space:0832b324-5cc0-4651-8d49-3dabb1aaa433",
+          "demandId": "space:bd62587e-0349-498b-a99d-4dc179707445",
           "tipo": "alivio",
           "de": 120,
           "a": 90,
           "texto": "Capacitación clínica ficticia: 120 → 90 min esta semana por ser de alivio (carga 85 %)."
         },
         {
-          "demandId": "space:1d8a13bf-22de-45f9-b632-dc6f554a901d",
+          "demandId": "space:ec98e968-d357-4090-9a4a-66033bdc45ad",
           "tipo": "alivio",
           "de": 120,
           "a": 90,
@@ -1952,21 +1952,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "0c46dd51-92a7-4c73-b276-bced10d8cad8",
+        "week_plan_id": "f9f8dd9a-479b-4b67-928b-b72bcca70d96",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "0c46dd51-92a7-4c73-b276-bced10d8cad8",
+        "week_plan_id": "f9f8dd9a-479b-4b67-928b-b72bcca70d96",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "0c46dd51-92a7-4c73-b276-bced10d8cad8",
+        "week_plan_id": "f9f8dd9a-479b-4b67-928b-b72bcca70d96",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -1981,8 +1981,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "789e4c2e182043762e186f572638a1b1a4db6b4896c9f1e297d6fc69b58c3f51",
-    "recalculado": "789e4c2e182043762e186f572638a1b1a4db6b4896c9f1e297d6fc69b58c3f51"
+    "sello": "5e9acb1741d9c985277ac951b53b5e59c9be2f80345b9b2ab586a4f35cbd06d4",
+    "recalculado": "5e9acb1741d9c985277ac951b53b5e59c9be2f80345b9b2ab586a4f35cbd06d4"
   },
   "reglas": [
     {
@@ -2291,7 +2291,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (789e4c2e1820…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (5e9acb1741d9…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

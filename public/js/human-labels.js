@@ -51,6 +51,8 @@ export const DOMAIN_LABELS = Object.freeze({
   home_logistics: 'Hogar y Documentos',
   career: 'Trabajo',
   social: 'Vida y Ocio',
+  family_care: 'Familia y Cuidados',
+  fiscal: 'Fiscal',
   inbox: 'Bandeja de Entrada',
   general: 'General',
   knowledge: 'Bibliotecas',

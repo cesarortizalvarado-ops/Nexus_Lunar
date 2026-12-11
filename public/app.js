@@ -36,6 +36,8 @@ const VIEW_META = {
   home_logistics: { label: 'HOGAR Y DOCUMENTOS', title: EXTENDED_SPACE_META.home_logistics.title },
   career: { label: 'TRABAJO', title: EXTENDED_SPACE_META.career.title },
   social: { label: 'VIDA Y OCIO', title: EXTENDED_SPACE_META.social.title },
+  family_care: { label: 'FAMILIA Y CUIDADOS', title: EXTENDED_SPACE_META.family_care.title },
+  fiscal: { label: 'FISCAL', title: EXTENDED_SPACE_META.fiscal.title },
 };
 
 const VIEW_ORDER = ['dashboard', 'growth', 'plan', 'finance', 'health', 'nutrition', 'mental', 'system'];

@@ -464,6 +464,8 @@ function renderPermissionsAndAuditCards() {
     ['home_logistics', 'Hogar y Documentos'],
     ['career', 'Trabajo y Empleo'],
     ['social', 'Vida, Relaciones y Ocio'],
+    ['family_care', 'Familia, Cuidados y Mascotas'],
+    ['fiscal', 'Fiscal y Trámites'],
   ];
   const actions = Array.isArray(state.aiActionsLog) ? state.aiActionsLog : [];
 
@@ -513,6 +515,8 @@ function renderEcosystemSpacesCard() {
     ['home_logistics', '🏠 Hogar, Vehículos y Documentos', 'Mantenimientos, garantías, pólizas y vencimientos'],
     ['career', '💼 Trabajo y Negocios', 'Proyectos laborales, minutas, clientes e ideas de negocio'],
     ['social', '🤝 Relaciones, Ocio y Viajes', 'Contactos clave, películas, series, videojuegos y viajes'],
+    ['family_care', '👪 Familia, Cuidados y Mascotas', 'Personas a tu cuidado, mascotas, vacunas, escuela y citas'],
+    ['fiscal', '🧾 Fiscal y Trámites', 'Declaraciones, e.firma, constancias y deducibles'],
   ];
   const enabled = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
   return `

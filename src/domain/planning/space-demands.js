@@ -28,11 +28,15 @@ const KIND_OF = {
   // C3: las ideas van a un banco, no a la agenda
   creative: { piece: 'creative', creative_project: 'creative' },
   career: { work_item: 'project_work', opportunity: 'project_work' },
-  home_logistics: { maintenance: 'admin', obligation: 'admin', asset: 'admin' },
+  home_logistics: { maintenance: 'admin', obligation: 'admin', asset: 'admin', digital: 'admin', mobility: 'admin' },
+  family_care: { care_task: 'admin', dependent: 'social' },
+  fiscal: { tax_obligation: 'admin', document: 'admin' },
   social: { person: 'social', leisure: 'leisure', plan: 'social' },
 };
-const DEFAULT_MINUTES = { work_item: 60, unit: 60, piece: 90, obligation: 30, maintenance: 60 };
-const AREA_LABEL = { learning: 'Aprendizaje', creative: 'Creativo', career: 'Trabajo', home_logistics: 'Hogar', social: 'Relaciones', health_medical: 'Salud' };
+const DEFAULT_MINUTES = { work_item: 60, unit: 60, piece: 90, obligation: 30, maintenance: 60, care_task: 30, digital: 30, mobility: 60, tax_obligation: 120, document: 60 };
+const PERIODIC = new Set(['maintenance', 'care_task', 'digital', 'mobility']);
+const RENEWABLE = new Set(['obligation', 'document', 'tax_obligation']);
+const AREA_LABEL = { learning: 'Aprendizaje', creative: 'Creativo', career: 'Trabajo', home_logistics: 'Hogar', social: 'Relaciones', health_medical: 'Salud', family_care: 'Familia y cuidados', fiscal: 'Fiscal' };
 
 function num(v) {
   const n = Number(v);
@@ -62,7 +66,7 @@ export function spaceDemandsForWeek({ items = [], weekStart }) {
     const priorityTier = Number(it.priority) <= 2 ? 'IMPORTANT' : 'COMPLEMENTARY';
 
     // 1) Cita o salida con hora fija → anclaje (no se mueve)
-    if ((it.kind === 'medical_appointment' || it.kind === 'plan') && DATE.test(String(it.due_date ?? ''))) {
+    if ((it.kind === 'medical_appointment' || it.kind === 'plan' || it.kind === 'appointment') && DATE.test(String(it.due_date ?? ''))) {
       if (it.due_date < weekStart || it.due_date > weekEnd) continue;
       if (!HHMM.test(String(a.hora ?? ''))) {
         avisos.push(`${label}: "${it.title}" es el ${it.due_date} pero no tiene hora; no la puse en la agenda.`);
@@ -103,14 +107,14 @@ export function spaceDemandsForWeek({ items = [], weekStart }) {
     }
 
     // 3) Mantenimiento periódico del hogar
-    if (it.kind === 'maintenance' && num(a.cadaDias) && !DATE.test(String(a.ultimaVez ?? ''))) {
+    if (PERIODIC.has(it.kind) && num(a.cadaDias) && !DATE.test(String(a.ultimaVez ?? ''))) {
       avisos.push(`${label}: "${it.title}" es cada ${num(a.cadaDias)} días, pero no sé cuándo fue la última vez. Registra un servicio o la fecha de la última vez.`);
       continue;
     }
-    if (it.kind === 'maintenance' && num(a.cadaDias) && DATE.test(String(a.ultimaVez ?? ''))) {
+    if (PERIODIC.has(it.kind) && num(a.cadaDias) && DATE.test(String(a.ultimaVez ?? ''))) {
       const toca = addDays(a.ultimaVez, num(a.cadaDias));
       if (toca > weekEnd) continue;
-      const min = num(a.minutosEstimados) ?? DEFAULT_MINUTES.maintenance;
+      const min = num(a.minutosEstimados) ?? DEFAULT_MINUTES[it.kind] ?? DEFAULT_MINUTES.maintenance;
       demands.push(makeDemand({
         id: `space:${it.id}:${weekStart}`, kind, title: it.title, source, priorityTier: 'IMPORTANT',
         minutesPerWeek: min, sessionsPerWeek: 1, session: { min, ideal: min, max: min },
@@ -135,13 +139,13 @@ export function spaceDemandsForWeek({ items = [], weekStart }) {
 
     // 5) Trámite por vencer (hasta 30 días antes) o entregable con fecha en la semana
     if (DATE.test(String(it.due_date ?? ''))) {
-      const horizonte = it.kind === 'obligation' ? addDays(weekEnd, 30) : weekEnd;
+      const horizonte = RENEWABLE.has(it.kind) ? addDays(weekEnd, 30) : weekEnd;
       if (it.due_date > horizonte) continue;
       const min = num(a.minutosEstimados) ?? DEFAULT_MINUTES[it.kind] ?? null;
       if (!min) continue;
       const vencido = it.due_date < weekStart;
       demands.push(makeDemand({
-        id: `space:${it.id}:${weekStart}`, kind, title: it.kind === 'obligation' ? `Renovar o atender: ${it.title}` : it.title, source,
+        id: `space:${it.id}:${weekStart}`, kind, title: RENEWABLE.has(it.kind) ? `Renovar o atender: ${it.title}` : it.title, source,
         priorityTier: vencido || it.due_date <= weekEnd ? 'IMPORTANT' : priorityTier,
         minutesPerWeek: min, sessionsPerWeek: Math.max(1, Math.ceil(min / 120)), session: { min: Math.min(min, 60), ideal: Math.min(min, 90), max: Math.min(Math.max(min, 30), 120) },
         dueDate: it.due_date >= weekStart && it.due_date <= weekEnd ? it.due_date : null,

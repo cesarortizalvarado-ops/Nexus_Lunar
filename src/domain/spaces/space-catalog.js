@@ -52,6 +52,9 @@ export const SPACE_AREA_CATALOG = Object.freeze({
       obligation: { label: 'Póliza / Documento / Trámite', statuses: ['active', 'pending_renewal', 'completed', 'archived'], defaultStatus: 'active' },
       maintenance: { label: 'Mantenimiento preventivo', statuses: ['active', 'overdue', 'completed'], defaultStatus: 'active' },
       provider: { label: 'Proveedor de confianza', statuses: ['active', 'archived'], defaultStatus: 'active' },
+      // C4: secciones de Hogar que propusieron los expertos
+      digital: { label: 'Vida digital (cuenta, suscripción, respaldo)', statuses: ['active', 'maintenance', 'retired'], defaultStatus: 'active' },
+      mobility: { label: 'Movilidad (trayecto, transporte, verificación)', statuses: ['active', 'maintenance', 'retired'], defaultStatus: 'active' },
     },
     eventTypes: ['service', 'payment'],
     defaultSensitiveKinds: [],
@@ -66,6 +69,30 @@ export const SPACE_AREA_CATALOG = Object.freeze({
     },
     eventTypes: ['contact', 'payment'],
     defaultSensitiveKinds: [],
+  },
+  // C4: espacios nuevos de la síntesis de expertos
+  family_care: {
+    area: 'family_care',
+    label: 'Familia, Cuidados y Mascotas',
+    kinds: {
+      dependent: { label: 'Persona a tu cuidado', statuses: ['active', 'archived'], defaultStatus: 'active' },
+      pet: { label: 'Mascota', statuses: ['active', 'archived'], defaultStatus: 'active' },
+      care_task: { label: 'Cuidado recurrente (vacuna, medicina, escuela…)', statuses: ['active', 'overdue', 'completed'], defaultStatus: 'active' },
+      appointment: { label: 'Cita o evento (veterinario, escuela, médico)', statuses: ['scheduled', 'completed', 'cancelled'], defaultStatus: 'scheduled' },
+    },
+    eventTypes: ['service', 'contact', 'payment'],
+    defaultSensitiveKinds: ['dependent'],
+  },
+  fiscal: {
+    area: 'fiscal',
+    label: 'Fiscal y Trámites',
+    kinds: {
+      tax_obligation: { label: 'Declaración u obligación fiscal', statuses: ['pending', 'in_progress', 'completed'], defaultStatus: 'pending' },
+      document: { label: 'Documento fiscal (e.firma, constancia…)', statuses: ['active', 'pending_renewal', 'archived'], defaultStatus: 'active' },
+      deductible: { label: 'Gasto deducible', statuses: ['active', 'archived'], defaultStatus: 'active' },
+    },
+    eventTypes: ['payment', 'service'],
+    defaultSensitiveKinds: ['document', 'deductible', 'tax_obligation'],
   },
   health_medical: {
     area: 'health_medical',

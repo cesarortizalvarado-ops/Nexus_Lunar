@@ -88,7 +88,7 @@ export function classifyEvent(ev, { hoy }) {
 }
 
 // Bloque del plan → lo que puede salir, según los campos permitidos.
-const PRIVATE_AREAS = ['finance', 'wellbeing', 'health_medical'];
+const PRIVATE_AREAS = ['finance', 'wellbeing', 'health_medical', 'fiscal', 'family_care'];
 export function blockForExport(item, allowed) {
   if (!allowed.has('agenda.horarios')) return null;
   const out = { inicio: item.starts_at, fin: item.ends_at, tipo: item.kind };

@@ -68,6 +68,30 @@ export const EXTENDED_SPACE_META = {
     emptyHint: 'Ejemplo: "Mamá (contactar cada 7 días)" o "Ver película Duna Parte 2".',
     voiceTip: 'Pídele al asistente: "Anota en Vida y Ocio ver la película Duna parte 2 el sábado".',
   },
+  family_care: {
+    id: 'family_care',
+    icon: '👪',
+    title: 'Familia, Cuidados y Mascotas',
+    subtitle: 'Personas a tu cuidado, mascotas, vacunas, medicinas, escuela y citas.',
+    badge: 'Cuidados',
+    defaultKind: 'care_task',
+    categories: ['Personas a tu cuidado', 'Mascotas', 'Cuidados recurrentes', 'Citas y escuela'],
+    placeholder: 'Ej. Vacuna de Luna cada 365 días o Junta escolar el viernes',
+    emptyHint: 'Ejemplo: "Desparasitar a Luna cada 90 días" o "Junta de la escuela el 20".',
+    voiceTip: 'Pídele al asistente: "Anota en Familia la vacuna del perro cada año".',
+  },
+  fiscal: {
+    id: 'fiscal',
+    icon: '🧾',
+    title: 'Fiscal y Trámites',
+    subtitle: 'Declaraciones, e.firma, constancias y gastos deducibles, con avisos antes de que venzan.',
+    badge: 'Impuestos',
+    defaultKind: 'tax_obligation',
+    categories: ['Declaraciones', 'Documentos fiscales', 'Deducibles'],
+    placeholder: 'Ej. Declaración anual 2026 o e.firma vence el 10 de agosto',
+    emptyHint: 'Ejemplo: "e.firma (vence 2027-08-10)" o "Consulta dental deducible $800".',
+    voiceTip: 'Pídele al asistente: "Anota en Fiscal que mi e.firma vence el 10 de agosto".',
+  },
 };
 
 const CREATIVE_STAGES = [
@@ -131,7 +155,7 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
   let quickAction = '';
   if (spaceId === 'learning' && item.kind === 'course' && item.status !== 'completed') {
     quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-session="${escapeHtml(item.id)}" title="Registrar 30 min de práctica">+30 min</button>`;
-  } else if (spaceId === 'home_logistics' && (item.kind === 'maintenance' || item.kind === 'obligation' || item.kind === 'asset')) {
+  } else if ((spaceId === 'home_logistics' && ['maintenance', 'obligation', 'asset', 'digital', 'mobility'].includes(item.kind)) || (spaceId === 'family_care' && item.kind === 'care_task') || (spaceId === 'fiscal' && item.kind === 'document')) {
     quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-service="${escapeHtml(item.id)}" title="Registrar mantenimiento o renovación">✓ Renovar / Hecho</button>`;
   } else if (spaceId === 'social' && item.kind === 'person') {
     quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-contact="${escapeHtml(item.id)}" title="Registrar contacto de hoy">✓ Contactado hoy</button>`;
@@ -468,7 +492,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
                 : ''
             }
             ${
-              spaceId === 'home_logistics'
+              ['home_logistics', 'family_care'].includes(spaceId)
                 ? '<label class="field"><span>Cada cuántos meses (recurrencia)</span><input type="number" name="recurrence_months" min="0" placeholder="Ej. 6 o 12"></label>'
                 : ''
             }
@@ -483,11 +507,17 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
             ${['learning', 'creative', 'career'].includes(spaceId)
               ? '<label class="field"><span>Horas por semana (para tu agenda)</span><input type="number" name="horasPorSemana" min="0" max="40" step="0.5" placeholder="Ej. 3"></label>'
               : ''}
-            ${['home_logistics', 'career'].includes(spaceId)
+            ${['home_logistics', 'career', 'family_care', 'fiscal'].includes(spaceId)
               ? '<label class="field"><span>Minutos que toma (opc.)</span><input type="number" name="minutosEstimados" min="5" max="600" placeholder="Ej. 45"></label>'
               : ''}
-            ${spaceId === 'home_logistics'
+            ${['home_logistics', 'family_care'].includes(spaceId)
               ? '<label class="field"><span>Última vez que se hizo (opc.)</span><input type="date" name="ultimaVez"></label>'
+              : ''}
+            ${spaceId === 'family_care'
+              ? '<label class="field"><span>Hora de la cita (opc.)</span><input type="time" name="hora"></label><label class="field"><span>Duración (min)</span><input type="number" name="duracionMin" min="15" max="720" placeholder="60"></label><label class="field"><span>Cumpleaños (opc.)</span><input type="date" name="cumpleanos"></label>'
+              : ''}
+            ${['home_logistics', 'fiscal'].includes(spaceId)
+              ? '<label class="field"><span>Días que tarda el trámite (opc.)</span><input type="number" name="diasTramite" min="1" max="365" placeholder="Ej. 30"></label>'
               : ''}
             ${spaceId === 'social'
               ? '<label class="field"><span>Último contacto (opc.)</span><input type="date" name="ultimoContacto"></label><label class="field"><span>Hora de la salida (opc.)</span><input type="time" name="hora"></label><label class="field"><span>Duración (min)</span><input type="number" name="duracionMin" min="15" max="720" placeholder="120"></label>'
@@ -706,8 +736,8 @@ export async function handleExtendedSpaceSubmit(form, rerender) {
   if (fd.get('progress_pct')) attrs.progress_pct = Number(fd.get('progress_pct'));
   if (fd.get('recurrence_months')) attrs.recurrence_months = Number(fd.get('recurrence_months'));
   if (fd.get('contact_frequency_days')) attrs.contact_frequency_days = Number(fd.get('contact_frequency_days'));
-  for (const k of ['horasPorSemana', 'minutosEstimados', 'duracionMin']) if (fd.get(k)) attrs[k] = Number(fd.get(k));
-  for (const k of ['ultimaVez', 'ultimoContacto', 'hora']) if (fd.get(k)) attrs[k] = String(fd.get(k));
+  for (const k of ['horasPorSemana', 'minutosEstimados', 'duracionMin', 'diasTramite']) if (fd.get(k)) attrs[k] = Number(fd.get(k));
+  for (const k of ['ultimaVez', 'ultimoContacto', 'hora', 'cumpleanos']) if (fd.get(k)) attrs[k] = String(fd.get(k));
 
   const amountRaw = fd.get('amount');
   await apiFetch('/api/spaces/v2/items', {

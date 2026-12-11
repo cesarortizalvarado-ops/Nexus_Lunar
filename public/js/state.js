@@ -24,18 +24,29 @@ export const state = {
     creative: 'progress',
     career: 'progress',
     social: 'progress',
+    family_care: 'progress',
+    fiscal: 'progress',
   },
   enabledSpaces: (() => {
     try {
       const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('nexus_enabled_spaces') : null;
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        // C4: los espacios nuevos se muestran una vez; luego tú decides en Ajustes
+        if (Array.isArray(parsed)) {
+          if (localStorage.getItem('nexus_spaces_c4') !== '1') {
+            localStorage.setItem('nexus_spaces_c4', '1');
+            const merged = [...new Set([...parsed, 'family_care', 'fiscal'])];
+            localStorage.setItem('nexus_enabled_spaces', JSON.stringify(merged));
+            return merged;
+          }
+          return parsed;
+        }
       }
     } catch {
       // Ignorar localStorage inválido
     }
-    return ['learning', 'creative', 'home_logistics', 'career', 'social'];
+    return ['learning', 'creative', 'home_logistics', 'career', 'social', 'family_care', 'fiscal'];
   })(),
   weekStartDay: (() => {
     try {

@@ -312,7 +312,9 @@ test('Phase 6 · 4 — Integridad estática UI/CSS: .hidden, career activo por d
 
   assert.match(viewsCss, /\.search-results-drawer\.hidden[\s\S]*display:\s*none/i);
   assert.match(viewsCss, /\.nav-tab\.hidden[\s\S]*display:\s*none/i);
-  assert.match(stateJs, /\[\s*'learning',\s*'creative',\s*'home_logistics',\s*'career',\s*'social'\s*\]/);
+  assert.match(stateJs, /\[\s*'learning',\s*'creative',\s*'home_logistics',\s*'career',\s*'social',\s*'family_care',\s*'fiscal'\s*\]/);
+  assert.match(chatJs, /family_care:/);
+  assert.match(chatJs, /fiscal:/);
   assert.match(stateJs, /weekStartDay:/);
   assert.match(chatJs, /home_logistics:/);
   assert.match(chatJs, /career:/);

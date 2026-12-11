@@ -32,6 +32,8 @@ const FIN_AREA_CAT = Object.freeze({
   home_logistics: 'hogar',
   social: 'ocio',
   health_medical: 'salud',
+  family_care: 'familia',
+  fiscal: 'impuestos',
 });
 
 export function createStructuredSpacesService({
@@ -478,6 +480,23 @@ export function createStructuredSpacesService({
         { label: 'POR CONTACTAR', value: String(toContact.length), sub: `${people.length} vínculo(s) activos` },
         { label: 'PLANES PRÓXIMOS', value: String(plansUpcoming.length), sub: 'Siguientes 30 días' },
         { label: 'OCIO EN CURSO', value: String(leisureActive.length), sub: `${items.filter((i) => i.kind === 'leisure').length} total en lista` },
+      ];
+    } else if (area === 'family_care') {
+      const care = items.filter((i) => i.kind === 'care_task' && i.status !== 'completed');
+      const appts = items.filter((i) => i.kind === 'appointment' && i.status === 'scheduled' && i.due_date && i.due_date <= in30Days);
+      kpis = [
+        { label: 'A TU CUIDADO', value: String(items.filter((i) => ['dependent', 'pet'].includes(i.kind) && i.status === 'active').length), sub: 'Personas y mascotas' },
+        { label: 'CUIDADOS ACTIVOS', value: String(care.length), sub: 'Vacunas, medicinas, escuela' },
+        { label: 'CITAS (30D)', value: String(appts.length), sub: 'Veterinario, escuela, médico' },
+      ];
+    } else if (area === 'fiscal') {
+      const pend = items.filter((i) => i.kind === 'tax_obligation' && i.status !== 'completed');
+      const docs = items.filter((i) => i.kind === 'document' && i.due_date && i.due_date <= in30Days);
+      const deducible = items.filter((i) => i.kind === 'deductible' && i.status === 'active').reduce((s, i) => s + Number(i.amount ?? 0), 0);
+      kpis = [
+        { label: 'OBLIGACIONES PENDIENTES', value: String(pend.length), sub: 'Declaraciones y pagos' },
+        { label: 'DOCUMENTOS POR VENCER (30D)', value: String(docs.length), sub: 'e.firma, constancias' },
+        { label: 'DEDUCIBLES', value: `$${Math.round(deducible).toLocaleString('es-MX')}`, sub: 'Registrados este año' },
       ];
     } else if (area === 'health_medical') {
       const upcomingAppts = items.filter((i) => i.kind === 'medical_appointment' && i.status === 'scheduled' && i.due_date && i.due_date <= in30Days);

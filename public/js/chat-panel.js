@@ -65,6 +65,8 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
     home_logistics: 'Ej: Anota en Hogar: servicio de aceite en 15 días o póliza vence el 20...',
     career: 'Ej: Guarda en Trabajo: minuta de proyecto o entregar reporte el viernes...',
     social: 'Ej: Anota en Vida y Ocio: ver película pendiente o comida el domingo...',
+    family_care: 'Ej: Anota en Familia: vacuna del perro cada año o junta escolar el viernes...',
+    fiscal: 'Ej: Anota en Fiscal: mi e.firma vence el 10 de agosto...',
   };
 
   function updateTtsButton() {
