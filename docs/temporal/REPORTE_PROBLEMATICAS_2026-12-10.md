@@ -231,7 +231,7 @@ El dueño compartió cinco documentos de expertos externos sobre integrar Nexus 
 
 Además se cerraron los tres abiertos de la sección 2.5 (H-4, H-5, H-34) y las observaciones O-13, O-19, O-38, O-40, O-41, O-43, O-44 y O-46 (sección 4).
 
-### 2.4h Auditoría de 8 perfiles ficticios (`pruebas-perfiles/`, 2026-12-11)
+### 2.4h Auditoría de 8 perfiles ficticios (`test/perfiles/`, 2026-12-11)
 
 Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turnos, músico, adulto mayor, corredor, instalación vacía y persona sobrecargada) y revisó 6 semanas de cada una con 13 reglas (I-1 a I-13). Primer resultado: 151 hallazgos. Se volvió a correr sobre el código actual (los mismos 151) y se corrigió la causa de cada patrón. **Resultado final: 624 reglas aprobadas, 0 fallas y 0 hallazgos.**
 
@@ -251,6 +251,25 @@ Otro modelo armó 8 personas ficticias (estudiante, familia, enfermero con turno
 Ajustes al revisor de la auditoría (`pruebas-perfiles/comun.js`), por decisiones del dueño: las notas de todo el día no cuentan como choque, y el trabajo partido por un evento real cuenta como respetado.
 
 Sobre el informe del otro modelo: dijo que `npm test` fallaba en 31 de 73 archivos. En este equipo pasan todas (311 pruebas); lo más probable es un límite de su entorno. Su auditoría se hizo antes de las bibliotecas por área, pero sus hallazgos se reprodujeron igual con el código nuevo.
+
+### 2.4i Plan de cierre C1–C7 (2026-12-11)
+
+Objetivo: que el motor use lo que recomendaron los expertos, que cada espacio tenga sus reglas y que todo llegue a la agenda. Cada parte tiene su commit (sección 6). Validación final: 328 pruebas, simulación de 2 semanas 44/44, semana F1.14 49/49 (19 de 19 requisitos) y 8 perfiles con 0 hallazgos.
+
+| Parte | Qué se hizo y por qué | Origen |
+|---|---|---|
+| C1 | Sueño mínimo 7 h, carga máxima 75 % con aviso arriba de 90 %, 15 min de margen y traslados; la noche pregunta solo por excepción (máximo 8 preguntas) | Investigación de los expertos |
+| C2 | Tareas con dependencias, proyectos por etapas, ritmo de peso seguro, IMC como referencia y "Qué leyó Nexus" en cada borrador | Expertos + petición del dueño (condicionantes de salud) |
+| C3 | Reglas por espacio: repasos espaciados, límite de proyectos creativos, avisos de trámites, cumpleaños, viajes y citas; rutinas de domingo, quincena, compras y cocina por lotes; avisos de bienestar; versión mínima de un hábito fallado 2 días | Expertos |
+| C4 | Espacios "Familia, cuidados y mascotas" y "Fiscal y trámites"; vida digital y movilidad dentro de Hogar. Migración v36 (área abierta en `space_items`, conservando eventos) | Expertos + decisión del plan |
+| C5 | **R-22 resuelto:** los registros de espacio de la API vieja, el asistente y el ecosistema se guardan como elementos de espacio (antes no llegaban a la agenda). Migración v37 copia las notas viejas y archiva la original. Puente: `medicion` (historial clínico, aviso fuera de rango, sin diagnóstico) y `avance_proyecto` (cambia etapa o estado). Se retiró el ajuste de búsqueda por significado, que nada usaba | Plan técnico R-22, R-21 |
+| C6 | Limpieza: servicios solo usados por pruebas, el aprendiz del motor viejo (su tarjeta en Metas y Hábitos leía una tabla que ya nadie llenaba), la semilla vieja de 4 semanas y la comparación de modelos. La auditoría de perfiles pasó a `test/perfiles/` | PENDIENTES §4 |
+
+Hallazgos de este cierre (corregidos):
+- **H-64:** la barra lateral no se podía desplazar en pantallas de 768 px de alto; con los espacios nuevos, "Fiscal" quedaba fuera de vista. Se agregó desplazamiento vertical.
+- **H-65:** la tarjeta "Aprendizaje de horarios productivos" de Metas y Hábitos leía las ejecuciones del motor viejo, que ya no se registran: siempre decía "pocos datos". Se retiró junto con el aprendiz.
+
+Queda a propósito (con motivo, ver `PENDIENTES.md` §4): el sistema viejo de bibliotecas (`knowledge_documents`), que todavía usan el catálogo, la purga y la revisión de preparación (O-50), y unas 20 rutas sin pantalla que usan el chat, los agentes o pruebas.
 
 ### 2.5 Modelo de datos (resueltos en el plan A–G)
 
@@ -418,6 +437,13 @@ Es el punto más importante para planear lo que sigue:
 | `74afb20`, `cb83d1b` | Sin topes de repetición de comidas (H-63) |
 | `d14e8b7`, `9e95e31`, `2f8b8ed`, `b219050`, `8ad68e4`, `71bbf55` | Auditoría de 8 perfiles: H-54 a H-62 |
 | `3e036a5` | Respaldo semanal directo a Drive con rclone; VISION.md actualizado |
+| `3df0068` | Plan de cierre C1–C7 en PENDIENTES |
+| `17f026a` | C1: reglas de agenda de los expertos |
+| `08768c4` | C2: dependencias, etapas, ritmo de peso, IMC y "Qué leyó Nexus" |
+| `f42a7ed` | C3: reglas por espacio de vida |
+| `03302e9` | C4: espacios Familia y Fiscal; barra lateral desplazable (H-64) |
+| `62e8876` | C5: un solo sistema de espacios (R-22), mediciones y avance de proyectos por el puente |
+| `c975169` | C6: limpieza de código sin uso (H-65) y auditoría en `test/perfiles/` |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
 
@@ -425,7 +451,7 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 
 ## 7. Pendientes (todo junto)
 
-Al cierre de la auditoría de perfiles (2026-12-11) no queda ningún hallazgo abierto. Lo pendiente es esto:
+Al cierre del plan C1–C7 (2026-12-11) no queda ningún hallazgo abierto. La rama `pruebas/perfiles` se unió a `main`. Lo pendiente es esto:
 
 **Esperan una decisión del dueño:**
 
@@ -439,12 +465,16 @@ Al cierre de la auditoría de perfiles (2026-12-11) no queda ningún hallazgo ab
 - Ollama real redactando el resumen de la mañana y conversando en la noche.
 - Open-Meteo real (la prueba simula sus respuestas, incluidos error 500 y respuesta basura).
 - Archivos reales de un banco, de Google Takeout (Fit) y de ActivityWatch: los formatos se tomaron de su documentación pública; un archivo real puede traer columnas con otro nombre. Nexus avisa qué no entendió y no carga nada que no entienda.
+- Gemini y Muse enviando `medicion` y `avance_proyecto` reales (las instrucciones ya están en `docs/integraciones/INSTRUCCIONES_AGENTES.md`).
 - rclone o Insync sincronizando la carpeta del puente, y `rclone moveto` del respaldo semanal a Drive (la prueba simula rclone; no se activó en el equipo del dueño para no subir datos ficticios a su Drive real).
 
 **Mejoras anotadas, sin empezar (amplían el alcance):**
 
 | Qué | Nota |
 |---|---|
+| Retirar el sistema viejo de bibliotecas (O-50) | Reestructura propia, con migración de datos |
+| Caducidad del inventario en el menú, ocio protegido, pausa de 10 min tras 6 h y cuestionarios PHQ-9/GAD-7/WHO-5 (apagados) | Reglas de los expertos que no entraron en C3 |
+| Vista visual de avances por espacio | Se diseña con la interfaz propia, para no diseñar dos veces |
 | Mapa de lugares visitados | Importando el historial de ubicaciones de Google Takeout; decidir antes si es dato sensible |
 | Más tipos de evento en el puente (pasos, peso, sueño enviados por un agente) | Cada uno necesita decidir si es dato clínico y si puede entrar sin revisión |
 | Captura guiada de los datos reales (`VISION.md` fase 3) | Solo cuando el dueño dé Nexus por terminado |

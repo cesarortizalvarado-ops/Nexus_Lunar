@@ -106,7 +106,7 @@ Decisiones tomadas: Familia/cuidados/mascotas y Fiscal/trámites como espacios p
 | C4 | Espacios nuevos: Familia/cuidados/mascotas y Fiscal/trámites | ✅ (más Vida digital y Movilidad dentro de Hogar; migración v36) |
 | C5 | Conexiones: espacios en un solo sistema (R-22), puente `medicion` y `avance_proyecto`, búsqueda por significado | ✅ (medicion → historial clínico con aviso; avance_proyecto → etapa; v37) |
 | C6 | Limpieza del código sobrante (§4) y `pruebas-perfiles/` dentro de las pruebas | ✅ (ver §4: qué se quitó y qué se queda con motivo) |
-| C7 | Validación completa, documentos, reporte, push y unir a `main` | ⏳ |
+| C7 | Validación completa, documentos, reporte, push y unir a `main` | ✅ (328 pruebas, 44/44, F1.14 49/49, 8 perfiles sin hallazgos; unido a `main`) |
 
 ### Notas de C3 (2026-12-11)
 

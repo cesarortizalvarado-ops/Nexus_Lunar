@@ -3,14 +3,14 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v34, 312 pruebas).
+Actualizado: 2026-12-11 (esquema v37, 328 pruebas).
 
 ---
 
 ## 1. Stack
 
 - **Node.js 24** (ESM), sin framework ni compilación.
-- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 28 migraciones, esquema v34.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 30 migraciones, esquema v37.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
 - **Interfaz:** HTML, CSS y JavaScript nativos en `public/`.
 - **Pruebas:** `node:test` (`npm test`), siempre en carpetas temporales.
@@ -27,7 +27,7 @@ Actualizado: 2026-12-11 (esquema v34, 312 pruebas).
 | `src/interfaces/` | HTTP, terminal (CLI) y MCP | Solo traducen; no tienen lógica |
 | `src/core/` | Arranque del núcleo, registro de operaciones, auditoría, reloj | — |
 | `public/` | Interfaz web (vistas en `public/js/views/`) | — |
-| `test/` | Pruebas | Solo datos ficticios |
+| `test/` | Pruebas (`test/perfiles/`: auditoría de 8 perfiles ficticios) | Solo datos ficticios |
 | `scripts/` | Semillas demo, simulador, respaldos, bibliotecas | — |
 | `conocimiento-demo/` | 4 bibliotecas ficticias por área (general, salud física, nutrición, agenda; 141 piezas) | — |
 | `docs/` | Documentación vigente; `docs/temporal/` se borra al terminar Nexus | — |

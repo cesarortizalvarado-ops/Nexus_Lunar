@@ -41,7 +41,11 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 - **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
 - **Eventos reales:** una cita, clase, reunión o guardia gana sobre tu sueño o trabajo habitual; ese día se recorta y se avisa en "Ajustes a tu horario de siempre". Un evento de todo el día sale como nota y no ocupa horas.
 - **Menú y energía:** si ni con las porciones al máximo un día llega a tu meta de energía, Nexus cambia una receta por otra con más energía sin perder la proteína, y lo explica en los ajustes.
-- **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo.
+- **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo. Las tareas pueden depender de otra (no se agendan antes) y los proyectos tener etapas.
+- **Reglas de los expertos por espacio:** repasos de lo aprendido a 1/3/7/14/30 días; aviso con más de 3 proyectos creativos y "destrabar" lo que lleva 14 días sin avance; trámites y obligaciones fiscales avisados con 90/60/30/7 días; cumpleaños, viajes y citas con aviso previo; revisión del domingo, plan de la quincena el día de pago y compras y cocina por lotes cuando hay menú.
+- **Bienestar:** ánimo bajo 3 días seguidos (con la Línea de la Vida), más de 3 hábitos nuevos, semana laboral arriba de 48 h, la meta de 150 min de actividad de la OMS. Un hábito fallado 2 días seguidos pasa a su versión mínima de 2 minutos.
+- **Salud:** ritmo de peso seguro, IMC como referencia (no diagnóstico) y aviso si tu última medición (presión, glucosa, colesterol, triglicéridos) está fuera del rango de referencia.
+- **"Qué leyó Nexus":** cada borrador muestra qué datos usó para armarse.
 
 ## 4. Pantallas
 
@@ -54,7 +58,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 | **Nutrición** | Alimentos, recetas, despensa, menú |
 | **Salud Mental** | Sueño, ánimo, estrés |
 | **Metas y Hábitos** | Metas, proyectos, tareas, hábitos |
-| **Aprendizaje, Creativo, Hogar, Trabajo, Vida y Ocio** | Elementos del espacio (cursos, proyectos, mantenimientos, trámites, contactos, citas) que alimentan la agenda |
+| **Aprendizaje, Creativo, Hogar (con vida digital y movilidad), Trabajo, Vida y Ocio, Familia y cuidados (dependientes, mascotas, citas), Fiscal y trámites** | Elementos del espacio que alimentan la agenda. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema |
 | **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, inferencias, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
 | **📚 Bibliotecas** | Todas las bibliotecas agrupadas por área de vida: importar, crear, exportar, borrar y cambiar el área |
 
@@ -102,7 +106,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 | Conexión | Qué hace | Qué nunca hace |
 |---|---|---|
-| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; sacar montos, salud, ánimo o notas personales |
+| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; sacar montos, salud, ánimo o notas personales |
 | **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |
