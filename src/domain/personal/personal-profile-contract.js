@@ -4,6 +4,7 @@ import { BIWEEKLY_FREQUENCY_FACTORS, FINANCIAL_FREQUENCIES } from './goal-resour
 import { RECIPE_CATEGORIES } from '../knowledge/recipe-contract.js';
 import { tmbMifflinStJeor } from '../knowledge/formulas.js';
 import { evaluateClinicalPanel } from './clinical-reference-library.js';
+import { validatePlanningFields } from './planning-profile-fields.js';
 
 export const BIOMETRIC_SEXES = Object.freeze(['male', 'female']);
 export const EMPLOYMENT_TYPES = Object.freeze(['fixed', 'freelance', 'contract']);
@@ -442,6 +443,7 @@ export function validatePersonalProfile(profile) {
   }
 
   const biometrics = validateBiometrics(profile.biometrics);
+  validatePlanningFields(profile); // H-4
   const rawEmployments =
     profile.employments !== undefined
       ? profile.employments

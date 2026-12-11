@@ -5,6 +5,7 @@
 // la bitácora con su origen y se puede deshacer. El plan aprobado nunca se
 // toca: lo real va a reality_entries y los cambios a day_adjustments.
 
+import { validatePlanningFields } from '../../domain/personal/planning-profile-fields.js';
 import { dayIntake, realDayLedger, realWeekLedger, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
 import { MEAL_STATE_LABELS, mealRealityFields, mealsOfDay } from '../../domain/planning/meals.js';
 import { randomUUID } from 'node:crypto';
@@ -557,6 +558,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         replay: { metodo: 'dislikeRecipe', receta },
       }, () => {
         const p = repo.readProfile() ?? {};
+        validatePlanningFields({ dislikedRecipes: [...(p.dislikedRecipes ?? []), receta] }); // H-4
         repo.writeProfile({ ...p, dislikedRecipes: [...new Set([...(p.dislikedRecipes ?? []), receta])] }, nowIso());
       });
       if (rec.mentioned) return mentionResult(rec);
