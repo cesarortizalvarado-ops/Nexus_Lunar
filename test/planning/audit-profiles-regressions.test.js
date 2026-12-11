@@ -104,3 +104,19 @@ test('P-013: un proyecto con horas por semana se guarda y llega al borrador', as
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('inventario: una tarea que no cabe en las horas de su proyecto sale en "sin espacio" con su motivo', () => {
+  const draft = buildWeekDraft({
+    weekStart: WEEK, includeDefaultRest: false,
+    anchors: { sleep: { start: '23:00', end: '06:00' } },
+    projects: [{ id: 'p1', name: 'Canción', hoursPerWeek: 1, status: 'ACTIVE' }, { id: 'p2', name: 'Huerto', status: 'ACTIVE' }],
+    tasks: [
+      { id: 't1', project_id: 'p1', title: 'Letra', estimated_minutes: 60, status: 'PENDING' },
+      { id: 't2', project_id: 'p1', title: 'Maqueta', estimated_minutes: 60, status: 'PENDING' },
+    ],
+  });
+  const maqueta = draft.unplaced.find((u) => u.title === 'Maqueta');
+  assert.ok(maqueta, 'la tarea que no cabe no desaparece');
+  assert.match(maqueta.reason, /horas por semana del proyecto "Canción"/);
+  assert.ok(draft.notices.some((n) => n.includes('"Huerto" no tiene horas por semana')));
+});

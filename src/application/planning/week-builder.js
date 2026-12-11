@@ -1,3 +1,4 @@
+import { inventoryCheck } from '../../domain/planning/inventory.js';
 import { scaleDemands } from '../../domain/planning/demand-scaling.js';
 import { makeDemand } from '../../domain/planning/demand-contract.js';
 import { collectAllDemands } from './demand-sources/index.js';
@@ -560,6 +561,10 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const notices = anchorConflicts.filter((c) => c.notice);
   const unplaced = [...anchorConflicts.filter((c) => !c.notice), ...placeDemands(grid, scaled.demands, mergedRules, learned)];
   fillRemaining(grid, mergedRules);
+  // Revisión de inventario: nada se pierde en silencio
+  const inventory = inventoryCheck({ demands: scaled.demands, items: grid.items, unplaced, projects: ctx.projects || [], tasks: ctx.tasks || [] });
+  unplaced.push(...inventory.extraUnplaced);
+  notices.push(...inventory.notices.map((reason) => ({ reason })));
 
   const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const datedActions = Array.isArray(ctx.datedActions?.acciones) ? ctx.datedActions.acciones : [];
