@@ -180,3 +180,47 @@ test('O-42: importar una versión nueva que quita un dato usado por otra bibliot
     // El archivo completo (con arroz) sí se puede volver a importar
     assert.equal(cat.importLibrary({ filePath: file }).importada, true);
   }));
+
+test('O-40/O-41: rutina, tabla y dato avanzado desde la app; editar sin quitar (misma id, versión siguiente)', () =>
+  withCore((core) => {
+    const demoDir = path.resolve('conocimiento-demo');
+    const archivos = fs.readdirSync(demoDir).filter((f) => f.endsWith('.json')).map((f) => ({ archivo: f, contenido: JSON.parse(fs.readFileSync(path.join(demoDir, f), 'utf8')) }));
+    core.knowledgeLibraryService.loadLibrary({ library: 'conocimiento-demo', archivos });
+    const a = core.libraryAuthoringService;
+    const lib = a.createLibrary({ nombre: 'Entrenamiento propio (ficticia)', espacios: ['health'], confianza: 'ficticio' });
+
+    // Rutina con ejercicios que existen
+    const rutina = a.addPiece(lib.id, { tipo: 'rutina', datos: { nombre: 'Sesión corta ficticia', tiempo_min: 30, bloques: [
+      { ejercicio: 'ejercicio.puente_gluteo', series: 3, repeticiones: '10-15' },
+      { ejercicio: 'ejercicio.plancha', series: 2, segundos: '30-45' },
+    ] } });
+    assert.equal(rutina.guardado, true, JSON.stringify(rutina.errores));
+    assert.equal(rutina.pieza.bloques[1].segundos, '30-45');
+    const rota = a.addPiece(lib.id, { tipo: 'rutina', datos: { nombre: 'Rutina rota', bloques: [{ ejercicio: 'ejercicio.no_existe', series: 3 }] } });
+    assert.equal(rota.guardado, false, 'un ejercicio que no existe no se guarda');
+
+    // Tabla pegada como CSV
+    const tabla = a.addPiece(lib.id, { tipo: 'tabla', datos: { nombre: 'Agua por kg ficticia', unidad_valor: 'ml_por_kg_dia', busca_por: 'objetivo', filas_csv: 'objetivo,min,max\nmantener,30,35\nganar_musculo,35,40' } });
+    assert.equal(tabla.guardado, true, JSON.stringify(tabla.errores));
+    assert.deepEqual(tabla.pieza.filas[1], { objetivo: 'ganar_musculo', min: 35, max: 40 });
+    assert.throws(() => a.addPiece(lib.id, { tipo: 'tabla', datos: { nombre: 'Mala', unidad_valor: 'x', filas_csv: 'Objetivo Mal,min\nx,1' } }), /encabezados/);
+
+    // Dato avanzado: semana de rutinas que usa la rutina creada
+    const semana = a.addPiece(lib.id, { tipo: 'avanzado', datos: { json: JSON.stringify({ tipo: 'rutina_semanal', nombre: 'Semana corta ficticia', estado: 'borrador', sesiones: [{ dia: 'lunes', rutina: rutina.pieza.id }], descanso_minimo_mismo_grupo_h: 48 }) } });
+    assert.equal(semana.guardado, true, JSON.stringify(semana.errores));
+    assert.throws(() => a.addPiece(lib.id, { tipo: 'avanzado', datos: { json: '{"tipo": "formula", "nombre": "x"}' } }), /equipo técnico/);
+    assert.throws(() => a.addPiece(lib.id, { tipo: 'avanzado', datos: { json: '{no es json' } }), /no se puede leer/);
+
+    // Editar: misma id, versión siguiente; cambio inválido no se guarda
+    const id = rutina.pieza.id;
+    const actual = a.getPiece(lib.id, id);
+    const editada = a.updatePiece(lib.id, id, { json: { ...actual, nombre: 'Sesión corta ficticia (editada)' } });
+    assert.equal(editada.guardado, true, JSON.stringify(editada.errores));
+    assert.equal(editada.pieza.id, id);
+    assert.equal(editada.pieza.version, actual.version + 1);
+    assert.equal(a.getPiece(lib.id, id).nombre, 'Sesión corta ficticia (editada)');
+    const mala = a.updatePiece(lib.id, id, { json: { ...actual, bloques: [{ ejercicio: 'ejercicio.no_existe', series: 2, repeticiones: '8' }] } });
+    assert.equal(mala.guardado, false);
+    assert.equal(a.getPiece(lib.id, id).nombre, 'Sesión corta ficticia (editada)', 'si no cuadra, se queda la versión anterior');
+    assert.throws(() => a.updatePiece(lib.id, id, { json: { ...actual, tipo: 'tabla' } }), /cambiar el tipo/);
+  }));

@@ -1286,6 +1286,21 @@ export function createCoreHttpServer(core, options = {}) {
       return true;
     }
     const pieceDel = p.match(/^\/api\/knowledge\/catalog\/([^/]+)\/pieces\/([^/]+)$/);
+    // O-41: ver un dato completo y editarlo
+    if (m === 'GET' && pieceDel) {
+      const resp = await executeHttpOperation('GET', { operation_type: 'knowledge.authoring.getPiece', payload: { id: decodeURIComponent(pieceDel[1]), pieceId: decodeURIComponent(pieceDel[2]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, 200, { data: resp.result });
+      return true;
+    }
+    if (m === 'PATCH' && pieceDel) {
+      if (forbiddenWithoutUiToken(req, res, 'editar datos')) return true;
+      const body = await readJsonBody(req);
+      const resp = await executeHttpOperation('PATCH', { operation_type: 'knowledge.authoring.updatePiece', payload: { ...(body ?? {}), id: decodeURIComponent(pieceDel[1]), pieceId: decodeURIComponent(pieceDel[2]) }, source: src });
+      if (!resp.success) { sendOpError(resp); return true; }
+      sendJson(res, resp.result.guardado ? 200 : 422, { data: resp.result });
+      return true;
+    }
     if (m === 'DELETE' && pieceDel) {
       if (forbiddenWithoutUiToken(req, res, 'quitar datos')) return true;
       const resp = await executeHttpOperation('DELETE', { operation_type: 'knowledge.authoring.removePiece', payload: { id: decodeURIComponent(pieceDel[1]), pieceId: decodeURIComponent(pieceDel[2]) }, authorization: { approved: true, authorized_by: 'USER_UI', scope: 'knowledge.authoring.removePiece' }, source: src });

@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
-import { CONFIDENCE_LEVELS, LOAD_LEVELS, LOAD_ZONES, PIECE_STATES } from '../../domain/knowledge/library-validator.js';
+import { CONFIDENCE_LEVELS, LOAD_LEVELS, LOAD_ZONES, PIECE_PREFIXES, PIECE_STATES } from '../../domain/knowledge/library-validator.js';
 import { MEDIA_RULES, MIME_BY_EXT, normalizeSpaces, slugify } from '../../domain/knowledge/library-catalog.js';
 import { piecesToFiles } from './library-catalog-service.js';
 
@@ -115,6 +115,21 @@ export function createLibraryAuthoringService({
   }
 
   function buildPiece(row, tipo, d) {
+    // O-40: cualquier otro tipo (perfil de meta, semana de rutinas, regla…) como JSON.
+    // La revisión de la biblioteca decide si es válido; nada inválido se guarda.
+    if (tipo === 'avanzado') {
+      let piece;
+      try {
+        piece = JSON.parse(String(d.json ?? ''));
+      } catch (err) {
+        throw bad(`El JSON no se puede leer: ${err.message}`, 'json');
+      }
+      if (!piece || typeof piece !== 'object' || Array.isArray(piece)) throw bad('Escribe un solo dato como objeto JSON { ... }.', 'json');
+      if (typeof piece.tipo !== 'string' || !piece.tipo) throw bad('El dato necesita "tipo".', 'json');
+      if (piece.tipo === 'formula') throw bad('Las fórmulas necesitan código de Nexus: se crean con el equipo técnico. Desde aquí puedes editar su texto y sus casos de prueba.', 'json');
+      text(piece.nombre, 'nombre', { max: 120 });
+      return { ...piece, id: piece.id || uniqueId(PIECE_PREFIXES[piece.tipo] ?? `${piece.tipo}.`, piece.nombre), version: Number.isInteger(piece.version) ? piece.version : 1 };
+    }
     const nombre = text(d.nombre, 'nombre', { max: 120 });
     const estado = AUTHOR_STATES.includes(d.estado) ? d.estado : 'borrador';
     const fuente = resolveFuente(row, d.fuente || null);
@@ -185,7 +200,49 @@ export function createLibraryAuthoringService({
         se_mide_en: ['repeticiones'],
       };
     }
-    throw bad('Por ahora desde la app se pueden crear alimentos, recetas y ejercicios. Lo demás se importa en un archivo.', 'tipo');
+    // O-40: rutina (sesión con ejercicios de tus bibliotecas)
+    if (tipo === 'rutina') {
+      const bloques = (d.bloques ?? [])
+        .filter((b) => b && b.ejercicio)
+        .map((b) => {
+          const bloque = { ejercicio: String(b.ejercicio), series: num(b.series, 'series', { min: 1 }) };
+          if (b.segundos) bloque.segundos = String(b.segundos);
+          else bloque.repeticiones = text(b.repeticiones || '8-12', 'repeticiones', { max: 20 });
+          bloque.descanso_s = num(b.descanso_s ?? 90, 'descanso_s');
+          return bloque;
+        });
+      if (bloques.length === 0) throw bad('La rutina necesita al menos un ejercicio con sus series.', 'bloques');
+      const { fuente: _f, ...sinFuente } = base;
+      return {
+        id: uniqueId('rutina.', nombre),
+        ...sinFuente,
+        bloques,
+        consume: { tiempo_min: num(d.tiempo_min ?? 60, 'tiempo_min', { min: 5 }), fatiga_1a5: num(d.fatiga_1a5 ?? 3, 'fatiga_1a5', { min: 1 }) },
+      };
+    }
+
+    // O-40: tabla (filas pegadas como CSV con encabezado)
+    if (tipo === 'tabla') {
+      const lines = String(d.filas_csv ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) throw bad('Pega la tabla como CSV: una línea de encabezado y al menos una fila.', 'filas_csv');
+      const head = lines[0].split(',').map((h) => h.trim());
+      if (head.some((h) => !/^[a-z0-9_]+$/.test(h))) throw bad('Los encabezados van en minúsculas, sin espacios ni acentos (ej. edad_min, objetivo, min).', 'filas_csv');
+      const filas = lines.slice(1).map((l, i) => {
+        const cells = l.split(',').map((c) => c.trim());
+        if (cells.length !== head.length) throw bad(`La fila ${i + 2} tiene ${cells.length} columnas y el encabezado ${head.length}.`, 'filas_csv');
+        return Object.fromEntries(head.map((h, j) => [h, cells[j] !== '' && Number.isFinite(Number(cells[j])) ? Number(cells[j]) : cells[j]]));
+      });
+      return {
+        id: uniqueId('tabla.', nombre),
+        ...base,
+        unidad_valor: text(d.unidad_valor, 'unidad_valor', { max: 40 }),
+        busca_por: String(d.busca_por ?? '').split(',').map((x) => x.trim()).filter(Boolean),
+        si_no_hay_fila: 'sin_datos',
+        filas,
+      };
+    }
+
+    throw bad('Desde la app se pueden crear alimentos, recetas, ejercicios, rutinas y tablas; lo demás como dato avanzado (JSON) o importando un archivo.', 'tipo');
   }
 
   return {
@@ -197,6 +254,9 @@ export function createLibraryAuthoringService({
           { tipo: 'alimento', para_que: 'Arma el menú y la lista de compras.', pide: 'Nombre; por cada 100 g o 100 ml: kcal, proteína, carbohidratos y grasa (g); fibra, precio por kg y gramos por pieza son opcionales.' },
           { tipo: 'receta', para_que: 'Opciones del menú en cada momento del día.', pide: 'Nombre, momento (desayuno, colación, comida, cena), ingredientes de tus bibliotecas con sus gramos y minutos de preparación. Sus kcal se calculan solas de sus ingredientes: nunca se escriben a mano.' },
           { tipo: 'ejercicio', para_que: 'Rutinas, series por músculo y kcal de cada sesión.', pide: 'Nombre, músculos principales, MET (intensidad: 3 caminar, 5 pesas moderadas, 8 correr) y zonas del cuerpo que carga (para cambiarlo si te duele algo).' },
+          { tipo: 'rutina', para_que: 'Una sesión de entrenamiento que Nexus pone en tu semana.', pide: 'Nombre, ejercicios de tus bibliotecas con sus series y repeticiones (o segundos), descanso, minutos y fatiga (1 a 5).' },
+          { tipo: 'tabla', para_que: 'Valores que Nexus busca según tus datos (proteína por kg, series por músculo…).', pide: 'Nombre, unidad del valor, columnas por las que se busca y las filas pegadas como CSV con encabezado.' },
+          { tipo: 'avanzado', para_que: 'Perfiles de meta, semanas de rutinas, reglas y otros datos.', pide: 'El dato completo en JSON. Si algo no cuadra no se guarda y Nexus dice por qué. Las fórmulas necesitan código y se crean con el equipo técnico.' },
         ],
         unidades: dict.magnitudes.map((m) => ({ id: m.id, nombre: m.nombre, unidad: m.unidad })),
         estados: { borrador: 'Lo estás armando.', por_verificar: 'Completo, falta revisarlo con fuentes.', verificado: 'Revisado con al menos dos fuentes confiables con fecha.' },
@@ -279,6 +339,43 @@ export function createLibraryAuthoringService({
         target.contenido.piezas = [...(target.contenido.piezas ?? []), piece];
       });
       return { guardado: report.ok, pieza: report.ok ? piece : null, errores: report.errores, avisos: report.avisos };
+    },
+
+    // O-41: editar un dato sin quitarlo: mismo id, versión siguiente.
+    // Con { json } se reemplaza el dato completo (cualquier tipo); con { datos }
+    // se usa el formulario de su tipo.
+    getPiece(libraryId, pieceId) {
+      const row = getRow(libraryId);
+      const current = piecesRepo.findCurrent(pieceId);
+      if (!current || current.library !== row.slug) throw new NexusError(ERROR_CODES.NOT_FOUND, `El dato ${pieceId} no está en esta biblioteca.`);
+      return current.content;
+    },
+
+    updatePiece(libraryId, pieceId, { tipo = null, datos = null, json = null } = {}) {
+      const row = getRow(libraryId);
+      const current = piecesRepo.findCurrent(pieceId);
+      if (!current || current.library !== row.slug) throw new NexusError(ERROR_CODES.NOT_FOUND, `El dato ${pieceId} no está en esta biblioteca.`);
+      let next;
+      if (json !== null && json !== undefined) {
+        try {
+          next = typeof json === 'string' ? JSON.parse(json) : json;
+        } catch (err) {
+          throw bad(`El JSON no se puede leer: ${err.message}`, 'json');
+        }
+        if (!next || typeof next !== 'object' || Array.isArray(next)) throw bad('Escribe el dato como objeto JSON { ... }.', 'json');
+      } else {
+        next = buildPiece(row, tipo ?? current.content.tipo, datos ?? {});
+      }
+      if (next.tipo !== current.content.tipo) throw bad(`No se puede cambiar el tipo de un dato (${current.content.tipo} → ${next.tipo}).`, 'tipo');
+      next = { ...next, id: pieceId, version: (Number(current.content.version) || 1) + 1 };
+      const report = reload(row, (files) => {
+        for (const f of files) {
+          for (const key of Object.keys(f.contenido)) {
+            if (Array.isArray(f.contenido[key])) f.contenido[key] = f.contenido[key].map((p) => (p?.id === pieceId ? next : p));
+          }
+        }
+      });
+      return { guardado: report.ok, pieza: report.ok ? next : null, errores: report.errores, avisos: report.avisos };
     },
 
     removePiece(libraryId, pieceId) {

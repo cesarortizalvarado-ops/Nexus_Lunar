@@ -288,6 +288,9 @@ export function createOperationRegistry(core) {
   q('knowledge.authoring.choices', 'knowledge', req => core.libraryAuthoringService.choices(req.payload.tipo), { sensitivity: 'INTERNAL' });
   m('knowledge.authoring.create', 'knowledge', 'CREATE', req => core.libraryAuthoringService.createLibrary(req.payload), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.authoring.addPiece', 'knowledge', 'CREATE', req => core.libraryAuthoringService.addPiece(req.payload.id, req.payload), { atomic: false, sensitivity: 'INTERNAL' });
+  // O-41: ver y editar un dato completo (misma id, versión siguiente)
+  q('knowledge.authoring.getPiece', 'knowledge', req => core.libraryAuthoringService.getPiece(req.payload.id, req.payload.pieceId), { sensitivity: 'INTERNAL' });
+  m('knowledge.authoring.updatePiece', 'knowledge', 'UPDATE', req => core.libraryAuthoringService.updatePiece(req.payload.id, req.payload.pieceId, req.payload), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.authoring.removePiece', 'knowledge', 'DELETE', req => core.libraryAuthoringService.removePiece(req.payload.id, req.payload.pieceId), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.authoring.addContent', 'knowledge', 'CREATE', req => core.libraryAuthoringService.addContent(req.payload.id, req.payload), { atomic: false, sensitivity: 'INTERNAL' });
   m('knowledge.authoring.removeContent', 'knowledge', 'DELETE', req => core.libraryAuthoringService.removeContent(req.payload.docId), { atomic: false, sensitivity: 'INTERNAL' });

@@ -13,7 +13,7 @@ const LABEL_BADGE = {
 const TYPE_NAMES = {
   alimento: 'alimentos', receta: 'recetas', semana_tipo: 'semanas tipo', ejercicio: 'ejercicios', musculo: 'músculos',
   rutina: 'rutinas', rutina_semanal: 'rutinas semanales', regla_progresion: 'reglas', tabla: 'tablas', formula: 'fórmulas',
-  perfil_meta: 'perfiles', fuente: 'fuentes', guia: 'guías', diccionario: 'diccionario',
+  perfil_meta: 'perfiles', fuente: 'fuentes', guia: 'guías', diccionario: 'diccionario', avanzado: 'datos avanzados (JSON)',
 };
 
 function labelBadge(etiqueta) {
@@ -82,13 +82,14 @@ export async function loadSpaceLibraries(spaceId) {
   if (!state.libraryRules) state.libraryRules = await apiFetch('/api/knowledge/authoring/rules').catch(() => null);
   if (state.openedSpaceLibraryId && state.libraries.some((l) => l.id === state.openedSpaceLibraryId)) {
     const id = encodeURIComponent(state.openedSpaceLibraryId);
-    const [detail, alimentos, musculos] = await Promise.all([
+    const [detail, alimentos, musculos, ejercicios] = await Promise.all([
       apiFetch(`/api/knowledge/catalog/${id}`).catch(() => null),
       apiFetch('/api/knowledge/authoring/choices?tipo=alimento').catch(() => []),
       apiFetch('/api/knowledge/authoring/choices?tipo=musculo').catch(() => []),
+      apiFetch('/api/knowledge/authoring/choices?tipo=ejercicio').catch(() => []),
     ]);
     state.openedLibraryDetail = detail;
-    state.libraryChoices = { alimento: alimentos ?? [], musculo: musculos ?? [] };
+    state.libraryChoices = { alimento: alimentos ?? [], musculo: musculos ?? [], ejercicio: ejercicios ?? [] };
   }
   state.libraryDocuments = Array.isArray(documents) ? documents : [];
   state.knowledgeFormats = Array.isArray(formats) ? formats : ['MARKDOWN', 'JSON', 'CSV', 'XLSX'];
@@ -239,6 +240,7 @@ function optionList(items, { empty = null } = {}) {
 }
 
 function renderAddDataBlock(libId) {
+  const ejercicios = state.libraryChoices?.ejercicio ?? [];
   const alimentos = state.libraryChoices?.alimento ?? [];
   const musculos = state.libraryChoices?.musculo ?? [];
   const estado = `<label class="field"><span>Estado</span><select name="estado"><option value="borrador">Borrador</option><option value="por_verificar">Por verificar</option><option value="verificado">Verificado</option></select></label>`;
@@ -321,6 +323,46 @@ function renderAddDataBlock(libId) {
           <div><button type="submit" class="btn btn-primary btn-sm">Guardar ejercicio</button></div>
         </form>
       </details>
+      <details class="collapsible">
+        <summary>＋ Rutina (una sesión con ejercicios de tus bibliotecas)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="rutina" style="margin-top:10px;">
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="nombre" required maxlength="120"></label>
+            <label class="field"><span>Minutos</span><input type="number" name="tiempo_min" min="5" step="5" value="60"></label>
+            <label class="field"><span>Fatiga (1 a 5)</span><input type="number" name="fatiga_1a5" min="1" max="5" step="1" value="3"></label>
+            ${estado}
+          </div>
+          ${ejercicios.length ? Array.from({ length: 8 }, (_, i) => `
+          <div class="field-row">
+            <label class="field"><span>Ejercicio ${i + 1}${i === 0 ? ' *' : ''}</span><select name="ej_${i}">${optionList(ejercicios, { empty: '—' })}</select></label>
+            <label class="field"><span>Series</span><input type="number" name="series_${i}" min="1" step="1"></label>
+            <label class="field"><span>Repeticiones</span><input type="text" name="reps_${i}" placeholder="8-12" maxlength="20"></label>
+            <label class="field"><span>Descanso (s)</span><input type="number" name="desc_${i}" min="0" step="15" value="90"></label>
+          </div>`).join('') : '<small style="color:var(--text-muted);">Primero hace falta una biblioteca con ejercicios.</small>'}
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar rutina</button></div>
+        </form>
+      </details>
+      <details class="collapsible">
+        <summary>＋ Tabla (valores que Nexus busca según tus datos)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="tabla" style="margin-top:10px;">
+          <div class="field-row">
+            <label class="field"><span>Nombre *</span><input type="text" name="nombre" required maxlength="120"></label>
+            <label class="field"><span>Unidad del valor *</span><input type="text" name="unidad_valor" required maxlength="40" placeholder="g_por_kg_dia"></label>
+            <label class="field"><span>Se busca por (columnas, con comas)</span><input type="text" name="busca_por" placeholder="edad_anios, objetivo"></label>
+            ${estado}
+          </div>
+          <label class="field"><span>Filas en CSV (primera línea = encabezado) *</span><textarea name="filas_csv" rows="5" required placeholder="edad_min,edad_max,objetivo,min,max&#10;18,64,ganar_musculo,1.6,2.2"></textarea></label>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar tabla</button></div>
+        </form>
+      </details>
+      <details class="collapsible">
+        <summary>＋ Dato avanzado en JSON (perfil de meta, semana de rutinas, regla…)</summary>
+        <form class="list-stack lib-piece-form" data-lib-id="${escapeHtml(libId)}" data-tipo="avanzado" style="margin-top:10px;">
+          <small style="color:var(--text-muted);">Escribe un solo dato completo. Nexus lo revisa con las mismas reglas que un archivo importado: si algo no cuadra no se guarda y te dice por qué. Las fórmulas necesitan código y se crean con el equipo técnico.</small>
+          <label class="field"><span>Dato (JSON) *</span><textarea name="json" rows="8" required placeholder='{"tipo": "rutina_semanal", "nombre": "…", "sesiones": [{"dia": "lunes", "rutina": "rutina.…"}]}'></textarea></label>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar dato</button></div>
+        </form>
+      </details>
     </div>`;
 }
 
@@ -390,9 +432,19 @@ function renderRulesBlock() {
         <div><strong>Contenido para ti:</strong> ${r.contenido.map((c) => `${escapeHtml(c.texto)} (${escapeHtml(c.explica)})`).join('; ')}.</div>
         <div>${escapeHtml(r.no_bloquea)}</div>
         <div>${escapeHtml(r.se_rechaza)}</div>
-        <div>Otros tipos de datos (rutinas, tablas, fórmulas) se agregan importando un archivo .json o .nexuslib.</div>
+        <div>Las fórmulas necesitan código de Nexus: se crean con el equipo técnico. Todo dato se puede editar sin quitarlo (botón "editar").</div>
       </div>
     </details>`;
+}
+
+// O-41: editar un dato completo (misma id, versión siguiente)
+function renderPieceEditor(libId, editing) {
+  return `
+    <form class="list-stack lib-piece-edit-form" data-lib-id="${escapeHtml(libId)}" data-piece-id="${escapeHtml(editing.id)}" style="margin:8px 0;">
+      <small style="color:var(--text-muted);">Cambia lo que necesites y guarda. Se conserva el mismo dato (id) con la versión siguiente; si algo no cuadra no se guarda.</small>
+      <textarea name="json" rows="10" aria-label="Dato ${escapeHtml(editing.id)} en JSON">${escapeHtml(JSON.stringify(editing.content, null, 2))}</textarea>
+      <div style="display:flex;gap:8px;"><button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button><button type="button" class="btn btn-secondary btn-sm" data-piece-edit-cancel="1">Cancelar</button></div>
+    </form>`;
 }
 
 function renderPiecesBlock(detail, libId = null) {
@@ -412,7 +464,7 @@ function renderPiecesBlock(detail, libId = null) {
         <details class="collapsible">
           <summary>${escapeHtml(TYPE_NAMES[tipo] ?? tipo)} (${list.length})</summary>
           <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-secondary);">
-            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}${libId && ['alimento', 'receta', 'ejercicio'].includes(p.tipo) ? ` <button type="button" class="btn-link" data-piece-remove="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Quitar ${escapeHtml(p.nombre)}">quitar</button>` : ''}</li>`).join('')}
+            ${list.slice(0, 80).map((p) => `<li>${escapeHtml(p.nombre)}${p.estado ? ` <small style="color:var(--text-muted);">· ${escapeHtml(p.estado.replace('_', ' '))}</small>` : ''}${libId ? ` <button type="button" class="btn-link" data-piece-edit="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Editar ${escapeHtml(p.nombre)}">editar</button> <button type="button" class="btn-link" data-piece-remove="${escapeHtml(p.id)}" data-lib-id="${escapeHtml(libId)}" aria-label="Quitar ${escapeHtml(p.nombre)}">quitar</button>` : ''}${state.editingPiece?.id === p.id ? renderPieceEditor(libId, state.editingPiece) : ''}</li>`).join('')}
             ${list.length > 80 ? `<li><small>… y ${list.length - 80} más</small></li>` : ''}
           </ul>
         </details>`
@@ -494,6 +546,21 @@ async function importLibraryFlow(spaceId, rerender) {
 }
 
 export async function handleSpaceLibrariesClick(e, rerender) {
+  const pieceEdit = e.target.closest('[data-piece-edit]');
+  if (pieceEdit) {
+    const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(pieceEdit.dataset.libId)}/pieces/${encodeURIComponent(pieceEdit.dataset.pieceEdit)}`);
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) {
+      state.editingPiece = { id: pieceEdit.dataset.pieceEdit, content: body.data };
+      await rerender();
+    } else showToast(`No se pudo abrir: ${body?.error?.description ?? res.status}`, { type: 'err' });
+    return true;
+  }
+  if (e.target.closest('[data-piece-edit-cancel]')) {
+    state.editingPiece = null;
+    await rerender();
+    return true;
+  }
   const pieceRm = e.target.closest('[data-piece-remove]');
   if (pieceRm) {
     const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(pieceRm.dataset.libId)}/pieces/${encodeURIComponent(pieceRm.dataset.pieceRemove)}`, {
@@ -626,17 +693,39 @@ export async function handleSpaceLibrariesSubmit(form, rerender) {
     return true;
   }
 
+  if (form.classList.contains('lib-piece-edit-form')) {
+    const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(form.dataset.libId)}/pieces/${encodeURIComponent(form.dataset.pieceId)}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', 'x-nexus-ui-token': uiToken() },
+      body: JSON.stringify({ json: fd.get('json') }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 200) {
+      state.editingPiece = null;
+      showToast(`Guardado: ${body.data.pieza.nombre} (versión ${body.data.pieza.version}).`, { type: 'ok' });
+      await rerender();
+    } else {
+      const msg = body?.data?.errores?.map((e) => e.mensaje).join(' · ') || body?.error?.description || `Error HTTP ${res.status}`;
+      showToast(`No se guardó: ${msg}`, { type: 'err' });
+    }
+    return true;
+  }
+
   if (form.classList.contains('lib-piece-form')) {
     const tipo = form.dataset.tipo;
     const datos = {};
     for (const [k, v] of fd.entries()) {
-      if (v === '' || k.startsWith('ing_') || k.startsWith('g_') || k.startsWith('zona_')) continue;
+      if (v === '' || k.startsWith('ing_') || k.startsWith('g_') || k.startsWith('zona_') || /^(ej|series|reps|desc)_\d+$/.test(k)) continue;
       if (['momento', 'musculos_principales', 'musculos_complementarios'].includes(k)) (datos[k] ??= []).push(v);
       else datos[k] = v;
     }
     if (tipo === 'receta') {
       datos.ingredientes = Array.from({ length: 6 }, (_, i) => ({ alimento: fd.get(`ing_${i}`), g: fd.get(`g_${i}`) })).filter((x) => x.alimento && x.g);
       datos.apta_preparar_domingo = fd.get('apta_preparar_domingo') === '1';
+    }
+    if (tipo === 'rutina') {
+      datos.bloques = Array.from({ length: 8 }, (_, i) => ({ ejercicio: fd.get(`ej_${i}`), series: fd.get(`series_${i}`), repeticiones: fd.get(`reps_${i}`) || '8-12', descanso_s: fd.get(`desc_${i}`) || 90 }))
+        .filter((b) => b.ejercicio && b.series);
     }
     if (tipo === 'ejercicio') {
       datos.zonas_carga = {};
