@@ -83,6 +83,7 @@ import { createWeekSignalsService } from '../application/planning/week-signals-s
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
 import { createFoodProductLinksRepository } from '../infrastructure/repositories/food-product-links-repository.js';
 import { createFoodPriceService } from '../application/knowledge/food-price-service.js';
+import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
 import { createNightSessionService } from '../application/planning/night-session-service.js';
@@ -626,6 +627,8 @@ export function createNexusCore(configOverrides = {}) {
     weekAutoBuildService,
     weekInputsService,
     foodPriceService,
+    // Notas viejas de sueño, comida y ánimo → registro del día (comando aparte)
+    legacyNotesMigrationService: createLegacyNotesMigrationService({ persistenceService, nightSessionService }),
     knowledgeDocumentService,
     importService,
     exportService,

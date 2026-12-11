@@ -30,6 +30,7 @@
     "db:verify": "node src/infrastructure/database-cli.js verify",
     "db:restore": "node src/infrastructure/database-cli.js restore",
     "biblioteca": "node scripts/bibliotecas.js",
-    "prueba:f114": "node scripts/semana-prueba-f114.js"
+    "prueba:f114": "node scripts/semana-prueba-f114.js",
+    "notas:migrar": "node scripts/migrar-notas-viejas.js"
   }
 }
