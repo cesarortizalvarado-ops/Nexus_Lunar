@@ -42,16 +42,6 @@ const SPACE_KEYWORDS = {
   social: /(relaci[oó]n|ocio|viaj|pel[ií]cul|serie|juego|crm|werewolf)/i,
 };
 
-function arrayBufferToBase64(buffer) {
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-
 export function classifyLibraryKind(lib) {
   const cat = String(lib?.category || '').toLowerCase();
   if (cat.startsWith('catalog_large') || /food|alimento|recipe|receta|exercise|ejerc/.test(cat)) {
@@ -697,73 +687,6 @@ export async function handleSpaceLibrariesSubmit(form, rerender) {
     return true;
   }
 
-  if (form.id === 'space-doc-create-form') {
-    await apiFetch('/api/knowledge/documents', {
-      method: 'POST',
-      body: JSON.stringify({
-        library_id: fd.get('library_id'),
-        title: fd.get('title'),
-        content: fd.get('content') || '',
-      }),
-    });
-    showToast('Elemento guardado en la biblioteca.', { type: 'ok' });
-    await rerender();
-    return true;
-  }
-
-  if (form.id === 'space-lib-import-form') {
-    const file = fd.get('file');
-    if (!file || typeof file.arrayBuffer !== 'function') {
-      throw new Error('Selecciona un archivo válido para importar.');
-    }
-    const format = String(fd.get('source_format') || 'MARKDOWN').toUpperCase();
-    const isBinary = format === 'XLSX';
-    const content = isBinary ? arrayBufferToBase64(await file.arrayBuffer()) : await file.text();
-    const job = await apiFetch('/api/knowledge/import-content', {
-      method: 'POST',
-      body: JSON.stringify({
-        library_id: fd.get('library_id'),
-        source_format: format,
-        filename: file.name || 'import',
-        content,
-        isBase64: isBinary,
-      }),
-    });
-    showToast(`Importación ${job.status}: ${job.result_summary?.imported_count ?? 0} documento(s).`, { type: 'ok' });
-    await rerender();
-    return true;
-  }
-
-  if (form.id === 'space-lib-food-form') {
-    const libId = fd.get('library_id');
-    const structuredData = {
-      foodGroup: fd.get('food_group'),
-      averageWeightGrams: Number(fd.get('avg_weight_g') || 100),
-      estimatedPrice: fd.get('avg_price') ? Number(fd.get('avg_price')) : null,
-      calories: Number(fd.get('calories') || 0),
-      macros: {
-        proteinGrams: Number(fd.get('protein_g') || 0),
-        carbsGrams: Number(fd.get('carbs_g') || 0),
-        fatGrams: Number(fd.get('fat_g') || 0),
-      },
-      mineralsAndNutrients: String(fd.get('minerals') || '').trim(),
-    };
-    const foodName = String(fd.get('food_name') || '').trim();
-    await apiFetch('/api/knowledge/documents', {
-      method: 'POST',
-      body: JSON.stringify({
-        library_id: libId,
-        title: `${foodName} (${structuredData.averageWeightGrams}g · ${structuredData.calories} kcal)`,
-        description: `Alimento (${structuredData.foodGroup})`,
-        document_type: 'JSON',
-        content: JSON.stringify(structuredData, null, 2),
-        metadata: { libraryKind: 'catalog_large', category: 'foods', structuredData },
-      }),
-    });
-    showToast(`Alimento "${foodName}" guardado.`, { type: 'ok' });
-    await rerender();
-    return true;
-  }
-
+  // O-43: los formularios viejos de documentos se retiraron; el contenido se agrega desde el catálogo.
   return false;
 }
