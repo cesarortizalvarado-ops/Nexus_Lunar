@@ -48,7 +48,7 @@ test('plan — metas de la semana con su origen rastreable', () => {
   for (const [nombre, meta] of Object.entries(p.metas)) assert.ok(meta.origen, `${nombre} sin origen`);
 });
 
-test('plan — P7: nada que no le guste y ninguna receta más de 3 veces', () => {
+test('plan — P7: nada que no le guste', () => {
   const p = plan();
   const usadas = meals(p).map((c) => c.receta);
   assert.ok(!usadas.includes('receta.pollo_brocoli_cocido'));

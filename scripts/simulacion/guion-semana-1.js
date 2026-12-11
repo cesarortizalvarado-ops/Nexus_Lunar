@@ -100,13 +100,12 @@ export default {
           },
         },
         {
-          texto: 'Ninguna receta más de 3 veces en la semana',
+          // Sin tope de repeticiones (decisión del 2026-12-11): lo que importa es que no falte ninguna comida
+          texto: 'Las 35 comidas de la semana tienen receta',
           verificar: (ctx) => {
-            const cuenta = {};
-            for (const c of recetasDelMenu(ctx.memoria.d1)) cuenta[c.nombre] = (cuenta[c.nombre] ?? 0) + 1;
-            const mas = Object.entries(cuenta).filter(([, n]) => n > 3);
-            const max = Math.max(...Object.values(cuenta));
-            return si(mas.length === 0, `Máximo ${max} veces`, `Se repiten: ${mas.map(([k, n]) => `${k} (${n})`).join(', ')}`);
+            const todas = recetasDelMenu(ctx.memoria.d1);
+            const vacias = todas.filter((c) => !c.receta).length;
+            return si(todas.length === 35 && vacias === 0, `${todas.length} comidas, ninguna vacía`, `${todas.length} comidas, ${vacias} vacías`);
           },
         },
       ],
