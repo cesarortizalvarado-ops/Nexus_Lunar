@@ -1,10 +1,10 @@
 # Reporte para el equipo técnico — todo lo hecho después de la auditoría del 9 de diciembre de 2026
 
-**Fecha:** 10 de diciembre de 2026
+**Fecha:** 10 de diciembre de 2026 (actualizado al cierre del plan de acción A–G)
 **Para:** equipo técnico
-**Alcance:** todo el trabajo hecho después de `AUDITORIAFINAL01/02` (9 de diciembre de 2026): qué se construyó y por qué (sección 1.2), qué decidió el dueño y qué cambió eso en el código (sección 1.3), los problemas encontrados y cómo se resolvieron (secciones 2 a 4), y todo lo que queda pendiente (sección 7). En detalle: lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6). Todo se probó con datos ficticios.
+**Alcance:** todo el trabajo hecho después de `AUDITORIAFINAL01/02` (9 de diciembre de 2026): qué se construyó y por qué (sección 1.2), qué decidió el dueño y qué cambió eso en el código (sección 1.3), los problemas encontrados y cómo se resolvieron (secciones 2 a 4), y todo lo que queda pendiente (sección 7). En detalle: lo encontrado al construir los pasos 1 a 13 de `PRUEBA_PUNTA_A_PUNTA.md`, las funciones F-1 a F-5, el retiro del motor anterior (O-28), la entrega de Demo 40 con sus bibliotecas, los respaldos a archivo del usuario (R-1 a R-6) y las bibliotecas unificadas (L-1 a L-6) y el plan de acción A–G (núcleo, seguridad, puente con agentes, mes y quincena, integraciones, espacios de vida y validación final; sección 2.4g). Todo se probó con datos ficticios.
 
-> **Ids.** Los hallazgos de este reporte (H-1 a H-50) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
+> **Ids.** Los hallazgos de este reporte (H-1 a H-53) son de la prueba de punta a punta. **No** son los H-01 a H-11 de `docs/auditoria/AUDITORIAFINAL02_2026-12-09_reorientacion.md`, aunque se parecen. Al trabajarlos conviene citarlos como "PP H-n".
 
 ---
 
@@ -12,13 +12,13 @@
 
 | | Cantidad |
 |---|---|
-| Hallazgos registrados | 50 |
-| Resueltos y con prueba automática | 46 (H-1 a H-3, H-6 a H-14, H-16 a H-33 y H-35 a H-50); H-15 descartado al revisarlo |
-| Abiertos, esperando decisión | 3 (H-4, H-5 y H-34) |
-| Observaciones menores | 45 (sección 4; O-18, O-28, O-35, O-37 (en parte), O-42 y O-45 ya resueltas) |
+| Hallazgos registrados | 53 |
+| Resueltos y con prueba automática | 52 (todos menos H-15, que se descartó al revisarlo) |
+| Abiertos, esperando decisión | 0 (H-4, H-5 y H-34 se resolvieron en el plan A–G) |
+| Observaciones menores | 50 (sección 4; resueltas: O-13, O-18, O-19, O-28, O-35, O-37, O-38, O-40 a O-46) |
 | Piezas construidas que aún no usa la app | 4 (sección 5) |
 
-Estado de la suite al cierre: **246 pruebas, 0 fallas**; semana de prueba F1.14: **49 de 49 ✅, R-01 a R-19 completos**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**.
+Estado de la suite al cierre: **282 pruebas, 0 fallas** (incluye 6 pruebas de aceptación: Ollama apagado, sin internet, proveedor caído, eventos repetidos o inválidos, IA que inventa cifras y restaurar); semana de prueba F1.14: **49 de 49 ✅, R-01 a R-19 completos**; `npm run check` sin errores. Simulación de las semanas 1 y 2: **44 de 44 ✅**. Esquema de la base: **v33**.
 
 **El problema de fondo** (sección 3): cinco de los hallazgos más graves (H-7, H-11, H-18, H-21 y la parte de datos de H-6) vienen de lo mismo. Un mismo dato vive en dos formatos y nadie lo comprueba entre capas, así que el error no truena: **el dato se pierde en silencio.**
 
@@ -27,11 +27,11 @@ Estado de la suite al cierre: **246 pruebas, 0 fallas**; semana de prueba F1.14:
 | Pregunta | Respuesta |
 |---|---|
 | ¿Se modificó código? | **Sí.** Cada hallazgo resuelto cambió código y agregó o ajustó su prueba automática. La columna "Solución aplicada" de cada tabla dice qué se cambió, y la columna "Commit" dice dónde |
-| ¿Se hizo commit? | **Sí.** 53 commits desde la auditoría (contando el de esta versión del reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
-| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al 10 de diciembre de 2026, la rama local `main` va 53 commits adelante de `origin/main`. En total cambiaron unos 215 archivos (≈ 23,700 líneas agregadas y 5,900 quitadas) |
+| ¿Se hizo commit? | **Sí.** 73 commits desde la auditoría (contando el de esta versión del reporte), todos en la rama `main` de la computadora del dueño. La lista completa está en la sección 6. Cada mensaje cita el requisito del plan técnico que cumple (R-xx) y el hallazgo (H-n u O-n) |
+| ¿Se hizo push? | **No.** No se subió nada a GitHub. Al cierre del plan A–G, la rama local `main` va 73 commits adelante de `origin/main`. En total cambiaron unos 270 archivos (≈ 28,700 líneas agregadas y 6,900 quitadas) |
 | ¿Se tocaron los datos reales? | **No.** Todo se probó con la persona ficticia Demo 40 en carpetas temporales. La base real (`data/`) solo se leyó una vez, en una copia de solo lectura, para contar qué tenía. Ningún cambio de respaldos ni de bibliotecas se probó sobre ella |
-| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (246 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
-| ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
+| ¿Se cambió algo sin probar? | No. Antes de cada commit pasaron `npm test` (282 pruebas al cierre) y `npm run check`, y la simulación de las semanas 1 y 2 quedó en 44 de 44 ✅. Lo que también se revisó a mano en el navegador se indica en cada sección |
+| ¿Cómo se decidió qué corregir? | Por indicación del dueño: cada hallazgo nuevo se corrige con la solución más conveniente y se anota aquí. Los cambios grandes se mostraron antes como plan corto y se hicieron con su aprobación. Desde el plan A–G, el dueño aprueba **un solo plan completo** y se ejecuta sin pedir aprobación por paso. Los que necesitan una decisión de diseño de datos o tocan la purga se dejaron abiertos, con su propuesta |
 
 ## 1.2 Qué se construyó y por qué
 
@@ -59,6 +59,14 @@ Antes de este trabajo, la auditoría (`AUDITORIAFINAL01/02`) encontró que Nexus
 | **Bibliotecas unificadas** | `ca99943`, `24334d3`, `0fda00a` | Un solo catálogo; crear, exportar, importar y borrar `.nexuslib` desde cada espacio; contenido con imagen, video y texto; etiquetas que avisan sin bloquear; rechazo de archivos dañados; protección de dependencias | Decisión del dueño L-1 a L-6 (sección 1.3) |
 | **Semana de prueba F1.14** | `4ea5959` | `npm run prueba:f114`: semana completa por pantalla y chat con R-01 a R-19 (49 de 49 ✅). Aprobar por HTTP exige el token de la pantalla | Cierre de la fase 1; H-46 |
 | **"¿Sigue la molestia?"** | `b7ed5f1` | La noche pregunta por las molestias activas; "ya no" devuelve la rutina normal | Decisión del dueño sobre O-45 |
+| **Errores de los documentos de convergencia** | `7131d23` a `6418a32` | Apagado limpio, pantallas que guardaban fuera de la agenda, retiro de la preagenda, prueba F1.1 sin datos reales | H-47 a H-50 (sección 2.4f) |
+| **Plan A: pendientes del núcleo** | `55c158b` a `1511881` | Causa externa al cerrar el día (dato en `details`), validación del perfil, precios reales (v28, `food_product_links`), token de la pantalla en toda ruta que cambia datos, una sola bitácora (v29), retiro de la pantalla vieja de bibliotecas, formularios de rutinas y tablas y edición de datos, comando para pasar notas viejas | H-4, H-5, H-34, O-13, O-19, O-40, O-41, O-43, O-44, O-46 |
+| **Plan B: seguridad antes de conectar** | `eb7c98c`, `0eb91ef`, `4877ebd` | v30 `external_events`: un evento de fuera repetido no se aplica dos veces. "Qué sale de tu computadora" por destino y por dato, con lista de datos que **nunca** salen. La purga cubre toda tabla (prueba que falla si aparece una tabla nueva sin clasificar). Bóveda de tickets en su propio archivo | Requisito previo de cualquier integración: que nada salga ni entre sin control |
+| **Plan C: puente por carpetas** | `a337685` | v31: origen nuevo "Llegó de un agente" en la bitácora. Carpeta elegida por el usuario con `entrada/`, `salida/`, `cuarentena/` y `procesados/`; formato `nexus-puente/1` validado; lo dudoso espera decisión; acuses sin datos personales; salida del plan solo con datos permitidos | Integrar Gemini Tasks, Meta Muse u otro agente sin que Nexus se conecte a internet ni pierda la custodia de los datos |
+| **Plan D: mes y quincena** | `1a0178f` | v32 `period_archives`: vistas calculadas desde las semanas, archivadas e inmutables al cerrar el periodo. Días de pago configurables (15 y último por defecto) | Decisión del dueño: mes y quincena como vista, no como plan sellado |
+| **Plan E: integraciones** | `18d6d2e`, `9d5bf07` | v33 `activity_daily`. CSV del banco con vista previa y sin duplicados; pasos de Google Fit/Health Connect y uso de la computadora de ActivityWatch; clima de Open-Meteo solo como aviso y solo con permiso de salida; guía, esquema JSON y ejemplos para agentes | Datos externos útiles sin depender de ellos: todo funciona igual sin internet |
+| **Plan F: espacios de vida** | `fab826d` | Los espacios (Aprendizaje, Creativo, Hogar, Trabajo, Vida y Ocio, citas médicas) ponen tiempo en el borrador semanal con su explicación. Búsqueda en bibliotecas con cita de biblioteca, versión y fuente (`nexus_search_libraries`) | `VISION.md` fase 2; H-51 |
+| **Plan G: validación final** | `9e48282`, `ecefffb` | Pruebas de aceptación, revisión en el navegador, entrega regenerada en v33 | Cierre; H-53 |
 
 ## 1.3 Decisiones del dueño y qué cambiaron en el código
 
@@ -79,6 +87,11 @@ El dueño revisó un plan corto antes de cada cambio grande y lo aprobó o lo co
 | **Retirar el motor anterior** sin borrar los datos viejos | Código retirado; tablas viejas conservadas | `ef46919` a `1253c7e` |
 | **I-1: la política de inferencias decide en el 6.º caso**, no en el 5.º como dice el plan técnico 7.3 | Umbral en `tabla.reglas_inferencia` | `74e4a21` (O-32) |
 | **Cada hallazgo nuevo se corrige sin preguntar** y se anota aquí | — | Forma de trabajo |
+| **Un solo plan de acción, aprobado una vez y ejecutado completo** (plan A–G) | Sin aprobaciones por paso; solo se detiene ante datos reales, push, `VISION.md`, purga o algo fuera del plan | Forma de trabajo desde el plan A–G |
+| **Ecosistema como capa opcional**; Nexus sigue siendo el centro y **se conserva Ollama** | Todas las integraciones empiezan apagadas y Nexus funciona igual sin ellas (pruebas de aceptación) | Plan B a E |
+| **Qué sale de la computadora:** horarios, comidas y ejercicio en forma general; **nunca** salud clínica, molestias, ánimo, peso, finanzas ni notas | `EXPORT_FIELDS` con los datos prohibidos fijos en código: ni el usuario ni la IA pueden activarlos | `0eb91ef` |
+| **Mes y quincena como vista calculada**, archivada al cerrar; días de pago 15 y último, configurables | `periods.js`, `period_archives` con disparador que impide cambiar | `1a0178f` |
+| **H-4: reglas de validación, sin tabla nueva** | El perfil rechaza formatos que la agenda no entendería, con campo y motivo | `7f1ef5e` |
 
 ---
 
@@ -206,14 +219,26 @@ El dueño compartió cinco documentos de expertos externos sobre integrar Nexus 
 
 **Datos antiguos:** las notas de sueño y comida que ya estuvieran en `memory_records` no se copiaron a las tablas nuevas. Con Demo 40 no hay ninguna. Con datos reales habría que decidir si se migran.
 
-### 2.5 Modelo de datos (abiertos, esperan decisión)
+### 2.4g Plan de acción A–G (resueltos)
+
+| Id | Problema | Impacto | Solución aplicada | Commit |
+|---|---|---|---|---|
+| **H-51** | La tabla `food_product_links` (creada en este mismo plan para H-5) no estaba en la lista de la purga. **Error introducido en este trabajo** | Una purga total dejaba los enlaces alimento ↔ producto | Se agregó al grupo de finanzas. Prueba nueva `test/purge-coverage.test.js`: toda tabla de la base debe estar en un grupo de la purga o en la lista de tablas que se conservan con su motivo (`PURGE_KEPT_TABLES`), así una tabla nueva sin clasificar hace fallar la suite | `0eb91ef` |
+| **H-52** | Los espacios de vida ya tenían una regla para generar pendientes (`demand-sources/spaces.js`), pero `week-inputs-service` nunca les pasaba sus elementos. El mensaje del commit lo llama H-48 por error | Cursos, mantenimientos, trámites, contactos y citas registrados en los espacios **nunca llegaban a la agenda**: otra pérdida silenciosa (sección 3) | El armado lee los elementos (con la fecha de su último evento). Reglas nuevas puras en `space-demands.js`, con explicación y avisos cuando falta un dato. Las citas con hora entran como anclajes fijos; las médicas privadas salen como "Cita médica". Campos nuevos en la pantalla de cada espacio | `fab826d` |
+| **H-53** | La importación de Google Fit no reconocía encabezados con guion bajo (`minutos_activos`). Encontrado en la revisión en el navegador. El mensaje del commit lo llama H-49 por error | Los minutos activos se descartaban sin aviso | Los encabezados se normalizan (guion bajo y guion valen como espacio). Prueba nueva | `ecefffb` |
+
+> **Aviso de numeración:** los commits `fab826d` y `ecefffb` citan "H-48" y "H-49" porque se escribieron antes de revisar este reporte, donde esos números ya existían. Los correctos son **H-52** y **H-53**. No se reescribió el historial de Git para no alterar commits.
+
+Además se cerraron los tres abiertos de la sección 2.5 (H-4, H-5, H-34) y las observaciones O-13, O-19, O-38, O-40, O-41, O-43, O-44 y O-46 (sección 4).
+
+### 2.5 Modelo de datos (resueltos en el plan A–G)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
 |---|---|---|---|
 | ~~H-2~~ | **Resuelto (C-2):** "cambié por otra" se guarda en `details.comida` con la receta real, sin estado nuevo; "no me gusta" cuenta para la regla de 3 rechazos | — | — |
 | ~~H-3~~ | **Resuelto (C-3):** estimación solo para lo que no está en el menú, siempre marcada; sin cifra cuenta como "sin datos" y nunca se inventa; entra al total semanal marcada como estimada | — | — |
-| **H-4** | Gustos, equipo e historial de perfil de meta no tienen tabla propia | Campos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`, `savingsRules`…) | Decidir si merecen tabla propia. El JSON del perfil crece sin validación, y es el mismo patrón que causó H-7 |
-| **H-5** | Los precios de los tickets no se pueden unir con los alimentos de la biblioteca: no existe la relación alimento ↔ producto del inventario | No se sembraron precios de ticket | Tabla de relación `alimento de biblioteca ↔ producto`. Sin ella, el costo del menú sale solo de los precios de referencia de la biblioteca |
+| ~~H-4~~ | **Resuelto (`7f1ef5e`, decisión del plan: validar sin tabla nueva).** Gustos, equipo e historial de perfil de meta no tienen tabla propia | Campos dentro del JSON del perfil (`dislikedFoods`, `equipment`, `bodyGoalHistory`, `savingsRules`…) | Decidir si merecen tabla propia. El JSON del perfil crece sin validación, y es el mismo patrón que causó H-7 |
+| ~~H-5~~ | **Resuelto (`4e90274`, migración v28 `food_product_links`).** Los precios de los tickets no se podían unir con los alimentos de la biblioteca | No se sembraron precios de ticket | Tabla de relación `alimento de biblioteca ↔ producto`. Sin ella, el costo del menú sale solo de los precios de referencia de la biblioteca |
 
 ---
 
@@ -243,13 +268,13 @@ El dueño compartió cinco documentos de expertos externos sobre integrar Nexus 
 | O-9 | Las carpetas demo ya sembradas (`data-demo40`) tienen el formato viejo de pagos y hábitos | Volver a sembrar con `npm run seed:demo40` |
 | O-11 | El aprendiz anterior (`productivity-learner.js`) lee el formato del motor viejo; el paso 7 creó uno nuevo (`learning.js`) sobre `week_items` y `reality_entries`. Conviven dos | Retirar el viejo cuando el armado nuevo reemplace al anterior |
 | O-12 | El multiplicador por tipo aprende también de actividades como el súper (1.17×); se aplica a todo lo de ese tipo | Revisar si conviene limitarlo a tareas y proyectos |
-| O-13 | Conviven dos bitácoras: la vieja del asistente (`recordAiAction` en `ecosystem-hub-service.js`, con un deshacer por herramienta) y la nueva `action_log` con deshacer genérico | Pasar el asistente a la nueva y retirar la vieja (AUDITORIAFINAL02, H-05) |
+| O-13 | **Resuelta en el plan A–G (`9d7ad65`).** Conviven dos bitácoras: la vieja del asistente (`recordAiAction` en `ecosystem-hub-service.js`, con un deshacer por herramienta) y la nueva `action_log` con deshacer genérico | Pasar el asistente a la nueva y retirar la vieja (AUDITORIAFINAL02, H-05) |
 | O-14 | Deshacer un cambio hecho por un servicio depende de que el objeto que audita coincida con la fila guardada; si no coincide, queda "sin foto exacta" y no se deshace | Ir agregando entidades a `UNDOABLE_ENTITIES` con su prueba |
 | O-15 | La papelera no tiene todavía función de vaciar ni pantalla; tampoco hay ruta HTTP para la bitácora | Vaciar debe ser exclusivo del usuario (como la purga). Pantalla y ruta en los pasos 11 y 13 |
 | O-16 | La semilla de Demo 40 escribe su historia de inferencias directo en la base (sin foto de antes y después); por eso esas entradas no se pueden deshacer | Aceptable: es historia sembrada |
 | O-17 | `CLAUDE.md` dice "esquema v21" y "102 pruebas"; hoy son v24 y 195 | Actualizar cuando el dueño lo indique |
 | O-18 | Ningún servicio crea ni sella todavía el plan semanal en la base; las pruebas de la sesión nocturna usan una semana aprobada ficticia insertada a mano | **Resuelto en el paso 11a:** `weekDraftService` crea, aprueba y sella la semana |
-| O-19 | Las herramientas de la noche escriben en las dos bitácoras: la nueva (`action_log`, con deshacer) y la vieja del asistente (`recordAiAction`) | Ver O-13: retirar la vieja |
+| O-19 | **Resuelta en el plan A–G (`9d7ad65`).** Las herramientas de la noche escriben en las dos bitácoras: la nueva (`action_log`, con deshacer) y la vieja del asistente (`recordAiAction`) | Ver O-13: retirar la vieja |
 | O-20 | Las herramientas de la noche usan el permiso del área `inbox` (registrar realidad, inferir, cerrar) y `health` (registro del día); no hay un área "plan del día" en Ajustes | Decidir si se agrega un área propia para la sesión nocturna |
 | O-21 | El cambio por molestia usa la rutina semanal alterna (`rutina.semana_sin_rodilla`); si el día de mañana no está en la alterna, toma su primera sesión | Aceptable para la demo; con más rutinas alternas, elegir por músculos |
 | O-22 | El "resumen matutino" que muestra hoy la app (`listMorningReview`, ruta `/api/ai/morning-review`) son en realidad los resultados de tareas de IA de la noche; el resumen nuevo (`morning.brief`) aún no tiene pantalla | Renombrar el viejo "Resultados de tareas de fondo" y mostrar el nuevo en la pantalla de inicio (pasos 11 y 13) |
@@ -268,16 +293,20 @@ El dueño compartió cinco documentos de expertos externos sobre integrar Nexus 
 | O-35 | **Resuelta en parte** (`ca99943`, `24334d3`): las bibliotecas de piezas ya se importan, exportan, crean y borran desde la app. Queda que la semilla base (`knowledge.seedStarter`, 15 recetas como documentos) no alimenta el menú | Convertir la semilla base a piezas, o retirarla |
 | O-36 | Quedan dos aprendizajes: el de la agenda (`week-signals-service`, paso 7) y el de la tarjeta "Aprendizaje de horarios productivos" en Crecimiento (`productivity-learner`, con ejecuciones genéricas y señales de otras apps). Al de Crecimiento solo se le quitó la lectura de baselines | Unificarlos: que la tarjeta muestre el aprendizaje de la agenda y sume las señales de otras apps |
 | O-37 | **Resuelta en parte** (`ba45136`, H-49): la preagenda se retiró. Siguen sin uso tras el retiro, con pruebas propias: `clinical-nutrition-filter.js`, `recipe-nutrition-service.js` y `pantry-planner-service.js` | Decidir si se borran o se integran; revisar si la preagenda contradice el plan del día |
-| O-38 | Detalle de H-34: `missed_with_reason` no distingue "el horario no me funciona" de "pasó algo externo" | Agregar un campo de causa (horario / externa) en "Cerrar el día" y excluir las externas del aprendizaje |
+| O-38 | **Resuelta en el plan A–G (`55c158b`).** Detalle de H-34: `missed_with_reason` no distingue "el horario no me funciona" de "pasó algo externo" | Agregar un campo de causa (horario / externa) en "Cerrar el día" y excluir las externas del aprendizaje |
 | O-39 | **Dato real:** la base real tiene una semana sellada con el motor anterior (13 al 19 de diciembre de 2026). Al abrir la app, la migración la copia como semana **aprobada**: el armado del sábado no hará borrador para esa semana y se verá el plan viejo | Que el dueño decida si se conserva como está o si, con respaldo, se deja esa semana sin plan para que Nexus arme una nueva |
-| O-40 | Desde la app se crean alimentos, recetas y ejercicios; rutinas, tablas, fórmulas y perfiles de meta solo se agregan importando un archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
-| O-41 | No hay edición de un dato desde la app: se quita y se vuelve a crear (el id cambia si ya existía) | Formulario de edición que cree una versión nueva del mismo dato |
+| O-40 | **Resuelta en el plan A–G (`7a0facb`).** Desde la app se crean alimentos, recetas y ejercicios; rutinas, tablas, fórmulas y perfiles de meta solo se agregan importando un archivo | Agregar sus formularios cuando se definan las bibliotecas reales |
+| O-41 | **Resuelta en el plan A–G (`7a0facb`).** No hay edición de un dato desde la app: se quita y se vuelve a crear (el id cambia si ya existía) | Formulario de edición que cree una versión nueva del mismo dato |
 | O-42 | **Resuelta** (después de `2357ac3`): al importar una versión nueva que ya no trae un dato que otra biblioteca usa, la importación se rechaza y dice cuál | — |
-| O-43 | La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
-| O-44 | Con molestia de rodilla, la rutina alterna de la biblioteca demo repite la misma sesión ("Cuerpo completo C sin carga de rodilla") 3 veces en la semana | Contenido de biblioteca: que la biblioteca real traiga al menos dos sesiones alternas distintas |
+| O-43 | **Resuelta en el plan A–G (`28b76b2`).** La vista "Bibliotecas" vieja (`libraries-view.js`, `/api/libraries`) y los formularios antiguos de documentos siguen en el código, aunque el apartado de cada espacio ya usa el catálogo | Retirarlos en una limpieza de interfaz |
+| O-44 | **Resuelta en el plan A–G (`7a0facb`).** Con molestia de rodilla, la rutina alterna de la biblioteca demo repite la misma sesión ("Cuerpo completo C sin carga de rodilla") 3 veces en la semana | Contenido de biblioteca: que la biblioteca real traiga al menos dos sesiones alternas distintas |
 | O-45 | ~~Una molestia registrada en los últimos 7 días cambiaba **toda** la semana siguiente a la rutina sin esa zona, aunque ya no doliera~~ **Resuelta (decisión del usuario: preguntar en la noche).** Cada noche, Nexus pregunta "¿Sigue la molestia en <zona>?" por las molestias activas de los 7 días anteriores (pantalla "Cerrar el día", ruta `PATCH /api/night/molestia` y herramienta del asistente `nexus_night_molestia_sigue`). "Sí, sigue" la mantiene; "Ya no" la cierra, descarta los cambios de rutina pendientes por esa zona y la semana siguiente vuelve a la rutina normal. Sin respuesta se mantiene (conservador) y se vuelve a preguntar. Queda en la bitácora y se puede deshacer. Commit `b7ed5f1` |
-| O-46 | Las demás rutas que cambian datos (cerrar el día, mover bloques, deshacer) no exigen el token de la pantalla; solo lo exigen aprobar, purgar, restaurar y las bibliotecas | Decidir si se exige el token a todas (la opción `requireUiToken` ya existe) revisando antes qué otros clientes locales las usan |
+| O-46 | **Resuelta en el plan A–G (`267a840`).** Las demás rutas que cambian datos (cerrar el día, mover bloques, deshacer) no exigen el token de la pantalla; solo lo exigen aprobar, purgar, restaurar y las bibliotecas | Decidir si se exige el token a todas (la opción `requireUiToken` ya existe) revisando antes qué otros clientes locales las usan |
 | O-10 | `docs/auditoria/UNIFICACION_PROPUESTAS_CONOCIMIENTO_EXTERNO_2026-12-09.md` está en el repositorio sin versionar; no lo creó este trabajo y no se tocó | Que el dueño decida si se versiona |
+| O-47 | El paquete de sincronización móvil incluye un resumen de finanzas | Solo se sirve en 127.0.0.1; si algún día se expone fuera de la computadora, debe pasar por "Qué sale de tu computadora" |
+| O-48 | Las acciones viejas del asistente en `memory_records` (tipo `ai_agent_action`) se quedan como historial; ya no se escriben ni se deshacen desde ahí | Decidir si se migran a `action_log` o se archivan |
+| O-49 | La vista Semana pide el borrador de semanas que no tienen y el servidor responde 404; la consola del navegador lo muestra como error | Responder 200 con `null` o no registrar el 404 como error |
+| O-50 | La herramienta vieja `nexus_search_knowledge` busca en los documentos del sistema de bibliotecas anterior (`knowledge_documents`); la nueva `nexus_search_libraries` busca en el catálogo único | Retirar la vieja cuando se confirme que nada usa `knowledge_documents` |
 
 ---
 
@@ -287,8 +316,9 @@ Es el punto más importante para planear lo que sigue:
 
 1. **`buildWeekDraft` es el único motor de la semana** (pasos 11a y 11b, y el retiro de O-28): vista "Semana", chat, rutas HTTP, herramientas del asistente, diagnóstico y sincronización móvil. Se cerró el riesgo de "dos motores" que AUDITORIAFINAL02 marca como crítico (su H-01). La "preagenda" diaria anterior también se retiró (H-49).
 2. **`planNutritionWeek` y `planTrainingWeek` ya reciben los datos de la base** a través de `week-inputs-service.js` (paso 11a): perfil, pesos, molestias, historial de ejercicio y piezas cargadas.
-3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". La bitácora nueva y la papelera ya tienen pantalla en Ajustes (F-5); la vieja del asistente sigue escribiendo por dentro (O-13, O-19).
-4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a).
+3. **La noche y la mañana ya tienen pantalla** (paso 11b): "Cerrar el día" en la vista Semana y "Tu día" en Inicio. La política de inferencias (paso 12) tiene su tabla en Ajustes y sus menciones en "Cerrar el día". La bitácora nueva y la papelera ya tienen pantalla en Ajustes (F-5).
+4. **Las piezas cargadas en `knowledge_pieces`** (v23) ya las lee el borrador semanal (paso 11a), y desde el plan F también el asistente, con cita de la fuente.
+5. **Los espacios de vida** ya ponen tiempo en el borrador (plan F, H-52). La bitácora vieja del asistente dejó de escribirse (O-13, O-19).
 
 ---
 
@@ -343,7 +373,27 @@ Es el punto más importante para planear lo que sigue:
 | `ec4a8e0` | Sueño, ánimo y comidas de las pantallas llegan a la agenda (H-47) |
 | `ba45136` | Retiro de la preagenda anterior: un solo motor de agenda (H-49, O-37) |
 | `6418a32` | F1.1 usa una base antigua ficticia, no datos reales (H-50) |
-| (este) | Este reporte: sección 2.4f y pendientes de la integración (solo documentos) |
+| `ab7d233` | Este reporte: sección 2.4f y pendientes de la integración (solo documentos) |
+| `110893e` | CLAUDE.md al día (solo documentos) |
+| `55c158b` | Causa externa al cerrar el día (H-34, O-38) |
+| `7f1ef5e` | Validar gustos, equipo, metas y ahorro del perfil (H-4) |
+| `4e90274` | Precio real de lo comprado en la lista del súper (H-5, v28) |
+| `267a840` | Token de la pantalla en todo cambio de datos por HTTP (O-46) |
+| `9d7ad65` | Una sola bitácora (O-13, O-19, v29) |
+| `28b76b2` | Retiro de la pantalla vieja de bibliotecas (O-43) |
+| `7a0facb` | Rutinas, tablas y datos avanzados desde la app; editar sin quitar (O-40, O-41, O-44) |
+| `1511881` | Comando para pasar notas viejas de sueño, comidas y ánimo al registro del día |
+| `eb7c98c` | Eventos externos sin duplicados (v30) |
+| `0eb91ef` | Qué sale de la computadora por destino y dato; la purga cubre toda tabla (H-51) |
+| `4877ebd` | Bóveda de tickets en su propio archivo |
+| `a337685` | Puente por carpetas para agentes (v31) |
+| `1a0178f` | Mes y quincena (v32) |
+| `18d6d2e` | CSV del banco, actividad y clima (v33) |
+| `9d5bf07` | Guía y kit de integraciones (solo documentos y una prueba) |
+| `fab826d` | Espacios de vida en la agenda y búsqueda con cita (H-52; el mensaje dice H-48) |
+| `9e48282` | Pruebas de aceptación de la fase G |
+| `ecefffb` | Encabezados con guion bajo en la importación de actividad (H-53; el mensaje dice H-49) |
+| (este) | Este reporte y CLAUDE.md al cierre del plan A–G (solo documentos) |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
 
@@ -351,41 +401,36 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 
 ## 7. Pendientes (todo junto)
 
+Al cierre del plan A–G no queda ningún hallazgo abierto. Lo pendiente es esto:
+
 **Esperan una decisión del dueño:**
 
 | Id | Qué falta decidir | Propuesta |
 |---|---|---|
-| H-4 | Dónde guardar gustos, equipo e historial de metas (hoy viven en el JSON del perfil, sin validación) | Tabla propia, o validar el JSON con un esquema (sección 2.5) |
-| H-5 | Cómo unir precios de tickets con alimentos de la biblioteca | Tabla de relación alimento ↔ producto (sección 2.5) |
-| H-34 | Una ausencia por algo externo (emergencia) cuenta como falla en el aprendizaje | Dato nuevo "causa externa" al cerrar el día (O-38) |
 | O-39 | La semana real del 13 al 19 de diciembre quedó sellada por el motor anterior | Dejarla, o vaciarla (con respaldo antes) para que Nexus arme una nueva |
-| `VISION.md` §10 | Dice "Respaldos: automático diario", contra la decisión R-1 a R-6 | El dueño corrige esa línea |
+| `VISION.md` §10 | Dice "Respaldos: automático diario", contra la decisión R-1 a R-6 | El dueño corrige esa línea. Si adopta el ecosistema como capa opcional, también conviene describirlo ahí |
+| Agentes externos | No se pudo comprobar desde aquí si Gemini Tasks y Meta Muse **escriben** archivos en Drive o solo los leen | Probarlo con una cuenta de Google de prueba siguiendo `docs/integraciones/GUIA_INTEGRACIONES.md` §2.4. Si solo leen, el puente funciona en un sentido (Nexus → agente) |
 
-**Integración con el ecosistema híbrido (documentos de convergencia):** el análisis está hecho y no se construyó nada. Antes de empezar, el dueño debe decidir:
+**Observaciones menores abiertas** (sección 4, cada una con su propuesta): las que no dicen "Resuelta". Las nuevas de este cierre son O-47 a O-50.
 
-| Qué decidir | Propuesta |
-|---|---|
-| Enfoque | Capa opcional alrededor de Nexus; Nexus sigue siendo la única fuente de verdad y funciona igual sin ella |
-| Ollama local | Conservarlo (el plan de convergencia propone apagarlo por defecto) |
-| Cuenta de Google para los agentes | Una cuenta de prueba primero, para comprobar que Gemini Tasks o Muse pueden leer y escribir JSON en una carpeta de Drive |
-| Qué sale de la computadora | Lista explícita campo por campo; ejercicio y comidas en forma general; nunca salud clínica ni finanzas |
-| Mes y quincena | Vistas calculadas desde la semana, archivadas al cerrar; falta la regla de día de pago |
-| `VISION.md` | Actualizarlo si se adopta el ecosistema (lo redacta el dueño) |
-
-Errores probables que señalan los documentos y que se revisarán al empezar: el buzón móvil no evita duplicados (`event_id`), la salida de datos depende de un solo interruptor general y la purga usa una lista fija de tablas.
+**No probado con servicios reales** (todas las pruebas usan respuestas simuladas):
+- Ollama real redactando el resumen de la mañana y conversando en la noche.
+- Open-Meteo real (la prueba simula sus respuestas, incluidos error 500 y respuesta basura).
+- Archivos reales de un banco, de Google Takeout (Fit) y de ActivityWatch: los formatos se tomaron de su documentación pública; un archivo real puede traer columnas con otro nombre. Nexus avisa qué no entendió y no carga nada que no entienda.
+- rclone o Insync sincronizando la carpeta del puente.
 
 **Mejoras anotadas, sin empezar (amplían el alcance):**
 
-| Id | Qué |
+| Qué | Nota |
 |---|---|
-| O-40 | Formularios para rutinas, tablas y fórmulas (hoy solo se importan en archivo) |
-| O-41 | Editar un dato de biblioteca sin quitarlo y volver a crearlo |
-| O-43 | Retirar la pantalla vieja de bibliotecas |
-| O-44 | La biblioteca demo repite la misma sesión sin rodilla; la real debe traer al menos dos distintas |
-| O-46 | Exigir el token de la pantalla también en las demás rutas que cambian datos (cerrar el día, deshacer…) |
-| O-13, O-19 | El asistente todavía escribe también en la bitácora vieja |
-| Sección 4 | Resto de observaciones menores, cada una con su propuesta |
+| Mapa de lugares visitados | Importando el historial de ubicaciones de Google Takeout; decidir antes si es dato sensible |
+| Más tipos de evento en el puente (pasos, peso, sueño enviados por un agente) | Cada uno necesita decidir si es dato clínico y si puede entrar sin revisión |
+| Captura guiada de los datos reales (`VISION.md` fase 3) | Solo cuando el dueño dé Nexus por terminado |
+| Sincronización y Android (`VISION.md` fase 4) | El puente por carpetas y la PWA cubren parte; una app nativa no se ha decidido |
 
-**Lo que sigue del producto** (`VISION.md` §10): fase 1 terminada y comprobada (F1.14). Faltan la fase 2 (espacios personalizados que generan pendientes para la agenda), la fase 3 (captura guiada de los datos reales) y la fase 4 (ecosistema, sincronización y Android). Antes de usar datos reales conviene una semana en tiempo real con Demo 40.
+**Lo que sigue del producto** (`VISION.md` §10): fase 1 terminada y comprobada (F1.14); fase 2 (espacios que generan pendientes) construida en el plan F; integraciones opcionales del ecosistema construidas en el plan B a E. Antes de usar datos reales conviene **una semana en tiempo real con Demo 40**, ahora con los espacios y las integraciones, usando la entrega de abajo.
 
-**Entrega para probar** (carpeta no versionada `entregas/2026-12-10_demo40/`): respaldo `.tar.gz` de Demo 40, la biblioteca ficticia en `.nexuslib` y en `.json` sueltos, plantillas para las reales y la guía. Se comprobó con el código de este cierre: el respaldo se restaura en una instalación vacía (17 semanas, 827 bloques, 828 registros de realidad, 119 días, 140 piezas) y la biblioteca aparece como "Ficticia".
+**Entrega para probar** (carpeta no versionada `entregas/2026-12-10_demo40/`, regenerada al cierre del plan A–G):
+- `respaldo/bkp_2026-12-11T05-38-25-150Z_d872474e.tar.gz`: Demo 40 en esquema v33, con su biblioteca y 4 elementos ficticios en los espacios (curso, filtro de agua, verificación del auto y un contacto). Se comprobó en una instalación vacía: se verifica, se restaura y trae 141 piezas, los 4 elementos y el esquema v33.
+- `bibliotecas-ficticias/conocimiento-demo.nexuslib` (141 datos, etiqueta "Ficticia") y los `.json` sueltos.
+- `respaldo/SHA256.txt` con las huellas de los dos archivos, y `LEEME_GUIA.md` con los pasos.
