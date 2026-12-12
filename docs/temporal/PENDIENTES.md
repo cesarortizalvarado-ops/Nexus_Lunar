@@ -5,6 +5,25 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 
 ---
 
+## Plan bloque D (aprobado el 2026-12-12) — EN CURSO
+
+Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene su commit.
+Decidido: solo motor (las pantallas van con la interfaz nueva); los tres cuestionarios cada 2 semanas el
+domingo en la noche y los checks propios a diario; los checks no cuentan en las 8 preguntas; comida
+"parcial" descuenta la mitad; ubicación por IP con `ipapi.co`.
+
+| Paso | Qué es | Estado |
+|---|---|---|
+| D1 | Clima: ciudad por internet, corregir escribiendo solo el nombre | pendiente |
+| D2 | Hábitos sin avisos; los de un momento no ocupan hueco; todos se marcan en la noche | pendiente |
+| D3 | PHQ-9, GAD-7, WHO-5 y checks propios (app/MCP); Línea de la Vida | pendiente |
+| D4 | Checks y hábitos en el archivo diario de Gemini y sus instrucciones | pendiente |
+| D5 | Despensa de tickets descontada según las comidas marcadas | pendiente |
+| D6 | Tickets: enlazar imagen, guardar renglones sin gasto, deshacer en un paso | pendiente |
+| D7 | Demo 40, pruebas completas, documentos, unir a `main` y subir | pendiente |
+
+---
+
 ## 0. Hecho en este bloque (R0 a R6, 11 de diciembre)
 
 | Paso | Qué quedó |
