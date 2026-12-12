@@ -304,14 +304,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
   },
   { method: 'POST', path: '/api/calendar/events', status: 201, operation_type: 'calendar.createEvent', readBody: true },
-  {
-    method: 'GET',
-    path: '/api/availability',
-    status: 200,
-    operation_type: 'availability.list',
-    buildPayload: ({ url }) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to') }),
-  },
-  { method: 'POST', path: '/api/availability', status: 201, operation_type: 'availability.createWindow', readBody: true },
 
   // Hábitos y rutinas
   { method: 'GET', path: '/api/habits', status: 200, operation_type: 'habits.list' },
@@ -380,7 +372,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'POST', path: '/api/knowledge/import-content', status: 201, operation_type: 'knowledge.importContent', readBody: true },
 
   // Planificación y Adaptación
-  { method: 'GET', path: '/api/adaptation/suggestions', status: 200, operation_type: 'adaptation.suggestions.list' },
 
   // Respaldos antiguos de la carpeta interna (R-6). Respaldar y restaurar van en rutas propias (abajo).
   { method: 'GET', path: '/api/backups/legacy', status: 200, operation_type: 'backup.list' },
@@ -543,7 +534,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/bridge', status: 200, operation_type: 'bridge.status' },
   { method: 'PATCH', path: '/api/bridge/folder', status: 200, operation_type: 'bridge.folder.set', readBody: true },
   { method: 'POST', path: '/api/bridge/process', status: 200, operation_type: 'bridge.process' },
-  { method: 'POST', path: '/api/bridge/export', status: 200, operation_type: 'bridge.export', readBody: true },
   { method: 'POST', path: '/api/bridge/publish', status: 200, operation_type: 'bridge.publish', readBody: true },
   { method: 'GET', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.list' },
   { method: 'PATCH', path: '/api/bridge/quarantine', status: 200, operation_type: 'bridge.quarantine.resolve', readBody: true },
