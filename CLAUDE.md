@@ -22,6 +22,7 @@ Este archivo se lee al inicio de cada sesión. Es corto a propósito.
 
 `docs/temporal/` guarda documentos de trabajo: pendientes, el reporte para el equipo técnico y las auditorías del 9 de diciembre (con los requisitos R-01 a R-25). **No son especificación vigente** y se borran al terminar Nexus. La documentación histórica anterior se retiró; queda en el historial de Git.
 
+- Al empezar una conversación nueva, lee `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md` (dónde quedó Nexus y qué sigue).
 - Usa `docs/temporal/PENDIENTES.md` para saber qué falta. Mantenlo al día.
 - Si tomas una idea de un documento temporal o del historial de Git, **dime cuál y pregúntame si sigue vigente** antes de aplicarla.
 - Si el código contradice `VISION.md`, repórtalo. No lo corrijas por tu cuenta.

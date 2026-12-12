@@ -1,7 +1,7 @@
 # Pendientes de Nexus Lunar
 
 Lista viva. Al terminar Nexus, este archivo se borra junto con `docs/temporal/`.
-Actualizado: 2026-12-12 (después del plan del motor B1 a B8).
+Actualizado: 2026-12-12 (después de B1–B8, chat con Gemma y H-74). **Para retomar, empieza por `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.**
 
 ---
 
@@ -18,7 +18,9 @@ Actualizado: 2026-12-12 (después del plan del motor B1 a B8).
 
 ## 1. Decisiones que esperan al usuario
 
-1. **Semana del 13 al 19 de diciembre:** `data/` se reemplazó el 2026-12-12 con Demo 40 completo (lo autorizaste). La semana está como borrador, armada por el motor nuevo; apruébala tú en Agenda Semanal.
+1. **Confirmar el bloque C** (`CONTEXTO_SIGUIENTE_SESION.md` §3): cambiar la regla de aprobación para que la semana se selle sola el sábado a las 23:00; que los planes de Salud, Fiscal y Familia no salgan; y volver a subir el día que la noche ajustó.
+
+(Resuelto el 2026-12-12: la semana del 13 al 19 ya la aprobaste en `data/` con Demo 40 completo.)
 (Resuelta el 2026-12-12, H-74: descanso, ocio y avisos de pago o ahorro salen con su nombre, sin montos; Salud, Fiscal y Familia siguen como "Privado".)
 
 (Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
@@ -65,6 +67,9 @@ Se queda, con motivo (para el equipo técnico):
 
 ## 5. Siguientes pasos propuestos
 
+**Orden decidido (2026-12-12):** (1) bloque C del motor, (2) interfaz final, (3) limpieza del código. Detalle en `CONTEXTO_SIGUIENTE_SESION.md`.
+
+
 - Espacios nuevos que salen de la investigación: Vida digital y seguridad, Familia/cuidados/mascotas, Fiscal y trámites, Movilidad (ver `SINTESIS.md`).
 - Métricas y reglas de agenda por espacio (síntesis de expertos): 7 h de sueño, carga máxima 75 %, aviso arriba de 90 %, 15 min de margen.
 - Preguntas de la noche: máximo 8, solo por excepción.
@@ -75,7 +80,7 @@ Se queda, con motivo (para el equipo técnico):
 - Limpieza del código sobrante (sección 4).
 - Interfaz propia (fuera del navegador) cuando el núcleo esté terminado.
 
-- **Plan semanal más detallado en Drive** (petición del usuario, 2026-12-12): hoy es una lista de horas y títulos; se quiere más información. Definirlo junto con la interfaz.
+- **Planes más detallados en Drive** (petición del usuario, 2026-12-12): un archivo general y uno por área para la semana, y los 7 diarios juntos, con horario de subida. Va en el bloque C (C2 y C3).
 
 ## 6. Peticiones entregadas
 

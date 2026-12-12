@@ -171,14 +171,18 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Mi etiqueta manda.** Lo que marco en una pieza de la biblioteca (favorita, mejor evitar, nunca) siempre gana; Nexus solo deduce gustos de lo que no he etiquetado, lo aplica marcado como inferido y lo puedo deshacer. No hay un ajuste aparte para decidir qué hacer con lo inferido.
 - **Nombres sin montos (H-74).** En los planes compartidos, el descanso, el ocio y los avisos de pago o ahorro salen con su nombre ("Ahorro CETES"), nunca con la cantidad. Lo de Salud, Fiscal y Familia sigue sin nombre.
 - **Modelo principal: Gemma 4 12B** (`gemma4:12b`) para el chat y el día a día; es también el modelo por defecto del código.
-- **Primero el motor, después la interfaz.** El rediseño de la interfaz es un proyecto aparte y enfocado, después de dejar arreglado el motor. La limpieza a fondo del código también va aparte.
+- **Orden: un bloque corto de motor, luego la interfaz final y la limpieza del código al final.** La interfaz se piensa ya como la definitiva (aunque algunos espacios sigan genéricos) y debe detectar qué falta en el motor; la limpieza va al final para no limpiar dos veces.
+- **Un solo modelo de IA** para todo (chat, copiloto, lectura de tickets y tareas de la noche), elegido en Ajustes; si un día hay más memoria de video, se cambia por uno más grande. *Por implementar (bloque C).*
+- **Planes más completos y con horario fijo.** El plan semanal sale como un resumen general más un archivo detallado por área (alimentación, ejercicio, proyectos, hábitos, cada espacio, pagos sin montos), y los 7 planes diarios se crean juntos. Se suben a las 23:00 (hora cambiable en Ajustes): el sábado el semanal y los 7 diarios; el día 14 la quincena que empieza el 16; el último día del mes el mes siguiente y la quincena que empieza el 1. Así Gemini y Muse los tienen antes de las 7:00. *Por implementar (bloque C).*
+- **Lo que espera mi aprobación no detiene el flujo.** Si la semana no está aprobada a las 23:00 del sábado, se sella sola y queda marcado; lo demás que espera aprobación tiene un plazo y se resuelve solo, salvo la purga y restaurar un respaldo, que nunca son automáticos. *Por implementar (bloque C), con la confirmación final pendiente; ver `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.*
 
 **Orden de construcción:**
 
 0. Preparación. **Terminada.**
 1. Agenda semanal completa, revisión conversacional, resumen matutino y sesión nocturna, con datos ficticios. **Terminada** (semana de prueba F1.14 con R-01 a R-19 cumplidos).
 2. Personalizar los espacios de vida para que alimenten la agenda; búsqueda en bibliotecas. **Empezada:** los espacios ya ponen tiempo en la agenda; falta personalizarlos a fondo.
-3. Terminar lo que está a medias, revisar a fondo la inteligencia determinista y ordenar el código.
-4. Interfaz propia.
+3. Terminar lo que está a medias y revisar a fondo la inteligencia determinista. **Casi terminada:** motor B1–B8 y chat (2026-12-12); falta el bloque C (un modelo, planes detallados con horario, aprobación automática).
+4. Interfaz propia, ya pensada como la final. **Siguiente**, después del bloque C.
+4.1. Ordenar y limpiar el código, al terminar la interfaz.
 5. Cargar mis datos reales.
 6. Apps del ecosistema, una por una.

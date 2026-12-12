@@ -9,7 +9,7 @@ Asistente personal local para Kubuntu. Cada semana arma un borrador de agenda de
 - Hacia dónde va: `VISION.md`.
 - Qué hace hoy: `docs/NEXUS.md`.
 - Cómo está hecho: `docs/ARQUITECTURA.md`.
-- Qué falta: `docs/temporal/PENDIENTES.md`.
+- Al retomar: `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`. Qué falta: `docs/temporal/PENDIENTES.md`.
 
 ## Comandos
 
