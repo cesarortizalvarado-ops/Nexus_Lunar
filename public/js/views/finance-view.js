@@ -351,6 +351,8 @@ export async function handleFinanceSubmit(form, rerender) {
   });
   if (res.duplicate) {
     showToast(res.message || 'Este comprobante ya existía en tu bóveda (SHA-256 idéntico).', { type: 'info' });
+  } else if (res.autoRecordSkippedReason) {
+    showToast(res.autoRecordSkippedReason, { type: 'info' });
   } else {
     showToast(
       `Comprobante "${res.merchant}" guardado${res.recordedTx ? ` y gasto $${res.recordedTx.amount} registrado (con Deshacer en Bitácora).` : ' en Bóveda.'}`,

@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v39, 350 pruebas).
+Actualizado: 2026-12-12 (base de datos v39, 351 pruebas).
 
 ---
 
@@ -120,7 +120,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". **Todo viene encendido**, incluidos montos, peso, salud, ánimo y molestias; desmarca lo que no quieras. El clima solo recibe la ubicación de tu ciudad. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
-**Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad (el plan todavía no los descuenta, porque nada registra cuánto se consumió). La compra se deshace desde la bitácora (el gasto se deshace aparte).
+**Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad (el plan todavía no los descuenta, porque nada registra cuánto se consumió). La compra se deshace desde la bitácora (el gasto se deshace aparte). Si el mismo ticket llega dos veces (texto e imagen), no se cuenta dos veces: con el mismo importe y día, la imagen se guarda sin registrar gasto y el texto queda en duda hasta que decidas.
 
 **Plazos:** lo que la IA solo mencionó se cierra a las 48 h; sus propuestas y los resultados de la noche, a los 7 días, sin aplicar nada.
 

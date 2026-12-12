@@ -22,6 +22,11 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
     record({ comercio = '', fecha, conceptos = [], origin = null }) {
       const items = conceptos.map(parseConcept).filter(Boolean);
       if (!items.length) return null;
+      // El mismo ticket por dos caminos no es otra compra
+      const total = Math.round(items.reduce((s, x) => s + x.precio, 0) * 100);
+      const ya = purchaseService.listPurchases({}).find((c) => c.notes === 'Ticket' && c.status !== 'CANCELLED'
+        && String(c.purchase_date).slice(0, 10) === fecha && Math.abs(c.total_amount_minor - total) <= 100);
+      if (ya) return { purchase_id: ya.id, repetida: true };
       const foods = alimentos();
       return transactionService.executeAtomicOperation(() => {
         const rows = items.map((item) => {

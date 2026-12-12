@@ -7,6 +7,7 @@
 // DRIVE_KUBUNTU.md). Los agentes solo traducen; Nexus valida, guarda y decide.
 // Lo que sale pasa por la política de salida ("Qué sale de tu computadora").
 
+import { findSameExpense } from '../../domain/finance/same-expense.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NexusError, ERROR_CODES } from '../../shared/errors.js';
@@ -252,6 +253,14 @@ export function createBridgeV2Service({
       if (c.estado === 'cuarentena') {
         recordEvent(id, origen, c.tipo, c.datos, 'QUARANTINED', { reason: c.motivo, payload: { version: 2, origen, tipo: c.tipo, datos: c.datos }, occurred_at: occurred });
         resultados.push({ indice: i, event_id: ev.event_id, estado: 'cuarentena', motivo: c.motivo });
+        continue;
+      }
+      // Un gasto igual a uno ya registrado espera a que el usuario decida
+      const repetido = c.tipo === 'gasto' ? findSameExpense(financialTransactionService.listTransactions({ transaction_type: 'EXPENSE' }), { total: c.datos.total, desde: c.datos.fecha }) : null;
+      if (repetido) {
+        const motivo = `Parece repetido: ya hay un gasto de $${Number(repetido.amount).toFixed(2)} el ${c.datos.fecha} (${repetido.description}). Aplícalo solo si es otra compra.`;
+        recordEvent(id, origen, c.tipo, c.datos, 'QUARANTINED', { reason: motivo, payload: { version: 2, origen, tipo: c.tipo, datos: c.datos }, occurred_at: occurred });
+        resultados.push({ indice: i, event_id: ev.event_id, estado: 'cuarentena', motivo });
         continue;
       }
       try {

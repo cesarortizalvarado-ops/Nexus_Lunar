@@ -1,6 +1,7 @@
 // Bóveda de tickets (fotos y PDF de compras) con lectura opcional por IA y
 // vínculo con Finanzas. Separado de ecosystem-hub-service.js (fase B).
 
+import { findSameExpense } from '../../domain/finance/same-expense.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -309,8 +310,20 @@ export function createReceiptVaultService({
     let actionRecord = null;
     let autoRecordSkippedReason = null;
     try {
+      // ¿Ya está ese gasto? (llegó en texto, o se anotó a mano). Sin fecha leída se miran 7 días.
+      const sinFecha = !hasManualDate && resolvedDate === refToday;
+      const repetido = autoRecordExpense && resolvedTotal > 0 && financialTransactionService
+        ? findSameExpense(financialTransactionService.listTransactions({ transaction_type: 'EXPENSE' }), { total: resolvedTotal, desde: sinFecha ? addDays(resolvedDate, -7) : resolvedDate, hasta: resolvedDate })
+        : null;
+      const guardarCompra = () => {
+        try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: repetido ? String(repetido.occurred_at).slice(0, 10) : resolvedDate, conceptos: visionConcepts, origin: null }) ?? null; } catch (err) { warnings.push(`No se pudo guardar el detalle de la compra: ${err.message}`); }
+      };
+
       if (autoRecordExpense) {
-        if (!(resolvedTotal > 0)) {
+        if (repetido) {
+          autoRecordSkippedReason = `No lo conté otra vez: ya hay un gasto de $${Number(repetido.amount).toFixed(2)} el ${String(repetido.occurred_at).slice(0, 10)} (${repetido.description}). La imagen quedó guardada; si es otra compra, usa "Registrar gasto".`;
+          guardarCompra();
+        } else if (!(resolvedTotal > 0)) {
           autoRecordSkippedReason = 'No se registró el gasto en Finanzas porque no se detectó ni indicó un monto mayor a 0.';
         } else {
           const linked = linkReceiptExpenseTransaction({
@@ -330,7 +343,7 @@ export function createReceiptVaultService({
             recordedTx = linked.recordedTx;
             actionRecord = linked.actionRecord;
             // Los renglones del ticket van al historial de compras
-            try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: resolvedDate, conceptos: visionConcepts, origin: null }) ?? null; } catch (err) { warnings.push(`No se pudo guardar el detalle de la compra: ${err.message}`); }
+            guardarCompra();
           }
         }
       }

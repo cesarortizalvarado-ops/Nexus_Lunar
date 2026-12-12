@@ -69,3 +69,42 @@ test('un gasto con conceptos de Gemini actualiza Finanzas, compras, precio y des
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('el mismo ticket por dos caminos no se cuenta dos veces', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-ticket2-'));
+  const dataDir = path.join(root, 'data');
+  const carpeta = path.join(root, 'AsistentePersonal');
+  fs.mkdirSync(carpeta);
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-04T18:00:00Z') });
+  try {
+    core.bridgeService.setFolder(carpeta);
+    core.bridgeService.processInbox();
+    const gastos = () => core.financialTransactionService.listTransactions({}).length;
+    const deGemini = (id, total, nombre) => {
+      fs.writeFileSync(path.join(carpeta, `AGemini/capturas/${nombre}.json`), JSON.stringify({ formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: id, tipo: 'gasto', datos: { fecha: '2026-12-04', total, comercio: 'Tienda ficticia', cuenta: core.financialAccountService.listAccounts({ status: 'ACTIVE' })[0].name } }] }));
+      return core.bridgeService.processInbox().informe[0].resultados[0];
+    };
+    const subir = (bytes, total) => core.ecosystemHubService.saveReceipt({ filename: 'ticket.png', base64Content: Buffer.from(bytes).toString('base64'), total, date: '2026-12-04', analyzeWithVision: false });
+
+    // Primero el texto y luego la imagen
+    assert.equal(deGemini('r-1', 77.5, 'a').estado, 'aplicado');
+    const antes = gastos();
+    const foto = await subir('foto-uno', 77.5);
+    assert.equal(gastos(), antes);
+    assert.match(JSON.stringify(foto), /No lo conté otra vez/);
+
+    // Primero la imagen y luego el texto: queda en duda hasta que decidas
+    await subir('foto-dos', 88.25);
+    const conFoto = gastos();
+    const r = deGemini('r-2', 88.25, 'b');
+    assert.equal(r.estado, 'cuarentena');
+    assert.match(r.motivo, /Parece repetido/);
+    assert.equal(gastos(), conFoto);
+    core.bridgeService.resolveQuarantine(core.bridgeService.listQuarantine()[0].event_id, 'aplicar');
+    assert.equal(gastos(), conFoto + 1, 'si es otra compra, se aplica');
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

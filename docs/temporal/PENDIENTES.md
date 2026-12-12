@@ -33,7 +33,7 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 
 ## 1.2 Peticiones del usuario (2026-12-12, después del bloque C)
 
-- **Error: un ticket puede contarse dos veces.** Si Gemini o Muse mandan el gasto en texto y después se sube la imagen del mismo ticket, se registra otro gasto y otra compra (solo se detecta la misma imagen repetida). Corregir: reconocer el gasto ya registrado (fecha, total, comercio) y solo adjuntarle la imagen.
+- ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). La imagen subida después del texto queda guardada pero sin enlazar a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
 - **Centro de IA aparte (idea):** una aplicación que administre el único modelo local y lo preste a Nexus y a otras, sin cargarlo dos veces. En Nexus implicaría que no arranque ni apague Ollama, no elija modelo y no lo descargue de la memoria.
