@@ -90,6 +90,7 @@ test('clima — apagado no consulta; activo sugiere sin cambiar el plan; servici
   await seedDemo40Database({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b') });
   const core = createNexusCore({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-08T15:00:00Z'), fetchFn });
   try {
+    core.exportPolicyService.set({ destinos: { clima: { activo: false, campos: [] } } });
     core.weatherService.setLocation({ ciudad: 'Ciudad ficticia', latitud: 19.43261, longitud: -99.13321 });
     const off = await core.weatherService.refresh();
     assert.equal(off.actualizado, false);

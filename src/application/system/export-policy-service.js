@@ -2,7 +2,7 @@
 // configuración del módulo de IA, junto a los permisos.
 
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
-import { EXPORT_DESTINATIONS, EXPORT_FIELDS, NEVER_EXPORT, allows, defaultExportPolicy, filterExport, validateExportPolicy } from '../../domain/integration/export-policy.js';
+import { EXPORT_DESTINATIONS, EXPORT_FIELDS, allows, defaultExportPolicy, filterExport, validateExportPolicy } from '../../domain/integration/export-policy.js';
 
 const MODULE_ID = 'ai_prepared';
 
@@ -20,7 +20,6 @@ export function createExportPolicyService({ systemRepository, auditService = nul
         politica: read(),
         destinos: EXPORT_DESTINATIONS,
         campos: EXPORT_FIELDS,
-        nunca: NEVER_EXPORT,
       };
     },
     set(policy = {}) {

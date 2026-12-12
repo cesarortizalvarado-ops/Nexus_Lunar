@@ -343,6 +343,26 @@ function renderBridgeCard() {
       </article>`;
 }
 
+// Bloque C: cuándo se aprueba sola la semana y se publican los planes
+function renderPlanScheduleCard() {
+  const h = state.planSchedule;
+  if (!h) return '';
+  return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>🕚 Horario de tus planes</h3>
+            <small>Si el sábado a esa hora no has aprobado la semana, Nexus la aprueba sola. Cada plan se publica una vez. Si la computadora estaba apagada, lo hace al encender</small>
+          </div>
+        </div>
+        <form id="plan-schedule-form" class="list-stack">
+          <label class="field"><span>Semana (sábado)</span><input type="time" name="semana" value="${escapeHtml(h.semana)}" required></label>
+          <label class="field"><span>Quincena y mes (último día del periodo)</span><input type="time" name="periodos" value="${escapeHtml(h.periodos)}" required></label>
+          <div><button type="submit" class="btn btn-primary btn-sm">Guardar horario</button></div>
+        </form>
+      </article>`;
+}
+
 // Fase B: qué puede salir de la computadora, por destino y por dato
 function renderExportPolicyCard() {
   const p = state.exportPolicy;
@@ -352,7 +372,7 @@ function renderExportPolicyCard() {
         <div class="card-head">
           <div>
             <h3>🔒 Qué sale de tu computadora</h3>
-            <small>La entrega de planes viene encendida (a la carpeta que tú eliges); el clima, apagado. Eliges por destino y por dato. Lo marcado como "nunca" no se puede activar: ni tú por error ni la IA</small>
+            <small>Todo viene encendido. Desmarca lo que no quieras que vaya en tus planes. El clima solo recibe la ubicación de tu ciudad</small>
           </div>
         </div>
         <form id="export-policy-form" class="list-stack">
@@ -361,10 +381,10 @@ function renderExportPolicyCard() {
             return `
             <fieldset class="list-stack" style="border:1px solid var(--border);border-radius:10px;padding:10px;">
               <legend><label><input type="checkbox" name="activo_${escapeHtml(dest)}" ${conf.activo ? 'checked' : ''}> <strong>${escapeHtml(info.texto)}</strong></label></legend>
-              ${Object.entries(p.campos).map(([campo, c]) => `
-                <label style="display:flex;gap:8px;align-items:flex-start;${c.permitido ? '' : 'opacity:.55;'}">
-                  <input type="checkbox" name="campo_${escapeHtml(dest)}" value="${escapeHtml(campo)}" ${conf.campos.includes(campo) ? 'checked' : ''} ${c.permitido ? '' : 'disabled'}>
-                  <span>${escapeHtml(c.texto)}${c.permitido ? '' : ' <small class="muted">· nunca sale</small>'}</span>
+              ${info.admite.map((campo) => `
+                <label style="display:flex;gap:8px;align-items:flex-start;">
+                  <input type="checkbox" name="campo_${escapeHtml(dest)}" value="${escapeHtml(campo)}" ${conf.campos.includes(campo) ? 'checked' : ''}>
+                  <span>${escapeHtml(p.campos[campo].texto)}</span>
                 </label>`).join('')}
             </fieldset>`;
           }).join('')}
@@ -422,6 +442,7 @@ function renderPermissionsAndAuditCards() {
         </form>
       </article>
 
+      ${renderPlanScheduleCard()}
       ${renderExportPolicyCard()}
       ${renderWeatherSettingsCard()}
       ${renderBridgeCard()}
@@ -620,6 +641,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
+  state.planSchedule = await apiFetch('/api/plan-schedule').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
   state.weather = await apiFetch('/api/weather').catch(() => null);
   state.driveBackup = activeSysTab === 'backups' ? await apiFetch('/api/backups/drive').catch(() => null) : null;
@@ -1153,6 +1175,13 @@ export async function handleSystemSubmit(form, rerender) {
     const fd = new FormData(form);
     await apiFetch('/api/backups/drive', { method: 'PATCH', body: JSON.stringify({ activo: fd.get('activo') === 'on', remoto: fd.get('remoto') }) });
     showToast(fd.get('activo') === 'on' ? 'Respaldo semanal a Drive activado.' : 'Respaldo semanal a Drive apagado.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (form.id === 'plan-schedule-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/plan-schedule', { method: 'PATCH', body: JSON.stringify({ semana: fd.get('semana'), periodos: fd.get('periodos') }) });
+    showToast('Horario guardado.', { type: 'ok' });
     await rerender();
     return true;
   }

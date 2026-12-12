@@ -278,10 +278,12 @@ export function redactHealth(texto, allowed, zonas = []) {
 const STATUS_TEXT = { completed: 'hecho', partial: 'a medias', off_schedule: 'fuera de plan', missed: 'no hecho', missed_with_reason: 'no hecho', postponed: 'movido', cancelled: 'cancelado', interrupted: 'interrumpido', blocked: 'bloqueado' };
 const hhmm = (iso) => (iso ? String(iso).slice(11, 16) : '');
 
-export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new Set(), allowed = new Set() }) {
+export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new Set(), allowed = new Set(), registro = null, molestias = [], gastos = [] }) {
   const lines = [`# Diferencias del ${fecha}`, '', `Origen: ${dia?.origen ?? 'pantalla'}${dia?.causa_externa ? ` · Causa externa: ${dia.causa_externa}` : ''}`, ''];
   const real = new Map((capas?.real ?? []).filter((r) => r.bloque).map((r) => [r.bloque, r]));
-  const planned = capas?.del_dia ?? [];
+  // Lo planeado es el plan aprobado (la base que no cambia)
+  const planned = capas?.aprobado?.length ? capas.aprobado : capas?.del_dia ?? [];
+  const cancelados = new Set((capas?.del_dia ?? []).filter((b) => b.cancelado).map((b) => b.id));
   let hechos = 0;
   let conDato = 0;
   lines.push('| Hora | Planeado | Pasó | Motivo |', '|---|---|---|---|');
@@ -292,7 +294,12 @@ export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new 
       conDato += 1;
       if (['completed', 'partial', 'off_schedule'].includes(r.estado)) hechos += 1;
     }
-    lines.push(`| ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} | ${titulo}${b.cancelado ? ' (cancelado por ajuste)' : ''} | ${r ? STATUS_TEXT[r.estado] ?? r.estado : 'sin dato'} | ${r?.motivo && !privados.has(b.id) ? redactHealth(r.motivo, allowed, (dia?.molestias ?? []).map((m) => m.zona)) : ''} |`);
+    lines.push(`| ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} | ${titulo}${cancelados.has(b.id) ? ' (se sugirió cancelarlo)' : ''} | ${r ? STATUS_TEXT[r.estado] ?? r.estado : 'sin dato'} | ${r?.motivo && !privados.has(b.id) ? redactHealth(r.motivo, allowed, (dia?.molestias ?? []).map((m) => m.zona)) : ''} |`);
+  }
+  const comidas = (capas?.real ?? []).filter((r) => r.comida);
+  if (comidas.length && allowed.has('menu.comidas')) {
+    lines.push('', '## Comidas', '');
+    for (const r of comidas) lines.push(`- ${r.titulo ?? r.comida?.momento ?? 'Comida'}: ${r.comida?.estado ?? r.estado}`);
   }
   const fuera = (capas?.real ?? []).filter((r) => !r.bloque && !r.comida);
   if (fuera.length) {
@@ -300,9 +307,24 @@ export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new 
     for (const f of fuera) lines.push(`- ${f.titulo ?? 'Algo fuera de plan'}${f.minutos ? ` (${f.minutos} min)` : ''}`);
   }
   lines.push('', `**Cumplimiento:** ${conDato ? `${hechos} de ${conDato} bloques con dato` : 'sin dato'}.`);
+  const estado = [];
+  if (registro && allowed.has('bienestar.animo')) {
+    if (registro.sleep_hours != null) estado.push(`- Sueño: ${registro.sleep_hours} h${registro.sleep_quality != null ? ` (calidad ${registro.sleep_quality}/5)` : ''}`);
+    if (registro.mood != null) estado.push(`- Ánimo: ${registro.mood}/5`);
+    if (registro.energy != null) estado.push(`- Energía: ${registro.energy}/5`);
+    if (registro.stress != null) estado.push(`- Estrés: ${registro.stress}/5`);
+  }
+  if (registro?.body_weight_kg != null && allowed.has('cuerpo.peso')) estado.push(`- Peso: ${registro.body_weight_kg} kg`);
+  if (allowed.has('salud.molestias')) for (const m of molestias) estado.push(`- Molestia: ${m.zona}${m.intensidad != null ? ` (${m.intensidad})` : ''}${m.estado === 'resuelta' ? ', ya no' : ''}`);
+  if (registro?.night_summary && allowed.has('notas.personales')) estado.push(`- Nota: ${registro.night_summary}`);
+  if (estado.length) lines.push('', '## Cómo estuvo el día', '', ...estado);
+  if (gastos.length && allowed.has('finanzas.montos')) {
+    lines.push('', '## Gastos del día', '');
+    for (const g of gastos) lines.push(`- ${g.descripcion}: $${g.monto}`);
+  }
   const manana = cierre?.ajustes_para_manana ?? [];
   if (manana.length) {
-    lines.push('', '## Lo que cambia mañana', '');
+    lines.push('', '## Sugerencias para mañana (el plan base no cambia)', '');
     for (const a of manana) lines.push(`- ${redactHealth(a.motivo, allowed, (dia?.molestias ?? []).map((m) => m.zona))}`);
   }
   return `${lines.join('\n')}\n`;

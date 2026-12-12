@@ -104,11 +104,11 @@ export function createWeekPlanRepository(persistenceService) {
       db().prepare('UPDATE week_plans SET constraints_json = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(constraints), at, planId);
     },
 
-    approve(planId, { version, hash, snapshotJson, at }) {
+    approve(planId, { version, hash, snapshotJson, at, origin = 'USER' }) {
       db().prepare(`
-        UPDATE week_plans SET status = 'APPROVED', approved_version = ?, approved_at = ?, sealed_hash = ?, sealed_snapshot_json = ?, updated_at = ?
+        UPDATE week_plans SET status = 'APPROVED', approved_version = ?, approved_at = ?, sealed_hash = ?, sealed_snapshot_json = ?, updated_at = ?, approval_origin = ?
         WHERE id = ? AND status = 'DRAFT'
-      `).run(version, at, hash, snapshotJson, at, planId);
+      `).run(version, at, hash, snapshotJson, at, origin, planId);
     },
   };
 }

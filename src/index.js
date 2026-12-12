@@ -13,32 +13,20 @@ const server = createCoreHttpServer(core, { requireUiToken: true });
 // R-1: Nexus ya no hace respaldos automáticos. El usuario respalda desde
 // Ajustes → Respaldos y guarda el archivo donde quiera.
 
-// Paso 13 (T-6): el sábado por la noche Nexus arma solo el borrador de la semana siguiente
-async function runAutoBuild() {
+// Bloque C: cada minuto se revisa si ya es hora de aprobar o publicar algo; lo
+// que se quedó pendiente (equipo apagado o Nexus cerrado) se hace al encender.
+let ticking = false;
+async function runPlans() {
+  if (ticking) return;
+  ticking = true;
   try {
-    const res = await core.executeOperationAsync({ operation_type: 'week.draft.auto', payload: {}, source: { actor_type: 'ENGINE' } });
-    if (res.success && res.result?.armado) console.log(`Borrador de la semana ${res.result.weekStart} armado automáticamente.`);
-    else if (!res.success) console.error(`No se pudo armar el borrador automático: ${JSON.stringify(res.errors)}`);
-  } catch (err) {
-    console.error(`No se pudo armar el borrador automático: ${err.message}`);
-  }
-}
-// Fase C: si el usuario eligió carpeta de puente, se revisa la entrada y,
-// si la bandeja de salida está activa, se actualiza el plan en salida/.
-async function runBridge() {
-  try {
-    const st = core.bridgeService.status();
-    if (!st.carpeta || !st.disponible) return;
-    const res = await core.executeOperationAsync({ operation_type: 'bridge.process', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
-    if (res.success && res.result.archivos) console.log(`Puente: ${res.result.archivos} archivo(s) leído(s) de entrada/.`);
-    if (core.exportPolicyService.get().politica.destinos.bandeja_salida?.activo) {
-      // R2: planes en NexusLunar/planes/ (solo reescribe lo que cambió)
-      await core.executeOperationAsync({ operation_type: 'bridge.publish', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
-      // Versión 1: plan en salida/ solo si la carpeta la usa
-      await core.executeOperationAsync({ operation_type: 'bridge.export.v1', payload: { dias: 3 }, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
-    }
-  } catch (err) {
-    console.error(`Puente: ${err.message}`);
+    const r = await core.runScheduledTick({ log: (m) => console.error(m) });
+    if (r.borrador?.armado) console.log(`Borrador de la semana ${r.borrador.weekStart} armado automáticamente.`);
+    for (const a of r.aprobadas ?? []) console.log(`Semana del ${a.semana_inicio} aprobada automáticamente.`);
+    if (r.entrada?.archivos) console.log(`Puente: ${r.entrada.archivos} archivo(s) leído(s) de entrada/.`);
+    if (r.publicado?.escritos?.length) console.log(`Planes escritos: ${r.publicado.escritos.length} archivo(s).`);
+  } finally {
+    ticking = false;
   }
 }
 // Fase E: el clima se consulta cada 3 horas, solo si el usuario lo activó
@@ -61,14 +49,14 @@ async function runDriveBackup() {
     console.error(`Respaldo a Drive: ${err.message}`);
   }
 }
-const autoBuildTimer = setInterval(() => { runAutoBuild(); runBridge(); runWeather(); runDriveBackup(); }, 15 * 60 * 1000);
+const planTimer = setInterval(() => { runPlans(); }, 60 * 1000);
+planTimer.unref();
+const autoBuildTimer = setInterval(() => { runWeather(); runDriveBackup(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
-  runAutoBuild();
-  runBridge();
+  runPlans().finally(() => { runDriveBackup(); });
   runWeather();
-  runDriveBackup();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);
   console.log(`Base de datos: ${core.persistenceService.getDbPath()} (esquema v${version.schema_version})`);
@@ -82,6 +70,7 @@ server.listen(core.config.port, core.config.host, () => {
 
 function shutdown() {
   clearInterval(autoBuildTimer);
+  clearInterval(planTimer);
   server.close(() => {
     core.shutdown();
     process.exit(0);

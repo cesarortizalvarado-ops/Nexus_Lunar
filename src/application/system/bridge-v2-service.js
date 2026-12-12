@@ -36,18 +36,11 @@ export const V2_LAYOUT = Object.freeze([
   'NexusLunar/diferencias', 'NexusLunar/acuses', 'NexusLunar/procesados',
 ]);
 
-const KIND_TEXT = { work: 'Trabajo', exercise: 'Ejercicio', meal: 'Comida', meal_prep: 'Preparar comida', task: 'Pendiente', project_work: 'Proyecto', habit: 'Hábito', sleep: 'Dormir', finance_action: 'Finanzas', privado: 'Privado', other: 'Otro' };
-const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-const MEAL_NAMES = { desayuno: 'Desayuno', colacion_manana: 'Colación de la mañana', comida: 'Comida', colacion_tarde: 'Colación de la tarde', cena: 'Cena' };
-
 function addDays(date, n) {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-const weekStartOf = (date) => addDays(date, -new Date(`${date}T12:00:00Z`).getUTCDay());
-const hhmm = (iso) => (iso ? String(iso).slice(11, 16) : '');
-const dayName = (date) => DAY_NAMES[new Date(`${date}T12:00:00Z`).getUTCDay()];
 
 export function createBridgeV2Service({
   folder,
@@ -63,7 +56,7 @@ export function createBridgeV2Service({
   activityImportService,
   // C5: historial clínico (medicion)
   specializedSpacesService = null,
-  periodPublisher = null,
+  planPublisher,
   captureInbox,
   clock,
   // Corre fn con origen "llegó de un agente" (lo da el núcleo)
@@ -299,15 +292,41 @@ export function createBridgeV2Service({
     });
   }
 
+  // Lo real de un día contra el plan base. Es la única capa que sí se reescribe.
   function writeDifferences(dia, cierre) {
     let capas = null;
     try { capas = nightSessionService.dayLayers(dia.fecha); } catch { capas = null; }
     // Sin bandeja de salida, nada de títulos: todo sale como "Privado"
     const allowed = allowedFields() ?? new Set();
-    const items = nightSessionService.planForDate(dia.fecha).items ?? [];
+    const items = nightSessionService.planForDate(dia.fecha).approved ?? [];
     const privados = new Set(items.filter((it) => !blockForExport(it, new Set([...allowed, 'agenda.horarios']))?.titulo).map((it) => it.id));
-    const md = differencesMarkdown({ fecha: dia.fecha, capas, dia, cierre, privados, allowed });
-    fs.writeFileSync(p('NexusLunar', 'diferencias', `${dia.fecha}.md`), md, 'utf8');
+    let registro = null;
+    try { registro = nightSessionService.nightContext(dia.fecha).registro_del_dia; } catch { registro = null; }
+    const gastos = (financialTransactionService?.listTransactions?.({}) ?? [])
+      .filter((t) => t.transaction_type === 'EXPENSE' && t.status === 'POSTED' && String(t.occurred_at).slice(0, 10) === dia.fecha)
+      .map((t) => ({ descripcion: t.description || t.category || 'Gasto', monto: t.amount }));
+    const md = differencesMarkdown({ fecha: dia.fecha, capas, dia, cierre, privados, allowed, registro, molestias: registro?.molestias ?? [], gastos });
+    fs.mkdirSync(p('NexusLunar', 'diferencias'), { recursive: true });
+    return writeIfChanged(p('NexusLunar', 'diferencias', `${dia.fecha}.md`), md);
+  }
+
+  // Ayer y hoy: si hay algo registrado (en pantalla, por chat o por un agente)
+  function writeReality() {
+    if (!allowedFields()) return { escritos: [] };
+    const escritos = [];
+    for (const fecha of [addDays(today(), -1), today()]) {
+      let capas = null;
+      let registro = null;
+      try {
+        capas = nightSessionService.dayLayers(fecha);
+        registro = nightSessionService.nightContext(fecha).registro_del_dia;
+      } catch { continue; }
+      if (!capas?.real?.length && !registro) continue;
+      // Si ya hay un informe de ese día (con sus sugerencias), no se pisa
+      if (fs.existsSync(p('NexusLunar', 'diferencias', `${fecha}.md`)) && !fs.readFileSync(p('NexusLunar', 'diferencias', `${fecha}.md`), 'utf8').includes('Origen: pantalla')) continue;
+      if (writeDifferences({ fecha, origen: 'pantalla' }, null)) escritos.push(`diferencias/${fecha}.md`);
+    }
+    return { escritos };
   }
 
   function processRealDayFile(file, origen) {
@@ -328,85 +347,11 @@ export function createBridgeV2Service({
     return { estado: r.errores.length ? (r.aplicados.length ? 'aplicado_con_errores' : 'rechazado') : 'aplicado', aplicados: r.aplicados.length, errores: r.errores, motivo: r.aplicados.length ? undefined : r.errores.join(' | ') };
   }
 
-  // ── Publicar planes (solo con la bandeja de salida activa) ────────────────
+  // ── Qué permite la política de salida ─────────────────────────────────────
   function allowedFields() {
     const pol = exportPolicyService.get().politica.destinos.bandeja_salida;
     if (!pol?.activo) return null;
     return new Set(pol.campos.filter((c) => exportPolicyService.allows('bandeja_salida', c)));
-  }
-
-  function exportBlock(it, allowed) {
-    const b = blockForExport(it, allowed);
-    if (!b) return null;
-    return { bloque_id: it.id, ...b };
-  }
-
-  function dailyPlan(fecha, allowed) {
-    const plan = nightSessionService.planForDate(fecha);
-    const items = (plan.items ?? []).filter((it) => it.kind !== 'sleep');
-    const bloques = items.map((it) => ({ ...exportBlock(it, allowed), ...(it.cancelado ? { cancelado: true } : {}) })).filter((b) => b.bloque_id && b.inicio);
-    const ajustes = (plan.adjustments ?? []).filter((a) => a.status !== 'REJECTED').map((a) => {
-      const b = bloques.find((x) => x.bloque_id === a.target_item_id);
-      return { bloque_id: a.target_item_id ?? null, tipo: a.change_type, motivo: b?.tipo === 'privado' ? 'Ajuste en un bloque privado' : redactHealth(a.reason, allowed) };
-    });
-    let menu = null;
-    if (allowed.has('menu.comidas')) {
-      try { menu = nightSessionService.mealsOfDay(fecha).map((m) => ({ comida: m.momento, nombre: m.nombre })); } catch { menu = null; }
-    }
-    return {
-      formato: PLAN_FORMAT, tipo: 'diario', fecha, generado_en: nowIso(),
-      semana_aprobada: Boolean(plan.plan), campos: [...allowed].sort(),
-      bloques, ajustes, menu,
-      avisos: plan.plan ? [] : ['Este día no tiene semana aprobada todavía.'],
-    };
-  }
-
-  function dailyMarkdown(j) {
-    const lines = [`# Plan del ${dayName(j.fecha).toLowerCase()} ${j.fecha}`, ''];
-    for (const a of j.avisos) lines.push(`> ${a}`, '');
-    if (j.bloques.length) {
-      lines.push('| Hora | Qué |', '|---|---|');
-      for (const b of j.bloques) lines.push(`| ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} | ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo}${b.cancelado ? ' (cancelado)' : ''} |`);
-    }
-    if (j.ajustes.length) { lines.push('', '## Ajustes de hoy', ''); for (const a of j.ajustes) lines.push(`- ${a.motivo}`); }
-    if (j.menu?.length) { lines.push('', '## Menú', ''); for (const m of j.menu) lines.push(`- ${MEAL_NAMES[m.comida] ?? m.comida}: ${m.nombre}`); }
-    return `${lines.join('\n')}\n`;
-  }
-
-  function weeklyPlan(weekStart, allowed) {
-    let d;
-    try { d = weekDraftService.getDraft(weekStart); } catch { return null; }
-    const aprobada = d.estado !== 'DRAFT' || Boolean(d.sello);
-    const bloques = (d.bloques ?? []).filter((it) => it.kind !== 'sleep').map((it) => exportBlock(it, allowed)).filter(Boolean);
-    const ent = d.entregables ?? {};
-    const out = {
-      formato: PLAN_FORMAT, tipo: 'semanal', semana_inicio: weekStart, semana_fin: addDays(weekStart, 6), generado_en: nowIso(),
-      estado: aprobada ? 'aprobada' : 'borrador', version: aprobada ? d.version_aprobada ?? d.version : d.version,
-      campos: [...allowed].sort(), bloques,
-      menu: allowed.has('menu.comidas') ? (ent.menu ?? null) : null,
-      lista_compras: allowed.has('menu.comidas') ? (ent.lista_compras ?? null)?.map?.((x) => ({ alimento: x.nombre ?? x.alimento ?? x.id, cantidad: x.cantidad ?? x.gramos ?? null, unidad: x.unidad ?? (x.gramos ? 'g' : null) })) ?? null : null,
-      rutina: allowed.has('ejercicio.sesiones') ? (ent.rutina?.sesiones ?? null) : null,
-      pagos_y_fechas: allowed.has('finanzas.montos') ? (ent.pagos_y_fechas ?? []) : (ent.pagos_y_fechas ?? []).map((a) => ({ fecha: a.fecha ?? a.date ?? null, titulo: 'Pago o fecha (privado)' })),
-      nota: aprobada ? 'Semana aprobada y sellada: no se modifica.' : 'Borrador: para cambiarlo, deja una captura "cambio_borrador". Solo el usuario lo aprueba, dentro de Nexus.',
-    };
-    return out;
-  }
-
-  function weeklyMarkdown(j) {
-    const lines = [`# Semana del ${j.semana_inicio} al ${j.semana_fin} (${j.estado}${j.estado === 'borrador' ? `, versión ${j.version}` : ''})`, '', `> ${j.nota}`, ''];
-    const byDay = new Map();
-    for (const b of j.bloques) {
-      const f = String(b.inicio).slice(0, 10);
-      if (!byDay.has(f)) byDay.set(f, []);
-      byDay.get(f).push(b);
-    }
-    for (const [f, bs] of [...byDay.entries()].sort()) {
-      lines.push(`## ${dayName(f)} ${f}`, '');
-      for (const b of bs) lines.push(`- ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo} \`${b.bloque_id}\``);
-      lines.push('');
-    }
-    if (j.lista_compras?.length) { lines.push('## Lista de compras', ''); for (const x of j.lista_compras) lines.push(`- ${x.alimento}${x.cantidad ? `: ${x.cantidad}${x.unidad ? ` ${x.unidad}` : ''}` : ''}`); lines.push(''); }
-    return `${lines.join('\n')}\n`;
   }
 
   function formatReadme() {
@@ -419,10 +364,12 @@ export function createBridgeV2Service({
       `- Capturas en \`AGemini/capturas/\` o \`AMuse/capturas/\`: formato \`${BRIDGE_V2_FORMAT}\`, un archivo \`AAAA-MM-DD_HHMM_<tema>.json\` por envío.`,
       `- Lo real del día en \`AGemini/real-diario/\` o \`AMuse/real-diario/\`: formato \`${REAL_DAY_FORMAT}\`, archivo \`AAAA-MM-DD.json\`.`,
       `- Planes en \`NexusLunar/planes/\` (formato \`${PLAN_FORMAT}\`). Resultado de cada archivo en \`NexusLunar/acuses/\`.`,
+      '- Cada plan (día, semana, quincena, mes) se publica UNA sola vez y no cambia: es la base y es una guía. La semana trae un resumen y un archivo por área.',
+      '- Lo que pasó de verdad (cumplimiento, sueño, ánimo, peso, molestias, comidas, gastos) está en `NexusLunar/diferencias/AAAA-MM-DD.md`: úsalo para ayudar al usuario.',
       '- `origen`: "gemini" en AGemini, "muse" en AMuse. Cada evento lleva un `event_id` único que no cambia si se reenvía.',
       '- Un campo que no esté aquí hace que el evento se rechace. En **negrita**, los obligatorios.',
       '- En `gasto.conceptos[].precio` va lo que se pagó por ese renglón (no el precio unitario).',
-      '- `cambio_borrador` solo cambia un borrador; una semana aprobada nunca se modifica. Nadie más que el usuario aprueba la semana.',
+      '- Los borradores no se publican; una semana aprobada nunca se modifica. La aprueba el usuario y, si no lo hace, Nexus la sella el sábado a las 23:00. Ningún agente aprueba.',
       '',
       '| tipo | Qué es | datos |',
       '|---|---|---|',
@@ -470,40 +417,12 @@ export function createBridgeV2Service({
       return { archivos: informe.length, informe };
     },
 
-    // Plan diario (hoy y mañana) y semanal (esta y la próxima)
+    // Bloque C: cada plan se publica una sola vez (ver plan-publication-service)
     publishPlans() {
-      const allowed = allowedFields();
-      if (!allowed) return { publicado: false, motivo: 'La bandeja de salida está apagada (Ajustes → "Qué sale de tu computadora").' };
-      if (!allowed.has('agenda.horarios')) return { publicado: false, motivo: 'La política de salida no permite horarios.' };
-      const escritos = [];
-      const hoy = today();
-      for (const fecha of [hoy, addDays(hoy, 1)]) {
-        const j = dailyPlan(fecha, allowed);
-        const base = p('NexusLunar', 'planes', 'diario', fecha);
-        const { generado_en, ...estable } = j;
-        const prev = fs.existsSync(`${base}.json`) ? (() => { try { const { generado_en: _g, ...x } = JSON.parse(fs.readFileSync(`${base}.json`, 'utf8')); return x; } catch { return null; } })() : null;
-        if (!prev || stableJson(prev) !== stableJson(estable)) {
-          fs.writeFileSync(`${base}.json`, JSON.stringify(j, null, 2));
-          escritos.push(`diario/${fecha}.json`);
-        }
-        if (writeIfChanged(`${base}.md`, dailyMarkdown(j))) escritos.push(`diario/${fecha}.md`);
-      }
-      const ws = weekStartOf(hoy);
-      for (const semana of [ws, addDays(ws, 7)]) {
-        const j = weeklyPlan(semana, allowed);
-        if (!j) continue;
-        const base = p('NexusLunar', 'planes', 'semanal', `semana_${semana}`);
-        const { generado_en, ...estable } = j;
-        const prev = fs.existsSync(`${base}.json`) ? (() => { try { const { generado_en: _g, ...x } = JSON.parse(fs.readFileSync(`${base}.json`, 'utf8')); return x; } catch { return null; } })() : null;
-        if (!prev || stableJson(prev) !== stableJson(estable)) {
-          fs.writeFileSync(`${base}.json`, JSON.stringify(j, null, 2));
-          escritos.push(`semanal/semana_${semana}.json`);
-        }
-        if (writeIfChanged(`${base}.md`, weeklyMarkdown(j))) escritos.push(`semanal/semana_${semana}.md`);
-      }
-      if (periodPublisher) escritos.push(...periodPublisher({ allowed, dir: (tipo) => p('NexusLunar', 'planes', tipo), writeIfChanged }));
-      return { publicado: true, escritos };
+      return planPublisher.publishDue(folder());
     },
+
+    writeReality,
 
     // Para resolver desde Ajustes lo que quedó en cuarentena
     applyQuarantined(tipo, datos, origen) {

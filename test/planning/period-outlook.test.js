@@ -87,7 +87,7 @@ test('Demo 40: mes y quincena desde la base, y publicación en el puente según 
       assert.equal(q.apartados.length, 1);
       assert.equal(q.apartados[0].para, 'Internet');
 
-      // Publicación: sin montos ni títulos, solo fechas y tipos genéricos
+      // Publicación: respeta los permisos del momento
       const ap = path.join(root, 'AsistentePersonal');
       fs.mkdirSync(ap);
       core.bridgeService.setFolder(ap);
@@ -95,25 +95,22 @@ test('Demo 40: mes y quincena desde la base, y publicación en el puente según 
       const r = core.bridgeService.publishPlans();
       assert.equal(r.publicado, true);
       assert.ok(r.escritos.includes('mensual/mes_2026-12.json'));
-      assert.ok(r.escritos.includes('quincenal/quincena_2026-12-16.json'));
-      const qj = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar', 'planes', 'quincenal', 'quincena_2026-12-16.json'), 'utf8'));
+      assert.ok(r.escritos.includes('quincenal/quincena_2026-12-01.json'), 'la quincena que corre');
+      assert.ok(!r.escritos.some((x) => x.includes('quincena_2026-12-16')), 'la siguiente sale el 15 a las 23:00, no antes');
+      const qj = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar', 'planes', 'quincenal', 'quincena_2026-12-01.json'), 'utf8'));
       assert.equal(qj.alcance, 'quincenal');
       assert.equal(qj.cobro.monto, undefined, 'sin finanzas.montos no salen cantidades');
-      assert.equal(qj.margen_libre, undefined);
-      assert.equal(qj.apartados[0].para, 'Pago', 'sin agenda.titulos no sale el nombre');
       assert.ok(!JSON.stringify(qj).includes('$'));
-      // Sin cambios no se reescribe
-      assert.deepEqual(core.bridgeService.publishPlans().escritos.filter((x) => /mensual|quincenal/.test(x)), []);
-      // Con títulos (los montos nunca salen: la política no lo permite)
-      assert.throws(() => core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'finanzas.montos'] } } }), /nunca sale/);
-      core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos'] } } });
-      core.bridgeService.publishPlans();
-      const qj2 = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar', 'planes', 'quincenal', 'quincena_2026-12-16.json'), 'utf8'));
-      assert.equal(qj2.apartados[0].para, 'Internet');
-      assert.equal(qj2.apartados[0].monto, undefined);
-      assert.match(qj2.apartados[0].explicacion, /aparta para Internet \(vence el 2026-12-20\)/);
-      const md = fs.readFileSync(path.join(ap, 'NexusLunar', 'planes', 'mensual', 'mes_2027-01.md'), 'utf8');
-      assert.match(md, /Cumpleaños de Sofía/);
+      // Se publica una sola vez, aunque cambien los permisos
+      core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos', 'finanzas.montos'] } } });
+      assert.deepEqual(core.bridgeService.publishPlans().escritos, []);
+      // Con todo permitido (lo normal), salen nombres y montos
+      const doc = core.periodViewService.document({ tipo: 'quincena', fecha: '2026-12-20', allowed: new Set(['agenda.horarios', 'agenda.titulos', 'finanzas.montos']) });
+      const completo = JSON.parse(doc.files['quincenal/quincena_2026-12-16.json']);
+      assert.equal(completo.apartados[0].para, 'Internet');
+      assert.equal(typeof completo.apartados[0].monto, 'number');
+      const mes = core.periodViewService.document({ tipo: 'mes', fecha: '2027-01-10', allowed: new Set(['agenda.horarios', 'agenda.titulos']) });
+      assert.match(mes.files['mensual/mes_2027-01.md'], /Cumpleaños de Sofía/);
     } finally {
       core.close?.();
     }

@@ -100,7 +100,7 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
       desde: o.desde,
       hasta: o.hasta,
       eventos: o.eventos.map(ev),
-      nota: 'Calculado por Nexus (inteligencia determinista). Solo para leer; los cambios se piden con una captura.',
+      nota: 'Plan base calculado por Nexus. Se publica una sola vez y no cambia; es una guía. Lo que pasa de verdad está en NexusLunar/diferencias/.',
     };
     if (o.tipo === 'mes') {
       return { ...base, ...(montos ? { totales: { pagos: o.totales.pagos_centavos / 100, ahorro: o.totales.ahorro_centavos / 100 } } : {}), fechas_importantes: o.totales.fechas_importantes };
@@ -143,29 +143,30 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     }
     return `${L.join('\n')}\n`;
   }
-  function publishOutlook({ allowed, dir, writeIfChanged }) {
-    const escritos = [];
-    const hoy = clock.todayDate();
-    const mes = periodBounds('mes', hoy, paydays());
-    const q = periodBounds('quincena', hoy, paydays());
-    const targets = [
-      ['mensual', 'mes', hoy], ['mensual', 'mes', addDays(mes.hasta, 1)],
-      ['quincenal', 'quincena', hoy], ['quincenal', 'quincena', addDays(q.hasta, 1)],
-    ];
-    for (const [carpeta, tipo, fecha] of targets) {
-      const j = redact(outlook({ tipo, fecha }), allowed);
-      const nombre = tipo === 'mes' ? `mes_${j.desde.slice(0, 7)}` : `quincena_${j.desde}`;
-      const base = path.join(dir(carpeta), nombre);
-      if (writeIfChanged(`${base}.json`, `${JSON.stringify(j, null, 2)}\n`)) escritos.push(`${carpeta}/${nombre}.json`);
-      if (writeIfChanged(`${base}.md`, markdown(j))) escritos.push(`${carpeta}/${nombre}.md`);
-    }
-    return escritos;
+  // Llave de publicación del periodo que contiene la fecha
+  function periodKey(tipo, fecha) {
+    const b = periodBounds(tipo, fecha, paydays());
+    return tipo === 'mes' ? `mes:${b.desde.slice(0, 7)}` : `quincena:${b.desde}`;
+  }
+
+  // Documento de un periodo para publicar (mes o quincena que contiene la fecha)
+  function document({ tipo, fecha, allowed }) {
+    const j = redact(outlook({ tipo, fecha }), allowed);
+    const nombre = tipo === 'mes' ? `mes_${j.desde.slice(0, 7)}` : `quincena_${j.desde}`;
+    const carpeta = tipo === 'mes' ? 'mensual' : 'quincenal';
+    return {
+      key: tipo === 'mes' ? `mes:${j.desde.slice(0, 7)}` : `quincena:${j.desde}`,
+      desde: j.desde,
+      hasta: j.hasta,
+      files: { [`${carpeta}/${nombre}.json`]: `${JSON.stringify(j, null, 2)}\n`, [`${carpeta}/${nombre}.md`]: markdown(j) },
+    };
   }
 
   return {
     paydays,
     outlook,
-    publishOutlook,
+    document,
+    periodKey,
 
     setPaydays(list) {
       const errs = validatePaydays(list);

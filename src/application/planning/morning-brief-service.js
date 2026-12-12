@@ -19,6 +19,7 @@ export function createMorningBriefService({
   nightRepository,
   datedActionsService = null,
   weekSignalsService = null,
+  weekPlanRepository = null,
   ollamaRuntimeService = null,
   actionLogService,
   clock = null,
@@ -35,7 +36,11 @@ export function createMorningBriefService({
     const molestias = activeMolestias([nightRepository.findCheckin(yesterday), nightRepository.findCheckin(date)].filter(Boolean));
     const anoche = nightSessionService.nightContext(yesterday);
     const titles = new Map(anoche.bloques.map((b) => [b.id, b.titulo]));
+    // Bloque C: al día siguiente de una aprobación automática, se avisa
+    const plan = weekPlanRepository?.findByWeekStart(weekStart);
+    const automatica = plan?.approval_origin === 'AUTO' && clock && [date, addDaysIso(date, -1)].includes(clock.formatDate(new Date(plan.approved_at)));
     return buildMorningBrief({
+      aprobacion_automatica: automatica ? weekStart : null,
       date,
       items,
       acciones,

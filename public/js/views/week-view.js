@@ -410,7 +410,7 @@ export async function renderWeekSubMode() {
       ${renderWeekNav(weekStart)}
       <div class="card-head"><div><h2>Borrador — versión ${draft.version}</h2><small>Revisa, cambia lo que quieras y aprueba. Lo que muevas queda fijo.</small></div><span class="badge badge-warn">Borrador</span></div>
       <div class="card week-approve" role="region" aria-label="Aprobar la semana">
-        <p><strong>Esta semana todavía no está aprobada.</strong> Al aprobar, la versión ${draft.version} queda sellada y ya no cambia; los cambios del día a día van al plan del día. Tus planes se guardan en tu carpeta en ese momento.</p>
+        <p><strong>Esta semana todavía no está aprobada.</strong> Al aprobar, la versión ${draft.version} queda sellada y ya no cambia; los cambios del día a día van al plan del día. Tus planes se guardan en tu carpeta en ese momento, una sola vez. Si no la apruebas, Nexus la sella sola el sábado a las 23:00.</p>
         <label class="checkbox-inline"><input type="checkbox" id="week-approve-check"> Revisé la semana y la apruebo</label>
         <button type="button" class="btn btn-primary" id="week-approve-btn" disabled>Aprobar y sellar</button>
       </div>
@@ -440,7 +440,7 @@ export async function renderWeekSubMode() {
     ${renderWeekNav(weekStart)}
     ${renderWeatherNotice()}
     <div class="card-head">
-      <div><h2>Semana aprobada — versión ${draft.version_aprobada}</h2>
+      <div><h2>Semana aprobada${draft.aprobacion === 'AUTO' ? ' automáticamente' : ''} — versión ${draft.version_aprobada}</h2>
       <small>Sello ${escapeHtml(String(draft.sello ?? '').slice(0, 12))}… ${seal?.ok ? '<span class="badge badge-ok">verificado</span>' : '<span class="badge badge-err">no coincide</span>'}</small></div>
       <span class="badge badge-accent">Sellada</span>
     </div>

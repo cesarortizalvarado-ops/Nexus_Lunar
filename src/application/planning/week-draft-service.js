@@ -62,12 +62,25 @@ function assertWeekStart(weekStart) {
   }
 }
 
+// Bloque C: lo que detalla el plan queda sellado con él (ingredientes por
+// porción y ejercicios ya ajustados por molestias o alivio)
+function ingredientesDe(ctx, c) {
+  const receta = ctx.getKnowledgePiece?.(c.receta);
+  if (!receta?.ingredientes) return {};
+  return { ingredientes: receta.ingredientes.map((i) => ({ nombre: ctx.getKnowledgePiece(i.alimento)?.nombre ?? i.alimento, gramos: Math.round(i.g * (c.porcion ?? 1)) })) };
+}
+
+function ejerciciosDe(ctx, s) {
+  if (!Array.isArray(s.bloques)) return {};
+  return { ejercicios: s.bloques.map((b) => ({ id: b.ejercicio, nombre: ctx.getKnowledgePiece?.(b.ejercicio)?.nombre ?? b.ejercicio, series: b.series, repeticiones: b.repeticiones ?? null, reserva: b.reserva ?? null, descanso_s: b.descanso_s ?? null })) };
+}
+
 // S-6: entregables separados (R-11)
 function deliverablesFrom(ctx, draft, faltantes) {
   const n = ctx.nutritionPlan;
   const t = ctx.trainingPlan;
   return {
-    menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? ctx.getKnowledgePiece?.(c.receta)?.nombre ?? null, porcion: c.porcion ?? 1 })) })) : null,
+    menu: n ? n.dias.map((d) => ({ fecha: d.fecha, dia: d.dia, comidas: d.comidas.map((c) => ({ momento: c.momento, receta: c.receta, nombre: c.nombre ?? ctx.getKnowledgePiece?.(c.receta)?.nombre ?? null, porcion: c.porcion ?? 1, ...ingredientesDe(ctx, c) })) })) : null,
     lista_compras: n ? n.lista_compras : null,
     // B4: lo que se usa de tu despensa y lo que caduca pronto
     de_tu_despensa: n?.de_tu_despensa ?? [],
@@ -86,7 +99,7 @@ function deliverablesFrom(ctx, draft, faltantes) {
           imc: n.metas.imc ? { valor: n.metas.imc.valor, clase: n.metas.imc.clase } : null,
         }
       : null,
-    rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos })), avisos: t.avisos } : null,
+    rutina: t ? { rutina_semanal: t.rutina_semanal, sesiones: t.sesiones.map((s) => ({ dia: s.dia_sugerido, rutina: s.rutina, nombre: s.nombre, minutos: s.minutos, ...ejerciciosDe(ctx, s) })), avisos: t.avisos } : null,
     pagos_y_fechas: draft.actions ?? [],
     carga: draft.load,
     aprendizaje: draft.learning,
@@ -187,6 +200,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
         version_actual: plan.current_version,
         version_aprobada: plan.approved_version ?? null,
         sello: plan.sealed_hash ?? null,
+        aprobacion: plan.approval_origin ?? null,
         restricciones: plan.constraints,
         bloques: items,
         entregables: meta?.deliverables ?? {},
@@ -237,6 +251,22 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
       const { json, hash } = sealSnapshot({ weekStart, version, items, deliverables: meta?.deliverables ?? {} });
       repo.approve(plan.id, { version, hash, snapshotJson: json, at: nowIso() });
       return { semana_inicio: weekStart, version, sello: hash, aprobado_por: origin, frase: frase ?? null };
+    },
+
+    // Bloque C: si el usuario no la aprobó, se sella sola a la hora programada.
+    // NO es una operación registrada: ni la IA, ni MCP, ni la API pueden
+    // llamarla; solo el reloj interno (week-auto-build-service).
+    autoApprove(weekStart) {
+      assertWeekStart(weekStart);
+      const plan = draftOrFail(weekStart);
+      const version = plan.current_version;
+      const items = repo.listItems(plan.id, version);
+      if (!items.length) return null;
+      const meta = repo.getVersion(plan.id, version);
+      const { json, hash } = sealSnapshot({ weekStart, version, items, deliverables: meta?.deliverables ?? {} });
+      repo.approve(plan.id, { version, hash, snapshotJson: json, at: nowIso(), origin: 'AUTO' });
+      actionLogService.recordToolAction({ toolName: 'week.auto.approve', summary: `La semana del ${weekStart} se aprobó automáticamente porque no la aprobaste antes de la hora límite`, entityType: 'week_plan', entityId: plan.id, origin: 'ENGINE' });
+      return { semana_inicio: weekStart, version, sello: hash, automatica: true };
     },
 
     // Comprueba que lo guardado sigue siendo lo que se selló

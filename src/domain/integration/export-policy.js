@@ -1,46 +1,38 @@
 // Fase B: qué puede salir de la computadora, por destino y por campo.
-// Reemplaza la idea de un solo interruptor global para lo que Nexus entrega a
-// otros programas (bandeja de salida, clima). Lo que está en NUNCA no se puede
-// activar desde ninguna parte: ni el usuario ni la IA.
 //
-// Decisión del plan: horarios, comidas y ejercicio en forma general; nunca
-// salud clínica, finanzas, ánimo, peso ni notas personales.
+// Decisión del 2026-12-12 (bloque C): en los planes puede salir TODO (montos,
+// peso, IMC, calorías, salud, ánimo, molestias), encendido de fábrica; el
+// usuario apaga lo que le moleste. Eso vale solo para la carpeta de planes: el
+// servicio de clima, que es de un tercero, recibe únicamente la ubicación.
 
 export const EXPORT_FIELDS = Object.freeze({
-  'agenda.horarios': { texto: 'Horas de inicio y fin de cada bloque, con su tipo general (trabajo, ejercicio, comida…)', permitido: true },
-  'agenda.titulos': { texto: 'Título de cada bloque del plan del día', permitido: true },
-  'menu.comidas': { texto: 'Nombre de la receta de cada comida del menú', permitido: true },
-  'ejercicio.sesiones': { texto: 'Nombre de la rutina y minutos de cada sesión', permitido: true },
-  'pendientes.titulos': { texto: 'Título de tareas y pendientes del día', permitido: true },
-  'ubicacion.ciudad': { texto: 'Coordenadas aproximadas de tu ciudad (para el clima)', permitido: true },
-  'salud.clinica': { texto: 'Estudios, diagnósticos y datos clínicos', permitido: false },
-  'salud.molestias': { texto: 'Molestias y dolores registrados', permitido: false },
-  'bienestar.animo': { texto: 'Ánimo, energía y estrés', permitido: false },
-  'cuerpo.peso': { texto: 'Peso y medidas', permitido: false },
-  'finanzas.montos': { texto: 'Montos, pagos, ahorro y gastos', permitido: false },
-  'finanzas.cuentas': { texto: 'Cuentas y movimientos', permitido: false },
-  'notas.personales': { texto: 'Notas, memoria y conversaciones', permitido: false },
+  'agenda.horarios': { texto: 'Horas de inicio y fin de cada bloque, con su tipo general (trabajo, ejercicio, comida…)' },
+  'agenda.titulos': { texto: 'Título de cada bloque del plan' },
+  'menu.comidas': { texto: 'Menú: recetas, porciones e ingredientes, y lista de compras' },
+  'ejercicio.sesiones': { texto: 'Rutina: ejercicios, series, repeticiones y descansos' },
+  'pendientes.titulos': { texto: 'Título de tareas y pendientes' },
+  'salud.clinica': { texto: 'Estudios, diagnósticos y datos clínicos' },
+  'salud.molestias': { texto: 'Molestias y dolores registrados' },
+  'bienestar.animo': { texto: 'Ánimo, energía, estrés y sueño' },
+  'cuerpo.peso': { texto: 'Peso, IMC y metas de calorías' },
+  'finanzas.montos': { texto: 'Montos, pagos, ahorro y gastos' },
+  'finanzas.cuentas': { texto: 'Cuentas y movimientos' },
+  'notas.personales': { texto: 'Notas de la noche y del día' },
+  'ubicacion.ciudad': { texto: 'Coordenadas aproximadas de tu ciudad (para el clima)' },
 });
 
-export const NEVER_EXPORT = Object.freeze(Object.keys(EXPORT_FIELDS).filter((k) => !EXPORT_FIELDS[k].permitido));
+const PLAN_FIELDS = Object.freeze(Object.keys(EXPORT_FIELDS).filter((k) => k !== 'ubicacion.ciudad'));
 
 export const EXPORT_DESTINATIONS = Object.freeze({
-  bandeja_salida: { texto: 'Carpeta de salida para agentes externos (Gemini Tasks, Meta Muse…)', sugeridos: ['agenda.horarios', 'agenda.titulos', 'menu.comidas', 'ejercicio.sesiones'] },
-  clima: { texto: 'Servicio de clima (Open-Meteo)', sugeridos: ['ubicacion.ciudad'] },
+  bandeja_salida: { texto: 'Carpeta de tus planes (la leen Gemini Tasks, Meta Muse…)', admite: PLAN_FIELDS, sugeridos: PLAN_FIELDS },
+  clima: { texto: 'Servicio de clima (Open-Meteo)', admite: Object.freeze(['ubicacion.ciudad']), sugeridos: Object.freeze(['ubicacion.ciudad']) },
 });
 
-// Decisión del 2026-12-12: la entrega de planes viene ENCENDIDA (automatizar lo
-// más posible). Sale a la carpeta que el usuario elige (local o compartida) y
-// solo con horarios, títulos, comidas, ejercicio y pendientes; lo que está en
-// NUNCA (salud, ánimo, peso, finanzas, notas) sigue sin salir. El clima, que sí
-// se conecta a internet, sigue apagado hasta que el usuario lo active.
-export const DEFAULT_OUTBOX_FIELDS = Object.freeze(['agenda.horarios', 'agenda.titulos', 'menu.comidas', 'ejercicio.sesiones', 'pendientes.titulos']);
+export const DEFAULT_OUTBOX_FIELDS = PLAN_FIELDS;
 
 export function defaultExportPolicy() {
   return {
-    destinos: Object.fromEntries(Object.keys(EXPORT_DESTINATIONS).map((d) => [d, d === 'bandeja_salida'
-      ? { activo: true, campos: [...DEFAULT_OUTBOX_FIELDS] }
-      : { activo: false, campos: [] }])),
+    destinos: Object.fromEntries(Object.keys(EXPORT_DESTINATIONS).map((d) => [d, { activo: true, campos: [...EXPORT_DESTINATIONS[d].admite] }])),
   };
 }
 
@@ -52,7 +44,7 @@ export function validateExportPolicy(policy) {
     if (typeof conf?.activo !== 'boolean') errors.push(`${dest}: "activo" debe ser sí o no.`);
     for (const campo of conf?.campos ?? []) {
       if (!EXPORT_FIELDS[campo]) errors.push(`${dest}: campo desconocido ${campo}.`);
-      else if (!EXPORT_FIELDS[campo].permitido) errors.push(`${dest}: ${campo} (${EXPORT_FIELDS[campo].texto}) nunca sale de tu computadora.`);
+      else if (!EXPORT_DESTINATIONS[dest].admite.includes(campo)) errors.push(`${dest}: ${campo} (${EXPORT_FIELDS[campo].texto}) no se envía a este destino.`);
     }
   }
   return errors;
@@ -60,7 +52,7 @@ export function validateExportPolicy(policy) {
 
 // ¿Puede salir este campo a este destino?
 export function allows(policy, destino, campo) {
-  if (!EXPORT_FIELDS[campo]?.permitido) return false;
+  if (!EXPORT_DESTINATIONS[destino]?.admite.includes(campo)) return false;
   const conf = policy?.destinos?.[destino];
   return Boolean(conf?.activo && (conf.campos ?? []).includes(campo));
 }

@@ -415,6 +415,8 @@ export function createOperationRegistry(core) {
   q('night.mentions', 'planning', req => core.actionLogService.listMentions({ state: req.payload.state ?? 'PENDING' }), { sensitivity: 'SENSITIVE' });
   m('night.mention.confirm', 'planning', 'UPDATE', req => core.nightSessionService.confirmMention(req.payload.id));
   m('night.mention.dismiss', 'planning', 'UPDATE', req => core.nightSessionService.dismissMention(req.payload.id));
+  q('planning.schedule.get', 'planning', () => core.planScheduleService.get(), { bypassModuleCheck: true, description: 'Hora en que se aprueba y publica la semana, y en que se publican quincena y mes.' });
+  m('planning.schedule.set', 'planning', 'UPDATE', req => core.planScheduleService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   m('week.draft.auto', 'planning', 'EXECUTE', () => core.weekAutoBuildService.tick(), { quietWhen: (r) => !r?.armado });
   m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
 

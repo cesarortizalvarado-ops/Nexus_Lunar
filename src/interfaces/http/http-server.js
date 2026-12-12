@@ -528,6 +528,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/preferences', status: 200, operation_type: 'preferences.list' },
   { method: 'PUT', path: '/api/preferences', status: 200, operation_type: 'preferences.set', readBody: true },
   { method: 'GET', path: '/api/periods/outlook', status: 200, operation_type: 'period.outlook', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
+  { method: 'GET', path: '/api/plan-schedule', status: 200, operation_type: 'planning.schedule.get' },
+  { method: 'PATCH', path: '/api/plan-schedule', status: 200, operation_type: 'planning.schedule.set', readBody: true },
   { method: 'GET', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.get' },
   { method: 'PATCH', path: '/api/periods/paydays', status: 200, operation_type: 'period.paydays.set', readBody: true },
   // Fase C: puente por carpetas

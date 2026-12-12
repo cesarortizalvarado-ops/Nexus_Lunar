@@ -93,28 +93,24 @@ export function withoutMoney(text) {
 }
 
 // Bloque del plan → lo que puede salir, según los campos permitidos.
-// H-74 (decisión del 2026-12-12): descanso, ocio y avisos de pago o ahorro salen con su nombre, sin montos.
-// Salud, Fiscal y Familia siguen sin título (espacios sensibles); el ánimo y lo clínico nunca salen.
-const PRIVATE_AREAS = ['finance', 'wellbeing', 'health_medical', 'fiscal', 'family_care'];
-const NAMED_WELLBEING_KINDS = ['rest', 'leisure', 'break'];
-export function blockForExport(item, allowed) {
+// Decisión del 2026-12-12: todo sale con su nombre. Si algún día un área no
+// debe salir, agrégala aquí (por ejemplo 'health_medical' o 'fiscal') y sus
+// bloques saldrán como "Privado".
+export const PRIVATE_AREAS = Object.freeze([]);
+export function blockForExport(item, allowed, privateAreas = PRIVATE_AREAS) {
   if (!allowed.has('agenda.horarios')) return null;
   const out = { inicio: item.starts_at, fin: item.ends_at, tipo: item.kind };
-  const area = item.source_area;
+  if (privateAreas.includes(item.source_area)) {
+    out.tipo = 'privado';
+    return out;
+  }
   let campoTitulo = 'agenda.titulos';
   if (item.kind === 'meal' || item.kind === 'meal_prep') campoTitulo = 'menu.comidas';
   else if (item.kind === 'exercise') campoTitulo = 'ejercicio.sesiones';
   else if (['task', 'project_work'].includes(item.kind)) campoTitulo = 'pendientes.titulos';
-  const nombrado = item.kind === 'finance_action' || (area === 'wellbeing' && NAMED_WELLBEING_KINDS.includes(item.kind));
-  if (nombrado) {
-    if (allowed.has('agenda.titulos')) out.titulo = withoutMoney(item.title) ?? undefined;
-    if (!out.titulo) delete out.titulo;
-    return out;
-  }
-  if (PRIVATE_AREAS.includes(area)) {
-    out.tipo = 'privado';
-    return out; // nunca título de salud, fiscal, familia ni otro bienestar
-  }
-  if (allowed.has(campoTitulo)) out.titulo = item.title;
+  if (!allowed.has(campoTitulo)) return out;
+  // Sin permiso de montos, se quitan también los que van dentro del título
+  const titulo = allowed.has('finanzas.montos') ? item.title : withoutMoney(item.title);
+  if (titulo) out.titulo = titulo;
   return out;
 }

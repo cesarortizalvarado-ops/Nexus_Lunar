@@ -88,6 +88,9 @@ import { createLegacyNotesMigrationService } from '../application/system/legacy-
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
+import { createPlanScheduleService } from '../application/system/plan-schedule-service.js';
+import { createPlanPublicationService } from '../application/system/plan-publication-service.js';
+import { createPublishedPlansRepository } from '../infrastructure/repositories/published-plans-repository.js';
 import { createBankImportService } from '../application/finance/bank-import-service.js';
 import { createActivityImportService } from '../application/personal/activity-import-service.js';
 import { createWeatherService } from '../application/system/weather-service.js';
@@ -411,6 +414,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   // Paso 13 (T-6): el borrador se arma solo el sábado por la noche
   const weekAutoBuildService = createWeekAutoBuildService({
+    getSchedule: () => systemRepository.findModuleById('planning')?.configuration?.planSchedule ?? null,
     clock,
     weekPlanRepository,
     weekDraftService,
@@ -423,6 +427,7 @@ export function createNexusCore(configOverrides = {}) {
     },
   });
   const morningBriefService = createMorningBriefService({
+    weekPlanRepository,
     nightSessionService,
     nightRepository,
     datedActionsService,
@@ -602,6 +607,18 @@ export function createNexusCore(configOverrides = {}) {
   // Respaldo semanal a Drive (decisión del 2026-12-11)
   const driveBackupService = createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir: cfg.dataDir, runRclone });
   const weatherService = createWeatherService({ systemRepository, exportPolicyService, nightSessionService, clock, fetchFn: fetchFn ?? globalThis.fetch });
+  const publishedPlansRepository = createPublishedPlansRepository(persistenceService);
+  const planPublicationService = createPlanPublicationService({
+    publishedPlansRepository,
+    weekPlanRepository,
+    nightSessionService,
+    periodViewService,
+    exportPolicyService,
+    knowledgeLibraryService,
+    persistenceService,
+    getSchedule: () => systemRepository.findModuleById('planning')?.configuration?.planSchedule ?? null,
+    clock,
+  });
   // Fase C: puente por carpetas con agentes externos
   const bridgeService = createBridgeService({
     systemRepository,
@@ -618,12 +635,46 @@ export function createNexusCore(configOverrides = {}) {
     financialAccountService,
     activityImportService,
     specializedSpacesService,
-    // R5: mes y quincena hacia adelante en NexusLunar/planes/
-    periodPublisher: (opts) => periodViewService.publishOutlook(opts),
+    // Bloque C: cada plan se publica una sola vez
+    planPublisher: planPublicationService,
     runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),
   });
+  // Bloque C: el reloj de Nexus, en orden: lo que llegó → borrador → aprobación
+  // vencida → publicación → lo real. Sirve igual a las 23:00 que al encender.
+  // La aprobación automática no es una operación: solo vive aquí.
+  async function runScheduledTick({ log = () => {} } = {}) {
+    const run = async (operation_type, source) => {
+      const res = await core.executeOperationAsync({ operation_type, payload: {}, source });
+      if (!res.success) log(`${operation_type}: ${JSON.stringify(res.errors)}`);
+      return res.success ? res.result : null;
+    };
+    const step = async (nombre, fn) => {
+      try { return await fn(); } catch (err) { log(`${nombre}: ${err.message}`); return null; }
+    };
+    const puente = () => {
+      const st = bridgeService.status();
+      return Boolean(st.carpeta && st.disponible);
+    };
+    const salida = () => Boolean(exportPolicyService.get().politica.destinos.bandeja_salida?.activo);
+    const agente = { actor_type: 'SYSTEM', source_id: 'bridge-ticker' };
+    const out = {};
+    await step('puente', async () => { if (puente()) out.entrada = await run('bridge.process', agente); });
+    await step('borrador', async () => { out.borrador = await run('week.draft.auto', { actor_type: 'ENGINE' }); });
+    await step('aprobación automática', () => {
+      out.aprobadas = runWithOperationContext({ source: { actor_type: 'ENGINE', actor_id: 'reloj' }, origin: 'ENGINE' }, () => weekAutoBuildService.autoApproveDue().aprobadas);
+    });
+    await step('publicación', async () => {
+      if (!puente() || !salida()) return;
+      out.publicado = await run('bridge.publish', agente);
+      bridgeService.writeReality();
+    });
+    return out;
+  }
   const core = {
     config: cfg,
+    planScheduleService: createPlanScheduleService({ systemRepository }),
+    planPublicationService,
+    runScheduledTick,
     driveBackupService,
     piecePreferencesService,
     clock,

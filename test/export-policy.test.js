@@ -5,25 +5,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
-import { NEVER_EXPORT } from '../src/domain/integration/export-policy.js';
 
-test('política de salida — entrega de planes encendida de fábrica (2026-12-12), clima apagado, lo de NUNCA no se puede activar', () => {
+test('política de salida — en los planes sale todo por defecto (2026-12-12); el clima solo recibe la ubicación', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-salida-'));
   const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: 'America/Mexico_City' });
   try {
     const s = core.exportPolicyService;
-    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), true, 'entrega de planes encendida por defecto');
-    assert.equal(s.allows('bandeja_salida', 'agenda.titulos'), true);
-    assert.equal(s.allows('clima', 'ubicacion.ciudad'), false, 'el clima (internet) sigue apagado');
-    for (const campo of NEVER_EXPORT) assert.equal(s.allows('bandeja_salida', campo), false, `${campo} nunca sale`);
-    for (const campo of ['salud.clinica', 'finanzas.montos', 'notas.personales', 'bienestar.animo', 'cuerpo.peso']) assert.ok(NEVER_EXPORT.includes(campo));
+    for (const campo of ['agenda.horarios', 'agenda.titulos', 'finanzas.montos', 'cuerpo.peso', 'salud.molestias', 'salud.clinica', 'bienestar.animo', 'notas.personales']) {
+      assert.equal(s.allows('bandeja_salida', campo), true, `${campo} encendido de fábrica`);
+    }
+    assert.equal(s.allows('clima', 'ubicacion.ciudad'), true);
+    for (const campo of ['finanzas.montos', 'cuerpo.peso', 'salud.clinica', 'agenda.titulos']) assert.equal(s.allows('clima', campo), false, `al clima nunca va ${campo}`);
+    assert.throws(() => s.set({ destinos: { clima: { activo: true, campos: ['finanzas.montos'] } } }), /no se envía a este destino/);
 
     s.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
     assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), true);
-    assert.equal(s.allows('clima', 'agenda.horarios'), false, 'por destino');
-    assert.equal(s.allows('bandeja_salida', 'ejercicio.sesiones'), false, 'por campo');
-
-    assert.throws(() => s.set({ destinos: { bandeja_salida: { activo: true, campos: ['finanzas.montos'] } } }), /nunca sale/);
+    assert.equal(s.allows('bandeja_salida', 'ejercicio.sesiones'), false, 'el usuario puede apagar un dato');
     assert.throws(() => s.set({ destinos: { otro: { activo: true, campos: [] } } }), /Destino desconocido/);
 
     const { datos, omitidos } = s.filter('bandeja_salida', { 'agenda.horarios': [1], 'finanzas.montos': 500, 'ejercicio.sesiones': [] });
@@ -41,7 +38,7 @@ test('política de salida — se lee y cambia por la API con el token de la pant
   try {
     const r1 = await core.executeOperationAsync({ operation_type: 'export.policy.get', payload: {}, source: { actor_type: 'USER' } });
     assert.equal(r1.success, true);
-    assert.equal(r1.result.politica.destinos.clima.activo, false);
+    assert.equal(r1.result.politica.destinos.clima.activo, true);
     const r2 = await core.executeOperationAsync({ operation_type: 'export.policy.set', payload: { destinos: { clima: { activo: true, campos: ['ubicacion.ciudad'] } } }, source: { actor_type: 'USER' } });
     assert.equal(r2.success, true, JSON.stringify(r2.errors));
     assert.equal(core.exportPolicyService.allows('clima', 'ubicacion.ciudad'), true);
@@ -51,20 +48,18 @@ test('política de salida — se lee y cambia por la API con el token de la pant
   }
 });
 
-test('H-74 — descanso, ocio y avisos de pago o ahorro salen con nombre y sin montos; salud, fiscal y familia siguen privados', async () => {
-  const { blockForExport, withoutMoney } = await import('../src/domain/integration/bridge-contract.js');
-  const allowed = new Set(['agenda.horarios', 'agenda.titulos']);
-  const b = (kind, source_area, title) => blockForExport({ kind, source_area, title, starts_at: '2026-12-14T10:00:00-06:00', ends_at: '2026-12-14T10:00:00-06:00' }, allowed);
-  assert.equal(b('rest', 'wellbeing', 'Desconexión y relajación').titulo, 'Desconexión y relajación');
-  assert.equal(b('leisure', 'wellbeing', 'Tiempo libre con intención').titulo, 'Tiempo libre con intención');
-  assert.equal(b('finance_action', 'finance', 'Ahorro CETES: $500').titulo, 'Ahorro CETES');
-  assert.equal(b('finance_action', 'finance', 'Pagar renta ($6,000)').titulo, 'Pagar renta');
-  for (const area of ['health_medical', 'fiscal', 'family_care']) {
-    const x = b('admin', area, 'Algo sensible');
-    assert.equal(x.tipo, 'privado');
-    assert.equal(x.titulo, undefined);
-  }
-  assert.equal(b('rest', 'wellbeing', 'Descanso').tipo, 'rest');
-  assert.equal(blockForExport({ kind: 'rest', source_area: 'wellbeing', title: 'Descanso', starts_at: 'a', ends_at: 'b' }, new Set(['agenda.horarios'])).titulo, undefined, 'sin permiso de títulos, no sale el nombre');
+test('planes — todo sale con nombre; sin permiso de montos se quitan las cantidades; las áreas privadas se configuran en código', async () => {
+  const { blockForExport, withoutMoney, PRIVATE_AREAS } = await import('../src/domain/integration/bridge-contract.js');
+  const todo = new Set(['agenda.horarios', 'agenda.titulos', 'finanzas.montos']);
+  const sinMontos = new Set(['agenda.horarios', 'agenda.titulos']);
+  const item = (kind, source_area, title) => ({ kind, source_area, title, starts_at: '2026-12-14T10:00:00-06:00', ends_at: '2026-12-14T10:00:00-06:00' });
+  assert.deepEqual(PRIVATE_AREAS, [], 'ninguna área es privada por defecto');
+  assert.equal(blockForExport(item('admin', 'fiscal', 'Declaración anual'), todo).titulo, 'Declaración anual');
+  assert.equal(blockForExport(item('finance_action', 'finance', 'Ahorro CETES: $500'), todo).titulo, 'Ahorro CETES: $500');
+  assert.equal(blockForExport(item('finance_action', 'finance', 'Ahorro CETES: $500'), sinMontos).titulo, 'Ahorro CETES');
+  const privado = blockForExport(item('admin', 'fiscal', 'Declaración anual'), todo, ['fiscal']);
+  assert.equal(privado.tipo, 'privado');
+  assert.equal(privado.titulo, undefined);
+  assert.equal(blockForExport(item('rest', 'wellbeing', 'Descanso'), new Set(['agenda.horarios'])).titulo, undefined, 'sin permiso de títulos, no sale el nombre');
   assert.equal(withoutMoney('Ahorro CETES: $1,500.50 MXN'), 'Ahorro CETES');
 });

@@ -21,7 +21,7 @@ export function pesos(centavos) {
 const hhmm = (iso) => String(iso).slice(11, 16);
 
 // M-1: contenido del resumen, en orden
-export function buildMorningBrief({ date, items = [], acciones = [], carga = null, molestias = [], sueno = null, pendientes = {} } = {}) {
+export function buildMorningBrief({ aprobacion_automatica = null, date, items = [], acciones = [], carga = null, molestias = [], sueno = null, pendientes = {} } = {}) {
   // El sueño no se lista como parte del plan del día
   const bloques = items
     .filter((i) => !i.cancelado && i.kind !== 'sleep')
@@ -40,6 +40,7 @@ export function buildMorningBrief({ date, items = [], acciones = [], carga = nul
     .filter((a) => a.fecha === date)
     .map((a) => ({ tipo: a.tipo, titulo: a.titulo, monto: pesos(a.monto_centavos), explicacion: a.explicacion ?? '' }));
   const facts = {
+    ...(aprobacion_automatica ? { aprobacion_automatica: humanDay(aprobacion_automatica) } : {}),
     fecha: date,
     dia: humanDay(date),
     bloques,
@@ -63,6 +64,7 @@ export function buildMorningBrief({ date, items = [], acciones = [], carga = nul
 // Plantilla determinista: lo que se ve sin IA (y la referencia de cifras)
 export function renderTemplate(facts) {
   const lines = [`Buenos días. Hoy es ${facts.dia}.`];
+  if (facts.aprobacion_automatica) lines.push(`La semana que empieza el ${facts.aprobacion_automatica} se aprobó automáticamente porque no la aprobaste a tiempo.`);
   if (facts.alivio) {
     lines.push(`Esta semana es de alivio (carga al ${facts.alivio.carga_pct} %): ${facts.alivio.razones.join(' ')}`);
   }

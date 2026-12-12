@@ -63,9 +63,9 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     const diario = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar/planes/diario', `${hoy}.json`), 'utf8'));
     assert.equal(diario.formato, 'nexus-plan/1');
     assert.ok(diario.bloques.length > 0 && diario.bloques.every((x) => x.bloque_id));
-    assert.ok(!/\$|renta|ahorro|cetes/i.test(JSON.stringify(diario)), 'nada de finanzas sale');
+    assert.ok(!/\$\s?\d/.test(JSON.stringify(diario)), 'sin permiso de montos no salen cantidades');
     assert.ok(fs.existsSync(path.join(ap, 'NexusLunar/planes/semanal/semana_2026-11-22.json')));
-    assert.deepEqual(b.publishPlans().escritos, [], 'sin cambios no se reescribe nada');
+    assert.deepEqual(b.publishPlans().escritos, [], 'cada plan se publica una sola vez');
 
     // Capturas de Gemini
     const cuenta = core.financialAccountService.listAccounts({ status: 'ACTIVE' })[0];
@@ -227,13 +227,22 @@ test('H-68 — al aprobar se entregan los planes al momento; sin carpeta, se pid
       const files = fs.readdirSync(path.join(carpeta, 'NexusLunar', 'planes', tipo));
       assert.ok(files.some((f) => f.endsWith('.md')), `hay plan ${tipo} en .md`);
     }
-    // Ningún plan lleva montos, ni siquiera dentro de un título ("Ahorro CETES: $500")
-    for (const tipo of ['diario', 'semanal', 'quincenal', 'mensual']) {
-      const dir = path.join(carpeta, 'NexusLunar', 'planes', tipo);
-      for (const f of fs.readdirSync(dir)) {
-        assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), /\$\s?\d/, `sin montos de dinero en ${tipo}/${f}`);
-      }
-    }
+    const planes = path.join(carpeta, 'NexusLunar', 'planes');
+    const semanal = fs.readdirSync(path.join(planes, 'semanal'));
+    for (const area of ['alimentacion', 'ejercicio']) assert.ok(semanal.includes(`semana_${ws}_${area}.md`), `archivo del área ${area}`);
+    assert.match(fs.readFileSync(path.join(planes, 'semanal', `semana_${ws}_alimentacion.md`), 'utf8'), /Lista de compras[\s\S]*\$\d/, 'con precios aproximados');
+    assert.match(fs.readFileSync(path.join(planes, 'semanal', `semana_${ws}_ejercicio.md`), 'utf8'), /series[\s\S]*repeticiones/);
+    for (let i = 6; i <= 12; i += 1) assert.ok(fs.existsSync(path.join(planes, 'diario', `2026-12-${String(i).padStart(2, '0')}.md`)), 'los 7 diarios se crean juntos');
+
+    // Se publica una sola vez: ni un cambio de permisos ni una mano externa lo cambian
+    const diario = path.join(planes, 'diario', '2026-12-07.md');
+    const original = fs.readFileSync(diario, 'utf8');
+    core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios'] } } });
+    assert.deepEqual(core.bridgeService.publishPlans().escritos, []);
+    fs.writeFileSync(diario, 'alguien lo cambió');
+    fs.rmSync(path.join(planes, 'semanal', `semana_${ws}.md`));
+    assert.deepEqual(core.bridgeService.publishPlans().escritos.sort(), ['diario/2026-12-07.md', `semanal/semana_${ws}.md`]);
+    assert.equal(fs.readFileSync(diario, 'utf8'), original);
   } finally {
     core.shutdown();
   }

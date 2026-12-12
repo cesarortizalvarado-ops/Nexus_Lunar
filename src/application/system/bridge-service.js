@@ -44,7 +44,7 @@ export function createBridgeService({
   financialAccountService = null,
   activityImportService = null,
   specializedSpacesService = null,
-  periodPublisher = null,
+  planPublisher = null,
   runAsAgent,
 }) {
   const nowIso = () => clock.nowIso();
@@ -66,7 +66,7 @@ export function createBridgeService({
   // Versión 1 (entrada/ y salida/) sigue funcionando si esas carpetas existen
   const hasV1 = () => fs.existsSync(path.join(folder(), 'entrada'));
   const v2 = weekDraftService
-    ? createBridgeV2Service({ folder, externalEventsRepository, exportPolicyService, actionLogService, nightSessionService, weekDraftService, taskService, projectService, financialTransactionService, financialAccountService, activityImportService, specializedSpacesService, periodPublisher, captureInbox, clock, runAsAgent })
+    ? createBridgeV2Service({ folder, externalEventsRepository, exportPolicyService, actionLogService, nightSessionService, weekDraftService, taskService, projectService, financialTransactionService, financialAccountService, activityImportService, specializedSpacesService, planPublisher, captureInbox, clock, runAsAgent })
     : null;
 
   // ── Aplicar un evento válido ──────────────────────────────────────────────
@@ -249,6 +249,13 @@ export function createBridgeService({
       if (!v2) throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'El puente versión 2 no está disponible.');
       v2.ensureLayout(folder());
       return v2.publishPlans();
+    },
+
+    // Plan contra realidad en NexusLunar/diferencias/
+    writeReality() {
+      if (!v2) return { escritos: [] };
+      v2.ensureLayout(folder());
+      return v2.writeReality();
     },
 
     processInboxV1() { return processInboxV1(); },
