@@ -126,6 +126,15 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ---
 
+### Regla de las tres vías y bocetos (2026-12-12)
+
+- **Pedido del usuario:** todos los procesos deben poderse hacer a mano, por MCP (IA local) y, automáticamente, con información desde Drive. **Hoy no se cumple** y no basta la interfaz: falta trabajo de motor. Primer paso: una tabla proceso por proceso con lo que hay y lo que falta, para que el usuario la revise.
+- **Sin decidir (preguntar):** si purga, aprobar la semana, restaurar o borrar datos, permisos y "qué sale" quedan fuera de MCP y Drive.
+- **No suponer nada:** preguntar antes de tomar una interpretación como decisión.
+- **Bocetos:** `docs/temporal/bocetos/index.html` (datos ficticios), primera ronda con 12 dudas numeradas en pantalla, **sin revisar** por el usuario.
+
+---
+
 ## 5. Limpieza del código (al final)
 
 - **O-52:** retirar módulos anteriores al armado actual sin pantalla: disponibilidad (`availability_*`) y adaptación (`adaptation.*`), revisando antes sus tablas y la purga.
