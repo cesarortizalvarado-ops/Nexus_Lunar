@@ -1,7 +1,7 @@
 // Fase E: clima como sugerencia. Puro. Nunca cambia el plan aprobado: solo
 // produce avisos ("mañana hay 80 % de lluvia; tu caminata podría ir bajo techo").
-// Lo único que sale de la computadora son las coordenadas redondeadas de la
-// ciudad (unos 10 km de precisión) y solo si el usuario activó "clima".
+// Salen de la computadora las coordenadas redondeadas de la ciudad (unos 10 km)
+// y, para saber cuál es, la IP o el nombre que escribas. Todo se puede apagar.
 
 export const WEATHER_RULES = Object.freeze({ lluvia_pct: 60, calor_c: 33, frio_c: 5 });
 const OUTDOOR = /caminata|correr|carrera|trote|bici|ciclismo|parque|exterior|al aire libre|nadar al aire/i;
@@ -38,6 +38,22 @@ export function parseForecast(body) {
     min_c: d.temperature_2m_min?.[i] ?? null,
   }));
 }
+
+// Ubicación por internet (ipapi.co). La IP la ve el servicio; Nexus no la guarda.
+export const IP_LOCATION_URL = 'https://ipapi.co/json/';
+export const geocodeUrl = (ciudad) =>
+  `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name: String(ciudad).trim(), count: '1', language: 'es' })}`;
+
+const place = (ciudad, latitud, longitud) => {
+  const loc = { ciudad: String(ciudad ?? '').trim().slice(0, 80), latitud: Number(latitud), longitud: Number(longitud) };
+  if (typeof latitud !== 'number' || typeof longitud !== 'number' || validateLocation(loc).length) return null;
+  return { ...loc, latitud: roundCoord(loc.latitud), longitud: roundCoord(loc.longitud) };
+};
+export const parseIpLocation = (body) => (body?.error ? null : place(body?.city, body?.latitude, body?.longitude));
+export const parseGeocode = (body) => {
+  const r = body?.results?.[0];
+  return r ? place(r.name, r.latitude, r.longitude) : null;
+};
 
 // Pronóstico + bloques del plan → avisos (solo para actividades al aire libre)
 export function weatherSuggestions(pronostico = [], bloques = [], reglas = WEATHER_RULES) {

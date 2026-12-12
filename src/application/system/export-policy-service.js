@@ -22,6 +22,19 @@ export function createExportPolicyService({ systemRepository, auditService = nul
         campos: EXPORT_FIELDS,
       };
     },
+    // Bloque D: quien ya tenía el clima encendido recibe una vez la ubicación
+    // por IP; si luego la apaga, se queda apagada.
+    offerIpLocation() {
+      const mod = systemRepository.findModuleById(MODULE_ID);
+      if (!mod || mod.configuration?.ipLocationOffered) return false;
+      const clima = mod.configuration?.exportPolicy?.destinos?.clima;
+      const agregar = Boolean(clima?.activo && clima.campos?.includes('ubicacion.ciudad') && !clima.campos.includes('ubicacion.ip'));
+      const exportPolicy = agregar
+        ? { destinos: { ...mod.configuration.exportPolicy.destinos, clima: { ...clima, campos: [...clima.campos, 'ubicacion.ip'] } } }
+        : mod.configuration?.exportPolicy;
+      systemRepository.saveModule({ ...mod, configuration: { ...(mod.configuration ?? {}), ...(exportPolicy ? { exportPolicy } : {}), ipLocationOffered: true } });
+      return agregar;
+    },
     set(policy = {}) {
       const errors = validateExportPolicy(policy);
       if (errors.length) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, errors.join(' '), { field: 'destinos' });

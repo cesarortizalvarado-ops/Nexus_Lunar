@@ -121,3 +121,41 @@ test('actividad — encabezados con guion bajo (minutos_activos) también se lee
   assert.equal(r.ok, true);
   assert.equal(r.dias[0].minutos_activos, 35);
 });
+
+test('clima — la ciudad se detecta por IP, se corrige por nombre y lo escrito manda', async () => {
+  const llamadas = [];
+  let ahora = '2026-12-08T15:00:00Z';
+  const fetchFn = async (url) => {
+    const u = String(url);
+    llamadas.push(u);
+    if (u.includes('ipapi.co')) return { ok: true, json: async () => ({ ip: '203.0.113.7', city: 'Puebla', latitude: 19.0413, longitude: -98.2062 }) };
+    if (u.includes('geocoding-api')) return { ok: true, json: async () => ({ results: [{ name: 'Toluca', latitude: 19.2878, longitude: -99.6532 }] }) };
+    return { ok: true, json: async () => ({ daily: { time: ['2026-12-09'], precipitation_probability_max: [10], temperature_2m_max: [22], temperature_2m_min: [9] } }) };
+  };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-ubicacion-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'd'), backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date(ahora), fetchFn });
+  try {
+    assert.equal((await core.weatherService.refresh()).actualizado, true);
+    assert.deepEqual(core.weatherService.forecast({}).ubicacion, { ciudad: 'Puebla', origen: 'ip' });
+    assert.ok(!JSON.stringify(core.persistenceService.getDatabase().prepare('SELECT * FROM system_modules').all()).includes('203.0.113.7'), 'la IP no se guarda');
+
+    const antes = llamadas.length;
+    await core.weatherService.refresh();
+    assert.ok(!llamadas.slice(antes).some((u) => u.includes('ipapi')), 'no se vuelve a detectar el mismo día');
+
+    await core.weatherService.setCity('Toluca');
+    ahora = '2026-12-10T15:00:00Z';
+    await core.weatherService.refresh();
+    assert.deepEqual(core.weatherService.forecast({}).ubicacion, { ciudad: 'Toluca', origen: 'manual' });
+    assert.match(llamadas.at(-1), /latitude=19\.3&longitude=-99\.7/);
+
+    core.exportPolicyService.set({ destinos: { clima: { activo: true, campos: ['ubicacion.ciudad'] } } });
+    const n = llamadas.length;
+    await core.weatherService.setCity('');
+    assert.equal(llamadas.length, n, 'sin permiso de IP no se detecta');
+    assert.equal(core.weatherService.forecast({}).ubicacion, null);
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -18,14 +18,15 @@ export const EXPORT_FIELDS = Object.freeze({
   'finanzas.montos': { texto: 'Montos, pagos, ahorro y gastos' },
   'finanzas.cuentas': { texto: 'Cuentas y movimientos' },
   'notas.personales': { texto: 'Notas de la noche y del día' },
-  'ubicacion.ciudad': { texto: 'Coordenadas aproximadas de tu ciudad (para el clima)' },
+  'ubicacion.ciudad': { texto: 'Tu ciudad y sus coordenadas aproximadas (para el clima)' },
+  'ubicacion.ip': { texto: 'Tu dirección de internet (IP), para saber en qué ciudad estás' },
 });
 
-const PLAN_FIELDS = Object.freeze(Object.keys(EXPORT_FIELDS).filter((k) => k !== 'ubicacion.ciudad'));
+const PLAN_FIELDS = Object.freeze(Object.keys(EXPORT_FIELDS).filter((k) => !k.startsWith('ubicacion.')));
 
 export const EXPORT_DESTINATIONS = Object.freeze({
   bandeja_salida: { texto: 'Carpeta de tus planes (la leen Gemini Tasks, Meta Muse…)', admite: PLAN_FIELDS, sugeridos: PLAN_FIELDS },
-  clima: { texto: 'Servicio de clima (Open-Meteo)', admite: Object.freeze(['ubicacion.ciudad']), sugeridos: Object.freeze(['ubicacion.ciudad']) },
+  clima: { texto: 'Clima (Open-Meteo) y ubicación por internet (ipapi.co)', admite: Object.freeze(['ubicacion.ciudad', 'ubicacion.ip']), sugeridos: Object.freeze(['ubicacion.ciudad', 'ubicacion.ip']) },
 });
 
 export const DEFAULT_OUTBOX_FIELDS = PLAN_FIELDS;

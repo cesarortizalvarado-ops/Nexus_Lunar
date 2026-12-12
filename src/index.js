@@ -32,6 +32,8 @@ async function runPlans() {
 }
 // Fase E: el clima se consulta cada 3 horas, solo si el usuario lo activó
 async function runWeather() {
+  // Las pruebas que arrancan el servidor real no consultan servicios externos
+  if (process.env.NEXUS_LUNAR_SIN_RED) return;
   try {
     const w = core.weatherService.forecast({});
     if (!w.activo) return;

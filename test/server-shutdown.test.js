@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 test('Ctrl+C cierra Nexus sin error y sin dejar la base a medias', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-apagado-'));
   const child = spawn(process.execPath, ['src/index.js'], {
-    env: { ...process.env, NEXUS_LUNAR_DATA_DIR: path.join(dir, 'data'), NEXUS_LUNAR_BACKUP_DIR: path.join(dir, 'b'), NEXUS_LUNAR_PORT: '4396' },
+    env: { ...process.env, NEXUS_LUNAR_DATA_DIR: path.join(dir, 'data'), NEXUS_LUNAR_BACKUP_DIR: path.join(dir, 'b'), NEXUS_LUNAR_PORT: '4396', NEXUS_LUNAR_SIN_RED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let out = '';

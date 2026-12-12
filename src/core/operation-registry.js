@@ -359,7 +359,7 @@ export function createOperationRegistry(core) {
   m('backup.drive.configure', 'system', 'UPDATE', req => core.driveBackupService.configure(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, description: 'Activa o apaga el respaldo semanal a Drive y su destino.' });
   m('backup.drive.run', 'system', 'EXECUTE', req => core.driveBackupService.tick({ forzar: req.payload?.forzar === true }), { async: true, atomic: false, bypassModuleCheck: true, description: 'Arma y sube ahora el respaldo a Drive.' });
   q('weather.get', 'system', () => core.weatherService.forecast({}), { bypassModuleCheck: true, description: 'Pronóstico guardado y avisos para actividades al aire libre.' });
-  m('weather.location.set', 'system', 'UPDATE', req => core.weatherService.setLocation(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  m('weather.location.set', 'system', 'UPDATE', req => (req.payload?.latitud === undefined ? core.weatherService.setCity(req.payload?.ciudad) : core.weatherService.setLocation(req.payload)), { async: true, atomic: false, bypassModuleCheck: true });
   m('weather.refresh', 'system', 'EXECUTE', () => core.weatherService.refresh(), { async: true, atomic: false, bypassModuleCheck: true });
   // Fase D: mes y quincena
   q('knowledge.library.search', 'knowledge', req => core.knowledgeLibraryService.search({ q: req.payload?.q ?? '', tipo: req.payload?.tipo ?? null, library: req.payload?.library ?? null, limit: req.payload?.limit ?? 8 }), { bypassModuleCheck: true, sensitivity: 'PUBLIC', description: 'Busca en las bibliotecas y devuelve cada dato con su cita (biblioteca, versión y fuente).' });

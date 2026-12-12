@@ -76,17 +76,15 @@ export function renderWeatherSettingsCard() {
       <div class="card-head">
         <div>
           <h3>🌦 Clima para tus actividades al aire libre</h3>
-          <small>Usa Open-Meteo (sin cuenta). Solo envía coordenadas redondeadas (unos 10 km); el nombre de tu ciudad no sale. Viene encendido; escribe tu ubicación una vez</small>
+          <small>Nexus detecta tu ciudad por internet (ipapi.co ve tu IP) y pide el pronóstico a Open-Meteo. Si se equivoca, escribe solo el nombre; déjalo vacío para volver a detectarla</small>
         </div>
       </div>
       <form id="weather-location-form" class="field-row" style="align-items:flex-end;">
         <label class="field"><span>Ciudad</span><input type="text" name="ciudad" value="${escapeHtml(w.ubicacion?.ciudad ?? '')}" maxlength="80"></label>
-        <label class="field"><span>Latitud</span><input type="number" name="latitud" step="0.1" min="-90" max="90"></label>
-        <label class="field"><span>Longitud</span><input type="number" name="longitud" step="0.1" min="-180" max="180"></label>
         <div><button type="submit" class="btn btn-primary btn-sm">Guardar</button></div>
       </form>
       <small class="muted">${w.activo ? 'Activo.' : 'Apagado (sin permiso de salida).'} ${w.actualizado_en ? `Último pronóstico: ${escapeHtml(w.actualizado_en.slice(0, 16).replace('T', ' '))}.` : 'Aún sin pronóstico.'} ${w.ultimo_error ? `Último error: ${escapeHtml(w.ultimo_error)}` : ''}</small>
-      ${w.ubicacion ? '<div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" data-weather-refresh="1">Consultar ahora</button></div>' : ''}
+      <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" data-weather-refresh="1">Consultar ahora</button></div>
     </article>`;
 }
 
@@ -127,7 +125,7 @@ export async function handleImportsSubmit(form, rerender, event) {
   if (form.id === 'weather-location-form') {
     const fd = new FormData(form);
     try {
-      await apiFetch('/api/weather/location', { method: 'PATCH', body: JSON.stringify({ ciudad: fd.get('ciudad'), latitud: Number(fd.get('latitud')), longitud: Number(fd.get('longitud')) }) });
+      await apiFetch('/api/weather/location', { method: 'PATCH', body: JSON.stringify({ ciudad: fd.get('ciudad') }) });
       showToast('Ubicación guardada.', { type: 'ok' });
     } catch (err) {
       showToast(`No se guardó: ${err.message}`, { type: 'err' });
