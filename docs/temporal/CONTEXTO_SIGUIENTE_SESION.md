@@ -10,13 +10,17 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-1. **Centro de IA:** el usuario pidió un plan para separar la IA y dijo **"no infieras nada, pregunta"**.
-   El borrador con lo que hay hoy y 7 preguntas está en `PLAN_CENTRO_IA.md`. Falta su respuesta.
-   **No mover código** hasta que el plan esté cerrado y aprobado.
-2. **Ubicación del clima:** Nexus consulta el pronóstico solo (Open-Meteo, no hace falta Muse), pero hoy
-   hay que escribir ciudad, latitud y longitud. Preguntado: (a) escribir solo la ciudad y que Nexus busque
-   las coordenadas (sale el nombre de la ciudad) o (b) detectarla por internet (sale la dirección IP).
-   Falta su respuesta.
+1. **Werewolf_IA (centro de IA):** decisiones y 7 preguntas abiertas en
+   `/home/dante/PROYECTOS/Werewolf_IA/PLAN.md`. El usuario pidió **no inferir, preguntar**.
+   **No mover código** hasta aprobar un plan. (La carpeta `PROYECTOS/Werewolf`, con Remotion, es otra cosa.)
+2. **Pendientes fuera de interfaz y limpieza** que esperan su decisión (preguntados antes del clear):
+   - A. Clima: escribir solo la ciudad (sale su nombre) o detectarla por internet (sale la IP).
+   - B. Cuestionarios PHQ-9, GAD-7 y WHO-5: construirlos o no.
+   - C. Despensa de tickets: cómo se da por consumida (hoy el plan no la descuenta).
+   - D. Hábitos de un momento (agua, vitamina): aviso puntual en vez de 30 min.
+   - E. Detalles de tickets: deshacer en un paso, guardar renglones de un comprobante sin gasto, enlazar la imagen a un gasto que llegó en texto.
+   - F. Subir a GitHub los commits locales y unir a `main`.
+   - Además: servicios reales sin probar (Gemini/Muse escribiendo en Drive, CSV de banco, Google Fit, ActivityWatch, Open-Meteo) y `client_id` propio de rclone antes de abril de 2027.
 
 ## 1. Estado actual (2026-12-12)
 
@@ -35,7 +39,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 2. **Interfaz final** (sección 4): primero la idea, luego bocetos, luego estilo, luego pantalla por pantalla, conectando lo que falte en el motor. El usuario vio varias fallas de la interfaz actual y quiere corregirlas ahí.
 3. **Limpieza del código al final** (sección 5).
 
-El Centro de IA es una petición nueva (§0); falta decidir en qué momento entra.
+Werewolf_IA es una petición nueva (§0); falta decidir en qué momento entra.
 
 Reglas de siempre: un solo plan por bloque, se ajusta una vez y se ejecuta completo; commit por parte;
 solo datos ficticios; respuestas en español y lenguaje simple; reportar implementado / parcial / pendiente.

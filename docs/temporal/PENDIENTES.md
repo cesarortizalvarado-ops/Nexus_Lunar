@@ -36,7 +36,7 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 - ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). La imagen subida después del texto queda guardada pero sin enlazar a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
-- **Centro de IA aparte (idea):** una aplicación que administre el único modelo local y lo preste a Nexus y a otras, sin cargarlo dos veces. En Nexus implicaría que no arranque ni apague Ollama, no elija modelo y no lo descargue de la memoria.
+- **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Werewolf_IA/PLAN.md`.
 
 ## 2. A medias
 
@@ -47,7 +47,6 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 | **Búsqueda en bibliotecas** | Por palabras, con cita. La búsqueda por significado (R-21) se retiró de Ajustes en C5 porque nada la usaba; se retoma si hace falta |
 | **Servicios reales sin probar** | Ollama conversando, Open-Meteo, CSV de un banco real, Google Fit, ActivityWatch, y Gemini Tasks/Neon y Meta Muse escribiendo en Drive a través de rclone. Las pruebas simulan sus respuestas |
 | **Experiencia** | Varias pantallas parecen panel administrativo; los espacios abren en formularios, no en una vista de avances |
-| **Tipos reservados del puente** | `medicion` (salud) y `avance_proyecto` (ecosistema) se rechazan como "todavía no activo" |
 
 ## 3. Huecos de la agenda determinista
 
