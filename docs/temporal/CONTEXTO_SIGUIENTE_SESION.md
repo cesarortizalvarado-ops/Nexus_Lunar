@@ -111,6 +111,19 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ---
 
+### Respuestas del usuario para la interfaz (2026-12-12) — mandan sobre la propuesta de arriba
+
+- **Color y diseño:** tomarlos de sus dos maquetas (`docs/temporal/referencias/interfaz-1.webp` y `interfaz-2.jpg`). Traen datos y apartados inventados: solo se muestra lo que Nexus sabe.
+- **Inicio:** el día de hoy, lo que toca y los avisos. **Calendario:** arrastrar y estirar solo en el borrador.
+- **Solo ventana de computadora.** **Barra de menú** como la propuesta; **espacios en tarjetas**, como en las maquetas.
+- **Cada espacio con pantalla propia según su información.** Familia: calendario de fechas y cumpleaños con la semana actual y las 3 siguientes. Proyectos: filas o tarjetas con resumen de avance y detalle al hacer clic. Salud mental: calendario que se pinta por cumplimiento, gráfica de ánimo por color y día, y pendientes.
+- **Tickets:** sirven también de respaldo contable: la imagen se conserva.
+- **Primero bocetos en el navegador.**
+- **Nexus sin nada de IA.** Se mudará a Werewolf_IA tal como está y funcionando; todavía no se ha movido nada. Falta confirmar el orden.
+- Falta: cierre de la noche (una pantalla o pasos) y si conserva Fiscal.
+
+---
+
 ## 5. Limpieza del código (al final)
 
 - **O-52:** retirar módulos anteriores al armado actual sin pantalla: disponibilidad (`availability_*`) y adaptación (`adaptation.*`), revisando antes sus tablas y la purga.
