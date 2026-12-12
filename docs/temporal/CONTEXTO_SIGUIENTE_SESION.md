@@ -8,21 +8,36 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ---
 
-## 1. Estado actual
+## 0. Lo primero al retomar
 
-- **Rama:** `pruebas/perfiles`, subida a GitHub. **No está unida a `main`** (el bloque C va por delante).
+1. **Centro de IA:** el usuario pidió un plan para separar la IA y dijo **"no infieras nada, pregunta"**.
+   El borrador con lo que hay hoy y 7 preguntas está en `PLAN_CENTRO_IA.md`. Falta su respuesta.
+   **No mover código** hasta que el plan esté cerrado y aprobado.
+2. **Ubicación del clima:** Nexus consulta el pronóstico solo (Open-Meteo, no hace falta Muse), pero hoy
+   hay que escribir ciudad, latitud y longitud. Preguntado: (a) escribir solo la ciudad y que Nexus busque
+   las coordenadas (sale el nombre de la ciudad) o (b) detectarla por internet (sale la dirección IP).
+   Falta su respuesta.
+
+## 1. Estado actual (2026-12-12)
+
+- **Rama:** `pruebas/perfiles`. **Hay commits locales sin subir** (desde `995d016`): peticiones anotadas,
+  corrección del ticket duplicado y borrador del Centro de IA. Subir solo si el usuario lo pide.
+  **No está unida a `main`** (el bloque C va por delante).
 - **Base de datos:** esquema v39. **Pruebas:** 351 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 44/44, 8 perfiles con 624 reglas sin fallas.
-- **Datos:** `data/` es la persona ficticia **Demo 40 completa**. La semana del 13 al 19 de diciembre de 2026 ya está aprobada. `data/real/` no se toca nunca.
-- **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia) o `NEXUS_LUNAR_VENTANA=navegador ./iniciar_nexus_lunar.sh`.
-- **Al primer arranque con el bloque C:** Nexus aprueba sola la semana del 6 al 12 (si sigue sin aprobar), publica semana y días del 6 al 19, la quincena del 1 al 15 y diciembre, y enciende el respaldo semanal a Drive.
+- **Datos:** `data/` es la persona ficticia **Demo 40 completa**. Semanas del 6 y del 13 de diciembre aprobadas y publicadas. `data/real/` no se toca ni se copia (al armar una copia de `data/`, copiar solo `db`, `knowledge` y `files`).
+- **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia). En modo navegador, cerrar la pestaña no apaga el motor. Si está abierto, hay que cerrarlo y abrirlo para que use código nuevo.
+- **Carpeta compartida:** publicada con el código nuevo; respaldo semanal a Drive activo. Los dos planes viejos se borraron.
+- **Pruebas con copia:** quitar antes la carpeta compartida real y apagar el respaldo a Drive en la copia.
 
 ## 2. Orden de trabajo decidido por el usuario
 
 1. **Bloque C del motor** ✅ (sección 3).
-2. **Interfaz final** (sección 4): primero la idea, luego bocetos, luego estilo, luego pantalla por pantalla, conectando lo que falte en el motor.
+2. **Interfaz final** (sección 4): primero la idea, luego bocetos, luego estilo, luego pantalla por pantalla, conectando lo que falte en el motor. El usuario vio varias fallas de la interfaz actual y quiere corregirlas ahí.
 3. **Limpieza del código al final** (sección 5).
 
-Reglas de siempre: un solo plan por bloque, se ajusta una vez y se ejecuta completo; commit y push por parte;
+El Centro de IA es una petición nueva (§0); falta decidir en qué momento entra.
+
+Reglas de siempre: un solo plan por bloque, se ajusta una vez y se ejecuta completo; commit por parte;
 solo datos ficticios; respuestas en español y lenguaje simple; reportar implementado / parcial / pendiente.
 
 ## 3. Bloque C (hecho el 2026-12-12)
@@ -30,9 +45,10 @@ solo datos ficticios; respuestas en español y lenguaje simple; reportar impleme
 Decisiones del usuario: un solo modelo; planes como guía, publicados una sola vez (lo real se compara aparte);
 semana y 7 días el sábado 23:00, quincena el día 15, mes el último día (horas en Ajustes); aprobación
 automática el sábado 23:00; si estaba apagada, al encender; en los planes sale todo; todo encendido de
-fábrica; los tickets actualizan gasto, compras, precios y despensa (el plan aún no descuenta esa despensa); lo que espera respuesta vence (48 h / 7 días).
+fábrica; los tickets actualizan gasto, compras y precios; lo que espera respuesta vence (48 h / 7 días).
+El mismo ticket por texto e imagen no se cuenta dos veces. La imagen del ticket se conserva.
 
-Lo parcial o pendiente está en `PENDIENTES.md` §1.1.
+Lo parcial o pendiente está en `PENDIENTES.md` §1.1 y §1.2.
 
 ---
 
