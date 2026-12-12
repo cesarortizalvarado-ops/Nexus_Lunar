@@ -32,9 +32,10 @@ Hay **29 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (186), por área
+## 4. Todas las rutas (185), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
+
 
 ### action-log
 
@@ -96,8 +97,8 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/bridge` | `bridge.status` | system |
-| `PATCH` | `/api/bridge/folder` | `bridge.folder.set` | system |
+| `GET` | `/api/bridge` | `bridge.status` | system, js/dialogs |
+| `PATCH` | `/api/bridge/folder` | `bridge.folder.set` | system, js/dialogs |
 | `POST` | `/api/bridge/process` | `bridge.process` | system |
 | `POST` | `/api/bridge/publish` | `bridge.publish` | system |
 | `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | system |
@@ -216,7 +217,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/inference/policy` | `inference.policy` | system |
+| `GET` | `/api/inference/policy` | `inference.policy` | (sin pantalla) |
 
 ### inventory
 

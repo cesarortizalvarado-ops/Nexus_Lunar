@@ -1,7 +1,7 @@
 # Pendientes de Nexus Lunar
 
 Lista viva. Al terminar Nexus, este archivo se borra junto con `docs/temporal/`.
-Actualizado: 2026-12-11 (después de R0 a R6).
+Actualizado: 2026-12-12 (después del plan del motor B1 a B8).
 
 ---
 
@@ -18,7 +18,8 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 ## 1. Decisiones que esperan al usuario
 
-1. **Semana real del 13 al 19 de diciembre (O-39):** sellada con el motor viejo. Aplica solo si vuelves a tu base real.
+1. **Semana del 13 al 19 de diciembre:** `data/` se reemplazó el 2026-12-12 con Demo 40 completo (lo autorizaste). La semana está como borrador, armada por el motor nuevo; apruébala tú en Agenda Semanal.
+2. **Cómo seguir con el asistente de IA (H-70 a H-72):** corregirlo antes del rediseño de la interfaz o después.
 
 (Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
 
@@ -35,15 +36,14 @@ Actualizado: 2026-12-11 (después de R0 a R6).
 
 ## 3. Huecos de la agenda determinista
 
+Resueltos en C2: dependencias entre tareas, proyectos por etapas, ritmo de peso con tope semanal, IMC y manifiesto de entradas.
+
 | Hueco | Efecto |
 |---|---|
-| Tareas sin dependencias | Una tarea B que depende de A se puede agendar antes que A |
-| Proyectos sin etapas | Una canción con letra → borrador → producción → final no se puede seguir por etapas |
-| Meta de peso sin límite de ritmo | El déficit es fijo por objetivo; no hay tope de kg por semana ni fecha meta |
-| Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios; no hay IMC |
-| Preferencias por pieza (R4, lo que falta) | El asistente y el puente todavía no pueden marcar preferencias (solo la pantalla). La variedad por días se descartó: solo contaría si el usuario crea una meta de variedad |
+| Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios |
+| Preferencias por pieza (R4, lo que falta) | El asistente y el puente todavía no pueden marcar preferencias (solo la pantalla) |
 | Precios de tickets (H-5) | Los conceptos de un ticket todavía no ajustan el precio de los alimentos de la lista de compras |
-| Sin manifiesto de entradas | El borrador no muestra qué datos leyó, cuántos y cuáles ignoró. El patrón "dato que se pierde en silencio" apareció 6 veces (H-7, H-11, H-18, H-21, H-28, H-52) |
+| Hábitos de un momento | Todo hábito ocupa 30 min en la agenda; "tomar agua" o "vitamina" deberían ser avisos puntuales como los pagos |
 
 ## 4. Código que sobra
 
@@ -56,7 +56,7 @@ Se queda, con motivo (para el equipo técnico):
 - **`knowledge_documents`**: no es un sistema viejo. Es donde el catálogo único guarda el "contenido para ti"
   (textos, guías y multimedia de cada biblioteca); `nexus_search_knowledge` busca ahí. La "Semilla MX", que sí
   era vieja (recetas en JSON que el menú no lee), se retiró en L2 (2026-12-11).
-- **Rutas sin pantalla** (29 de 186): las usa el chat o los agentes, o las necesitará la interfaz nueva.
+- **Rutas sin pantalla** (30 de 185): las usa el chat o los agentes, o las necesitará la interfaz nueva.
   En L3 se quitaron las 4 que nadie usaba. Lista completa en `docs/INTERFAZ.md`.
 - **Módulos anteriores al armado actual, sin pantalla:** ventanas de disponibilidad (`availability_*`) y
   adaptación (`adaptation.*`: observaciones, sugerencias, patrones). El armado no los lee. Siguen por la
@@ -147,8 +147,34 @@ Queda para después (necesitan datos que Nexus todavía no guarda):
 
   El motor solo usa unos 70 MB. Electron ocupa unos 280 MB en disco (`node_modules/electron`).
 - Siguiente: empaquetar (AppImage o .deb) y rediseñar las pantallas sobre `docs/INTERFAZ.md`.
-- **O-39 sigue abierta (corrección del 2026-12-12):** la semana del 13 al 19 está como BORRADOR en `data/` (sin `approved_at` ni registro de aprobación). La aprobación funciona (probada en una copia), pero el botón "Aprobar y sellar" queda al final de una página de unos 7 000 px y pide marcar una casilla antes (H-67).
+- ~~O-39~~ cerrada: `data/` ya es Demo 40 completo y la aprobación quedó arriba (H-67).
+- (Histórico) **O-39 (corrección del 2026-12-12):** la semana del 13 al 19 está como BORRADOR en `data/` (sin `approved_at` ni registro de aprobación). La aprobación funciona (probada en una copia), pero el botón "Aprobar y sellar" queda al final de una página de unos 7 000 px y pide marcar una casilla antes (H-67).
 - **H-68 (2026-12-12): al aprobar no llega nada a Drive.** El usuario aprobó la semana del 13 al 19 (07:34Z) y no apareció nada en Drive. Causa: los dos interruptores están apagados de fábrica: (1) "Qué sale de tu computadora" → bandeja de salida (sin ella `bridge.publish` no escribe `NexusLunar/planes/`, que está vacía) y (2) "Respaldo semanal a Drive" (sin configurar). La sincronización con rclone sí funciona (temporizador cada hora, último OK 01:01). Falta en producto: publicar y respaldar en cuanto se aprueba (hoy espera hasta 15 min) y avisar al aprobar si la salida o el respaldo están apagados.
 - **O-53:** el armado automático y el puente escriben una entrada en la bitácora cada 15 minutos aunque no hagan nada (44 entradas de `week.draft.auto` en un día).
 - **O-54:** `scripts/seed-demo-40.js` ignora argumentos desconocidos y `NEXUS_LUNAR_DATA_DIR`; con `--help` borró y regeneró `data-demo40`.
-- Aviso de `npm audit`: 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`), no de Electron. Revisar al actualizar `exceljs`.
+- Aviso de `npm audit` (O-51): resuelto en B5 lo alto; quedan 5 avisos moderados de `glob` dentro de `exceljs`.
+
+## Plan del motor B1 a B8 (aprobado el 2026-12-12) ✅
+
+Interfaz y limpieza de código quedan como procesos aparte (decisión del usuario).
+
+| Paso | Qué quedó | Commit |
+|---|---|---|
+| B1 (H-68) ✅ | La entrega de planes viene encendida. Al aprobar, Nexus publica al momento los planes diario, semanal, quincenal y mensual; si no hay carpeta, lo dice y ofrece elegirla (en la ventana propia, con el selector del sistema) | 978f3e5 |
+| B2 (H-69) ✅ | Tu etiqueta de la biblioteca manda: lo que marcaste nunca se infiere. Se retiró de Ajustes la tarjeta de los 4 modos de inferencia | 1da9147 |
+| B3 ✅ | Pagos y ahorro son avisos puntuales a las 10:00: no ocupan tiempo ni cuentan en la carga | c6a717c |
+| B4 ✅ | Despensa con fecha de caducidad (v38): lo que vence en 2 días entra al menú y se descuenta de la lista de compras. Ocio protegido en el perfil. Pausa de 10 min tras 6 h seguidas | 0ed4b50 |
+| B5 (O-53, O-54, H-67, O-51) ✅ | Bitácora sin entradas vacías del armado automático y el puente; `seed-demo-40` rechaza opciones raras; aprobar arriba del borrador; `unzipper` y `uuid` actualizados (quedan 5 avisos moderados de `glob`, solo al escribir Excel) | 7e72576 |
+| B6 ✅ | `npm run seed:completo`: completa Demo 40 con datos para todas las pantallas (97 registros, los 8 espacios). `data/` reemplazado; se conservaron la carpeta compartida y Ollama `qwen2.5:7b` | f64bc9d |
+| B7 ✅ | Ciclo completo: 335 pruebas, F1.14 49/49, simulación 44/44, 8 perfiles con 0 hallazgos. Planes publicados en `~/AsistentePersonal/NexusLunar/planes/` y subidos a Drive con rclone (14 archivos). Corregida una fuga (H-73): la quincena y el mes escribían "Ahorro CETES: $500" | 959aab5 |
+| B8 ✅ | Documentos al día | — |
+
+Pendiente para después del rediseño: el aviso en Inicio de "semana sin aprobar" (parte de H-67) y retirar módulos viejos (O-52, va a la limpieza).
+
+### Hallazgos de la prueba real con Ollama (`qwen2.5:7b`, copia de Demo 40, 2026-12-12)
+
+- **H-70:** "¿Qué pagos tengo esta semana?" un sábado: el chat no ve el borrador de la semana que empieza mañana (`hasWeekDraft: false`; solo lo arma si detecta la frase de planear el sábado) y busca en las bibliotecas en lugar de las finanzas. Contestó que no encontró pagos (hay dos).
+- **H-71:** "Anota que hoy me dolió la rodilla un poco" no se registró: pidió zona e intensidad aunque venían en la frase. Según `CLAUDE.md`, lo que pide el usuario se registra directo.
+- **H-72:** "¿Qué tengo el martes en la tarde?" contestó "martes 18" con la comida del viernes. El martes 15 tiene dentista a las 18:00. El modelo no recibe un calendario de fechas y días ya resuelto.
+- rclone avisa que el `client_id` compartido de Google tendrá límites desde el 1 de abril de 2027; conviene crear uno propio (`docs/integraciones/DRIVE_KUBUNTU.md`).
+

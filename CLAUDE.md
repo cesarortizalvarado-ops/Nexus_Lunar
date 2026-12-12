@@ -34,14 +34,14 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 
 ## 3. Estado técnico
 
-- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v37), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). Ventana propia: Electron 45 (dependencia de desarrollo, `electron/main.js`). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
+- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v38), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). Ventana propia: Electron 45 (dependencia de desarrollo, `electron/main.js`). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
 - **Cómo instalar:** `cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && npm install`
 - **Cómo ejecutar:**
   - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`). Abre la ventana de Electron y arranca el motor con tu Node.js; al cerrar la ventana se apaga el motor. Ventana del navegador como antes: `NEXUS_LUNAR_VENTANA=navegador ./iniciar_nexus_lunar.sh`. También `npm run app`.
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
-- **Cómo correr pruebas:** `npm test` (328 pruebas, usan carpetas temporales). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
+- **Cómo correr pruebas:** `npm test` (335 pruebas, usan carpetas temporales). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
 - **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.
@@ -53,7 +53,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - `public/` interfaz web (vistas en `public/js/views/`).
   - `test/` pruebas (`test/perfiles/`: auditoría de 8 perfiles ficticios; se corre con `node test/perfiles/<perfil>/sembrar.js`). `scripts/` utilidades (semilla Demo 40, exportar auditoría, simulador de semanas).
   - `conocimiento-demo/` biblioteca ficticia de las pruebas. `docs/` documentación (ver §1).
-  - `data/` datos personales (no se versiona; hoy contiene Demo 40 restaurado por mí). `data-demo40/` se crea con `npm run seed:demo40` y no se versiona.
+  - `data/` datos personales (no se versiona; hoy contiene Demo 40 completo, cargado con `npm run seed:completo`). `data-demo40/` se crea con `npm run seed:demo40` y no se versiona.
 - **Hardware:** Kubuntu, RTX 3060 de 12 GB, unos 24 GB de RAM, Ollama instalado.
 
 ## 4. Reglas de trabajo

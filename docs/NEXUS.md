@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-11 (base de datos v34, 312 pruebas).
+Actualizado: 2026-12-12 (base de datos v38, 335 pruebas).
 
 ---
 
@@ -19,7 +19,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 |---|---|---|
 | **Sábado 21:00** | Nexus arma solo el borrador de la semana siguiente, si no existe | Automático (se revisa cada 15 min y al abrir la app) |
 | **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda Semanal → Semana, o conversando con el asistente |
-| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base | Botón "Aprobar y sellar" o la frase "apruebo la semana" en el chat |
+| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus deja tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o la frase "apruebo la semana" en el chat |
 | **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
 | **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, comidas, sueño, ánimo, molestias. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
 
@@ -27,17 +27,19 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 
 ## 3. Lo que trae el borrador
 
-- **Lo fijo:** trabajo, sueño, eventos del calendario, compromisos con hora, citas de los espacios.
+- **Lo fijo:** trabajo, sueño, eventos del calendario, compromisos con hora, citas de los espacios y tu **ocio protegido** (las franjas que guardaste en tu perfil para descansar; nada se agenda encima).
 - **Lo flexible:** hábitos (respetando sus días), metas, proyectos y tareas, lo que piden los espacios de vida (horas de curso, mantenimiento del hogar, contactos, trámites), descanso.
 - **Entregables:**
   - menú de 5 comidas por día, calculado con tu meta corporal, tu peso real y tus gustos;
   - lista de compras con precios (los de tus tickets cuando existen) y ajuste si la semana pasada gastaste de más;
   - rutina de ejercicio con series por grupo muscular, que cambia si tienes una molestia;
-  - pagos, ahorro y fechas importantes en su día, con avisos previos.
+  - pagos y ahorro como **avisos puntuales** a las 10:00 de su día (no ocupan tiempo ni cuentan en la carga) y fechas importantes con avisos previos;
+  - **lo de tu despensa que vence pronto** (en 2 días) entra al menú y no se vuelve a comprar; lo ya vencido solo se avisa.
 - **Ajustes automáticos:**
   - **semana de alivio** si dormiste mal, tu ánimo bajó o tu cumplimiento cayó (carga al 70 %), con sus razones;
   - **aprendizaje:** cuánto tardas de verdad, qué franjas te funcionan, sugerencias ("¿lectura solo en fin de semana?");
-  - las ausencias por algo externo no cuentan como falla.
+  - las ausencias por algo externo no cuentan como falla;
+  - una **pausa de 10 minutos** (aviso) tras 6 horas seguidas de trabajo o estudio.
 - **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
 - **Eventos reales:** una cita, clase, reunión o guardia gana sobre tu sueño o trabajo habitual; ese día se recorta y se avisa en "Ajustes a tu horario de siempre". Un evento de todo el día sale como nota y no ocupa horas.
 - **Menú y energía:** si ni con las porciones al máximo un día llega a tu meta de energía, Nexus cambia una receta por otra con más energía sin perder la proteína, y lo explica en los ajustes.
@@ -61,7 +63,7 @@ Nexus se abre en su propia ventana (Electron) desde el acceso "Nexus Lunar" del 
 | **Salud Mental** | Sueño, ánimo, estrés |
 | **Metas y Hábitos** | Metas, proyectos, tareas, hábitos |
 | **Aprendizaje, Creativo, Hogar (con vida digital y movilidad), Trabajo, Vida y Ocio, Familia y cuidados (dependientes, mascotas, citas), Fiscal y trámites** | Elementos del espacio que alimentan la agenda. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema |
-| **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, inferencias, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
+| **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
 | **📚 Bibliotecas** | Todas las bibliotecas agrupadas por área de vida: importar, crear, exportar, borrar y cambiar el área |
 
 Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área.
@@ -70,7 +72,7 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de 
 
 - **Hoy usa Ollama local** (configurable en Ajustes). Si Ollama está apagado, todo lo esencial sigue funcionando como formulario.
 - Lo que le pides se registra directo, con bitácora y deshacer. Lo que infiere queda **marcado como inferido**.
-- Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar".
+- Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar". No hay ajuste manual: **tu etiqueta en la biblioteca manda**, y lo que marcaste (favorita, evitar, nunca) nunca se infiere.
 - Nunca aprueba la semana por su cuenta y nunca toca la purga.
 - Si redacta el resumen de la mañana, Nexus revisa que no cambie ni invente horas o cifras; si lo hace, usa la plantilla.
 
@@ -113,12 +115,13 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |
 
-Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". La entrega de planes viene encendida (horarios, títulos, menú, ejercicio y pendientes); los montos nunca salen, ni dentro de un título. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
 ## 9. Probar sin datos reales
 
 - Persona ficticia **Demo 40** con 17 semanas de historia: `docs/pruebas/DEMO40.md`.
 - `npm run seed:demo40` crea su base en `data-demo40/`; `npm run start:demo40` la abre.
+- `npm run seed:completo -- --dir=RUTA` le agrega datos para todas las pantallas (hábitos, rutinas, despensa, ánimo, proyectos por etapas y los 8 espacios). Así está hoy `data/`.
 - `npm run simular:semana -- 1,2` corre dos semanas completas con reloj ficticio.
 - `npm run prueba:f114` recorre la semana de prueba completa y revisa R-01 a R-19.
 - Los informes quedan en `docs/pruebas/informes/`.

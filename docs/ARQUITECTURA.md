@@ -3,17 +3,17 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-11 (esquema v37, 328 pruebas).
+Actualizado: 2026-12-12 (esquema v38, 335 pruebas).
 
 ---
 
 ## 1. Stack
 
 - **Node.js 24** (ESM), sin framework ni compilación.
-- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 30 migraciones, esquema v37.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 31 migraciones, esquema v38.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
 - **Interfaz:** HTML, CSS y JavaScript nativos en `public/`. El contrato con el motor está en `docs/INTERFAZ.md`.
-- **Ventana propia:** Electron 45 (`electron/main.js`). Arranca `node src/index.js` con el Node.js del sistema como proceso hijo (el Node de Electron no garantiza `node:sqlite`), espera `/health` y abre la interfaz. La ventana no tiene acceso a Node, solo navega dentro de `127.0.0.1`, abre los enlaces externos en el navegador del sistema, permite una sola copia y niega permisos salvo el micrófono. Al cerrarla, apaga el motor con SIGINT. Si el motor ya estaba activo, solo abre la ventana.
+- **Ventana propia:** Electron 45 (`electron/main.js`). Arranca `node src/index.js` con el Node.js del sistema como proceso hijo (el Node de Electron no garantiza `node:sqlite`), espera `/health` y abre la interfaz. La ventana no tiene acceso a Node, solo navega dentro de `127.0.0.1`, abre los enlaces externos en el navegador del sistema, permite una sola copia y niega permisos salvo el micrófono. El único puente con el sistema es `electron/preload.cjs`, que expone `window.nexusVentana.elegirCarpeta()` (selector de carpeta nativo; `main.js` revisa que la petición venga de la propia ventana). Al cerrarla, apaga el motor con SIGINT. Si el motor ya estaba activo, solo abre la ventana.
 - **Pruebas:** `node:test` (`npm test`), siempre en carpetas temporales.
 - **Opcionales:** `exceljs` (importar Excel) y Ollama local para la IA.
 
@@ -51,10 +51,11 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 1. **Lectura** (`src/application/planning/week-inputs-service.js`): perfil, horarios, calendario y compromisos, hábitos, metas, proyectos y tareas, bibliotecas, molestias, pesos, historial real, gasto en comida, precios reales, pagos y fechas, elementos de los espacios, carga de la semana y aprendizaje. Lo que falta se anota en `faltantes`.
 2. **Demandas** (`src/application/planning/demand-sources/`): cada fuente convierte sus datos en "demandas" con minutos, franja preferida, prioridad y explicación (`src/domain/planning/demand-contract.js`).
-3. **Acomodo** (`week-builder.js`, `week-grid.js`): primero lo fijo, luego lo flexible por prioridad y puntaje de franja. Lo que no cabe queda en `sin_espacio`.
-4. **Entregables:** menú y compras (`src/domain/knowledge/nutrition-plan.js`), rutina (`training-plan.js`), acciones con fecha (`src/domain/planning/dated-actions.js`).
+3. **Acomodo** (`week-builder.js`, `week-grid.js`): primero lo fijo (sueño, trabajo, calendario y el ocio protegido del perfil), luego lo flexible por prioridad y puntaje de franja. Lo que no cabe queda en `sin_espacio`.
+   - **Avisos puntuales:** pagos, pagos vencidos y ahorro (`demand-sources/dated-actions.js`, `datedActionPoints`) y la pausa de 10 min tras 6 h seguidas (`continuousWorkPauses`) son bloques con inicio igual a fin y `details.puntual`. No ocupan la cuadrícula, no chocan ni cuentan en la carga; las ediciones (`draft-edits.js`) los aceptan con 0 minutos. Umbrales en `agenda-rules.js` (`horaAvisos`, `pausaTrasHoras`).
+4. **Entregables:** menú y compras (`src/domain/knowledge/nutrition-plan.js`; usa la despensa con caducidad, `inventories.expires_on`, para meter al menú lo que vence en 2 días y descontar de la lista lo que ya tienes), rutina (`training-plan.js`), acciones con fecha (`src/domain/planning/dated-actions.js`).
 5. **Borrador y sello** (`week-draft-service.js`): versiones, ediciones (`draft-edits.js`), aprobación con frase o desde la pantalla, huella SHA-256 y un trigger de la base que impide cambiar lo sellado.
-6. **Armado automático:** `week-auto-build-service.js` el sábado desde las 21:00.
+6. **Armado automático:** `week-auto-build-service.js` el sábado desde las 21:00. Las revisiones que no hacen nada no se anotan en la bitácora (opción `quietWhen` de la operación).
 
 **Reglas de ajuste:** carga y alivio (`load-factor.js`), aprendizaje (`learning.js`), reglas de la noche (`night-rules.js`). Sus umbrales viven en tablas de la biblioteca, no en el código.
 
@@ -67,7 +68,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 ## 6. Bitácora, inferencias y seguridad
 
 - **Bitácora:** `src/application/system/action-log-service.js` con deshacer, papelera y revisión (sin revisar, conservado, modificado, deshecho).
-- **Política de inferencias:** `src/domain/actions/inference-policy.js` (aplicar, aplicar y destacar, solo mencionar).
+- **Política de inferencias:** `src/domain/actions/inference-policy.js` (aplicar, aplicar y destacar, solo mencionar), aprendida de lo que conservas o deshaces; no hay ajuste manual. Lo que marcaste en la biblioteca (favorita, evitar, nunca) nunca se infiere.
 - **Purga:** `purge-service.js`, solo desde la pantalla con confirmación del usuario.
 - **Acciones sensibles** (aprobar la semana, purga) exigen la pantalla; el chat exige la frase real del usuario.
 
@@ -86,7 +87,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 ## 8. Conexiones externas
 
 - **Puente por carpetas:** `bridge-service.js`. Versión 2 (vigente): `bridge-v2-service.js` y `src/domain/integration/bridge-contract-v2.js` (`nexus-puente/2`, `nexus-real-diario/1`, `nexus-plan/1`, `nexus-acuse/1`) sobre `AsistentePersonal/` (`AGemini/`, `AMuse/`, `NexusLunar/`). La versión 1 (`entrada/`, `salida/`) sigue si existe la carpeta. Lo nuevo queda aplicado, en cuarentena, rechazado o repetido; lo del agente queda en la bitácora como "llegó de un agente".
-- **Publicación:** plan diario (hoy y mañana), semanal (esta y la siguiente), quincenal y mensual (actual y siguiente), solo con lo que permite la política. Sincronización con Drive: `docs/integraciones/DRIVE_KUBUNTU.md` (rclone).
+- **Publicación:** plan diario (hoy y mañana), semanal (esta y la siguiente), quincenal y mensual (actual y siguiente), solo con lo que permite la política. La bandeja de salida viene encendida (horarios, títulos, menú, ejercicio y pendientes). Al aprobar la semana, `bridgeService.deliverPlans()` publica al momento; si no hay carpeta responde `falta_carpeta` y la pantalla ofrece elegirla. Los montos se quitan también de dentro de los títulos. Sincronización con Drive: `docs/integraciones/DRIVE_KUBUNTU.md` (rclone).
 - **Qué sale:** `export-policy-service.js`. Salud clínica, ánimo, finanzas y notas privadas nunca salen.
 - **Clima:** `weather-service.js` (Open-Meteo). **Banco y actividad:** `src/integration/importers/`.
 - Guía y esquemas: `docs/integraciones/`.
@@ -104,5 +105,6 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 | `npm run check` | Revisa la sintaxis |
 | `npm run simular:semana -- 1,2` | Simula dos semanas con reloj ficticio |
 | `npm run prueba:f114` | Semana de prueba completa contra R-01 a R-19 |
-| `npm run seed:demo40` / `start:demo40` | Crea y abre la base de Demo 40 en `data-demo40/` |
+| `npm run seed:demo40` / `start:demo40` | Crea y abre la base de Demo 40 en `data-demo40/` (`--dir=RUTA`, `--no-reset`, `--seed=N`; opciones desconocidas no tocan nada) |
+| `npm run seed:completo -- --dir=RUTA [--nuevo]` | Completa Demo 40 con datos para todas las pantallas (no repite si ya se corrió) |
 | `npm run biblioteca -- exportar <biblioteca> <carpeta>` | Exporta una biblioteca |

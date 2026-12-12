@@ -286,15 +286,22 @@ Objetivo: dejar el código listo para rediseñar las pantallas y probar si una v
 
 Correcciones a lo que se creía:
 - **O-50 corregida:** `knowledge_documents` no es un sistema viejo. El catálogo único guarda ahí el "contenido para ti" de cada biblioteca, y `nexus_search_knowledge` busca ese contenido. Lo viejo era solo la Semilla MX.
-- **O-39 (corrección del 2026-12-12, sigue abierta):** se marcó como resuelta porque el dueño dijo que había aprobado la semana del 13 al 19, pero la base la tiene como borrador, sin fecha de aprobación ni registro en la bitácora. La aprobación funciona (probada en una copia con la ventana de Electron), así que la causa es H-67.
+- **~~O-39~~ (cerrada el 2026-12-12, B6):** `data/` se reemplazó con Demo 40 completo por decisión del dueño; la aprobación quedó arriba (H-67). Antes: se marcó como resuelta porque el dueño dijo que había aprobado la semana del 13 al 19, pero la base la tiene como borrador, sin fecha de aprobación ni registro en la bitácora. La aprobación funciona (probada en una copia con la ventana de Electron), así que la causa es H-67.
 
 Hallazgos de este bloque:
 - **H-66 (corregido antes del commit):** la primera versión de la ventana escribía su registro en `data/logs/` aunque el motor usara otra carpeta de datos. Ahora va en `logs/` de la carpeta de datos en uso.
-- **O-51 (abierta):** `npm audit` marca 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`). No vienen de Electron. Propuesta: revisarlos al actualizar `exceljs`, que solo se usa para importar Excel.
-- **H-67 (abierto):** el botón "Aprobar y sellar" queda al final de la Semana, a unos 6 800 px de altura, y pide marcar una casilla antes. El dueño creyó haber aprobado y no se guardó. Propuesta: poner la aprobación arriba (junto al título del borrador) o en una barra fija, y que Inicio avise si la semana que empieza mañana sigue sin aprobar.
-- **O-53 (abierta):** el armado automático y el puente escriben en la bitácora cada 15 minutos aunque no hagan nada (44 entradas de `week.draft.auto` en un día). Propuesta: registrar solo cuando armen o lean algo.
-- **O-54 (abierta):** `scripts/seed-demo-40.js` ignora argumentos desconocidos y `NEXUS_LUNAR_DATA_DIR`; con `--help` borró y regeneró `data-demo40`. Propuesta: rechazar argumentos desconocidos.
+- **~~O-51~~ (B5, `7e72576`):** `unzipper` 0.12.5 y `uuid` 11 con `overrides`; se probó leer un Excel real. Quedan 5 avisos moderados de `glob`, solo al escribir Excel. Antes: `npm audit` marca 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`). No vienen de Electron. Propuesta: revisarlos al actualizar `exceljs`, que solo se usa para importar Excel.
+- **~~H-67~~ (B5, `7e72576`):** la aprobación está arriba del borrador; el aviso en Inicio queda para el rediseño de la interfaz. Antes: el botón "Aprobar y sellar" queda al final de la Semana, a unos 6 800 px de altura, y pide marcar una casilla antes. El dueño creyó haber aprobado y no se guardó. Propuesta: poner la aprobación arriba (junto al título del borrador) o en una barra fija, y que Inicio avise si la semana que empieza mañana sigue sin aprobar.
+- **~~O-53~~ (B5, `7e72576`):** opción `quietWhen` en el registro de operaciones; sin cambios no hay entrada. Antes: el armado automático y el puente escriben en la bitácora cada 15 minutos aunque no hagan nada (44 entradas de `week.draft.auto` en un día). Propuesta: registrar solo cuando armen o lean algo.
+- **~~O-54~~ (B5, `7e72576`):** opciones desconocidas salen con código 2 sin tocar nada; acepta `--dir` y `NEXUS_LUNAR_DATA_DIR`. Antes: `scripts/seed-demo-40.js` ignora argumentos desconocidos y `NEXUS_LUNAR_DATA_DIR`; con `--help` borró y regeneró `data-demo40`. Propuesta: rechazar argumentos desconocidos.
 - **O-52 (abierta):** quedan dos módulos anteriores al armado actual sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`). El armado no los lee. Propuesta: retirarlos en una limpieza propia, revisando antes sus tablas y la purga.
+- **~~H-68~~ (B1, `978f3e5`):** al aprobar no llegaba nada a Drive porque la bandeja de salida venía apagada. Ahora viene encendida, se publica al aprobar y, si no hay carpeta, la pantalla la pide (selector nativo en Electron por `electron/preload.cjs`).
+- **~~H-69~~ (B2, `1da9147`):** la noche podía inferir "no le gusta" sobre una receta marcada como favorita. Ahora toda etiqueta de la biblioteca manda y se retiró el ajuste manual de inferencias (operación, ruta y tarjeta).
+- **~~H-73~~ (corregido, `959aab5`):** los planes quincenal y mensual escribían "Ahorro CETES: $500" aunque la política no deja salir montos: el monto venía dentro del título. Se quita y la prueba H-68 revisa los cuatro planes.
+- **H-70 (abierto):** el chat (Ollama `qwen2.5:7b`) un sábado no ve el borrador de la semana que empieza mañana y, al preguntar por pagos, busca en las bibliotecas. Contestó que no había pagos (había dos).
+- **H-71 (abierto):** "Anota que hoy me dolió la rodilla un poco" no se registró; el modelo pidió zona e intensidad que ya venían en la frase.
+- **H-72 (abierto):** "¿Qué tengo el martes en la tarde?" respondió con la comida del viernes 18 ("martes 18"). El modelo no recibe los días de la semana con su fecha ya resueltos.
+- **Idea anotada:** hábitos de un momento (tomar agua, vitamina) ocupan 30 min; podrían ser avisos puntuales como los pagos.
 
 ### 2.5 Modelo de datos (resueltos en el plan A–G)
 
