@@ -90,7 +90,9 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
   function redact(o, allowed) {
     const montos = allowed.has('finanzas.montos');
     const titulos = allowed.has('agenda.titulos');
-    const ev = (e) => ({ fecha: e.fecha, tipo: e.tipo, titulo: titulos ? e.titulo : GENERIC[e.tipo], ...(montos && e.monto_centavos !== null ? { monto: e.monto_centavos / 100 } : {}) });
+    // Un título puede traer el monto dentro ("Ahorro CETES: $500"): sin permiso de montos se quita
+    const sinDinero = (t) => (montos ? t : String(t ?? '').replace(/\s*[:·—-]?\s*\$\s?[\d.,]+(\s*(MXN|pesos))?/gi, '').trim() || null);
+    const ev = (e) => ({ fecha: e.fecha, tipo: e.tipo, titulo: titulos ? sinDinero(e.titulo) ?? GENERIC[e.tipo] : GENERIC[e.tipo], ...(montos && e.monto_centavos !== null ? { monto: e.monto_centavos / 100 } : {}) });
     const base = {
       formato: 'nexus-plan/1',
       alcance: o.tipo === 'mes' ? 'mensual' : 'quincenal',
@@ -102,13 +104,13 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     if (o.tipo === 'mes') {
       return { ...base, ...(montos ? { totales: { pagos: o.totales.pagos_centavos / 100, ahorro: o.totales.ahorro_centavos / 100 } } : {}), fechas_importantes: o.totales.fechas_importantes };
     }
-    const sinMontos = (a) => `El ${a.fecha} aparta para ${titulos ? a.para : 'un pago'}${a.vence ? ` (vence el ${a.vence})` : ' (prorrateo anual)'}.`;
+    const sinMontos = (a) => `El ${a.fecha} aparta para ${titulos ? sinDinero(a.para) ?? 'un pago' : 'un pago'}${a.vence ? ` (vence el ${a.vence})` : ' (prorrateo anual)'}.`;
     return {
       ...base,
       cobro: { fecha: o.cobro.fecha, ...(montos ? { monto: o.cobro.monto_centavos === null ? null : o.cobro.monto_centavos / 100 } : {}) },
       apartados: o.apartados.map((a) => ({
         fecha: a.fecha,
-        para: titulos ? a.para : 'Pago',
+        para: titulos ? sinDinero(a.para) ?? 'Pago' : 'Pago',
         vence: a.vence,
         tipo: a.tipo,
         ...(montos ? { monto: a.monto_centavos / 100, explicacion: a.explicacion } : { explicacion: sinMontos(a) }),

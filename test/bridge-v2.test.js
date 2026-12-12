@@ -227,8 +227,13 @@ test('H-68 — al aprobar se entregan los planes al momento; sin carpeta, se pid
       const files = fs.readdirSync(path.join(carpeta, 'NexusLunar', 'planes', tipo));
       assert.ok(files.some((f) => f.endsWith('.md')), `hay plan ${tipo} en .md`);
     }
-    const semanal = fs.readFileSync(path.join(carpeta, 'NexusLunar', 'planes', 'semanal', `semana_${ws}.md`), 'utf8');
-    assert.doesNotMatch(semanal, /\$\s?\d/, 'sin montos de dinero');
+    // Ningún plan lleva montos, ni siquiera dentro de un título ("Ahorro CETES: $500")
+    for (const tipo of ['diario', 'semanal', 'quincenal', 'mensual']) {
+      const dir = path.join(carpeta, 'NexusLunar', 'planes', tipo);
+      for (const f of fs.readdirSync(dir)) {
+        assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), /\$\s?\d/, `sin montos de dinero en ${tipo}/${f}`);
+      }
+    }
   } finally {
     core.shutdown();
   }
