@@ -1,0 +1,68 @@
+// Bloque C: un ticket actualiza gasto, historial de compras, precio y despensa.
+// Solo datos ficticios.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createNexusCore } from '../../src/core/nexus-core.js';
+import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
+import { matchFood, parseConcept } from '../../src/domain/inventory/ticket-items.js';
+
+const ALIMENTOS = [
+  { id: 'alimento.huevo_entero', nombre: 'Huevo entero' },
+  { id: 'alimento.frijol_negro_cocido', nombre: 'Frijol negro cocido' },
+  { id: 'alimento.jitomate', nombre: 'Jitomate' },
+  { id: 'alimento.yogur_griego', nombre: 'Yogur griego natural' },
+];
+
+test('renglones: unidades, tamaños en el texto y alimentos; ante la duda no liga', () => {
+  assert.deepEqual(parseConcept({ descripcion: 'Frijol negro 900 g', precio: 39.5 }), { nombre: 'Frijol negro', unit: 'kg', quantity: 0.9, precio: 39.5, unit_price: 39.5 / 0.9 });
+  assert.equal(parseConcept({ descripcion: 'Leche', cantidad: 2, unidad: 'L', precio: 56 }).unit_price, 28);
+  assert.equal(parseConcept({ descripcion: 'IVA', precio: 10 }), null);
+  assert.equal(parseConcept({ descripcion: 'Pan' }), null, 'sin precio no sirve para el historial');
+  assert.equal(matchFood('Huevo blanco', ALIMENTOS).id, 'alimento.huevo_entero');
+  assert.equal(matchFood('Jitomates', ALIMENTOS).id, 'alimento.jitomate');
+  assert.equal(matchFood('Yogur griego', ALIMENTOS).id, 'alimento.yogur_griego');
+  assert.equal(matchFood('Frijol negro', ALIMENTOS), null, 'el precio de lo cocido no es el de lo crudo');
+  assert.equal(matchFood('Detergente', ALIMENTOS), null);
+});
+
+test('un gasto con conceptos de Gemini actualiza Finanzas, compras, precio y despensa, y la compra se puede deshacer', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-ticket-'));
+  const dataDir = path.join(root, 'data');
+  const carpeta = path.join(root, 'AsistentePersonal');
+  fs.mkdirSync(carpeta);
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-04T18:00:00Z') });
+  try {
+    core.bridgeService.setFolder(carpeta);
+    core.bridgeService.processInbox();
+    const cuenta = core.financialAccountService.listAccounts({ status: 'ACTIVE' })[0];
+    const antes = core.financialTransactionService.listTransactions({}).length;
+    fs.writeFileSync(path.join(carpeta, 'AGemini/capturas/2026-12-04_1200_ticket.json'), JSON.stringify({
+      formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: 't-1', tipo: 'gasto', datos: { fecha: '2026-12-04', total: 122, comercio: 'Super ficticio', cuenta: cuenta.name, conceptos: [{ descripcion: 'Huevo blanco', cantidad: 1, unidad: 'kg', precio: 86 }, { descripcion: 'Jitomate', cantidad: 1.2, unidad: 'kg', precio: 36 }] } }],
+    }));
+    const r = core.bridgeService.processInbox();
+    assert.equal(r.informe[0].resultados[0].estado, 'aplicado', JSON.stringify(r.informe));
+    assert.equal(core.financialTransactionService.listTransactions({}).length, antes + 1, 'el gasto se cuenta una sola vez');
+    const acuse = JSON.parse(fs.readFileSync(path.join(carpeta, 'NexusLunar/acuses/gemini-capturas-2026-12-04_1200_ticket.json'), 'utf8'));
+    const compra = core.purchaseService.listPurchases({}).find((p) => p.supplier === 'Super ficticio');
+    assert.ok(compra, JSON.stringify([acuse, core.purchaseService.listPurchases({}).slice(0, 3), core.externalEventsRepository?.find?.('agente:gemini:t-1')]));
+    assert.equal(compra.total_amount, 122);
+    assert.equal(core.foodPriceService.realPrices('2026-12-04')['alimento.huevo_entero']?.dinero_centavos_por_kg ?? core.foodPriceService.realPrices('2026-12-05')['alimento.huevo_entero'].dinero_centavos_por_kg, 8600);
+    const despensa = (fecha) => core.foodPriceService.pantry(fecha).filter((x) => x.alimento === 'alimento.jitomate').reduce((s, x) => s + x.gramos, 0);
+    assert.equal(despensa('2026-12-04'), 1200);
+    assert.equal(despensa('2027-02-01'), 0, 'pasada su vida útil se da por usado');
+
+    const entrada = core.actionLogService.list({}).find((e) => /Compra de un ticket/.test(e.summary));
+    const undo = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: entrada.id }, source: { actor_type: 'USER' } });
+    assert.equal(undo.success, true, JSON.stringify(undo.errors));
+    assert.equal(despensa('2026-12-04'), 0);
+    assert.equal(core.purchaseService.getPurchase(compra.id).status, 'CANCELLED');
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

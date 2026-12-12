@@ -88,6 +88,7 @@ import { createLegacyNotesMigrationService } from '../application/system/legacy-
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
+import { createTicketPurchaseService } from '../application/inventory/ticket-purchase-service.js';
 import { createPendingExpiryService } from '../application/system/pending-expiry-service.js';
 import { createPlanScheduleService } from '../application/system/plan-schedule-service.js';
 import { createPlanPublicationService } from '../application/system/plan-publication-service.js';
@@ -551,6 +552,7 @@ export function createNexusCore(configOverrides = {}) {
     clock,
   });
   const ecosystemHubService = createEcosystemHubService({
+    recordPurchase: (ticket) => ticketPurchaseService.record(ticket),
     memoryService,
     systemRepository,
     moduleRegistry,
@@ -601,6 +603,10 @@ export function createNexusCore(configOverrides = {}) {
   // Fase D: mes y quincena calculados desde las semanas
   // R4: preferencias personales por pieza
   const piecePreferencesService = createPiecePreferencesService({ nightRepository, actionLogService, knowledgeLibraryService, clock });
+  const ticketPurchaseService = createTicketPurchaseService({
+    inventoryRepository: inventoryRepo, productService, purchaseService, inventoryService,
+    foodPriceService, knowledgeLibraryService, actionLogService, transactionService,
+  });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
@@ -638,6 +644,7 @@ export function createNexusCore(configOverrides = {}) {
     specializedSpacesService,
     // Bloque C: cada plan se publica una sola vez
     planPublisher: planPublicationService,
+    ticketPurchaseService,
     runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),
   });
   const pendingExpiryService = createPendingExpiryService({ actionLogService, aiRepository: aiRepo, memoryService, clock });
@@ -677,6 +684,7 @@ export function createNexusCore(configOverrides = {}) {
   }
   const core = {
     config: cfg,
+    ticketPurchaseService,
     pendingExpiryService,
     planScheduleService: createPlanScheduleService({ systemRepository }),
     planPublicationService,

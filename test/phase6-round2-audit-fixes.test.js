@@ -162,7 +162,7 @@ test('Phase 6 · 2 — Anexo B Bóveda de Tickets: dedup SHA-256, PDF determinis
   const samplePngBase64 = Buffer.from('fake-png-ticket-chedraui-350').toString('base64');
   const firstUpload = await apiJson(baseUrl, '/api/vault/receipts', {
     method: 'POST',
-    body: { filename: 'ticket1.png', base64Content: samplePngBase64, merchant: 'Chedraui', total: 350 },
+    body: { filename: 'ticket1.png', base64Content: samplePngBase64, merchant: 'Chedraui', total: 350, analyzeWithVision: false, autoRecordExpense: false },
   });
   assert.equal(firstUpload.status, 201);
   assert.equal(firstUpload.json.duplicate, false);
@@ -185,6 +185,7 @@ test('Phase 6 · 2 — Anexo B Bóveda de Tickets: dedup SHA-256, PDF determinis
       base64Content: Buffer.from(samplePdfContent).toString('base64'),
       merchant: 'Gasolinera Shell',
       analyzeWithVision: true,
+      autoRecordExpense: false,
     },
   });
   assert.equal(pdfRes.status, 201);

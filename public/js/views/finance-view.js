@@ -245,8 +245,8 @@ export async function renderFinanceView(contentEl) {
             <label class="field"><span>Categoría</span><input type="text" name="category" value="compras" placeholder="compras / gasolina / servicios"></label>
           </div>
           <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-            <label class="checkbox-inline"><input type="checkbox" name="analyzeWithVision"><span>Analizar ticket con Visión IA (Ollama)</span></label>
-            <label class="checkbox-inline"><input type="checkbox" name="autoRecordExpense"><span>Registrar gasto automáticamente en Finanzas</span></label>
+            <label class="checkbox-inline"><input type="checkbox" name="analyzeWithVision" checked><span>Analizar ticket con Visión IA (Ollama)</span></label>
+            <label class="checkbox-inline"><input type="checkbox" name="autoRecordExpense" checked><span>Registrar gasto automáticamente en Finanzas</span></label>
             <button type="submit" class="btn btn-primary btn-sm">Guardar Comprobante</button>
           </div>
         </form>

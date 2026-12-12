@@ -57,6 +57,7 @@ export function createBridgeV2Service({
   // C5: historial clínico (medicion)
   specializedSpacesService = null,
   planPublisher,
+  ticketPurchaseService = null,
   captureInbox,
   clock,
   // Corre fn con origen "llegó de un agente" (lo da el núcleo)
@@ -175,7 +176,9 @@ export function createBridgeV2Service({
         const descripcion = [datos.comercio ?? 'Gasto', conceptos.length ? `(${conceptos.length} concepto${conceptos.length === 1 ? '' : 's'})` : null].filter(Boolean).join(' ');
         const tx = financialTransactionService.recordExpense({ account_id: cuenta.id, amount: datos.total, occurred_at: `${datos.fecha}T12:00:00.000Z`, category: datos.categoria ?? 'general', description: descripcion, reason: datos.notas ?? null });
         const e = actionLogService.recordToolAction({ toolName: 'puente.gasto', summary: `Llegó de ${quien}: gasto de $${datos.total.toFixed(2)}${datos.comercio ? ` en ${datos.comercio}` : ''}`, entityType: 'financial_transaction', entityId: tx.id, origin: 'EXTERNAL_AGENT' });
-        return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos };
+        let compra = null;
+        try { compra = ticketPurchaseService?.record({ comercio: datos.comercio ?? '', fecha: datos.fecha, conceptos, origin: 'EXTERNAL_AGENT' }) ?? null; } catch (err) { compra = { error: err.message }; }
+        return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos, compra };
       }
       if (tipo === 'peso') {
         const r = nightSessionService.recordCheckin(datos.fecha, { body_weight_kg: datos.kg }, { origin: 'EXTERNAL_AGENT' });

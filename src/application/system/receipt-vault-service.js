@@ -28,6 +28,7 @@ export function createReceiptVaultService({
   financialAccountService = null,
   ollamaRuntimeService = null,
   recordAiAction,
+  recordPurchase = null,
   todayDate,
   filesDir = null,
 }) {
@@ -158,8 +159,9 @@ export function createReceiptVaultService({
     category = null,
     date = null,
     notes = '',
-    analyzeWithVision = false,
-    autoRecordExpense = false,
+    // Bloque C: todo encendido; se apaga quien lo pida
+    analyzeWithVision = true,
+    autoRecordExpense = true,
     accountId = null,
     allowDuplicate = false,
   } = {}) {
@@ -224,6 +226,7 @@ export function createReceiptVaultService({
     let pdfTextExtracted = false;
     let extractedPdfText = '';
     let visionItems = [];
+    let visionConcepts = [];
     const warnings = [];
 
     if (isPdf) {
@@ -247,7 +250,7 @@ export function createReceiptVaultService({
             {
               role: 'user',
               content:
-                'Extrae los datos de este ticket o comprobante y responde ÚNICAMENTE JSON válido con formato {"merchant": string, "date": "YYYY-MM-DD", "subtotal": number|null, "tax": number|null, "tip": number|null, "total": number, "category": string, "items": string[]}. Nota: "total" debe ser el importe total pagado final.',
+                'Extrae los datos de este ticket o comprobante y responde ÚNICAMENTE JSON válido con formato {"merchant": string, "date": "YYYY-MM-DD", "subtotal": number|null, "tax": number|null, "tip": number|null, "total": number, "category": string, "items": [{"nombre": string, "cantidad": number, "unidad": "kg"|"g"|"l"|"ml"|"pieza", "precio": number}]}. "total" es el importe total pagado final; "precio" es lo pagado por el renglón y "cantidad" lo comprado en total (2 leches de 1 L = 2, unidad "l").',
               images: [cleaned],
             },
           ],
@@ -282,7 +285,10 @@ export function createReceiptVaultService({
               warnings.push(`Fecha leída por IA descartada por ${dateCheck.reason}; se conservó ${resolvedDate}.`);
             }
           }
-          if (Array.isArray(parsed.items)) visionItems = parsed.items.slice(0, 20);
+          if (Array.isArray(parsed.items)) {
+            visionConcepts = parsed.items.slice(0, 40).filter((x) => x && typeof x === 'object');
+            visionItems = parsed.items.slice(0, 20).map((x) => (typeof x === 'string' ? x : String(x?.nombre ?? ''))).filter(Boolean);
+          }
           visionExtracted = true;
         } else {
           visionError = 'No se pudo interpretar JSON desde el modelo de visión; se guardó el archivo.';
@@ -299,6 +305,7 @@ export function createReceiptVaultService({
     const amountDiscrepancyWarning = warnings.length > 0 ? warnings.join(' ') : null;
 
     let recordedTx = null;
+    let compra = null;
     let actionRecord = null;
     let autoRecordSkippedReason = null;
     try {
@@ -322,6 +329,8 @@ export function createReceiptVaultService({
           } else {
             recordedTx = linked.recordedTx;
             actionRecord = linked.actionRecord;
+            // Los renglones del ticket van al historial de compras
+            try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: resolvedDate, conceptos: visionConcepts, origin: null }) ?? null; } catch (err) { warnings.push(`No se pudo guardar el detalle de la compra: ${err.message}`); }
           }
         }
       }
@@ -374,6 +383,7 @@ export function createReceiptVaultService({
         amountDiscrepancyWarning,
         autoRecordSkippedReason,
         recordedTx,
+        compra,
         actionId: actionRecord?.actionId ?? null,
         undoSupported: Boolean(actionRecord?.undoSupported),
       };

@@ -69,6 +69,7 @@ export function createEcosystemHubService({
   dataDir = null,
   filesDir = null,
   ollamaRuntimeService = null,
+  recordPurchase = null,
   actionLogService = null,
   externalEventsRepository = null,
   // C5 (R-22): los registros de espacio se guardan como elementos de espacio
@@ -875,6 +876,7 @@ export function createEcosystemHubService({
     financialAccountService,
     ollamaRuntimeService,
     recordAiAction,
+    recordPurchase,
     todayDate,
     filesDir: resolvedFilesDir,
   });
