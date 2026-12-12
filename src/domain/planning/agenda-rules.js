@@ -15,6 +15,8 @@ export const AGENDA_RULES = Object.freeze({
   cargaAviso: 0.9,
   margenLugaresMin: 15,
   nocheMaxPreguntas: 8,
+  // B3: hora de los avisos puntuales (pagos y ahorro), que no ocupan tiempo
+  horaAvisos: '10:00',
 });
 
 // Causas en lista corta para lo que no se hizo

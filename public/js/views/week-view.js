@@ -76,7 +76,7 @@ function renderBlock(b, draft) {
   return `
     <li class="week-block kind-${escapeHtml(b.kind)}">
       <div class="week-block-head">
-        <span class="week-block-time">${b.kind === 'day_note' ? 'Todo el día' : `${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}`}</span>
+        <span class="week-block-time">${b.kind === 'day_note' ? 'Todo el día' : b.starts_at === b.ends_at ? `${escapeHtml(hhmm(b.starts_at))} · aviso` : `${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}`}</span>
         <strong>${escapeHtml(b.title)}</strong> ${fijo}
       </div>
       <small class="week-block-why">${escapeHtml(KIND_LABELS[b.kind] ?? b.kind)}${b.explanation ? ` · ${escapeHtml(b.explanation)}` : ''}</small>
@@ -92,7 +92,7 @@ function renderBlock(b, draft) {
             }).join('')}</select>
           </label>
           <label class="field"><span>Hora</span><input type="time" name="start" step="1800" value="${escapeHtml(hhmm(b.starts_at))}"></label>
-          <label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000)}"></label>
+          ${b.starts_at === b.ends_at ? '<input type="hidden" name="minutes" value="0">' : `<label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000)}"></label>`}
           <div class="week-edit-actions">
             <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
             <button type="button" class="btn btn-secondary btn-sm" data-week-cancel-edit>Cancelar</button>
@@ -223,7 +223,7 @@ function renderDraftTools(draft) {
           <label class="field"><span>Qué</span><input name="title" required maxlength="80"></label>
           <label class="field"><span>Día</span><select name="date">${dayOptions}</select></label>
           <label class="field"><span>Hora</span><input type="time" name="start" step="1800" required value="18:00"></label>
-          <label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="60" required></label>
+          <label class="field"><span>Minutos (0 = aviso a esa hora)</span><input type="number" name="minutes" min="0" step="15" value="60" required></label>
         </div>
         <button type="submit" class="btn btn-secondary btn-sm">Agregar al borrador</button>
       </form>

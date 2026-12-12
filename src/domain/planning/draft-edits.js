@@ -20,11 +20,15 @@ function fail(motivo) {
 
 // Coloca [date, start, end) quitando el relleno que estorbe; si choca con
 // algo que no es relleno, explica con qué.
+// B3: un aviso puntual (inicio = fin) no ocupa horario: no choca con nada y
+// nada choca con él.
+const isPoint = (it) => it.starts_at === it.ends_at;
 function placeRange(items, { date, start, end, ignoreId }) {
-  if (end <= start) return fail('La duración debe ser mayor a cero.');
   if (start < 0 || end > 24 * 60) return fail('El bloque debe quedar dentro del mismo día.');
+  if (end === start) return { ok: true, items: [...items] };
+  if (end < start) return fail('La duración no puede ser negativa.');
   const sameDay = items.filter((it) => it.id !== ignoreId && it.starts_at.slice(0, 10) === date);
-  const choques = sameDay.filter((it) => !isFill(it) && toMin(it.starts_at) < end && toMin(it.ends_at) > start);
+  const choques = sameDay.filter((it) => !isFill(it) && !isPoint(it) && toMin(it.starts_at) < end && toMin(it.ends_at) > start);
   if (choques.length > 0) {
     return fail(`Ese horario ya lo ocupa: ${choques.map((c) => `${c.title} (${c.starts_at.slice(11, 16)}–${c.ends_at.slice(11, 16)})`).join(', ')}.`);
   }
@@ -76,6 +80,8 @@ export function resizeItem(items, itemId, minutes) {
   if (error) return error;
   const d = it.starts_at.slice(0, 10);
   const s = toMin(it.starts_at);
+  if (isPoint(it)) return fail(`"${it.title}" es un aviso a una hora: no tiene duración. Puedes moverlo de hora.`);
+  if (!(Number(minutes) > 0)) return fail('La duración debe ser mayor a cero.');
   const placed = placeRange(items, { date: d, start: s, end: s + Number(minutes), ignoreId: it.id });
   if (!placed.ok) return placed;
   const antes = toMin(it.ends_at) - s;
@@ -90,7 +96,8 @@ export function removeItem(items, itemId) {
 }
 
 export function addItem(items, { id, title, kind = 'other', date, start, minutes, priority_tier = 'IMPORTANT' }) {
-  if (!title || !date || !start || !minutes) return fail('Para agregar hace falta título, día, hora y duración.');
+  // B3: minutos = 0 agrega un aviso a esa hora (recordatorio que no ocupa tiempo)
+  if (!title || !date || !start || minutes === undefined || minutes === null || minutes === '' || Number(minutes) < 0) return fail('Para agregar hace falta título, día, hora y duración (0 = aviso a esa hora).');
   const s = toMin(`0000-00-00T${start}`);
   const placed = placeRange(items, { date, start: s, end: s + Number(minutes) });
   if (!placed.ok) return placed;
@@ -98,7 +105,8 @@ export function addItem(items, { id, title, kind = 'other', date, start, minutes
     id, kind, title, starts_at: at(date, s), ends_at: at(date, s + Number(minutes)), priority_tier, flexibility: 'FIXED',
     source_area: 'user', source_entity_type: 'user_request', source_entity_id: null, details: { fijado_por_usuario: true }, explanation: 'Agregado por ti',
   };
-  return { ok: true, items: sortItems([...placed.items, nuevo]), resumen: `Se agrega ${title} (${date} ${start}, ${minutes} min)` };
+  if (Number(minutes) === 0) nuevo.details.puntual = true;
+  return { ok: true, items: sortItems([...placed.items, nuevo]), resumen: Number(minutes) === 0 ? `Se agrega el aviso ${title} (${date} ${start})` : `Se agrega ${title} (${date} ${start}, ${minutes} min)` };
 }
 
 // Diferencia entre dos versiones (para ver qué cambió)

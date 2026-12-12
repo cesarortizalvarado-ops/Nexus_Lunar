@@ -292,7 +292,7 @@ export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new 
       conDato += 1;
       if (['completed', 'partial', 'off_schedule'].includes(r.estado)) hechos += 1;
     }
-    lines.push(`| ${hhmm(b.inicio)}–${hhmm(b.fin)} | ${titulo}${b.cancelado ? ' (cancelado por ajuste)' : ''} | ${r ? STATUS_TEXT[r.estado] ?? r.estado : 'sin dato'} | ${r?.motivo && !privados.has(b.id) ? redactHealth(r.motivo, allowed, (dia?.molestias ?? []).map((m) => m.zona)) : ''} |`);
+    lines.push(`| ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} | ${titulo}${b.cancelado ? ' (cancelado por ajuste)' : ''} | ${r ? STATUS_TEXT[r.estado] ?? r.estado : 'sin dato'} | ${r?.motivo && !privados.has(b.id) ? redactHealth(r.motivo, allowed, (dia?.molestias ?? []).map((m) => m.zona)) : ''} |`);
   }
   const fuera = (capas?.real ?? []).filter((r) => !r.bloque && !r.comida);
   if (fuera.length) {

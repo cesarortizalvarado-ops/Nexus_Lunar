@@ -18,7 +18,7 @@ Generado el 2026-12-12 por `npm run simular:semana` con la persona **ficticia** 
 |---|---|---|
 | ✅ | El borrador se arma solo a las 21:00 del sábado (T-6) | Es 21:00 del día de armado: se prepara la semana siguiente. |
 | ✅ | Hay 5 comidas × 7 días | Comidas por día: 5, 5, 5, 5, 5, 5, 5 |
-| ✅ | Rutina de torso y pierna 4 días, por la tarde (P2, P13) | Torso 1 12-07T18:30; Pierna 1 12-08T18:00; Torso 2 12-10T18:00; Pierna 2 12-11T18:00 |
+| ✅ | Rutina de torso y pierna 4 días, por la tarde (P2, P13) | Torso 1 12-07T18:00; Pierna 1 12-08T18:00; Torso 2 12-10T18:00; Pierna 2 12-11T18:00 |
 | ✅ | Bloques de "Mezcla" de 96 min (P3; K-4 redondea al bloque de 30 min) | Sesiones: 120 min (60 planeados × 1.6 = 96 → bloque de 120) |
 | ✅ | Lectura en fin de semana (P11; K-5: Nexus lo sugiere, no lo cambia solo) | El borrador sugiere: "¿Lectura solo en fin de semana?"; la lectura diaria sigue hasta que decidas |
 | ✅ | Ahorro CETES el lunes | Ahorro CETES: $500 el 2026-12-07 |
@@ -31,7 +31,7 @@ Generado el 2026-12-12 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Se crea una versión nueva del borrador | Versión 2: Lectura: 2026-12-08 21:30 → 2026-12-08 21:00 |
-| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 3f85eae869d2…, verificación: {"sellado":true,"ok":true,"sello":"3f85eae869d22f690cf218bb00cc51f117e22fca159e7 |
+| ✅ | Al aprobar se sella con hash | Estado APPROVED, sello 83a042da7272…, verificación: {"sellado":true,"ok":true,"sello":"83a042da72725df251e627e2d0cd94f5b44cf768e5863 |
 | ✅ | El plan aprobado ya no cambia | Editar después del sello: rechazado (Esa semana ya está aprobada y sellada: los cambios van al plan del día (R-04).) |
 
 ### Dom 6: cocina por lotes
@@ -67,7 +67,7 @@ Generado el 2026-12-12 por `npm run simular:semana` con la persona **ficticia** 
 | | Comprobación | Evidencia |
 |---|---|---|
 | ✅ | Gasto registrado | EXPENSE comida: Cena fuera: tacos (2026-12-10T03:30) |
-| ✅ | Comida real registrada | Fuera de plan: c61da415-b8eb-4a95-a9ab-783ec79a07c8 |
+| ✅ | Comida real registrada | Fuera de plan: 2505ba67-dbea-490b-a1ac-5042c2703de3 |
 | ✅ | El libro de cantidades del día recalcula la energía | 5 comidas registradas; energía "sin datos" por: Cena fuera: tacos, tacos (no se inventa la cifra) |
 
 ### Jue 10, noche: "La mezcla me tomó 2 horas"
@@ -110,7 +110,7 @@ Generado el 2026-12-12 por `npm run simular:semana` con la persona **ficticia** 
 
 | | Comprobación | Evidencia |
 |---|---|---|
-| ✅ | Aparece en su fecha | Resumen del lunes 14: - 18:00 a 18:30: Ahorro CETES: $500 |
+| ✅ | Aparece en su fecha | Resumen del lunes 14: - 10:00 a 10:00: Ahorro CETES: $500 |
 | ✅ | Queda en la realidad | Ahorro CETES: $500: completed |
 
 ### Mar 15, noche: "Otra vez esa receta de brócoli, no me gusta"

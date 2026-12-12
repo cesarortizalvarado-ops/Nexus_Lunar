@@ -3,7 +3,6 @@ import { collectHabitDemands } from './habits.js';
 import { collectSpaceDemands } from './spaces.js';
 import { collectRestDemands } from './rest.js';
 import { collectMealPrepDemands, collectTrainingDemands } from './knowledge-plans.js';
-import { collectDatedActionDemands } from './dated-actions.js';
 
 export function collectAllDemands(ctx = {}, rules = {}) {
   const fromGoalsProjects = collectGoalProjectDemands({
@@ -19,8 +18,8 @@ export function collectAllDemands(ctx = {}, rules = {}) {
   const explicit = Array.isArray(ctx.demands) ? ctx.demands : [];
   // Planes deterministas desde las bibliotecas de conocimiento (paso 5b)
   const fromTraining = ctx.trainingPlan ? collectTrainingDemands({ training: ctx.trainingPlan, weekStart: ctx.weekStart }) : [];
-  // Pagos y ahorro con fecha (R-08)
-  const fromDatedActions = ctx.datedActions ? collectDatedActionDemands({ datedActions: ctx.datedActions }) : [];
+  // Pagos y ahorro con fecha (R-08): ya no son demandas, son avisos puntuales
+  // que el armado agrega sin ocupar la cuadrícula (B3, dated-actions.js)
   const fromMealPrep = ctx.nutritionPlan && typeof ctx.getKnowledgePiece === 'function'
     ? collectMealPrepDemands({ nutrition: ctx.nutritionPlan, getPiece: ctx.getKnowledgePiece, weekStart: ctx.weekStart })
     : [];
@@ -35,5 +34,5 @@ export function collectAllDemands(ctx = {}, rules = {}) {
     }
   }
 
-  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromTraining, ...fromMealPrep, ...fromDatedActions, ...fromExtra];
+  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromTraining, ...fromMealPrep, ...fromExtra];
 }

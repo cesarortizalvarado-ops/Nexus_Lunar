@@ -3,6 +3,7 @@ import { AGENDA_RULES, CAPPED_TIERS, loadSummary, placeMarginNotices, sleepNotic
 import { scaleDemands } from '../../domain/planning/demand-scaling.js';
 import { makeDemand } from '../../domain/planning/demand-contract.js';
 import { collectAllDemands } from './demand-sources/index.js';
+import { datedActionPoints } from './demand-sources/dated-actions.js';
 import {
   addDaysIso,
   buildWeekGrid,
@@ -533,6 +534,11 @@ function reserveLockedAndBlocked(grid, lockedItems, blocked) {
     const e = parseIsoLocal(it.endsAt);
     const day = s ? grid.days.find((d) => d.date === s.date) : null;
     if (!day || !e) continue;
+    // B3: un aviso puntual fijado no ocupa la cuadrícula
+    if (e.minutes === s.minutes) {
+      grid.items.push({ ...it, flexibility: 'FIXED' });
+      continue;
+    }
     const startSlot = Math.floor(s.minutes / slotMin);
     const count = Math.max(1, Math.ceil((e.minutes - s.minutes) / slotMin));
     if (!isRangeFree(day, startSlot, count)) {
@@ -619,7 +625,12 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   unplaced.push(...inventory.extraUnplaced);
   notices.push(...inventory.notices.map((reason) => ({ reason })));
 
-  const items = [...grid.items].filter((it) => it.kind !== 'blocked').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  // B3: pagos y ahorro como avisos puntuales (duración cero, no ocupan horario)
+  // Si el usuario ya fijó un aviso (lo movió de hora), se queda el suyo
+  const fijados = new Set((ctx.lockedItems || []).map((it) => it.demandId ?? String(it.id).split('#')[0]));
+  const puntuales = datedActionPoints({ datedActions: ctx.datedActions, weekStart: grid.weekStart, weekEnd: addDaysIso(grid.weekStart, 6), horaAvisos: mergedRules.agenda.horaAvisos })
+    .filter((p) => !fijados.has(p.demandId));
+  const items = [...grid.items.filter((it) => it.kind !== 'blocked'), ...puntuales].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   // C1: sueño, carga y margen entre lugares (avisan; no cambian nada)
   const capacity = loadSummary({ disponibles: grid.capacityMin ?? 0, items, rules: mergedRules.agenda });
   notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));

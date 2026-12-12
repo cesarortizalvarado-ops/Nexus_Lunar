@@ -366,7 +366,7 @@ export function createBridgeV2Service({
     for (const a of j.avisos) lines.push(`> ${a}`, '');
     if (j.bloques.length) {
       lines.push('| Hora | Qué |', '|---|---|');
-      for (const b of j.bloques) lines.push(`| ${hhmm(b.inicio)}–${hhmm(b.fin)} | ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo}${b.cancelado ? ' (cancelado)' : ''} |`);
+      for (const b of j.bloques) lines.push(`| ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} | ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo}${b.cancelado ? ' (cancelado)' : ''} |`);
     }
     if (j.ajustes.length) { lines.push('', '## Ajustes de hoy', ''); for (const a of j.ajustes) lines.push(`- ${a.motivo}`); }
     if (j.menu?.length) { lines.push('', '## Menú', ''); for (const m of j.menu) lines.push(`- ${MEAL_NAMES[m.comida] ?? m.comida}: ${m.nombre}`); }
@@ -402,7 +402,7 @@ export function createBridgeV2Service({
     }
     for (const [f, bs] of [...byDay.entries()].sort()) {
       lines.push(`## ${dayName(f)} ${f}`, '');
-      for (const b of bs) lines.push(`- ${hhmm(b.inicio)}–${hhmm(b.fin)} ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo} \`${b.bloque_id}\``);
+      for (const b of bs) lines.push(`- ${b.inicio === b.fin ? `${hhmm(b.inicio)} (aviso)` : `${hhmm(b.inicio)}–${hhmm(b.fin)}`} ${b.titulo ?? KIND_TEXT[b.tipo] ?? b.tipo} \`${b.bloque_id}\``);
       lines.push('');
     }
     if (j.lista_compras?.length) { lines.push('## Lista de compras', ''); for (const x of j.lista_compras) lines.push(`- ${x.alimento}${x.cantidad ? `: ${x.cantidad}${x.unidad ? ` ${x.unidad}` : ''}` : ''}`); lines.push(''); }

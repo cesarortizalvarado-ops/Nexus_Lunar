@@ -208,8 +208,9 @@ function recipeEnergy(recipe, pieces) {
 }
 
 function evaluateRules({ profile, draft, stableDraft, rebuiltDraft, seal, opState, created, weekStart, core }) {
-  // Las notas de todo el día (kind day_note) no ocupan horas: no cuentan como choque (decisión del 2026-12-11)
-  const blocks = (draft?.bloques ?? []).filter((b) => b.kind !== 'day_note');
+  // Las notas de todo el día (kind day_note) no ocupan horas: no cuentan como choque (decisión del 2026-12-11).
+  // Los avisos puntuales (inicio = fin: pagos, ahorro) tampoco ocupan horas (B3, 2026-12-12).
+  const blocks = (draft?.bloques ?? []).filter((b) => b.kind !== 'day_note' && b.starts_at !== b.ends_at);
   const allBlocks = draft?.bloques ?? [];
   const overlaps = [];
   const overlapPairs = [];

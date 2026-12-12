@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { clampedDate, commitmentDueDates, datedActionsForWeek } from '../../src/domain/planning/dated-actions.js';
-import { collectDatedActionDemands } from '../../src/application/planning/demand-sources/dated-actions.js';
+import { datedActionPoints } from '../../src/application/planning/demand-sources/dated-actions.js';
 import { buildWeekDraft } from '../../src/application/planning/week-builder.js';
 import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { createNexusCore } from '../../src/core/nexus-core.js';
@@ -106,17 +106,27 @@ test('G-5 — cumpleaños en su día sin ocupar horario, con aviso 7 días antes
   assert.ok(!plan('2027-01-10', { fechas_importantes: [{ ...fechas[0], status: 'ARCHIVED' }] }).acciones.some((a) => a.tipo === 'fecha'));
 });
 
-test('F1.7 — pago único con fecha y demandas: solo pagos y ahorro ocupan horario', () => {
+test('F1.7 + B3 — pago único con fecha; pagos y ahorro son avisos puntuales que no ocupan horario', () => {
   const unico = [{ id: 'c1', description: 'Tenencia', amount_minor: 85000, due_date: '2027-01-07' }];
   const p = plan('2027-01-03', { pagos_unicos: unico });
   assert.ok(p.acciones.some((a) => a.tipo === 'pago' && a.titulo === 'Pagar Tenencia' && a.fecha === '2027-01-07'));
-  const demands = collectDatedActionDemands({ datedActions: p });
-  assert.deepEqual(demands.map((d) => d.details.tipo).sort(), ['ahorro', 'pago', 'pago']);
-  for (const d of demands) {
-    assert.ok(d.notBefore && d.dueDate && d.notBefore <= d.dueDate);
+  const puntos = datedActionPoints({ datedActions: p, weekStart: '2027-01-03', weekEnd: '2027-01-09' });
+  assert.deepEqual(puntos.map((d) => d.details.tipo).sort(), ['ahorro', 'pago', 'pago']);
+  for (const d of puntos) {
     assert.equal(d.kind, 'finance_action');
+    assert.equal(d.startsAt, d.endsAt, 'duración cero');
+    assert.equal(d.startsAt.slice(11, 16), '10:00', 'a la hora de los avisos');
+    assert.equal(d.details.puntual, true);
+    if (d.details.vence) assert.ok(d.startsAt.slice(0, 10) <= d.details.vence, 'antes de vencer');
   }
-  assert.equal(draftOf(p).unplaced.length, 0);
+  const draft = draftOf(p);
+  assert.equal(draft.unplaced.length, 0);
+  const cetes = finance(draft).find((it) => /CETES/.test(it.title));
+  assert.equal(cetes.startsAt, cetes.endsAt, 'CETES no ocupa media hora');
+  // No quitan tiempo: la carga de la semana no cuenta minutos por ellos
+  const sinFinanzas = buildWeekDraft({ weekStart: '2027-01-03', includeDefaultRest: false, anchors });
+  assert.equal(typeof draft.capacity.planeadas_min, 'number');
+  assert.equal(draft.capacity.planeadas_min, sinFinanzas.capacity.planeadas_min);
 });
 
 test('F1.7 con Demo 40 — se lee de la base: pagos registrados, ahorro del perfil y cumpleaños', () => {
@@ -150,4 +160,23 @@ test('F1.7 con Demo 40 — se lee de la base: pagos registrados, ahorro del perf
 
 test('F1.7 — mismo dato, mismas acciones (determinista)', () => {
   assert.deepEqual(plan('2027-01-03'), plan('2027-01-03'));
+});
+
+test('B3 — un aviso puntual se mueve sin chocar, no se alarga y se puede agregar con 0 minutos', async () => {
+  const { moveItem, resizeItem, addItem } = await import('../../src/domain/planning/draft-edits.js');
+  const items = [
+    { id: 'gym', kind: 'exercise', title: 'Gym', starts_at: '2027-01-04T09:30:00', ends_at: '2027-01-04T10:30:00' },
+    { id: 'cetes', kind: 'finance_action', title: 'Ahorro CETES', starts_at: '2027-01-04T10:00:00', ends_at: '2027-01-04T10:00:00', details: { puntual: true } },
+  ];
+  const movido = moveItem(items, 'cetes', { start: '09:45' });
+  assert.equal(movido.ok, true, movido.motivo);
+  const c = movido.items.find((x) => x.id === 'cetes');
+  assert.equal(c.starts_at, c.ends_at);
+  assert.equal(resizeItem(items, 'cetes', 30).ok, false, 'un aviso no tiene duración');
+  // Un bloque nuevo puede pasar encima de un aviso
+  assert.equal(addItem(items, { id: 'n', title: 'Llamada', date: '2027-01-04', start: '11:00', minutes: 30 }).ok, true);
+  assert.equal(moveItem(items, 'gym', { start: '09:45' }).ok, true, 'el aviso de las 10:00 no estorba');
+  const aviso = addItem(items, { id: 'a', title: 'Tomar pastilla', date: '2027-01-04', start: '10:00', minutes: 0 });
+  assert.equal(aviso.ok, true, aviso.motivo);
+  assert.equal(aviso.items.find((x) => x.id === 'a').details.puntual, true);
 });

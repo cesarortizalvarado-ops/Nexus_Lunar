@@ -55,7 +55,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (6251eaecdf8d…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (ed6b2f2e8d23…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -378,7 +378,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (9f8b6e3c47f3…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (7c480cbeb233…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -701,7 +701,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (7cea842c39c6…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (b0c2f9d74ef8…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -1024,7 +1024,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (a9481cd38cab…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (0213b9aa004f…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -1347,7 +1347,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (fdac0edb081b…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (6190d550bba8…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
@@ -1426,31 +1426,31 @@
                 "momento": "desayuno",
                 "receta": "receta.avena_platano_yogur",
                 "nombre": "Avena con plátano y yogur griego",
-                "porcion": 1.15
+                "porcion": 1.1
               },
               {
                 "momento": "colacion_manana",
-                "receta": "receta.manzana_cacahuate",
-                "nombre": "Manzana con cacahuate",
-                "porcion": 1.15
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1.1
               },
               {
                 "momento": "comida",
-                "receta": "receta.pollo_brocoli_cocido",
-                "nombre": "Pollo con brócoli cocido y arroz",
-                "porcion": 1.15
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.1
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.papaya_yogur",
                 "nombre": "Papaya con yogur griego",
-                "porcion": 1.15
+                "porcion": 1.1
               },
               {
                 "momento": "cena",
                 "receta": "receta.sopa_verduras_pollo",
                 "nombre": "Sopa de verduras con pollo",
-                "porcion": 1.15
+                "porcion": 1.1
               }
             ]
           },
@@ -1534,31 +1534,31 @@
                 "momento": "desayuno",
                 "receta": "receta.avena_platano_yogur",
                 "nombre": "Avena con plátano y yogur griego",
-                "porcion": 1.15
+                "porcion": 1.1
               },
               {
                 "momento": "colacion_manana",
-                "receta": "receta.manzana_cacahuate",
-                "nombre": "Manzana con cacahuate",
-                "porcion": 1.15
+                "receta": "receta.licuado_proteina_platano",
+                "nombre": "Licuado de leche, plátano y proteína",
+                "porcion": 1.1
               },
               {
                 "momento": "comida",
-                "receta": "receta.pollo_brocoli_cocido",
-                "nombre": "Pollo con brócoli cocido y arroz",
-                "porcion": 1.15
+                "receta": "receta.lentejas_verduras_arroz",
+                "nombre": "Lentejas con verduras y arroz",
+                "porcion": 1.1
               },
               {
                 "momento": "colacion_tarde",
                 "receta": "receta.papaya_yogur",
                 "nombre": "Papaya con yogur griego",
-                "porcion": 1.15
+                "porcion": 1.1
               },
               {
                 "momento": "cena",
                 "receta": "receta.sopa_verduras_pollo",
                 "nombre": "Sopa de verduras con pollo",
-                "porcion": 1.15
+                "porcion": 1.1
               }
             ]
           },
@@ -1650,7 +1650,7 @@
       {
         "regla": "I-7",
         "ok": true,
-        "detalle": "Compra conocida: 71532 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
+        "detalle": "Compra conocida: 67143 centavos; presupuesto: 90000; caso sin precio usado: false; aviso de precio ausente: true."
       },
       {
         "regla": "I-8",
@@ -1670,7 +1670,7 @@
       {
         "regla": "I-11",
         "ok": true,
-        "detalle": "Sello aprobado verificado (c2f699d074e1…). El sello quedó igual después de las noches."
+        "detalle": "Sello aprobado verificado (a2a3a2b6235d…). El sello quedó igual después de las noches."
       },
       {
         "regla": "I-12",
