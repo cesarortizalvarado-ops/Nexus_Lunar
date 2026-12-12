@@ -165,6 +165,12 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - Los espacios se personalizan con ayuda de una investigación de expertos externos; los espacios pasan a ser vistas de avances.
 - Primero se termina lo que está a medias y la inteligencia determinista se revisa a fondo; después, la interfaz propia.
 
+**Decisiones del 2026-12-12:**
+
+- **La entrega de planes en documento viene encendida.** Para automatizar lo más posible, Nexus escribe los planes del día, la semana, la quincena y el mes en `NexusLunar/planes/` de la carpeta que yo elija, al aprobar y cada vez que cambian. Si no hay carpeta, al aprobar me lo dice y me deja elegirla: una carpeta local (solo para mí) o la compartida con Gemini y Muse. Solo salen horarios, títulos, comidas, ejercicio y pendientes; salud, ánimo, peso, montos de dinero y notas nunca salen. El clima y el respaldo semanal a Drive siguen apagados hasta que yo los active.
+- **Mi etiqueta manda.** Lo que marco en una pieza de la biblioteca (favorita, mejor evitar, nunca) siempre gana; Nexus solo deduce gustos de lo que no he etiquetado, lo aplica marcado como inferido y lo puedo deshacer. No hay un ajuste aparte para decidir qué hacer con lo inferido.
+- **Primero el motor, después la interfaz.** El rediseño de la interfaz es un proyecto aparte y enfocado, después de dejar arreglado el motor. La limpieza a fondo del código también va aparte.
+
 **Orden de construcción:**
 
 0. Preparación. **Terminada.**

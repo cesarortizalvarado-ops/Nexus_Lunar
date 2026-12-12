@@ -11,6 +11,7 @@
 // o el usuario. Lo que sale pasa por la política de salida (fase B).
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { eventIdFor, sha256, stableJson } from '../../domain/integration/external-events.js';
@@ -218,6 +219,29 @@ export function createBridgeService({
         informe.push(...r1.informe);
       }
       return { archivos: total, informe };
+    },
+
+    // H-68: al aprobar se entregan los planes en ese momento (no hasta 15 min
+    // después). Nunca lanza error: si falta la carpeta lo dice, para que la
+    // pantalla ofrezca elegirla.
+    deliverPlans() {
+      const { carpeta } = readConfig();
+      const compartida = path.join(os.homedir(), 'AsistentePersonal');
+      const sugerida = fs.existsSync(compartida) ? compartida : null;
+      if (!carpeta) {
+        return { publicado: false, falta_carpeta: true, sugerida, motivo: 'Todavía no eliges dónde guardar tus planes. Elige una carpeta local (solo para ti) o tu carpeta compartida con Gemini y Muse.' };
+      }
+      if (!fs.existsSync(carpeta)) {
+        return { publicado: false, falta_carpeta: true, carpeta, sugerida, motivo: `No encuentro la carpeta de tus planes (${carpeta}). ¿Está conectada? Puedes elegir otra.` };
+      }
+      if (!v2) return { publicado: false, motivo: 'El puente versión 2 no está disponible.' };
+      try {
+        v2.ensureLayout(carpeta);
+        const r = v2.publishPlans();
+        return { ...r, carpeta, falta_carpeta: false };
+      } catch (err) {
+        return { publicado: false, carpeta, motivo: `No se pudieron escribir los planes: ${err.message}` };
+      }
     },
 
     // Planes de la versión 2 en NexusLunar/planes/

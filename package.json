@@ -23,7 +23,7 @@
     "cli": "node src/interfaces/cli/nexus-cli.js",
     "mcp": "node src/interfaces/mcp/mcp-stdio.js",
     "test": "node --test \"test/**/*.test.js\"",
-    "check": "node --check src/index.js src/core/nexus-core.js src/interfaces/cli/nexus-cli.js src/interfaces/mcp/mcp-stdio.js src/integration/mcp/nexus-mcp-server.js src/integration/ai/ollama-runtime-service.js src/integration/ai/ollama-process-manager.js src/integration/voice/local-voice-service.js src/application/system/proactive-readiness-service.js src/application/system/sync-bundle-service.js src/application/system/ecosystem-hub-service.js src/infrastructure/database-cli.js electron/main.js public/app.js",
+    "check": "node --check src/index.js src/core/nexus-core.js src/interfaces/cli/nexus-cli.js src/interfaces/mcp/mcp-stdio.js src/integration/mcp/nexus-mcp-server.js src/integration/ai/ollama-runtime-service.js src/integration/ai/ollama-process-manager.js src/integration/voice/local-voice-service.js src/application/system/proactive-readiness-service.js src/application/system/sync-bundle-service.js src/application/system/ecosystem-hub-service.js src/infrastructure/database-cli.js electron/main.js electron/preload.cjs public/app.js",
     "db:backup": "node src/infrastructure/database-cli.js backup",
     "db:list": "node src/infrastructure/database-cli.js list",
     "db:verify": "node src/infrastructure/database-cli.js verify",

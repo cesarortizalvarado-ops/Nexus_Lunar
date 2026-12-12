@@ -54,7 +54,8 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     b.setFolder(ap);
     assert.ok(!fs.existsSync(path.join(ap, 'entrada')), 'la versión 2 no crea carpetas de la versión 1');
 
-    // Planes: apagado sin permiso; con permiso, diario y semanal
+    // Planes: encendido de fábrica (2026-12-12); apagado por el usuario no publica; con permiso, diario y semanal
+    core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: false, campos: [] } } });
     assert.equal(b.publishPlans().publicado, false);
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos', 'menu.comidas'] } } });
     const pub = b.publishPlans();
@@ -198,5 +199,37 @@ test('C5 puente — medicion al historial clínico (con aviso en el borrador) y 
   } finally {
     core.close?.();
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('H-68 — al aprobar se entregan los planes al momento; sin carpeta, se pide elegirla', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-h68-'));
+  const dataDir = path.join(root, 'data');
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-05T22:00:00Z') });
+  try {
+    core.bridgeService.setFolder(null);
+    const run = (operation_type, payload) => core.executeOperation({ operation_type, payload, source: { actor_type: 'USER', source_id: 'USER_UI' } });
+    const ws = '2026-12-06';
+    const built = run('week.draft.build', { weekStart: ws });
+    assert.ok(built.success, built.errors?.[0]?.description);
+    const ap = run('week.draft.approve', { weekStart: ws });
+    assert.ok(ap.success, ap.errors?.[0]?.description);
+    assert.equal(ap.result.entrega.publicado, false);
+    assert.equal(ap.result.entrega.falta_carpeta, true, 'sin carpeta, la pantalla debe pedirla');
+
+    const carpeta = path.join(root, 'MisPlanes');
+    fs.mkdirSync(carpeta);
+    const set = run('bridge.folder.set', { carpeta });
+    assert.ok(set.success, set.errors?.[0]?.description);
+    assert.equal(set.result.entrega.publicado, true, 'al elegir carpeta se entrega en ese momento');
+    for (const tipo of ['diario', 'semanal', 'quincenal', 'mensual']) {
+      const files = fs.readdirSync(path.join(carpeta, 'NexusLunar', 'planes', tipo));
+      assert.ok(files.some((f) => f.endsWith('.md')), `hay plan ${tipo} en .md`);
+    }
+    const semanal = fs.readFileSync(path.join(carpeta, 'NexusLunar', 'planes', 'semanal', `semana_${ws}.md`), 'utf8');
+    assert.doesNotMatch(semanal, /\$\s?\d/, 'sin montos de dinero');
+  } finally {
+    core.shutdown();
   }
 });

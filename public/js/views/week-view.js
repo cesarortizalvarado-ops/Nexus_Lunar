@@ -6,6 +6,7 @@ import { renderWeatherNotice } from './imports-widget.js';
 
 import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
+import { ensurePlanDelivery } from '../dialogs.js';
 
 const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const KIND_LABELS = { day_note: 'Nota del día',
@@ -507,6 +508,7 @@ export async function handleWeekClick(e, rerender) {
   if (e.target.id === 'week-approve-btn') {
     const res = await apiFetch('/api/week/draft/approve', { method: 'POST', body: JSON.stringify({ weekStart: state.weekViewStart }) });
     showToast(`Semana aprobada y sellada (versión ${res.version}).`, { type: 'ok' });
+    await ensurePlanDelivery(res.entrega, { apiFetch, showToast });
     await rerender();
     return true;
   }

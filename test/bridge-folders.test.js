@@ -79,7 +79,8 @@ test('puente — entrada, cuarentena, repetidos, bitácora "llegó de un agente"
     assert.equal(b.resolveQuarantine(q[0].event_id, 'descartar').estado, 'descartado');
     assert.equal(b.listQuarantine().length, 0);
 
-    // Salida: apagada por defecto; con permiso, solo lo permitido
+    // Salida: encendida por defecto (2026-12-12); si el usuario la apaga, no sale; con permiso, solo lo permitido
+    core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: false, campos: [] } } });
     assert.throws(() => b.exportPlan(), /apagada/);
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
     const out = b.exportPlan({ dias: 2 });

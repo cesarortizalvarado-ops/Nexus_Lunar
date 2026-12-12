@@ -393,7 +393,7 @@ function renderExportPolicyCard() {
         <div class="card-head">
           <div>
             <h3>🔒 Qué sale de tu computadora</h3>
-            <small>Todo empieza apagado. Eliges por destino y por dato. Lo marcado como "nunca" no se puede activar: ni tú por error ni la IA</small>
+            <small>La entrega de planes viene encendida (a la carpeta que tú eliges); el clima, apagado. Eliges por destino y por dato. Lo marcado como "nunca" no se puede activar: ni tú por error ni la IA</small>
           </div>
         </div>
         <form id="export-policy-form" class="list-stack">

@@ -12,7 +12,7 @@
 // - solo puede haber una ventana de Nexus abierta;
 // - permisos del navegador negados, salvo el micrófono para la voz local.
 
-import { app, BrowserWindow, dialog, shell, session } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell, session } from 'electron';
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -121,6 +121,8 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      // Solo expone el selector de carpetas (electron/preload.cjs)
+      preload: path.join(ROOT, 'electron', 'preload.cjs'),
     },
   });
   win.removeMenu();
@@ -149,6 +151,17 @@ if (!app.requestSingleInstanceLock()) {
       if (win.isMinimized()) win.restore();
       win.focus();
     }
+  });
+
+  // Selector de carpeta para la entrega de planes; solo desde la página de Nexus
+  ipcMain.handle('nexus:elegir-carpeta', async (event, opciones = {}) => {
+    if (!win || event.sender !== win.webContents || !isInside(event.senderFrame?.url ?? '')) return null;
+    const r = await dialog.showOpenDialog(win, {
+      title: opciones?.titulo || 'Elige dónde guardar tus planes',
+      defaultPath: os.homedir(),
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    return r.canceled || !r.filePaths?.[0] ? null : r.filePaths[0];
   });
 
   app.whenReady().then(async () => {

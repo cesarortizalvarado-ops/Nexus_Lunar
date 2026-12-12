@@ -29,9 +29,19 @@ export const EXPORT_DESTINATIONS = Object.freeze({
   clima: { texto: 'Servicio de clima (Open-Meteo)', sugeridos: ['ubicacion.ciudad'] },
 });
 
-// Todo apagado hasta que el usuario lo active
+// Decisión del 2026-12-12: la entrega de planes viene ENCENDIDA (automatizar lo
+// más posible). Sale a la carpeta que el usuario elige (local o compartida) y
+// solo con horarios, títulos, comidas, ejercicio y pendientes; lo que está en
+// NUNCA (salud, ánimo, peso, finanzas, notas) sigue sin salir. El clima, que sí
+// se conecta a internet, sigue apagado hasta que el usuario lo active.
+export const DEFAULT_OUTBOX_FIELDS = Object.freeze(['agenda.horarios', 'agenda.titulos', 'menu.comidas', 'ejercicio.sesiones', 'pendientes.titulos']);
+
 export function defaultExportPolicy() {
-  return { destinos: Object.fromEntries(Object.keys(EXPORT_DESTINATIONS).map((d) => [d, { activo: false, campos: [] }])) };
+  return {
+    destinos: Object.fromEntries(Object.keys(EXPORT_DESTINATIONS).map((d) => [d, d === 'bandeja_salida'
+      ? { activo: true, campos: [...DEFAULT_OUTBOX_FIELDS] }
+      : { activo: false, campos: [] }])),
+  };
 }
 
 export function validateExportPolicy(policy) {

@@ -369,7 +369,11 @@ export function createOperationRegistry(core) {
   m('period.paydays.set', 'finance', 'UPDATE', req => core.periodViewService.setPaydays(req.payload?.paydays), { atomic: false, bypassModuleCheck: true });
   // Fase C: puente por carpetas con agentes externos
   q('bridge.status', 'system', () => core.bridgeService.status(), { bypassModuleCheck: true, description: 'Carpeta del puente, pendientes y formato.' });
-  m('bridge.folder.set', 'system', 'UPDATE', req => core.bridgeService.setFolder(req.payload?.carpeta ?? null), { atomic: false, bypassModuleCheck: true });
+  m('bridge.folder.set', 'system', 'UPDATE', req => {
+    const res = core.bridgeService.setFolder(req.payload?.carpeta ?? null);
+    // Al elegir carpeta, los planes se entregan en ese momento
+    return res.carpeta ? { ...res, entrega: core.bridgeService.deliverPlans() } : res;
+  }, { atomic: false, bypassModuleCheck: true });
   m('bridge.process', 'system', 'EXECUTE', () => core.bridgeService.processInbox(), { atomic: false, bypassModuleCheck: true });
   m('bridge.publish', 'system', 'EXECUTE', () => core.bridgeService.publishPlans(), { atomic: false, bypassModuleCheck: true, description: 'Puente v2: publica los planes diario, semanal, quincenal y mensual en NexusLunar/planes/' });
   m('bridge.export.v1', 'system', 'EXECUTE', req => core.bridgeService.exportPlanV1(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
@@ -426,7 +430,13 @@ export function createOperationRegistry(core) {
   m('week.draft.remove', 'planning', 'UPDATE', req => core.weekDraftService.removeItem(req.payload.weekStart, req.payload));
   m('week.draft.add', 'planning', 'UPDATE', req => core.weekDraftService.addItem(req.payload.weekStart, req.payload));
   m('week.draft.constraint', 'planning', 'UPDATE', req => core.weekDraftService.setConstraint(req.payload.weekStart, req.payload));
-  m('week.draft.approve', 'planning', 'APPROVE', req => core.weekDraftService.approve(req.payload.weekStart, { frase: req.payload.frase ?? null }));
+  m('week.draft.approve', 'planning', 'APPROVE', req => {
+    const res = core.weekDraftService.approve(req.payload.weekStart, { frase: req.payload.frase ?? null });
+    // H-68: entrega inmediata de los planes y, si está activo, respaldo a Drive
+    const entrega = core.bridgeService?.deliverPlans?.() ?? null;
+    if (core.driveBackupService?.status?.().activo) setTimeout(() => { core.driveBackupService.tick().catch(() => {}); }, 0).unref?.();
+    return { ...res, entrega };
+  });
 
   // === RESUMEN MATUTINO (paso 10, F1.11; R-13) ===
   q('morning.brief.preview', 'planning', req => core.morningBriefService.morningBrief(req.payload.date, { useAi: req.payload.useAi === true, store: false }), { async: true, sensitivity: 'SENSITIVE', description: 'Resumen matutino calculado por reglas, sin guardar (con useAi: true lo redacta la IA).' });

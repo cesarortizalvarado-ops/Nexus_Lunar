@@ -7,12 +7,15 @@ import path from 'node:path';
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { NEVER_EXPORT } from '../src/domain/integration/export-policy.js';
 
-test('política de salida — todo apagado al inicio, lo de NUNCA no se puede activar', () => {
+test('política de salida — entrega de planes encendida de fábrica (2026-12-12), clima apagado, lo de NUNCA no se puede activar', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-salida-'));
   const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: 'America/Mexico_City' });
   try {
     const s = core.exportPolicyService;
-    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), false, 'apagado por defecto');
+    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), true, 'entrega de planes encendida por defecto');
+    assert.equal(s.allows('bandeja_salida', 'agenda.titulos'), true);
+    assert.equal(s.allows('clima', 'ubicacion.ciudad'), false, 'el clima (internet) sigue apagado');
+    for (const campo of NEVER_EXPORT) assert.equal(s.allows('bandeja_salida', campo), false, `${campo} nunca sale`);
     for (const campo of ['salud.clinica', 'finanzas.montos', 'notas.personales', 'bienestar.animo', 'cuerpo.peso']) assert.ok(NEVER_EXPORT.includes(campo));
 
     s.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
