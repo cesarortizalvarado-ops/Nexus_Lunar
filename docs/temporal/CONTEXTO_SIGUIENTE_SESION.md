@@ -131,7 +131,24 @@ propia, un solo ajuste de modelo, plan más legible.
 - **Pedido del usuario:** todos los procesos deben poderse hacer a mano, por MCP (IA local) y, automáticamente, con información desde Drive. **Hoy no se cumple** y no basta la interfaz: falta trabajo de motor. Primer paso: una tabla proceso por proceso con lo que hay y lo que falta, para que el usuario la revise.
 - **Sin decidir (preguntar):** si purga, aprobar la semana, restaurar o borrar datos, permisos y "qué sale" quedan fuera de MCP y Drive.
 - **No suponer nada:** preguntar antes de tomar una interpretación como decisión.
-- **Bocetos:** `docs/temporal/bocetos/index.html` (datos ficticios), primera ronda con 12 dudas numeradas en pantalla, **sin revisar** por el usuario.
+- **Bocetos:** `docs/temporal/bocetos/index.html` (datos ficticios), ronda 2 en pantalla, **sin revisar** por el usuario (la ronda 1 ya se revisó, ver abajo).
+
+---
+
+### Revisión de bocetos, ronda 1 (2026-12-12) — decidido
+
+- Menú que se encoge con clic en «Nexus Lunar». Diseño algo más futurista (ronda 2 trae estilo A y B, por elegir).
+- Inicio: además de lo de hoy, avisos de los **7 días siguientes** (móviles) tomados de los planes quincenal y mensual.
+- Cierre del día: marca lo del plan semanal (sí, a medias, no, movido); botón para volver a Inicio; una pantalla.
+- Agenda: más ancha, cada hora es un rectángulo; sin horas de sueño; el rango sale del horario y se cambia en Ajustes; se queda borrador / plan del día / lo que pasó. La vista Día detalla el día, no copia la semana. Quincena y mes muestran sus planes.
+- Proyectos, metas y hábitos son transversales: no son espacios de vida. Etapas definidas al crear el proyecto.
+- Espacios: tarjetas altas que llenan la pantalla, con resumen propio. Familia incluye cuidados y mascotas.
+- Salud mental: puntajes con historial; calendario de todos los hábitos juntos, más color = más cumplidos, sin color si ninguno.
+- Contador: imágenes, tabla y facturas (todo). Deducibles: lista por régimen que llega por biblioteca; Nexus sugiere marcar. Facturas y esa biblioteca son **motor nuevo**.
+
+**Sin decidir (preguntar, no suponer):** quitar la vista Tabla (se quitó del boceto, recomendado); fusionar Familia/Hogar/Vida y ocio; Fiscal dentro de Finanzas; Creativo (app aparte o «creador de contenido» dentro de Trabajo, con empresa e independiente); grupos de color y cuáles; menú de Proyectos / Metas / Hábitos; regímenes de deducibles; cuestionarios en el cierre o en Salud mental; excepciones de la regla de las tres vías.
+
+Los 7 espacios sin boceto (Salud física, Nutrición, Finanzas, Aprendizaje, Trabajo, Hogar, Vida y ocio) esperan a que se decida la estructura.
 
 ---
 
