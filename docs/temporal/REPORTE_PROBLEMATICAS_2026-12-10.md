@@ -298,9 +298,9 @@ Hallazgos de este bloque:
 - **~~H-68~~ (B1, `978f3e5`):** al aprobar no llegaba nada a Drive porque la bandeja de salida venía apagada. Ahora viene encendida, se publica al aprobar y, si no hay carpeta, la pantalla la pide (selector nativo en Electron por `electron/preload.cjs`).
 - **~~H-69~~ (B2, `1da9147`):** la noche podía inferir "no le gusta" sobre una receta marcada como favorita. Ahora toda etiqueta de la biblioteca manda y se retiró el ajuste manual de inferencias (operación, ruta y tarjeta).
 - **~~H-73~~ (corregido, `959aab5`):** los planes quincenal y mensual escribían "Ahorro CETES: $500" aunque la política no deja salir montos: el monto venía dentro del título. Se quita y la prueba H-68 revisa los cuatro planes.
-- **H-70 (abierto):** el chat (Ollama `qwen2.5:7b`) un sábado no ve el borrador de la semana que empieza mañana y, al preguntar por pagos, busca en las bibliotecas. Contestó que no había pagos (había dos).
-- **H-71 (abierto):** "Anota que hoy me dolió la rodilla un poco" no se registró; el modelo pidió zona e intensidad que ya venían en la frase.
-- **H-72 (abierto):** "¿Qué tengo el martes en la tarde?" respondió con la comida del viernes 18 ("martes 18"). El modelo no recibe los días de la semana con su fecha ya resueltos.
+- **~~H-70~~ (corregido):** pagos con fecha desde `datedActionsFn` y semana de mañana en el contexto del sábado. Antes: el chat (Ollama `qwen2.5:7b`) un sábado no ve el borrador de la semana que empieza mañana y, al preguntar por pagos, busca en las bibliotecas. Contestó que no había pagos (había dos).
+- **~~H-71~~ (corregido):** molestia en primera persona registrada sin IA (`detectMolestia` + `nexus_night_add_molestia`, origen pedido). Antes: "Anota que hoy me dolió la rodilla un poco" no se registró; el modelo pidió zona e intensidad que ya venían en la frase.
+- **~~H-72~~ (corregido):** calendario resuelto en el contexto, agenda del día calculada por Nexus, IA sin herramientas en esas preguntas y revisión de horas y fechas (`groundedReplyProblem`). Antes: "¿Qué tengo el martes en la tarde?" respondió con la comida del viernes 18 ("martes 18"). El modelo no recibe los días de la semana con su fecha ya resueltos.
 - **Idea anotada:** hábitos de un momento (tomar agua, vitamina) ocupan 30 min; podrían ser avisos puntuales como los pagos.
 
 ### 2.5 Modelo de datos (resueltos en el plan A–G)

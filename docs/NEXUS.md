@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v38, 335 pruebas).
+Actualizado: 2026-12-12 (base de datos v38, 339 pruebas).
 
 ---
 
@@ -72,6 +72,7 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de 
 
 - **Hoy usa Ollama local** (configurable en Ajustes). Si Ollama está apagado, todo lo esencial sigue funcionando como formulario.
 - Lo que le pides se registra directo, con bitácora y deshacer. Lo que infiere queda **marcado como inferido**.
+- Las fechas y la agenda las calcula Nexus: si preguntas "¿qué tengo el martes en la tarde?" o "¿qué pagos tengo esta semana?", la respuesta sale de tu plan (o del borrador, avisando que falta aprobarlo) y la IA solo la redacta; si quita una hora o fecha, ves el texto de Nexus tal cual. "Me duele la rodilla un poco" se anota al instante, sin IA, y se puede deshacer.
 - Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar". No hay ajuste manual: **tu etiqueta en la biblioteca manda**, y lo que marcaste (favorita, evitar, nunca) nunca se infiere.
 - Nunca aprueba la semana por su cuenta y nunca toca la purga.
 - Si redacta el resumen de la mañana, Nexus revisa que no cambie ni invente horas o cifras; si lo hace, usa la plantilla.

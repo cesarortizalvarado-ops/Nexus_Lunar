@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-12 (esquema v38, 335 pruebas).
+Actualizado: 2026-12-12 (esquema v38, 339 pruebas).
 
 ---
 
@@ -70,6 +70,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 - **Bitácora:** `src/application/system/action-log-service.js` con deshacer, papelera y revisión (sin revisar, conservado, modificado, deshecho).
 - **Política de inferencias:** `src/domain/actions/inference-policy.js` (aplicar, aplicar y destacar, solo mencionar), aprendida de lo que conservas o deshaces; no hay ajuste manual. Lo que marcaste en la biblioteca (favorita, evitar, nunca) nunca se infiere.
 - **Purga:** `purge-service.js`, solo desde la pantalla con confirmación del usuario.
+- **Chat y fechas (H-70 a H-72):** el modelo nunca calcula fechas. `src/domain/actions/chat-dates.js` resuelve el calendario de los próximos días, el día y franja que menciona el usuario y las molestias dichas en primera persona (se registran sin IA). `copilot-chat-service.js` arma con eso la agenda del día (`dayAgendaFn`) y los pagos con fecha (`datedActionsFn`); en esas consultas la IA solo redacta, sin herramientas, y `groundedReplyProblem` revisa que no quite horas ni fechas (si las quita, sale el texto de Nexus).
 - **Acciones sensibles** (aprobar la semana, purga) exigen la pantalla; el chat exige la frase real del usuario.
 
 ## 7. Bibliotecas

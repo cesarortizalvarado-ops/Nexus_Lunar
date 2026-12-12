@@ -599,6 +599,23 @@ function buildToolDefinitions() {
       },
     },
     {
+      // H-71: lo que el usuario DIJO que le duele se registra directo (no es una inferencia)
+      name: 'nexus_night_add_molestia',
+      description: 'Registra una molestia física que el usuario dijo con sus palabras ("me duele la rodilla un poco"). Usa la zona y la intensidad de su frase: baja (un poco, leve), media o alta (mucho, fuerte). No preguntes lo que ya dijo. La rutina de ejercicio cuida esa zona hasta que diga que ya no duele.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'zona'],
+        properties: {
+          date: { type: 'string', description: 'AAAA-MM-DD; hoy si no dijo otro día' },
+          zona: { type: 'string', description: 'Parte del cuerpo, por ejemplo rodilla o espalda baja' },
+          intensidad: { type: 'string', enum: ['baja', 'media', 'alta'] },
+          nota: { type: 'string' },
+        },
+      },
+    },
+    {
       name: 'nexus_night_molestia_sigue',
       description: 'Respuesta del usuario a "¿Sigue la molestia en <zona>?" (las pendientes vienen en molestias_por_confirmar del contexto de la noche). sigue: true si aún le molesta; false si ya no. Con false, Nexus deja de cuidar esa zona en el plan.',
       mode: 'AGENTIC_WRITE',
@@ -1277,6 +1294,12 @@ export function createNexusMcpServer({ core }) {
       entityType = 'reality_entry';
       entityId = safeArgs.date;
       summary = `Comidas del ${safeArgs.date}: ${result.registradas.length} registrada(s)`;
+    } else if (name === 'nexus_night_add_molestia') {
+      const intensidad = ['baja', 'media', 'alta'].includes(safeArgs.intensidad) ? safeArgs.intensidad : 'media';
+      result = await execOp('night.addMolestia', { date: safeArgs.date, zona: String(safeArgs.zona ?? '').trim().toLowerCase(), intensidad, nota: safeArgs.nota ?? null });
+      entityType = 'daily_checkin';
+      entityId = safeArgs.date;
+      summary = `Molestia ${intensidad} en ${String(safeArgs.zona ?? '').trim().toLowerCase()} (${safeArgs.date})`;
     } else if (name === 'nexus_night_molestia_sigue') {
       result = await execOp('night.answerMolestia', safeArgs);
       entityType = 'daily_checkin';

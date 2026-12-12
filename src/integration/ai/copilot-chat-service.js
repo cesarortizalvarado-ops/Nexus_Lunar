@@ -3,6 +3,7 @@ import { addDays } from '../../shared/clock.js';
 import { detectCrisisSignal } from '../../shared/crisis-guard.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { deterministicFallbackExtract, validateAiProposal } from './copilot-proposal-bridge.js';
+import { chatCalendar, dayLabel, detectMolestia, resolveDayMention, resolveWeekRange } from '../../domain/actions/chat-dates.js';
 
 const COMPACT_TRANSLATOR_TOOL_NAMES = Object.freeze([
   'nexus_get_finance_summary',
@@ -40,6 +41,7 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_night_context',
   'nexus_night_record_reality',
   'nexus_night_record_checkin',
+  'nexus_night_add_molestia',
   'nexus_infer',
   'nexus_night_close',
   'nexus_mention_resolve',
@@ -67,7 +69,7 @@ const TOOLS_BY_VIEW = Object.freeze({
   // Sesión nocturna (paso 9): contexto, registrar, inferir y cerrar
   morning: ['nexus_morning_brief', 'nexus_get_master_calendar'],
   week: ['nexus_search_libraries', 'nexus_week_draft', 'nexus_week_draft_edit', 'nexus_week_draft_constraint', 'nexus_week_approve'],
-  night: ['nexus_night_context', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_night_record_meals', 'nexus_infer', 'nexus_mention_resolve', 'nexus_night_close'],
+  night: ['nexus_night_context', 'nexus_night_add_molestia', 'nexus_night_record_reality', 'nexus_night_record_checkin', 'nexus_night_record_meals', 'nexus_infer', 'nexus_mention_resolve', 'nexus_night_close'],
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });
 
@@ -87,13 +89,14 @@ function selectContextualToolNames(message = '', activeView = null) {
     addList(TOOLS_BY_VIEW.week);
   }
   // La noche va primero: si no, el recorte a 12 herramientas la dejaría fuera
-  if (activeView === 'night' || /\b(noche|hoy|no fui|s[ií] fui|me doli|cerrar el d[ií]a|c[oó]mo me fue)\b/i.test(lower)) {
+  if (activeView === 'night' || /\b(noche|hoy|no fui|s[ií] fui|me doli|me duele|molesti|cerrar el d[ií]a|c[oó]mo me fue)/i.test(lower)) {
     addList(TOOLS_BY_VIEW.night);
   }
   if (activeView && TOOLS_BY_VIEW[activeView]) {
     addList(TOOLS_BY_VIEW[activeView]);
   }
-  if (/\b(gast|pagu|dinero|saldo|ingreso|cobr|pesos|suscrip|finanz)\b/i.test(lower)) addList(TOOLS_BY_VIEW.finance);
+  // H-70: "pagos", "ahorro" y "vence" también son finanzas
+  if (/\b(gast|pagu|pago|pagos|pagar|ahorr|vence|vencen|cetes|dinero|saldo|ingreso|cobr|pesos|suscrip|finanz)/i.test(lower)) addList(TOOLS_BY_VIEW.finance);
   if (/\b(peso|kg|kilos|ejercic|entren|salud|sue[nñ]o)\b/i.test(lower)) addList(TOOLS_BY_VIEW.health);
   if (/\b(comid|receta|despensa|nutri|alimento|calor)\b/i.test(lower)) addList(TOOLS_BY_VIEW.nutrition);
   if (/\b(anim|ánim|estr[eé]s|ansied|mental|emoci)\b/i.test(lower)) addList(TOOLS_BY_VIEW.mental);
@@ -207,11 +210,40 @@ function buildDeterministicReply({
   acceptedProposals,
   weekDraft,
   currentWeek = null,
+  nextWeek = null,
+  dayAgenda = null,
+  datedActions = null,
 }) {
   const parts = [];
   const lower = message.toLowerCase();
 
   if (weekDraft?.briefingMarkdown) parts.push(weekDraft.briefingMarkdown);
+
+  // H-72: la agenda del día que pidió el usuario, con su fecha ya resuelta
+  if (dayAgenda) {
+    const { dia, franja, fuente, items } = dayAgenda;
+    const hhmm = (iso) => String(iso).slice(11, 16);
+    const enFranja = (it) => {
+      if (!franja) return true;
+      const ini = hhmm(it.starts_at);
+      const fin = it.ends_at === it.starts_at ? ini : hhmm(it.ends_at);
+      return it.ends_at === it.starts_at ? ini >= franja.desde && ini < franja.hasta : ini < franja.hasta && (fin > franja.desde || fin === '00:00');
+    };
+    const lista = items.filter(enFranja);
+    const titulo = `**Agenda del ${dia}${franja ? ` (${franja.nombre}, ${franja.desde}–${franja.hasta})` : ''}**`;
+    const origen = fuente === 'aprobado' ? 'semana aprobada' : fuente === 'borrador' ? 'borrador todavía sin aprobar' : 'sin plan';
+    if (fuente === 'sin_plan') parts.push(`${titulo}: todavía no hay plan para ese día.`);
+    else if (!lista.length) parts.push(`${titulo} (${origen}): nada agendado en ese horario.`);
+    else parts.push(`${titulo} (${origen}):\n${lista.map((it) => `- ${it.ends_at === it.starts_at ? `${hhmm(it.starts_at)} (aviso)` : `${hhmm(it.starts_at)}–${hhmm(it.ends_at)}`} ${it.title}`).join('\n')}`);
+  }
+
+  // H-70: pagos, ahorro y avisos con fecha del rango pedido
+  if (datedActions) {
+    const { texto, acciones } = datedActions;
+    parts.push(acciones.length
+      ? `**Pagos y ahorro en ${texto}:**\n${acciones.map((a) => `- ${dayLabel(a.fecha)}: ${a.titulo}${a.explicacion ? ` (${a.explicacion})` : ''}`).join('\n')}`
+      : `**Pagos y ahorro en ${texto}:** no hay ninguno.`);
+  }
 
   if (acceptedProposals.length > 0) {
     const summaryList = acceptedProposals.map((p) => `- \`${p.type}\`: ${JSON.stringify(p.payload)}`).join('\n');
@@ -220,7 +252,10 @@ function buildDeterministicReply({
     );
   }
 
-  const asksFinance = /\b(finanz|dinero|saldo|cuenta|pago|pagos|suscrip|gasto|ingreso|presupuesto)\b/i.test(lower);
+  // H-70: si pregunta por pagos con fecha, la lista de abajo contesta; el saldo solo si lo pide
+  const asksFinance = datedActions
+    ? /\b(finanz|dinero|saldo|cuenta|gasto|ingreso|presupuesto)\b/i.test(lower)
+    : /\b(finanz|dinero|saldo|cuenta|pago|pagos|suscrip|gasto|ingreso|presupuesto)\b/i.test(lower);
   const asksProjects = /\b(proyecto|proyectos|meta|metas|tarea|tareas|avance|pendiente|factib)\b/i.test(lower);
   const asksHabitsMood = /\b(h[aá]bito|habito|emoci|ánimo|animo|racha|fallo|estr[eé]s|energ[ií]a)\b/i.test(lower);
   const asksCalendar = /\b(calendario|cumplea[nñ]o|fecha|evento|agenda|mes|aniversario)\b/i.test(lower);
@@ -310,6 +345,13 @@ function buildDeterministicReply({
     }
   }
 
+  // H-70: un sábado, la semana que empieza mañana ya cuenta
+  if (nextWeek && (asksWeek || /\bsemana\b/i.test(lower))) {
+    parts.push(nextWeek.estado === 'DRAFT'
+      ? `**Semana que empieza mañana (${nextWeek.semana_inicio}):** borrador listo (versión ${nextWeek.version}); falta tu aprobación.`
+      : `**Semana que empieza mañana (${nextWeek.semana_inicio}):** aprobada y sellada.`);
+  }
+
   if (parts.length === 0) {
     const s = projectsGoals.summary;
     const profileMsg = snapshot.profile
@@ -321,6 +363,24 @@ function buildDeterministicReply({
   }
 
   return parts.join('\n\n');
+}
+
+// H-72: la redacción de la IA debe conservar todas las horas y fechas que calculó Nexus.
+// Si quita o cambia alguna, o escribe una llamada a herramienta como texto, se usa la respuesta de Nexus.
+export function groundedReplyProblem(reply, { dayAgenda = null, datedActions = null, deterministicReply = '' } = {}) {
+  const text = String(reply ?? '');
+  if (/\{\s*"name"\s*:|"arguments"\s*:/.test(text)) return 'La IA escribió una llamada a herramienta en lugar de contestar.';
+  if (dayAgenda) {
+    const horas = [...String(deterministicReply).matchAll(/^- (\d{2}:\d{2})/gm)].map((m) => m[1]);
+    const faltan = horas.filter((h) => !text.includes(h) && !text.includes(h.replace(/^0/, '')));
+    if (faltan.length) return `La IA omitió horas de la agenda (${faltan.join(', ')}).`;
+  }
+  if (datedActions) {
+    const dias = [...new Set(datedActions.acciones.map((a) => String(Number(a.fecha.slice(8, 10)))))];
+    const faltan = dias.filter((d) => !new RegExp(`\\b${d}\\b`).test(text));
+    if (faltan.length) return `La IA omitió fechas de pagos (día ${faltan.join(', ')}).`;
+  }
+  return null;
 }
 
 async function tryLegacyOllamaReply({ endpoint, model, message, recentMessages, contextSummary }) {
@@ -382,6 +442,8 @@ export function createCopilotChatService({
   specializedSpacesService,
   prepareWeekDraftFn = null,
   currentWeekFn = null,
+  dayAgendaFn = null,
+  datedActionsFn = null,
   clock,
   ollamaConfig = null,
   ollamaRuntimeService = null,
@@ -453,6 +515,7 @@ export function createCopilotChatService({
     deterministicReply,
     conversationId = null,
     activeView = null,
+    groundedOnly = false,
   }) {
     if (!ollamaRuntimeService) return null;
     const cfg = ollamaRuntimeService.getConfig();
@@ -460,7 +523,8 @@ export function createCopilotChatService({
 
     const mcpServer = typeof getMcpServer === 'function' ? getMcpServer() : null;
     const filteredToolNames = selectContextualToolNames(message, activeView);
-    const availableTools = mcpServer
+    // H-72: si Nexus ya calculó la respuesta (agenda, pagos), el modelo solo la redacta, sin herramientas
+    const availableTools = groundedOnly ? [] : mcpServer
       ? typeof mcpServer.listAgenticToolsForOllama === 'function'
         ? mcpServer.listAgenticToolsForOllama({ names: filteredToolNames })
         : mcpServer.listReadOnlyToolsForOllama({ names: COMPACT_TRANSLATOR_TOOL_NAMES })
@@ -475,7 +539,10 @@ export function createCopilotChatService({
       '2. Nunca inventes cifras, fechas, pagos ni estados: consúltalos con herramientas cuando los necesites.',
       '3. Cuando el usuario pida crear o marcar tareas, hábitos, gastos/ingresos, estado emocional, peso, fechas importantes, registros en espacios, Inbox o fichas en bibliotecas, INVOCA la herramienta de escritura correspondiente directamente (todas quedan auditadas con opción de Deshacer para el usuario).',
       '4. Acciones destructivas (borrar registros permanentemente o sellar la agenda semanal) siguen requiriendo confirmación explícita humana.',
-      '5. Bibliotecas de Conocimiento: distingue Catálogos Grandes (libraryKind: "catalog_large" para alimentos, recetas o ejercicios) y Guías Cortas (libraryKind: "guide_short" para reglas y recomendaciones) mediante nexus_add_knowledge_entry.',
+      '5. Fechas: usa SIEMPRE contextSummary.fechas para saber qué día es hoy y qué fecha tiene cada día de la semana. Nunca calcules un día ni una fecha por tu cuenta.',
+      '6. Si deterministicSynthesis ya contesta la pregunta (agenda de un día, pagos y ahorro, semana), contéstala con esos datos tal cual, sin cambiar horas, fechas ni cifras, y sin llamar herramientas. Si trae una lista, repítela COMPLETA, renglón por renglón, sin quitar ninguno (Nexus ya filtró el horario que pidió el usuario).',
+      '7. Molestias físicas: si el usuario dice que le duele o le molesta algo, usa nexus_night_add_molestia con la zona y la intensidad (baja, media o alta) de su propia frase. No le preguntes lo que ya dijo.',
+      '8. Bibliotecas de Conocimiento: distingue Catálogos Grandes (libraryKind: "catalog_large" para alimentos, recetas o ejercicios) y Guías Cortas (libraryKind: "guide_short" para reglas y recomendaciones) mediante nexus_add_knowledge_entry.',
     ].join('\n');
 
     const baseMessages = [
@@ -969,11 +1036,22 @@ export function createCopilotChatService({
       // Parser determinista rápido primero (resuelve acciones directas en milisegundos sin usar VRAM)
       const mcpServer = typeof getMcpServer === 'function' ? getMcpServer() : null;
       try {
-        const fastRes = await tryFastDeterministicCommand({
-          message,
-          mcpServer,
-          conversationId: conv.id,
-        });
+        // H-71: una molestia dicha por el usuario se registra directo, con zona e intensidad de su frase
+        const molestia = mcpServer ? detectMolestia(message, refDate) : null;
+        const fastRes = molestia
+          ? await (async () => {
+            const res = await mcpServer.callTool('nexus_night_add_molestia', molestia, { conversationId: conv.id, origin: 'fast_parser', model: 'deterministic', userMessage: message });
+            const cuando = molestia.date === refDate ? 'hoy' : `el ${dayLabel(molestia.date)}`;
+            return {
+              reply: `Anotado: molestia ${molestia.intensidad} en ${molestia.zona} ${cuando}. Mañana te pregunto si sigue y, mientras tanto, la rutina cuida esa zona. Puedes deshacerlo en la bitácora.`,
+              action: { actionId: res.actionId, toolName: res.toolName, summary: res.summary, undoSupported: res.undoSupported },
+            };
+          })()
+          : await tryFastDeterministicCommand({
+            message,
+            mcpServer,
+            conversationId: conv.id,
+          });
         if (fastRes) {
           const fastActions = fastRes.action ? [fastRes.action] : [];
           const fastAssistant = aiConversationService.appendMessage(conv.id, {
@@ -1023,6 +1101,8 @@ export function createCopilotChatService({
 
       const compactContext = {
         referenceDate: refDate,
+        // H-72: días con su fecha ya resueltos; el modelo no los calcula
+        fechas: chatCalendar(refDate),
         activeView: activeView || null,
         hasProfile: Boolean(snapshot.profile),
         currentWeightKg: snapshot.profile?.biometrics?.currentWeightKg ?? null,
@@ -1058,17 +1138,63 @@ export function createCopilotChatService({
       }
 
       let currentWeek = null;
+      let nextWeek = null;
       if (typeof currentWeekFn === 'function') {
         try {
           currentWeek = currentWeekFn(refDate);
+          // H-70: el sábado, la semana que empieza mañana (su borrador ya está listo)
+          if (new Date(`${refDate}T12:00:00Z`).getUTCDay() === 6) nextWeek = currentWeekFn(addDays(refDate, 1));
         } catch {
-          currentWeek = null;
+          currentWeek = currentWeek ?? null;
+        }
+      }
+
+      // Solo preguntas de consulta: "anota la tarea de pagar…" o "analiza mis pagos" siguen con herramientas
+      const pideAccion = /\b(anota|apunta|agrega|a[nñ]ade|crea|registra|guarda|recu[eé]rdame|marca|mueve|cambia|quita|analiza|compara|c[oó]mo\s+(vengo|voy))\b/i.test(message);
+      const esPregunta = /[¿?]|^\s*(qu[eé]|cu[aá]ndo|cu[aá]les?|tengo|hay|dime)\b/i.test(message);
+      const consulta = esPregunta && !pideAccion;
+
+      // H-72: si pregunta por un día ("el martes en la tarde"), Nexus resuelve la fecha y trae su agenda
+      let dayAgenda = null;
+      const dayMention = resolveDayMention(message, refDate);
+      if (consulta && dayMention && typeof dayAgendaFn === 'function' && /\b(tengo|toca|hay|hago|hice|agenda|plan|libre|ocupad|horario|cita|pendiente)/i.test(message)) {
+        try {
+          dayAgenda = { ...dayMention, ...dayAgendaFn(dayMention.fecha) };
+        } catch {
+          dayAgenda = null;
+        }
+      }
+
+      // H-70: pagos y ahorro con fecha (los mismos que la agenda y la quincena)
+      let datedActions = null;
+      if (consulta && typeof datedActionsFn === 'function' && /\b(pago|pagos|pagar|ahorro|ahorrar|vence|vencen|vencimiento|cetes)\b/i.test(message)) {
+        try {
+          // Un pago en particular ("¿cuándo pago la tenencia?"): se busca en los próximos 60 días y solo ese
+          const norm = (x) => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const VACIAS = new Set(['cuando', 'cuanto', 'tengo', 'pagar', 'pagos', 'ahorro', 'ahorrar', 'semana', 'vence', 'vencen', 'vencimiento', 'proxima', 'siguiente', 'esta', 'todos', 'tienes', 'debo', 'hacer']);
+          const palabras = norm(message).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 5 && !VACIAS.has(w));
+          let rango = dayMention && !/\bsemana\b/i.test(message) ? { desde: dayMention.fecha, hasta: dayMention.fecha, texto: `el ${dayMention.dia}` } : resolveWeekRange(message, refDate);
+          let acciones = [];
+          if (palabras.length && !dayMention && !/\bsemana\b/i.test(message)) {
+            const largo = { desde: refDate, hasta: addDays(refDate, 60), texto: 'los próximos 60 días' };
+            acciones = datedActionsFn(largo.desde, largo.hasta).filter((a) => palabras.some((w) => norm(`${a.titulo} ${a.origen?.nombre ?? ''}`).includes(w)));
+            if (acciones.length) rango = largo;
+          }
+          if (!acciones.length) acciones = datedActionsFn(rango.desde, rango.hasta);
+          // "Vencido" en una semana futura es una proyección (supone que no pagaste): solo cuentan los ya vencidos hoy
+          acciones = acciones.filter((a) => a.tipo !== 'pago_vencido' || (a.vence ?? a.fecha) < refDate);
+          datedActions = { texto: rango.texto, acciones: acciones.slice(0, 12) };
+        } catch {
+          datedActions = null;
         }
       }
 
       // Paso C — Respuesta determinista fundamentada + traductor Ollama/MCP opcional
       const deterministicReply = buildDeterministicReply({
         currentWeek,
+        nextWeek,
+        dayAgenda,
+        datedActions,
         message,
         snapshot,
         unpaidCommitments,
@@ -1096,10 +1222,18 @@ export function createCopilotChatService({
         deterministicReply,
         conversationId: conv.id,
         activeView,
+        groundedOnly: Boolean(dayAgenda || datedActions),
       });
 
       if (runtimeRes?.executedActions?.length) {
         executedActions = runtimeRes.executedActions;
+      }
+      if (runtimeRes?.reply) {
+        const problema = groundedReplyProblem(runtimeRes.reply, { dayAgenda, datedActions, deterministicReply });
+        if (problema) {
+          runtimeRes.error = `${problema} Se usó la respuesta calculada por Nexus.`;
+          runtimeRes.reply = null;
+        }
       }
 
       if (runtimeRes?.reply) {

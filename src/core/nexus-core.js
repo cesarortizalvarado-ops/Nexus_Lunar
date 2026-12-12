@@ -467,6 +467,30 @@ export function createNexusCore(configOverrides = {}) {
         ? { semana_inicio: plan.week_start, estado: plan.status, version: plan.current_version, version_aprobada: plan.approved_version }
         : null;
     },
+    // H-72: la agenda de un día ya resuelta (plan aprobado con ajustes; si no hay, el borrador)
+    dayAgendaFn: (fecha) => {
+      const visible = (it) => it.kind !== 'sleep' && !it.cancelado;
+      const day = nightSessionService.planForDate(fecha);
+      if (day?.plan) return { fuente: 'aprobado', items: (day.items ?? []).filter(visible) };
+      const ws = addDays(fecha, -dayOfWeekUtc(fecha));
+      if (!weekPlanRepository.findByWeekStart(ws)) return { fuente: 'sin_plan', items: [] };
+      const draft = weekDraftService.getDraft(ws);
+      return { fuente: 'borrador', version: draft.version, items: (draft.bloques ?? []).filter((b) => String(b.starts_at).slice(0, 10) === fecha).filter(visible) };
+    },
+    // H-70: pagos, ahorro y avisos con fecha en un rango (las mismas reglas que la agenda y la quincena)
+    datedActionsFn: (desde, hasta) => {
+      const vistos = new Set();
+      const out = [];
+      for (let ws = addDays(desde, -dayOfWeekUtc(desde)); ws <= hasta; ws = addDays(ws, 7)) {
+        for (const a of datedActionsService.planWeek(ws).acciones ?? []) {
+          const clave = `${a.fecha}|${a.titulo}`;
+          if (a.fecha < desde || a.fecha > hasta || vistos.has(clave)) continue;
+          vistos.add(clave);
+          out.push(a);
+        }
+      }
+      return out.sort((x, y) => x.fecha.localeCompare(y.fecha));
+    },
     clock,
     ollamaRuntimeService,
     aiRepository: aiRepo,

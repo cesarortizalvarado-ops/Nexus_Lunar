@@ -19,8 +19,7 @@ Actualizado: 2026-12-12 (después del plan del motor B1 a B8).
 ## 1. Decisiones que esperan al usuario
 
 1. **Semana del 13 al 19 de diciembre:** `data/` se reemplazó el 2026-12-12 con Demo 40 completo (lo autorizaste). La semana está como borrador, armada por el motor nuevo; apruébala tú en Agenda Semanal.
-2. **Cómo seguir con el asistente de IA (H-70 a H-72):** corregirlo antes del rediseño de la interfaz o después.
-3. **Bloques "Privado" en los planes de Drive (H-74):** descansos, ocio y "recarga" salen como "Privado" porque vienen del área bienestar, que nunca saca títulos (`PRIVATE_AREAS` en `bridge-contract.js`); el aviso de ahorro también, por ser finanzas, aunque la quincena sí escribe "Ahorro CETES" (sin monto). ¿Dejar salir los títulos de descanso y ocio, y el nombre del ahorro sin monto, o mantenerlo así?
+2. **Bloques "Privado" en los planes de Drive (H-74):** descansos, ocio y "recarga" salen como "Privado" porque vienen del área bienestar, que nunca saca títulos (`PRIVATE_AREAS` en `bridge-contract.js`); el aviso de ahorro también, por ser finanzas, aunque la quincena sí escribe "Ahorro CETES" (sin monto). ¿Dejar salir los títulos de descanso y ocio, y el nombre del ahorro sin monto, o mantenerlo así?
 
 (Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
 
@@ -172,10 +171,12 @@ Interfaz y limpieza de código quedan como procesos aparte (decisión del usuari
 
 Pendiente para después del rediseño: el aviso en Inicio de "semana sin aprobar" (parte de H-67) y retirar módulos viejos (O-52, va a la limpieza).
 
-### Hallazgos de la prueba real con Ollama (`qwen2.5:7b`, copia de Demo 40, 2026-12-12)
+### Hallazgos de la prueba real con Ollama (`qwen2.5:7b`, copia de Demo 40, 2026-12-12) ✅ corregidos
 
-- **H-70:** "¿Qué pagos tengo esta semana?" un sábado: el chat no ve el borrador de la semana que empieza mañana (`hasWeekDraft: false`; solo lo arma si detecta la frase de planear el sábado) y busca en las bibliotecas en lugar de las finanzas. Contestó que no encontró pagos (hay dos).
-- **H-71:** "Anota que hoy me dolió la rodilla un poco" no se registró: pidió zona e intensidad aunque venían en la frase. Según `CLAUDE.md`, lo que pide el usuario se registra directo.
-- **H-72:** "¿Qué tengo el martes en la tarde?" contestó "martes 18" con la comida del viernes. El martes 15 tiene dentista a las 18:00. El modelo no recibe un calendario de fechas y días ya resuelto.
+- ~~H-70~~: los pagos con fecha salen de las mismas reglas que la agenda y la quincena (`datedActionsFn`); un sábado "esta semana" incluye la que empieza mañana y el chat sabe que su borrador está listo. Un pago en particular ("¿cuándo pago la tenencia?") se busca en 60 días. Los "vencidos" de semanas futuras (proyección) no se muestran.
+- ~~H-71~~: "me duele/me dolió…" se registra directo, sin IA, con zona, intensidad y día de la frase (herramienta nueva `nexus_night_add_molestia`, origen "pedido", con deshacer).
+- ~~H-72~~: el chat recibe los días con su fecha ya resueltos (`src/domain/actions/chat-dates.js`) y, si preguntas por un día y franja, Nexus trae esa agenda. En esas preguntas la IA solo redacta, sin herramientas; si quita una hora o fecha, sale la respuesta de Nexus tal cual.
+- Observación: `qwen2.5:7b` suele quitar renglones de una lista; por eso muchas respuestas de agenda salen con el texto de Nexus. Un modelo más grande redactaría mejor.
+- Observación: el borrador llama "Ocio y recarga de domingo" a un bloque que puede caer otro día (el martes en Demo 40).
+- Observación: cada mensaje al chat deja una línea `copilot.chat.send` en la bitácora, sin deshacer (ruido parecido a O-53).
 - rclone avisa que el `client_id` compartido de Google tendrá límites desde el 1 de abril de 2027; conviene crear uno propio (`docs/integraciones/DRIVE_KUBUNTU.md`).
-
