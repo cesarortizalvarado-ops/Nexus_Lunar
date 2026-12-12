@@ -28,8 +28,6 @@ export function createReceiptVaultService({
   financialAccountService = null,
   ollamaRuntimeService = null,
   recordAiAction,
-  // Lee qué modelo usar para leer tickets (configuración del router de modelos)
-  readModelRouter = () => ({}),
   todayDate,
   filesDir = null,
 }) {
@@ -240,8 +238,7 @@ export function createReceiptVaultService({
       }
     } else if (analyzeWithVision && ollamaRuntimeService?.getConfig?.()?.endpoint && typeof ollamaRuntimeService?.chat === 'function') {
       try {
-        const router = readModelRouter();
-        const visionModel = router.vision || ollamaRuntimeService.getConfig().model || 'gemma4:e4b';
+        const visionModel = ollamaRuntimeService.getConfig().model || 'gemma4:12b';
         visionModelUsed = visionModel;
         const res = await ollamaRuntimeService.chat({
           model: visionModel,

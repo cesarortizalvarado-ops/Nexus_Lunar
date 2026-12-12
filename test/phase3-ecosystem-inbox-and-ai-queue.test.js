@@ -174,7 +174,6 @@ test('Permisos de IA, Cola en Tiempos Muertos con liberación automática de VRA
       title: 'Plan ahorro tinaco',
       prompt: 'Analiza si puedo ahorrar $2,000 en 1 mes',
       scheduleWindow: 'night_22_06',
-      preferredModel: 'gpt-oss:20b',
     },
   });
   assert.equal(enq.status, 201);
@@ -185,7 +184,7 @@ test('Permisos de IA, Cola en Tiempos Muertos con liberación automática de VRA
   });
   assert.equal(run.status, 200);
   assert.equal(run.json.data.jobStatus, 'COMPLETED');
-  assert.equal(run.json.data.executedWithModel, 'gpt-oss:20b');
+  assert.equal(run.json.data.executedWithModel, 'qwen2.5:3b'); // un solo modelo: el de Ajustes
   assert.equal(run.json.data.vramReleased, true);
   assert.ok(unloadCalls.includes('gpt-oss:20b'));
 

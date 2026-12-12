@@ -159,15 +159,6 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   assert.equal(receiptRes.json.data.merchant, 'Chedraui');
   assert.equal(receiptRes.json.data.recordedTx.amount, 320);
 
-  // 2. Router multi-modelo y verificación VRAM
-  const routerPut = await apiJson(baseUrl, '/api/ai/router', {
-    method: 'PUT',
-    body: { daily: 'gpt-oss:20b', vision: 'gemma4:e4b', night_heavy: 'gpt-oss:20b', vramLimitGb: 12 },
-  });
-  assert.equal(routerPut.status, 200);
-  assert.equal(routerPut.json.data.vramCheck.fitsCleanly, false);
-  assert.ok(routerPut.json.data.vramCheck.warning);
-
   // 3. Cola nocturna -> Revisión de la Mañana
   const job = await apiJson(baseUrl, '/api/ai/queue', {
     method: 'POST',
@@ -188,8 +179,6 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
   const morningList = await apiJson(baseUrl, '/api/ai/morning-review');
   assert.equal(morningList.status, 200);
   assert.equal(morningList.json.data.length, 1);
-  const routerGet = await apiJson(baseUrl, '/api/ai/router');
-  assert.equal(routerGet.status, 200);
   const snapAfter = captureDatabaseSnapshot(db);
   assertDatabaseSnapshotsEqual(snapBefore, snapAfter, 'GET endpoints Fase 5');
 

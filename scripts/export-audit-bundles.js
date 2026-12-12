@@ -123,7 +123,7 @@ function main() {
     `- **Versión:** \`${pkg.version}\` (\`node ${pkg.engines?.node || '>=24.0.0'}\`, ESM sin transpilador)`,
     '- **Esquema SQLite:** `v21` (`102` tablas de aplicación, migraciones idempotentes v1..v21 en `src/infrastructure/persistence/migrations/`)',
     '- **Verificación automatizada:** `npm run check` (`exit 0`) y `npm test` (**102 / 102 pruebas aprobadas**, `0` fallos, `0` omitidas)',
-    '- **Router de modelos Ollama activo:** `daily: gemma4:12b`, `vision: gemma4:e4b`, `night_heavy: gemma4:12b`, `embeddings: qwen3-embedding:4b`',
+    '- **Modelo de IA (uno para todo):** `gemma4:12b`',
     '',
     '## Arquitectura y garantías clave',
     '',

@@ -48,8 +48,6 @@ function renderAiAndMcpCard() {
   const endpointValue = cfg.endpoint || probe.endpoint || 'http://127.0.0.1:11434';
   const currentModel = cfg.model || '';
   const downloadedModels = Array.isArray(probe.models) ? probe.models : [];
-  const routerInfo = state.modelRouter || { router: {}, vramCheck: { fitsCleanly: true, warning: null } };
-  const router = routerInfo.router || {};
 
   const optionItems = [];
   const seenNames = new Set();
@@ -81,8 +79,6 @@ function renderAiAndMcpCard() {
     aiBadge = '<span class="badge badge-warn">Liberando memoria...</span>';
   } else if (cfg.configured && otherLoaded.length > 0) {
     aiBadge = `<span class="badge badge-warn">Memoria ocupada (${escapeHtml(otherLoaded.map((m) => m.name).join(', '))})</span>`;
-  } else if (cfg.configured && routerInfo.vramCheck?.fitsCleanly === false) {
-    aiBadge = '<span class="badge badge-warn">IA Lista · Offloading a RAM</span>';
   } else if (cfg.configured && loadedState.available && loadedModels.length <= 1) {
     aiBadge = '<span class="badge badge-ok">IA Lista · VRAM verificada</span>';
   }
@@ -96,29 +92,17 @@ function renderAiAndMcpCard() {
     ? `<div class="alert-banner ok"><span>Ollama local conectado (${downloadedModels.length} modelo(s) descargados).</span></div>`
     : `<div class="alert-banner warn"><span>No se detectó Ollama activo${probe.error ? ` (${escapeHtml(probe.error)})` : ''}. Puedes seguir operando en modo determinista o encender Ollama arriba.</span></div>`;
 
-  const vramWarningBanner = routerInfo.vramCheck?.warning
-    ? `<div class="alert-banner warn" style="margin-top:8px;"><span>⚠ ${escapeHtml(routerInfo.vramCheck.warning)}</span></div>`
-    : '';
-
-  const buildRouterOptions = (selectedValue) => [
-    `<option value="">Usar modelo activo (${escapeHtml(currentModel || 'ninguno')})</option>`,
-    ...downloadedModels.map(
-      (m) => `<option value="${escapeHtml(m.name)}" ${m.name === selectedValue ? 'selected' : ''}>${escapeHtml(m.name + formatModelSize(m.size))}</option>`
-    ),
-  ].join('');
-
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>IA Local (Ollama) y Router Multi-Modelo</h3>
+          <h3>Inteligencia (Ollama local)</h3>
           <small>Asistente agéntico con escritura reversible (Deshacer); tus cálculos y reglas siguen siendo 100% deterministas</small>
         </div>
         ${aiBadge}
       </div>
 
       ${probeNotice}
-      ${vramWarningBanner}
 
       <div class="grid-2" style="margin-top:12px;">
         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -127,7 +111,7 @@ function renderAiAndMcpCard() {
             <input type="url" id="ai-endpoint-input" class="mono" value="${escapeHtml(endpointValue)}" placeholder="http://127.0.0.1:11434" />
           </label>
           <label class="field">
-            <span>Modelo activo para chat diario</span>
+            <span>Modelo de IA (para todo: chat, tickets y tareas de la noche)</span>
             <select id="ai-model-select" class="mono">
               ${optionItems.join('')}
             </select>
@@ -141,24 +125,6 @@ function renderAiAndMcpCard() {
           <small style="color:var(--text-secondary);">${escapeHtml(loadedSummaryText)}</small>
         </div>
 
-        <form id="ai-router-form" style="display:flex;flex-direction:column;gap:8px;">
-          <strong>Asignación de Modelos por Rol (Router)</strong>
-          <label class="field"><span>Copiloto Diario (7B–9B recomendado)</span>
-            <select name="daily" class="mono">${buildRouterOptions(router.daily)}</select>
-          </label>
-          <label class="field"><span>Visión / Lectura de Tickets</span>
-            <select name="vision" class="mono">${buildRouterOptions(router.vision)}</select>
-          </label>
-          <label class="field"><span>Cola Nocturna / Sábado (Modelo grande)</span>
-            <select name="night_heavy" class="mono">${buildRouterOptions(router.night_heavy)}</select>
-          </label>
-          <div class="field-row">
-            <label class="field"><span>VRAM física (GB)</span>
-              <input type="number" name="vramLimitGb" min="4" max="128" value="${escapeHtml(router.vramLimitGb ?? 12)}">
-            </label>
-          </div>
-          <div><button type="submit" class="btn btn-secondary btn-sm">Guardar Roles de Modelos</button></div>
-        </form>
       </div>
     </article>
   `;
@@ -215,7 +181,6 @@ function renderPreferencesAndSyncCards() {
 }
 
 function renderAiQueueCard() {
-  const models = Array.isArray(state.ollamaModels?.models) ? state.ollamaModels.models : [];
   const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
   return `
     <article class="card">
@@ -236,12 +201,6 @@ function renderAiQueueCard() {
               <option value="saturday_early">Sábado temprano (pre-agenda)</option>
             </select>
           </label>
-          <label class="field"><span>Modelo especialista</span>
-            <select name="preferredModel" class="mono">
-              <option value="">Usar modelo nocturno / activo</option>
-              ${models.map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('')}
-            </select>
-          </label>
         </div>
         <label class="field"><span>Instrucción compleja *</span><textarea name="prompt" rows="2" required placeholder="Ej. Revisa mis metas y gastos para saber si puedo ahorrar $2,000 en 1 mes."></textarea></label>
         <div><button type="submit" class="btn btn-primary btn-sm">Encolar Tarea Pesada</button></div>
@@ -257,7 +216,7 @@ function renderAiQueueCard() {
                 <div>
                   <strong>${escapeHtml(job.title)}</strong>
                   <div style="font-size:12px;color:var(--text-secondary);">
-                    ${escapeHtml(humanizeScheduleWindow(job.scheduleWindow))}${job.preferredModel ? ` · ${escapeHtml(job.preferredModel)}` : ''}${job.vramReleased ? ' · VRAM liberada' : ''}
+                    ${escapeHtml(humanizeScheduleWindow(job.scheduleWindow))}${job.vramReleased ? ' · VRAM liberada' : ''}
                   </div>
                   ${job.resultText ? `<small>${escapeHtml(String(job.resultText).slice(0, 180))}</small>` : ''}
                 </div>
@@ -527,7 +486,6 @@ function renderPermissionsAndAiQueueCards() {
     ['creative', 'Creativo (Efecto Luna)'],
     ['home_logistics', 'Hogar y Documentos'],
   ];
-  const models = Array.isArray(state.ollamaModels?.models) ? state.ollamaModels.models : [];
   const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
 
   return `
@@ -577,12 +535,6 @@ function renderPermissionsAndAiQueueCards() {
                 <option value="saturday_early">Sábado temprano (pre-agenda)</option>
               </select>
             </label>
-            <label class="field"><span>Modelo especialista</span>
-              <select name="preferredModel" class="mono">
-                <option value="">Usar modelo activo</option>
-                ${models.map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('')}
-              </select>
-            </label>
           </div>
           <label class="field"><span>Instrucción compleja *</span><textarea name="prompt" rows="2" required placeholder="Ej. Revisa mis metas y gastos para saber si puedo ahorrar $2,000 en 1 mes."></textarea></label>
           <div><button type="submit" class="btn btn-primary btn-sm">Encolar Tarea Pesada</button></div>
@@ -598,7 +550,7 @@ function renderPermissionsAndAiQueueCards() {
                   <div>
                     <strong>${escapeHtml(job.title)}</strong>
                     <div style="font-size:12px;color:var(--text-secondary);">
-                      ${escapeHtml(job.scheduleWindow)}${job.preferredModel ? ` · ${escapeHtml(job.preferredModel)}` : ''}${job.vramReleased ? ' · VRAM liberada' : ''}
+                      ${escapeHtml(job.scheduleWindow)}${job.vramReleased ? ' · VRAM liberada' : ''}
                     </div>
                     ${job.resultText ? `<small>${escapeHtml(String(job.resultText).slice(0, 180))}</small>` : ''}
                   </div>
@@ -651,7 +603,7 @@ function renderDriveBackupCard(tz) {
 
 export async function renderSystemView(contentEl) {
   const activeSysTab = state.systemTab || 'ai';
-  const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, modelRouter, aiActionsLog, purgePreview, productionMode] = await Promise.all([
+  const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, aiActionsLog, purgePreview, productionMode] = await Promise.all([
     apiFetch('/api/health/storage'),
     apiFetch('/api/modules'),
     activeSysTab === 'backups' ? apiFetch('/api/backups/legacy').catch(() => []) : Promise.resolve([]),
@@ -663,7 +615,6 @@ export async function renderSystemView(contentEl) {
     apiFetch('/api/sync/bundle').catch(() => null),
     apiFetch('/api/ai/permissions').catch(() => null),
     apiFetch('/api/ai/queue').catch(() => []),
-    apiFetch('/api/ai/router').catch(() => null),
     apiFetch('/api/ai/actions?limit=40').catch(() => []),
     activeSysTab === 'backups' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
     activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
@@ -687,7 +638,6 @@ export async function renderSystemView(contentEl) {
   state.syncBundlePreview = syncBundlePreview;
   state.aiPermissions = aiPermissions;
   state.aiQueue = Array.isArray(aiQueue) ? aiQueue : [];
-  state.modelRouter = modelRouter;
   state.aiActionsLog = Array.isArray(aiActionsLog) ? aiActionsLog : [];
   if (aiConfig) {
     state.copilotMode = aiConfig.configured ? 'ai_assisted' : 'deterministic_local';
@@ -1206,27 +1156,6 @@ export async function handleSystemSubmit(form, rerender) {
     await rerender();
     return true;
   }
-  if (form.id === 'ai-router-form') {
-    const fd = new FormData(form);
-    const res = await apiFetch('/api/ai/router', {
-      method: 'PUT',
-      body: JSON.stringify({
-        daily: fd.get('daily') || null,
-        vision: fd.get('vision') || null,
-        night_heavy: fd.get('night_heavy') || null,
-        vramLimitGb: Number(fd.get('vramLimitGb') || 12),
-      }),
-    });
-    showToast(
-      res.vramCheck?.warning
-        ? `Roles guardados · Aviso VRAM: ${res.vramCheck.warning}`
-        : 'Asignación de modelos por rol guardada.',
-      { type: res.vramCheck?.warning ? 'info' : 'ok' }
-    );
-    await rerender();
-    return true;
-  }
-
   if (form.id === 'purge-testdata-form') {
     const fd = new FormData(form);
     if (fd.get('confirmPurge') !== 'on') {
@@ -1296,7 +1225,6 @@ export async function handleSystemSubmit(form, rerender) {
       body: JSON.stringify({
         title: fd.get('title'),
         scheduleWindow: fd.get('scheduleWindow'),
-        preferredModel: fd.get('preferredModel') || null,
         prompt: fd.get('prompt'),
       }),
     });

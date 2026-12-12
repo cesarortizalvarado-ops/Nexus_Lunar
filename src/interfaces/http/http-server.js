@@ -814,8 +814,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
       limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 30,
     }),
   },
-  { method: 'GET', path: '/api/ai/router', status: 200, operation_type: 'ai.router.get' },
-  { method: 'PUT', path: '/api/ai/router', status: 200, operation_type: 'ai.router.update', readBody: true },
   { method: 'GET', path: '/api/ai/morning-review', status: 200, operation_type: 'ai.morningReview.list' },
   {
     method: 'POST',

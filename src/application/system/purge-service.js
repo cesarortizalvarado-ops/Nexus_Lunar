@@ -82,7 +82,7 @@ export function createPurgeService({
     return {
       totalRows,
       byCategory,
-      preserved: ['ollama_config', 'ai_permissions', 'model_router', 'knowledge_libraries', 'products', 'backups'],
+      preserved: ['ollama_config', 'ai_permissions', 'knowledge_libraries', 'products', 'backups'],
     };
   }
 
@@ -162,7 +162,7 @@ export function createPurgeService({
       clearedRows,
       deletedVaultFiles,
       backupCreated: null,
-      preserved: ['ollama_config', 'ai_permissions', 'model_router', 'knowledge_libraries', 'products', 'backups'],
+      preserved: ['ollama_config', 'ai_permissions', 'knowledge_libraries', 'products', 'backups'],
     };
   }
 

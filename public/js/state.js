@@ -66,7 +66,6 @@ export const state = {
   aiActionsLog: [],
   aiPermissions: null,
   aiQueue: [],
-  modelRouter: null,
   globalSearchQuery: '',
   globalSearchResults: null,
   showMoodForm: false,

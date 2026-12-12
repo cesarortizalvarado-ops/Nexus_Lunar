@@ -284,7 +284,6 @@ export function createEcosystemHubService({
         title: m.context?.title || m.summary,
         prompt: m.content,
         scheduleWindow: m.context?.scheduleWindow || 'night_22_06',
-        preferredModel: m.context?.preferredModel ?? null,
         roleProfile: m.context?.roleProfile || 'general',
         sourceApp: m.context?.sourceApp || 'nexus_lunar',
         jobStatus: m.context?.jobStatus || 'QUEUED',
@@ -299,7 +298,6 @@ export function createEcosystemHubService({
     title,
     prompt,
     scheduleWindow = 'night_22_06',
-    preferredModel = null,
     roleProfile = 'general',
     sourceApp = 'nexus_lunar',
   } = {}) {
@@ -318,7 +316,6 @@ export function createEcosystemHubService({
         origin: 'AI_QUEUE_JOB',
         title: cleanTitle,
         scheduleWindow,
-        preferredModel: typeof preferredModel === 'string' && preferredModel.trim() ? preferredModel.trim() : null,
         roleProfile,
         sourceApp,
         jobStatus: 'QUEUED',
@@ -331,7 +328,6 @@ export function createEcosystemHubService({
       title: cleanTitle,
       prompt: created.content,
       scheduleWindow,
-      preferredModel: created.context.preferredModel,
       roleProfile,
       jobStatus: 'QUEUED',
     };
@@ -344,7 +340,7 @@ export function createEcosystemHubService({
     }
 
     const cfg = ollamaRuntimeService?.getConfig?.() ?? { endpoint: null, model: null };
-    const modelToUse = current.context?.preferredModel || cfg.model || null;
+    const modelToUse = cfg.model || null; // un solo modelo (bloque C)
     const refDate = todayDate();
     const pg = dashboardAggregatorService.getProjectsAndGoalsDashboard({ referenceDate: refDate });
     let resultText = '';
@@ -753,92 +749,6 @@ export function createEcosystemHubService({
     };
   }
 
-  const DEFAULT_MODEL_ROUTER = {
-    daily: 'gemma4:12b',
-    vision: 'gemma4:e4b',
-    night_heavy: 'gemma4:12b',
-    vramLimitGb: 12,
-  };
-
-  function readModelRouter() {
-    try {
-      const mod = systemRepository?.findModuleById?.('ai_prepared');
-      const saved = mod?.configuration?.modelRouter;
-      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-        return { ...DEFAULT_MODEL_ROUTER, ...saved };
-      }
-    } catch {
-      // Ignorar si aún no existe configuración
-    }
-    return { ...DEFAULT_MODEL_ROUTER };
-  }
-
-  function evaluateVramFit(modelName, vramLimitGb = 12) {
-    if (!modelName) return { fitsCleanly: true, warning: null };
-    const lower = String(modelName).toLowerCase();
-    const match = lower.match(/(\d+(?:\.\d+)?)b/);
-    const paramsB = match ? Number(match[1]) : null;
-    // Un modelo ~20B+ o >=12B para chat rápido diario suele saturar o quedar muy justo en 12 GB VRAM con contexto
-    if (paramsB !== null && paramsB >= 14) {
-      return {
-        fitsCleanly: false,
-        warning: `Modelo grande (${paramsB}B) frente a ${vramLimitGb} GB VRAM: provocará offloading a RAM. Ideal solo para Cola Nocturna o Tiempos Muertos.`,
-      };
-    }
-    if (paramsB !== null && paramsB >= 11 && vramLimitGb <= 12) {
-      return {
-        fitsCleanly: false,
-        warning: `Modelo de ${paramsB}B queda muy justo con contexto largo en ${vramLimitGb} GB VRAM (útil bajo demanda o en revisión semanal).`,
-      };
-    }
-    return { fitsCleanly: true, warning: null };
-  }
-
-  function getModelRouter() {
-    const router = readModelRouter();
-    const activeOllamaModel = ollamaRuntimeService?.getConfig?.()?.model || null;
-    const dailyTarget = router.daily || activeOllamaModel;
-    const vramCheck = evaluateVramFit(dailyTarget, router.vramLimitGb);
-    return {
-      router,
-      activeOllamaModel,
-      dailyTarget,
-      vramCheck,
-    };
-  }
-
-  function updateModelRouter(patch = {}) {
-    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'router debe ser un objeto válido.', { field: 'router' });
-    }
-    const current = readModelRouter();
-    const next = {
-      ...current,
-      ...(Object.hasOwn(patch, 'daily') ? { daily: patch.daily ? String(patch.daily).trim() : null } : {}),
-      ...(Object.hasOwn(patch, 'vision') ? { vision: patch.vision ? String(patch.vision).trim() : null } : {}),
-      ...(Object.hasOwn(patch, 'night_heavy') ? { night_heavy: patch.night_heavy ? String(patch.night_heavy).trim() : null } : {}),
-      ...(patch.vramLimitGb !== undefined ? { vramLimitGb: Math.max(4, Math.min(128, Number(patch.vramLimitGb) || 12)) } : {}),
-    };
-
-    const existingMod = systemRepository?.findModuleById?.('ai_prepared') ?? null;
-    if (existingMod && systemRepository?.saveModule) {
-      const nextConfiguration = { ...(existingMod.configuration ?? {}), modelRouter: next };
-      systemRepository.saveModule({ ...existingMod, configuration: nextConfiguration });
-      if (moduleRegistry?.getModule) {
-        try {
-          const inMem = moduleRegistry.getModule('ai_prepared');
-          if (inMem && moduleRegistry.registerModule) {
-            moduleRegistry.registerModule({ ...inMem, configuration: nextConfiguration });
-          }
-        } catch {
-          // SQLite conserva el cambio
-        }
-      }
-    }
-
-    return getModelRouter();
-  }
-
   function listMorningReview() {
     const all = memoryService.searchMemory({ origin: 'AI_QUEUE_JOB', limit: 500 }) || [];
     return all
@@ -965,7 +875,6 @@ export function createEcosystemHubService({
     financialAccountService,
     ollamaRuntimeService,
     recordAiAction,
-    readModelRouter,
     todayDate,
     filesDir: resolvedFilesDir,
   });
@@ -973,8 +882,6 @@ export function createEcosystemHubService({
   return {
     getAiPermissions,
     updateAiPermissions,
-    getModelRouter,
-    updateModelRouter,
     listMorningReview,
     resolveMorningReview,
     globalSearch,

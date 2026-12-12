@@ -629,8 +629,6 @@ export function createOperationRegistry(core) {
   m('ecosystem.push', 'system', 'CREATE', req => core.ecosystemHubService.pushEcosystemUpdate(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
 
   q('system.search', 'system', req => core.ecosystemHubService.globalSearch(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
-  q('ai.router.get', 'ai_prepared', () => core.ecosystemHubService.getModelRouter(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
-  m('ai.router.update', 'ai_prepared', 'UPDATE', req => core.ecosystemHubService.updateModelRouter(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('ai.morningReview.list', 'ai_prepared', () => core.ecosystemHubService.listMorningReview(), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('ai.morningReview.resolve', 'ai_prepared', 'EXECUTE', req => core.ecosystemHubService.resolveMorningReview(req.payload?.id, req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('vault.receipts.list', 'finance', req => core.ecosystemHubService.listReceipts(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
