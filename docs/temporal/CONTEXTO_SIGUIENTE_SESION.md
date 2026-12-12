@@ -120,7 +120,9 @@ propia, un solo ajuste de modelo, plan más legible.
 - **Tickets:** sirven también de respaldo contable: la imagen se conserva.
 - **Primero bocetos en el navegador.**
 - **Nexus sin nada de IA.** Se mudará a Werewolf_IA tal como está y funcionando; todavía no se ha movido nada. Falta confirmar el orden.
-- Falta: cierre de la noche (una pantalla o pasos) y si conserva Fiscal.
+- **Regla principal:** Nexus funciona sin IA y todo se puede hacer a mano. Nexus no lee imágenes ni le pide nada a un modelo; lo hacen Gemini o Muse.
+- **Cierre de la noche:** en una sola pantalla. **Fiscal se queda**, adaptado a lo suyo (vencimientos, deducibles, tickets para el contador).
+- **Imagen de fondo:** la dará el usuario, propia de Nexus (cada app con sus imágenes). La luna y el lobo de las maquetas no son parte de la interfaz.
 
 ---
 
