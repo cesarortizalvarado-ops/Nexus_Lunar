@@ -32,15 +32,17 @@ export function createFoodProductLinksRepository(persistenceService) {
     },
     // B4: lo que hay en la despensa de cada alimento enlazado (gramos y la
     // caducidad más próxima)
-    pantryByFood(asOf = null) {
+    // Lo que entra por tickets no cuenta todavía para el plan: nada registra
+    // que ya te lo comiste y la lista de compras saldría corta
+    pantryByFood() {
       return db()
         .prepare(`
           SELECT l.food_id AS alimento, SUM(i.quantity * l.grams_per_unit) AS gramos, MIN(i.expires_on) AS vence
           FROM food_product_links l JOIN inventories i ON i.product_id = l.product_id
-          WHERE i.quantity > 0 AND NOT (i.location = 'ticket' AND i.expires_on IS NOT NULL AND i.expires_on < ?)
+          WHERE i.quantity > 0 AND i.location != 'ticket'
           GROUP BY l.food_id
         `)
-        .all(asOf ?? '0000-00-00')
+        .all()
         .map((r) => ({ alimento: r.alimento, gramos: Math.round(r.gramos), vence: r.vence ?? null }));
     },
     // Compras (no canceladas) de los productos enlazados desde una fecha

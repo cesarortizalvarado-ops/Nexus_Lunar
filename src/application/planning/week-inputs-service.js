@@ -189,7 +189,7 @@ export function createWeekInputsService({
         rutina_semanal: trainingPlan?.rutina_semanal,
         carga: load,
         // B4: despensa (alimentos enlazados a productos): lo que caduca entra primero
-        despensa: foodPriceService?.pantry ? foodPriceService.pantry(weekStart) : [],
+        despensa: foodPriceService?.pantry ? foodPriceService.pantry() : [],
       };
       nutritionPlan = planNutritionWeek(nutritionInput);
       // H-28 (P4): calibración del gasto con la comida y los pesos reales de las 4 semanas anteriores

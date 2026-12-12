@@ -22,6 +22,8 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 
 ## 1.1 Bloque C (2026-12-12): parcial o pendiente
 
+- **Despensa de tickets:** se anota con caducidad pero el plan no la descuenta ni la usa para el menú; falta registrar el consumo (o decidir cómo se da por usada).
+- **Vencido y rechazado usan el mismo estado** (mención `DISMISSED`, propuesta `REJECTED`); se distinguen por la línea `pending.expire` de la bitácora. Hoy nada aprende de esos estados.
 - **Deshacer un ticket son dos acciones** en la bitácora: la compra (precio y despensa) y el gasto.
 - **Vincular después un comprobante sin gasto** registra el gasto pero no la compra (no se guardan sus renglones).
 - **Cuestionarios PHQ-9, GAD-7 y WHO-5:** no existen todavía (con "todo encendido" habrá que construirlos).

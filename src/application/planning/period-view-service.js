@@ -133,7 +133,7 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     if (j.margen_libre !== undefined) L.push(`**Margen libre:** ${j.margen_libre === null ? 'sin dato' : pesos(j.margen_libre * 100)}`, '');
     if (j.eventos.length) {
       L.push('## Fechas', '');
-      for (const e of j.eventos) L.push(`- ${e.fecha} · ${e.titulo}${e.monto !== undefined ? ` · ${pesos(e.monto * 100)}` : ''}`);
+      for (const e of j.eventos) L.push(`- ${e.fecha} · ${e.titulo}${e.monto !== undefined && !String(e.titulo).includes('$') ? ` · ${pesos(e.monto * 100)}` : ''}`);
       L.push('');
     }
     if (j.avisos?.length) {

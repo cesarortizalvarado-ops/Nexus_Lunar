@@ -52,14 +52,13 @@ test('un gasto con conceptos de Gemini actualiza Finanzas, compras, precio y des
     assert.ok(compra, JSON.stringify([acuse, core.purchaseService.listPurchases({}).slice(0, 3), core.externalEventsRepository?.find?.('agente:gemini:t-1')]));
     assert.equal(compra.total_amount, 122);
     assert.equal(core.foodPriceService.realPrices('2026-12-04')['alimento.huevo_entero']?.dinero_centavos_por_kg ?? core.foodPriceService.realPrices('2026-12-05')['alimento.huevo_entero'].dinero_centavos_por_kg, 8600);
-    const despensa = (fecha) => core.foodPriceService.pantry(fecha).filter((x) => x.alimento === 'alimento.jitomate').reduce((s, x) => s + x.gramos, 0);
-    assert.equal(despensa('2026-12-04'), 1200);
-    assert.equal(despensa('2027-02-01'), 0, 'pasada su vida útil se da por usado');
-
+    const enTicket = () => core.persistenceService.getDatabase().prepare("SELECT COALESCE(SUM(quantity), 0) AS q FROM inventories WHERE location = 'ticket'").get().q;
+    assert.equal(enTicket(), 2.2);
+    assert.ok(!core.foodPriceService.pantry().some((x) => x.alimento === 'alimento.jitomate'), 'el plan no descuenta lo del ticket');
     const entrada = core.actionLogService.list({}).find((e) => /Compra de un ticket/.test(e.summary));
     const undo = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: entrada.id }, source: { actor_type: 'USER' } });
     assert.equal(undo.success, true, JSON.stringify(undo.errors));
-    assert.equal(despensa('2026-12-04'), 0);
+    assert.equal(enTicket(), 0);
     assert.equal(core.purchaseService.getPurchase(compra.id).status, 'CANCELLED');
   } finally {
     core.shutdown();

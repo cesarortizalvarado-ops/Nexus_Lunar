@@ -5,7 +5,8 @@
 import { gramsPerUnit, matchFood, normalize, parseConcept, shelfDays } from '../../domain/inventory/ticket-items.js';
 import { addDaysIso } from '../../domain/planning/periods.js';
 
-// La despensa de los tickets va aparte: al pasar su vida útil se da por usada
+// La despensa de los tickets va aparte (con su caducidad) y el plan no la
+// descuenta: todavía nada registra cuánto se ha consumido
 export const TICKET_LOCATION = 'ticket';
 
 export function createTicketPurchaseService({ inventoryRepository, productService, purchaseService, inventoryService, foodPriceService, knowledgeLibraryService = null, actionLogService, transactionService }) {
