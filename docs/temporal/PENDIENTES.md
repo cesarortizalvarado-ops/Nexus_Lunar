@@ -20,6 +20,7 @@ Actualizado: 2026-12-12 (después del plan del motor B1 a B8).
 
 1. **Semana del 13 al 19 de diciembre:** `data/` se reemplazó el 2026-12-12 con Demo 40 completo (lo autorizaste). La semana está como borrador, armada por el motor nuevo; apruébala tú en Agenda Semanal.
 2. **Cómo seguir con el asistente de IA (H-70 a H-72):** corregirlo antes del rediseño de la interfaz o después.
+3. **Bloques "Privado" en los planes de Drive (H-74):** descansos, ocio y "recarga" salen como "Privado" porque vienen del área bienestar, que nunca saca títulos (`PRIVATE_AREAS` en `bridge-contract.js`); el aviso de ahorro también, por ser finanzas, aunque la quincena sí escribe "Ahorro CETES" (sin monto). ¿Dejar salir los títulos de descanso y ocio, y el nombre del ahorro sin monto, o mantenerlo así?
 
 (Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
 
@@ -166,7 +167,7 @@ Interfaz y limpieza de código quedan como procesos aparte (decisión del usuari
 | B4 ✅ | Despensa con fecha de caducidad (v38): lo que vence en 2 días entra al menú y se descuenta de la lista de compras. Ocio protegido en el perfil. Pausa de 10 min tras 6 h seguidas | 0ed4b50 |
 | B5 (O-53, O-54, H-67, O-51) ✅ | Bitácora sin entradas vacías del armado automático y el puente; `seed-demo-40` rechaza opciones raras; aprobar arriba del borrador; `unzipper` y `uuid` actualizados (quedan 5 avisos moderados de `glob`, solo al escribir Excel) | 7e72576 |
 | B6 ✅ | `npm run seed:completo`: completa Demo 40 con datos para todas las pantallas (97 registros, los 8 espacios). `data/` reemplazado; se conservaron la carpeta compartida y Ollama `qwen2.5:7b` | f64bc9d |
-| B7 ✅ | Ciclo completo: 335 pruebas, F1.14 49/49, simulación 44/44, 8 perfiles con 0 hallazgos. Planes publicados en `~/AsistentePersonal/NexusLunar/planes/` y subidos a Drive con rclone (14 archivos). Corregida una fuga (H-73): la quincena y el mes escribían "Ahorro CETES: $500" | 959aab5 |
+| B7 ✅ | Ciclo completo en una copia de los datos nuevos (aprobar → mañana → noche → cierre → publicar: el diario sale lleno, la noche no pregunta por las pausas, cumplimiento 89 % sin errores) y 335 pruebas, F1.14 49/49, simulación 44/44, 8 perfiles con 0 hallazgos. Planes publicados en `~/AsistentePersonal/NexusLunar/planes/` y subidos a Drive con rclone (14 archivos). Corregida una fuga (H-73): la quincena y el mes escribían "Ahorro CETES: $500" | 959aab5 |
 | B8 ✅ | Documentos al día | — |
 
 Pendiente para después del rediseño: el aviso en Inicio de "semana sin aprobar" (parte de H-67) y retirar módulos viejos (O-52, va a la limpieza).
