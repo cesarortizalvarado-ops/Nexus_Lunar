@@ -1,5 +1,6 @@
 import { createNexusCore } from './core/nexus-core.js';
 import { createCoreHttpServer } from './interfaces/http/http-server.js';
+import { applyFactoryDefaults } from './core/factory-defaults.js';
 
 const runtimeTimezone =
   process.env.NEXUS_LUNAR_TIMEZONE ??
@@ -48,6 +49,12 @@ async function runDriveBackup() {
   } catch (err) {
     console.error(`Respaldo a Drive: ${err.message}`);
   }
+}
+try {
+  const activados = applyFactoryDefaults(core);
+  if (activados.length) console.log(`Encendido de fábrica: ${activados.join(' y ')}.`);
+} catch (err) {
+  console.error(`Encendido de fábrica: ${err.message}`);
 }
 const planTimer = setInterval(() => { runPlans(); }, 60 * 1000);
 planTimer.unref();

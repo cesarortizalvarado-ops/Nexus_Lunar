@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createNexusCore } from '../../src/core/nexus-core.js';
+import { applyFactoryDefaults } from '../../src/core/factory-defaults.js';
 import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { dueWeeks, duePeriods } from '../../src/domain/planning/plan-slots.js';
 
@@ -103,5 +104,19 @@ test('lo que espera respuesta vence sin aplicar nada: menciones a las 48 h, prop
   assert.equal(core.pendingExpiryService.run().propuestas, 1);
   assert.equal(core.persistenceService.getDatabase().prepare("SELECT authorization_status AS s FROM ai_operation_proposals WHERE id = 'p-viejo'").get().s, 'REJECTED');
   assert.ok(core.actionLogService.list({}).some((e) => /Venció sin respuesta/.test(e.summary)));
+  core.shutdown();
+}));
+
+test('encendido de fábrica: la IA y el respaldo a Drive, sin volver a encender lo que apagaste', () => entorno(async ({ abrir }) => {
+  const core = abrir('2026-12-06T18:00:00Z');
+  const config = core.ollamaRuntimeService.getConfig();
+  if (config.source !== 'unconfigured') core.ollamaRuntimeService.updateConfig({ enabled: false });
+  applyFactoryDefaults(core);
+  assert.equal(core.driveBackupService.status().activo, true);
+  core.driveBackupService.configure({ activo: false });
+  core.ollamaRuntimeService.updateConfig({ enabled: false });
+  assert.deepEqual(applyFactoryDefaults(core), []);
+  assert.equal(core.driveBackupService.status().activo, false);
+  assert.equal(core.ollamaRuntimeService.getConfig().enabled, false);
   core.shutdown();
 }));

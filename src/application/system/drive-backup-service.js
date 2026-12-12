@@ -1,6 +1,6 @@
 // Respaldo semanal a Google Drive (decisión del 2026-12-11).
 //
-// - Apagado hasta que el usuario lo activa en Ajustes → Respaldos.
+// - Encendido de fábrica; se apaga en Ajustes → Respaldos.
 // - Cada vez que se aprueba una semana nueva, Nexus arma el respaldo completo
 //   (.tar.gz: base de datos con todos los planes, historial y bitácora).
 // - Lo sube con `rclone moveto` directo a una carpeta de Drive que está FUERA de
@@ -97,6 +97,13 @@ export function createDriveBackupService({ systemRepository, backupService, week
       if (patch.activo && !conf().activo && conf().ultima_semana === undefined) patch.ultima_semana = null;
       save(patch);
       return this.status();
+    },
+
+    // Encendido de fábrica: solo si nunca se ha encendido ni apagado
+    applyDefault() {
+      if (conf().activo !== undefined) return false;
+      save({ activo: true });
+      return true;
     },
 
     // La llama el servidor cada 15 minutos (y el botón "Respaldar a Drive ahora")
