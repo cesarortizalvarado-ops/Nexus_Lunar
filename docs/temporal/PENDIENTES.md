@@ -36,7 +36,7 @@ Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `do
 - ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). La imagen subida después del texto queda guardada pero sin enlazar a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
-- **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Werewolf_IA/PLAN.md`.
+- **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`.
 
 ## 2. A medias
 

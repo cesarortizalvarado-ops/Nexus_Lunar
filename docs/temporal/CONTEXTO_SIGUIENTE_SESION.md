@@ -10,23 +10,46 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-1. **Werewolf_IA (centro de IA):** decisiones y 7 preguntas abiertas en
-   `/home/dante/PROYECTOS/Werewolf_IA/PLAN.md`. El usuario pidió **no inferir, preguntar**.
-   **No mover código** hasta aprobar un plan. (La carpeta `PROYECTOS/Werewolf`, con Remotion, es otra cosa.)
-2. **Pendientes fuera de interfaz y limpieza** que esperan su decisión (preguntados antes del clear):
-   - A. Clima: escribir solo la ciudad (sale su nombre) o detectarla por internet (sale la IP).
-   - B. Cuestionarios PHQ-9, GAD-7 y WHO-5: construirlos o no.
-   - C. Despensa de tickets: cómo se da por consumida (hoy el plan no la descuenta).
-   - D. Hábitos de un momento (agua, vitamina): aviso puntual en vez de 30 min.
-   - E. Detalles de tickets: deshacer en un paso, guardar renglones de un comprobante sin gasto, enlazar la imagen a un gasto que llegó en texto.
-   - F. Subir a GitHub los commits locales y unir a `main`.
-   - Además: servicios reales sin probar (Gemini/Muse escribiendo en Drive, CSV de banco, Google Fit, ActivityWatch, Open-Meteo) y `client_id` propio de rclone antes de abril de 2027.
+**Siguiente paso: presentar UN plan del bloque de Nexus (abajo), ajustarlo una vez y ejecutarlo.**
+El usuario pide no inferir: preguntar.
+
+### Decisiones del usuario sobre los pendientes (2026-12-12)
+
+| Tema | Decidido |
+|---|---|
+| Clima | Detectar la ubicación por internet (sale la IP a un servicio externo); no pedirle la ciudad salvo para corregir |
+| Cuestionarios de salud mental | Sí: como checks diarios con respuestas para elegir, con opción de añadir más opciones, o marcados conversando en la conversación de Nexus del centro (MCP) |
+| Sesión nocturna | Es la sesión de actualización. Se puede hacer con checks en la app, conversando en el centro, o **hablando con Gemini (preferido)**: Gemini lo guarda en Drive y Nexus lo lee a una hora fija |
+| Hábitos | No dan avisos; solo se marcan en la noche como cumplidos o no |
+| Tickets | La imagen se guarda en carpeta propia y hay un visor en la app: el ticket y la información que Nexus tiene relacionada |
+| GitHub | Subir y mantener `main` al día |
+| Banco, Google Fit, ActivityWatch | Siguen pendientes; dejar el camino (los importadores de archivo ya existen, sin probar con datos reales) |
+| Gemini y Muse | Ya escriben en Drive |
+| Datos reales | No se meten hasta que Nexus esté terminado |
+
+### Para el plan (con lo que hay que preguntar)
+
+- **Clima:** falta todo (hoy pide ciudad, latitud y longitud).
+- **Cuestionarios:** no existen. Preguntar: PHQ-9, GAD-7 y WHO-5 tienen respuestas fijas; añadir opciones
+  cambiaría su puntaje. Propuesta: oficiales sin cambios y checks propios editables aparte.
+- **Noche por Gemini:** la base ya existe (`AGemini/real-diario/`, formato `nexus-real-diario/1`, Nexus lo lee
+  al llegar; Drive se sincroniza cada hora). Falta sumar los checks al formato y a
+  `INSTRUCCIONES_AGENTES.md`. Preguntar a qué hora debe leerlo, o si vale "en cuanto llegue".
+- **Hábitos:** preguntar si ninguno ocupa tiempo en la agenda, o solo los de un momento (agua, vitamina)
+  y "Leer 20 minutos" conserva su hueco.
+- **Despensa de tickets:** descontar según las comidas que marque en la noche (confirmarlo).
+- **Tickets:** visor (interfaz nueva), y en el motor enlazar la imagen con el gasto que llegó en texto,
+  guardar los renglones de un comprobante sin gasto y deshacer en un paso.
+- Sin decidir: `client_id` propio de rclone (antes de abril de 2027).
+
+### Werewolf_IA (centro de IA)
+
+Plan y decisiones en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`. **No mover código** hasta aprobar su
+plan. Quedan por confirmar dos puntos (están ahí).
 
 ## 1. Estado actual (2026-12-12)
 
-- **Rama:** `pruebas/perfiles`. **Hay commits locales sin subir** (desde `995d016`): peticiones anotadas,
-  corrección del ticket duplicado y borrador del Centro de IA. Subir solo si el usuario lo pide.
-  **No está unida a `main`** (el bloque C va por delante).
+- **Ramas:** se trabaja en `pruebas/perfiles`; `main` está al día en GitHub (el bloque C ya está unido). La rama se creó para la auditoría de 8 perfiles que hizo otro modelo (`peticiones/PETICION_PRUEBAS_PERFILES.md`); el usuario no la recordaba: preguntar si se borra y se sigue en `main`.
 - **Base de datos:** esquema v39. **Pruebas:** 351 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 44/44, 8 perfiles con 624 reglas sin fallas.
 - **Datos:** `data/` es la persona ficticia **Demo 40 completa**. Semanas del 6 y del 13 de diciembre aprobadas y publicadas. `data/real/` no se toca ni se copia (al armar una copia de `data/`, copiar solo `db`, `knowledge` y `files`).
 - **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia). En modo navegador, cerrar la pestaña no apaga el motor. Si está abierto, hay que cerrarlo y abrirlo para que use código nuevo.
