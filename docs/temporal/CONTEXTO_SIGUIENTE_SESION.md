@@ -146,9 +146,18 @@ propia, un solo ajuste de modelo, plan más legible.
 - Salud mental: puntajes con historial; calendario de todos los hábitos juntos, más color = más cumplidos, sin color si ninguno.
 - Contador: imágenes, tabla y facturas (todo). Deducibles: lista por régimen que llega por biblioteca; Nexus sugiere marcar. Facturas y esa biblioteca son **motor nuevo**.
 
-**Sin decidir (preguntar, no suponer):** quitar la vista Tabla (se quitó del boceto, recomendado); fusionar Familia/Hogar/Vida y ocio; Fiscal dentro de Finanzas; Creativo (app aparte o «creador de contenido» dentro de Trabajo, con empresa e independiente); grupos de color y cuáles; menú de Proyectos / Metas / Hábitos; regímenes de deducibles; cuestionarios en el cierre o en Salud mental; excepciones de la regla de las tres vías.
+### Revisión de bocetos, ronda 2 (2026-12-12) — decidido
 
-Los 7 espacios sin boceto (Salud física, Nutrición, Finanzas, Aprendizaje, Trabajo, Hogar, Vida y ocio) esperan a que se decida la estructura.
+- **Estilo B**, con el fondo de tarjetas y paneles de A para que se vea la imagen.
+- **Grupos:** Salud (física, nutrición, mental), Trabajo y dinero (trabajo, finanzas), Aprendizaje, Casa y personas (familia, hogar, vida y ocio). Contorno de color muy marcado. Fiscal va dentro de Finanzas. Creativo pasa a «creador de contenido» dentro de Trabajo, junto a empresa, independiente y conductor o repartidor de app.
+- **Transversales:** entrada propia del menú con Proyectos, Metas y Hábitos como tarjetas independientes.
+- **Tarjetas:** cada una distinta, según lo que maneja; visual, moderna, con relieve, 3D y fondos.
+- **Regímenes de deducibles:** sueldos y salarios y asimilados; actividades empresariales y profesionales; plataformas tecnológicas; RESICO.
+- Cuestionarios se contestan en el cierre del día. Horario de fin de semana puede ser distinto. La cuadrícula se estira si algo cae en horas de sueño. La vista Día detalla todo el día, sin huecos.
+- **Solo a mano** (ni MCP ni Drive): borrar todo, restaurar, borrar datos y cambiar permisos.
+
+**Sin decidir (preguntar):** aprobar la semana por MCP con frase; si «qué sale de tu computadora» cuenta como permiso; imagen propia por tarjeta.
+**Electron:** se queda (la preguntó el usuario; se le explicó que no limita el diseño).
 
 ---
 

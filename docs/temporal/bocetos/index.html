@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexus Lunar · Bocetos ronda 2 (datos ficticios)</title>
+<title>Nexus Lunar · Bocetos ronda 3 (datos ficticios)</title>
 <style>
 :root{--fondo:#0c0a1f;--panel:rgba(27,22,58,.82);--panel2:rgba(40,32,82,.7);--borde:rgba(148,120,255,.24);--texto:#ece9ff;--suave:#a49ecb;--violeta:#8b5cf6;--violeta2:#6d3fe0;--verde:#4ade80;--ambar:#f5c451;--azul:#5aa9ff;--cian:#3fd0c9;--coral:#ff8f70;--lila:#b794ff;--radio:14px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -83,15 +83,41 @@ body.futuro nav button.on{border-color:transparent;border-left:3px solid #7fd4ff
 body.futuro .dato{font-weight:300;font-size:30px;text-shadow:0 0 14px rgba(160,140,255,.7)}
 body.futuro .primario{box-shadow:0 0 16px rgba(139,92,246,.7)}
 body.futuro .celda{border-radius:3px}
+/* ronda 3: estilo B con los fondos de A */
+body.futuro .p,body.futuro .tarjeta{background:var(--panel);backdrop-filter:none}
+body.con-imagen{background:linear-gradient(rgba(10,8,28,.5),rgba(10,8,28,.72)),var(--img) center/cover fixed}
+.s{color:var(--suave);font-size:13px}
+.grupo{margin-bottom:14px}.grupo>h3{color:var(--gc);text-transform:uppercase;letter-spacing:.16em;margin:0 0 6px;border-bottom:1px solid var(--gc)}
+.muro3{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:14px}
+.dosgrupos{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:1100px){.muro3,.dosgrupos{grid-template-columns:1fr}}
+.muro3>.tarjeta{min-height:270px}.muro3.altas>.tarjeta{min-height:calc(100vh - 150px)}
+body .tarjeta.esp,body.futuro .tarjeta.esp{border:3px solid var(--gc);border-radius:10px;clip-path:none;box-shadow:0 0 22px color-mix(in srgb,var(--gc) 55%,transparent),inset 0 0 30px color-mix(in srgb,var(--gc) 14%,transparent)}
+.lado{display:flex;gap:14px;align-items:center}
+.anillo{width:120px;height:120px;flex:none}
+.trio{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.trio .anillo{width:104px;height:104px}
+.columnas{display:flex;gap:10px;align-items:flex-end;width:100%}.columnas>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.columnas i{width:100%;max-width:46px;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 70%,#fff));box-shadow:4px 4px 0 color-mix(in srgb,var(--c) 30%,#000)}
+.dona3d{height:96px;display:grid;place-items:center;perspective:420px}
+.disco{width:150px;height:150px;border-radius:50%;background:conic-gradient(#3ddc84 0 26%,#ff5d6c 26% 87%,#ffd84d 87%);transform:rotateX(58deg);-webkit-mask:radial-gradient(circle,transparent 38%,#000 39%);mask:radial-gradient(circle,transparent 38%,#000 39%)}
+.dona3d{filter:drop-shadow(0 6px 0 rgba(0,0,0,.55)) drop-shadow(0 12px 10px rgba(0,0,0,.5))}
+.leyenda{display:flex;flex-direction:column;gap:2px;font-size:12px}.leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.minimes{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:11px}.minimes b{color:var(--suave)}.minimes span{border-radius:4px;padding:2px 0}.minimes .hoy{outline:2px solid var(--violeta)}
+.rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.rejilla i{height:22px;border-radius:5px;border:1px solid rgba(148,120,255,.2);box-shadow:inset 0 2px 3px rgba(255,255,255,.14)}.rejilla.grande i{height:34px}
+.pasos{display:flex;gap:5px}.pasos i{flex:1;height:12px;border-radius:3px;transform:skewX(-20deg)}
+.pila{position:relative;height:120px}.pila i{position:absolute;inset:0 20px auto 0;height:90px;border-radius:10px;background:linear-gradient(140deg,#4a3b0d,#241c3f);border:1px solid #ffd84d;box-shadow:0 6px 12px rgba(0,0,0,.5);font-style:normal;padding:12px}
+.pila i:nth-child(1){transform:translate(20px,24px) rotate(3deg);opacity:.5}.pila i:nth-child(2){transform:translate(10px,12px) rotate(1deg);opacity:.75}
+.postal{border-radius:10px;padding:34px 14px 10px;background:radial-gradient(circle at 78% 30%,#ffe9a8 0 16px,transparent 17px),linear-gradient(170deg,transparent 55%,#2b1c55 56% 72%,#1b2d52 73%),linear-gradient(#6d3fe0,#ff9f7a);box-shadow:0 8px 14px rgba(0,0,0,.45)}.postal b{font-size:22px}.postal.grande{padding-top:90px}
+.caras{display:flex;gap:6px;align-items:center}.caras i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:radial-gradient(circle at 35% 30%,#d9b8ff,#5a32a8);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.reg{display:block;padding:5px 0}
 </style>
 </head>
-<body>
+<body class="futuro">
 <div class="marco">
 <nav id="nav"></nav>
 <main id="vista"></main>
 </div>
 <div class="barraherr">
-  <button onclick="document.body.classList.toggle('futuro')">Estilo A / B</button>
   <button onclick="document.getElementById('img').click()">Probar mi fondo</button>
   <button onclick="document.body.classList.toggle('sin-marcas')">Ocultar notas</button>
   <input id="img" type="file" accept="image/*" hidden>
@@ -99,7 +125,7 @@ body.futuro .celda{border-radius:3px}
 <script>
 const $ = (s) => document.querySelector(s);
 const MENU = [['inicio','☾','Inicio'],['agenda','▦','Agenda'],['espacios','◇','Espacios'],['proyectos','❖','Proyectos'],['metas','◎','Metas y Hábitos'],['bibliotecas','▤','Bibliotecas'],['ajustes','⚙','Ajustes']];
-const C = {trabajo:'#5aa9ff',salud:'#4ade80',comida:'#3fd0c9',creativo:'#b794ff',aprender:'#f5c451',sueno:'#6d5fd0',familia:'#ff8f70'};
+const C = {trabajo:'#5aa9ff',salud:'#4ade80',comida:'#3fd0c9',creativo:'#b794ff',aprender:'#f5c451',sueno:'#6d5fd0',familia:'#ff8f70',lila:'#b794ff'};
 const HAY = '<span class="hay">ya lo guarda Nexus</span>';
 const FALTA = '<span class="falta">falta motor</span>';
 const panel = (titulo, cuerpo) => `<section class="p"><h2>${titulo}</h2>${cuerpo}</section>`;
@@ -231,6 +257,153 @@ function ir(v) {
 $('#nav').innerHTML = `<button class="marca" onclick="$('#nav').classList.toggle('chico')" title="Encoger o ampliar el menú" aria-label="Nexus Lunar: encoger o ampliar el menú"><span>☾</span><span class="t">Nexus Lunar</span></button>` +
   MENU.map(([v,i,t]) => `<button data-v="${v}" onclick="ir('${v}')" title="${t}"><span>${i}</span><span class="t">${t}</span></button>`).join('');
 $('#img').onchange = (e) => { const f = e.target.files[0]; if (!f) return; document.body.style.setProperty('--img', `url("${URL.createObjectURL(f)}")`); document.body.classList.add('con-imagen'); };
+ir(location.hash.slice(1) in vistas ? location.hash.slice(1) : 'inicio');
+</script>
+<script>
+// Ronda 3 de bocetos (datos ficticios): grupos de espacios, tarjetas propias,
+// transversales, los espacios que faltaban, horario de fin de semana y el día completo.
+
+const G = { salud: ['Salud', '#3ddc84'], dinero: ['Trabajo y dinero', '#ff9f45'], aprender: ['Aprendizaje', '#ffd84d'], casa: ['Casa y personas', '#b77bff'] };
+let finSem = { desp: 8, duerme: 24 };
+let pestanaFin = 'Resumen';
+let mental = 'Ánimo';
+const tono = ['#ff6b6b', '#ff9f5a', '#f5c451', '#8fd46a', '#4ade80'];
+
+// ── Piezas visuales ──
+const anillo = (pct, color, centro, sub) => `<svg viewBox="0 0 120 120" class="anillo"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="13"/><circle cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${pct * 3.016} 302" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 6px ${color})"/><text x="60" y="62" text-anchor="middle" fill="#fff" font-size="22">${centro}</text><text x="60" y="80" text-anchor="middle" fill="#a49ecb" font-size="10">${sub}</text></svg>`;
+const columnas = (lista, alto = 92) => { const max = Math.max(...lista.map((x) => x[1])); return `<div class="columnas" style="height:${alto + 34}px">${lista.map(([n, v, c, t]) => `<div><small>${t ?? v}</small><i style="height:${Math.max(6, v / max * alto)}px;--c:${c}"></i><small>${n}</small></div>`).join('')}</div>`; };
+const dona = () => `<div class="dona3d"><div class="disco"></div></div><div class="leyenda"><span><i style="background:#3ddc84"></i>Disponible $3,100</span><span><i style="background:#ff5d6c"></i>Gastado $7,400</span><span><i style="background:#ffd84d"></i>Invertido $1,500</span></div>`;
+const miniMes = () => { const marc = { 15: '#ff9f45', 16: '#ff8fa3', 17: '#b77bff', 23: '#b77bff', 29: '#ff8fa3', 31: '#5aa9ff' }; return `<div class="minimes">${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((d) => `<b>${d}</b>`).join('')}<span></span><span></span>${Array.from({ length: 31 }, (_, i) => `<span class="${i === 11 ? 'hoy' : ''}" style="${marc[i + 1] ? `background:${marc[i + 1]};color:#14102c;font-weight:700` : ''}">${i + 1}</span>`).join('')}</div>`; };
+const rejillaMental = (grande) => { const animo = [3, 4, 4, 3, 2, 3, 4, 5, 4, 3, 3, 4]; const sueno = [6, 7, 7.5, 6.5, 5, 6, 7, 8, 7, 6.5, 6, 7]; return `<div class="rejilla ${grande ? 'grande' : ''}"><span></span><span></span>${Array.from({ length: 31 }, (_, i) => { const hay = i < 12; const c = !hay ? 'transparent' : mental === 'Ánimo' ? tono[animo[i] - 1] : `rgba(139,92,246,${Math.min(1, (sueno[i] - 4) / 4)})`; return `<i style="background:${c}" title="${i + 1} dic"></i>`; }).join('')}</div>`; };
+const botonesMental = () => `<span class="seg" onclick="event.stopPropagation()">${['Ánimo', 'Sueño'].map((m) => `<button class="${m === mental ? 'on' : ''}" onclick="mental='${m}';ir(actual)">${m}</button>`).join('')}</span>`;
+
+// ── Muro de espacios: tres filas por grupo, cada tarjeta con su propio dibujo ──
+const tarjeta = (g, v, nombre, cuerpo) => `<div class="tarjeta esp" role="button" tabindex="0" style="--gc:${G[g][1]}" onclick="ir('${v}')" onkeydown="if(event.key==='Enter')ir('${v}')"><h2>${nombre}</h2>${cuerpo}</div>`;
+const grupo = (g, cartas, n = 3) => `<div class="grupo" style="--gc:${G[g][1]}"><h3>${G[g][0]}</h3><div class="muro3" style="--n:${n}">${cartas.join('')}</div></div>`;
+
+vistas.espacios = () => cabeza('Espacios', 'Cada tarjeta dibuja lo que ese espacio maneja. Todas abren su pantalla.') +
+  grupo('salud', [
+    tarjeta('salud', 'fisica', 'Salud física', `<div class="lado">${anillo(64, '#3ddc84', '96', 'de 150 min')}<div><b>2 de 2</b> días de fuerza<br><span class="s">Peso: 78 kg, bajando</span></div></div>`),
+    tarjeta('salud', 'nutricion', 'Nutrición', `${columnas([['Inicial', 82, '#5aa9ff', '82 kg'], ['Meta', 72, '#3ddc84', '72 kg'], ['Perdido', 4, '#ffd84d', '4 kg']])}`),
+    tarjeta('salud', 'mental', 'Salud mental', `${botonesMental()}${rejillaMental(false)}`),
+  ]) +
+  `<div class="dosgrupos">` + grupo('dinero', [
+    tarjeta('dinero', 'trabajo', 'Trabajo', `${columnas([['Empresa', 40, '#5aa9ff', '40 h'], ['Indep.', 6, '#ff9f45', '6 h'], ['Creador', 4, '#b77bff', '4 h'], ['Apps', 0, '#3fd0c9', '0 h']], 80)}`),
+    tarjeta('dinero', 'finanzas', 'Finanzas y fiscal', `${dona()}<span class="s">Declaración en <b>5 días</b></span>`),
+  ], 2) + grupo('aprender', [
+    tarjeta('aprender', 'aprendizaje', 'Aprendizaje', `<div class="pila"><i></i><i></i><i><b>3 repasos</b><br><span class="s">Inglés B2</span></i></div><span class="s">Curso al 45 %</span>${barra(45, '#ffd84d')}`),
+  ], 1) + `</div>` +
+  grupo('casa', [
+    tarjeta('casa', 'familia', 'Familia', `${miniMes()}`),
+    tarjeta('casa', 'hogar', 'Hogar', `<div class="lado">${anillo(78, '#ffd84d', '8', 'días')}<div>Cambio de aceite<br><span class="s">Seguro del auto: 40 días<br>Detectores: revisar</span></div></div>`),
+    tarjeta('casa', 'ocio', 'Vida y ocio', `<div class="postal"><b>Oaxaca</b><br>faltan 50 días</div><div class="caras"><i>S</i><i>R</i><i>M</i><span class="s">1 amistad por saludar</span></div>`),
+  ]);
+
+// ── Transversales ──
+vistas.transversales = () => cabeza('Transversales', 'Cruzan todas las áreas de vida y viven aparte') +
+  `<div class="muro3 altas" style="--n:3">
+  <div class="tarjeta esp" style="--gc:#5ad1ff" onclick="ir('proyectos')"><h2>Proyectos</h2><div class="dato">2 activos</div>${[['Luna de enero', ['#3ddc84', '#8b5cf6', '', '']], ['Cuarto de estudio', ['#8b5cf6', '', '']]].map(([n, e]) => `<span>${n}</span><div class="pasos">${e.map((c) => `<i style="background:${c || 'rgba(255,255,255,.1)'}"></i>`).join('')}</div>`).join('')}<span class="s">Sigue: grabar voz guía, 16 dic</span></div>
+  <div class="tarjeta esp" style="--gc:#ff7ad9" onclick="ir('metas')"><h2>Metas</h2><div class="trio">${anillo(25, '#b77bff', '25%', 'canción')}${anillo(45, '#ffd84d', '45%', 'inglés')}${anillo(60, '#3ddc84', '60%', 'Oaxaca')}</div></div>
+  <div class="tarjeta esp" style="--gc:#3fd0c9" onclick="ir('habitos')"><h2>Hábitos</h2><div class="dato">2 de 4 hoy</div>${columnas([['D', 3, '#3fd0c9'], ['L', 2, '#3fd0c9'], ['M', 4, '#3fd0c9'], ['M', 2, '#3fd0c9'], ['J', 3, '#3fd0c9'], ['V', 3, '#3fd0c9'], ['S', 2, '#3fd0c9']])}</div></div>`;
+
+const volver = (a, t) => `<button onclick="ir('${a}')" style="margin-bottom:12px">← ${t}</button>`;
+const metasViejas = vistas.metas;
+vistas.metas = () => volver('transversales', 'Transversales') + cabeza('Metas', 'A dónde vas') + panel('Metas' + HAY, [['Terminar la canción', '26 ene', 25, '#b77bff', 'Proyecto: Luna de enero', '2 % por semana · necesitas 12 %'], ['Inglés B2', 'jun 2027', 45, '#ffd84d', 'Hábito: leer 20 minutos', 'a buen ritmo'], ['Ahorrar para Oaxaca', '30 ene', 60, '#3ddc84', 'Finanzas', 'a buen ritmo']].map(([n, f, p, c, v, r]) => `<h3>${n} · ${f}</h3>${barra(p, c)}<small>${p}% · se mueve con: ${v} · ritmo: ${r}</small>`).join('') + '<p style="margin-top:12px"><button>+ Nueva meta</button></p>');
+vistas.habitos = () => volver('transversales', 'Transversales') + cabeza('Hábitos', 'Qué haces cada día. Ninguno avisa; se marcan en el cierre del día.') + panel('Esta semana' + HAY, `<div class="habitos"><span></span>${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((d) => `<span class="th">${d}</span>`).join('')}${[['Tomar 2 L de agua (de un momento)', [1, 1, 1, 0, 1, 1, 0]], ['Leer 20 minutos', [1, 0, 1, 1, 1, 0, 0]], ['Meditar 10 minutos', [0, 1, 0, 1, 1, 1, 0]], ['Ordenar el escritorio', [0, 0, 0, 0, 0, 1, 0]]].map(([n, v]) => `<b>${n}</b>${v.map((x) => `<i class="${x ? 'si' : ''}"></i>`).join('')}`).join('')}</div><p style="margin-top:12px"><button>+ Nuevo hábito</button></p>`);
+const proyectosViejos = vistas.proyectos;
+vistas.proyectos = () => volver('transversales', 'Transversales') + proyectosViejos();
+
+// ── Los espacios que faltaban ──
+const lista = (filas, c) => filas.map(([a, b]) => fila(punto(c), a, b ?? '')).join('');
+const registrar = (t) => `<p style="margin-top:10px"><button>+ ${t}</button></p>`;
+const espacio = (g, titulo, sub, izq, der) => volver('espacios', 'Espacios') + `<div style="border-top:4px solid ${G[g][1]};padding-top:10px">${cabeza(titulo, sub)}</div><div class="g c2"><div class="g">${izq}</div><div class="g">${der}</div></div>`;
+
+vistas.fisica = () => espacio('salud', 'Salud física', 'Actividad, fuerza, peso y citas',
+  panel('Actividad de la semana' + HAY, `<div class="lado">${anillo(64, '#3ddc84', '96', 'de 150 min')}<div style="flex:1">${columnas([['D', 0, '#3ddc84'], ['L', 45, '#3ddc84'], ['M', 0, '#3ddc84'], ['M', 36, '#3ddc84'], ['J', 0, '#3ddc84'], ['V', 15, '#3ddc84'], ['S', 0, '#3ddc84']])}</div></div>`) + panel('Rutina de fuerza' + HAY, lista([['Sentadilla', '3 × 10'], ['Press de pecho', '3 × 10'], ['Remo', '3 × 12'], ['Plancha', '3 × 30 s']], '#3ddc84') + registrar('Registrar sesión')),
+  panel('Peso, últimas 4 semanas' + HAY, columnas([['S1', 80, '#5aa9ff', '80'], ['S2', 79.2, '#5aa9ff', '79.2'], ['S3', 78.6, '#5aa9ff', '78.6'], ['S4', 78, '#3ddc84', '78']])) + panel('Molestias y citas' + HAY, lista([['Rodilla derecha', 'desde ayer'], ['Chequeo general', '1 ene'], ['Última presión', '118/76']], '#3ddc84')));
+
+vistas.nutricion = () => espacio('salud', 'Nutrición', 'Menú, compras, despensa y tu meta',
+  panel('Menú de hoy' + HAY, lista([['Huevo con frijoles', 'desayuno'], ['Fruta', 'colación'], ['Atún a la mexicana', 'comida'], ['Yogur', 'colación'], ['Tacos de nopal', 'cena']], '#3fd0c9')) + panel('Lista de compras' + HAY, lista([['Jitomate 1.2 kg', '$36'], ['Tortilla 1 kg', '$24'], ['Huevo 18 pzas', '$62']], '#3fd0c9')),
+  panel('Tu meta de peso' + HAY, columnas([['Inicial', 82, '#5aa9ff', '82 kg'], ['Meta', 72, '#3ddc84', '72 kg'], ['Perdido', 4, '#ffd84d', '4 kg']])) + panel('Despensa que vence pronto' + HAY, lista([['Bistec de res 0.6 kg', '14 dic'], ['Nopales 0.5 kg', '15 dic']], '#ffd84d')) + panel('Gasto y desperdicio' + FALTA, lista([['Despensa del mes', '$2,150'], ['Se echó a perder', '$80']], '#ff5d6c')));
+
+vistas.finanzas = () => {
+  const tabs = `<div class="cab"><span class="seg">${['Resumen', 'Fiscal'].map((m) => `<button class="${m === pestanaFin ? 'on' : ''}" onclick="pestanaFin='${m}';ir('finanzas')">${m}</button>`).join('')}</span></div>`;
+  if (pestanaFin === 'Fiscal') return volver('espacios', 'Espacios') + `<div style="border-top:4px solid ${G.dinero[1]};padding-top:10px">${tabs}</div>` + fiscalVieja();
+  return espacio('dinero', 'Finanzas', 'Tu quincena, pagos y ahorro',
+    panel('Quincena' + HAY, `<div class="lado">${dona()}</div><p class="s">Invertido: hoy Nexus no separa las inversiones ${FALTA}</p>`) + panel('Gasto por categoría' + HAY, [['Comida', 62, '#3fd0c9'], ['Transporte', 40, '#5aa9ff'], ['Casa', 85, '#ff9f45']].map(([n, p, c]) => `<p style="margin:8px 0 3px">${n} · ${p}% del presupuesto</p>${barra(p, c)}`).join('')),
+    panel('Próximos pagos' + HAY, lista([['Internet', '20 dic'], ['Renta', '15 dic'], ['Tenencia', '21 dic']], '#ff9f45') + registrar('Registrar gasto')) + panel('Indicadores' + FALTA, lista([['Disponible por día', '$207'], ['Tasa de ahorro', '12 %'], ['Meses de fondo de emergencia', '1.4']], '#3ddc84')),
+  ).replace('<div class="g c2">', tabs + '<div class="g c2">');
+};
+const fiscalVieja = () => vistas.fiscal().replace('<select><option>Mi régimen…</option></select>', ['Sueldos y salarios e ingresos asimilados', 'Actividades empresariales y profesionales', 'Plataformas tecnológicas', 'RESICO'].map((r) => `<label class="reg"><input type="checkbox"> ${r}</label>`).join('')).replace(/<div class="dudas">[\s\S]*?<\/div>/, '').replace(/<span class="q"[^>]*>6<\/span>/, '');
+
+vistas.aprendizaje = () => espacio('aprender', 'Aprendizaje', 'Cursos, repasos y avance por evidencia',
+  panel('Cursos' + HAY, [['Inglés B2', 45], ['Animación 3D', 20]].map(([n, p]) => `<p style="margin:8px 0 3px">${n} · ${p}%</p>${barra(p, '#ffd84d')}`).join('') + registrar('Nuevo curso o recurso')) + panel('Libros y recursos' + HAY, lista([['Hábitos atómicos', 'leyendo'], ['Guía de gramática', 'pendiente']], '#ffd84d')),
+  panel('Repasos que tocan' + HAY, lista([['Unidad 3: tiempos verbales', 'hoy'], ['Unidad 2: vocabulario', 'mañana'], ['Unidad 1', 'en 7 días']], '#ffd84d')) + panel('Horas de la semana' + HAY, columnas([['D', 0, '#ffd84d'], ['L', 1, '#ffd84d'], ['M', 0, '#ffd84d'], ['M', 1, '#ffd84d'], ['J', 0, '#ffd84d'], ['V', 1, '#ffd84d'], ['S', 1, '#ffd84d']], 60)) + panel('Aciertos por tema' + FALTA, lista([['Gramática', '80 %'], ['Escucha', '60 %']], '#ffd84d')));
+
+vistas.trabajo = () => espacio('dinero', 'Trabajo', 'Empresa, independiente, creador de contenido y apps',
+  panel('Tipos de trabajo que tienes' + FALTA, ['En una empresa', 'Independiente', 'Creador de contenido', 'Conductor o repartidor de app'].map((t, i) => `<label class="reg"><input type="checkbox" ${i < 3 ? 'checked' : ''}> ${t}</label>`).join('') + '<p class="s">Cada tipo que marques muestra su propio apartado.</p>') + panel('En una empresa' + HAY, lista([['Informe trimestral', '19 dic'], ['Horario', '7:00 a 16:00'], ['Vacaciones restantes', '6 días']], '#5aa9ff')) + panel('Independiente' + HAY, lista([['Panadería La Espiga', 'propuesta']], '#ff9f45') + registrar('Nuevo cliente')),
+  panel('Horas de la semana' + HAY, columnas([['Empresa', 40, '#5aa9ff', '40 h'], ['Indep.', 6, '#ff9f45', '6 h'], ['Creador', 4, '#b77bff', '4 h'], ['Apps', 0, '#3fd0c9', '0 h']]) + '<p class="s">Límite legal vigente: 48 h</p>') + panel('Creador de contenido' + HAY, lista([['Atardecer en la azotea', 'en revisión'], ['Serie de mercados', 'idea']], '#b77bff') + registrar('Nueva pieza')) + panel('Conductor o repartidor' + FALTA, lista([['Ganancia del día', '—'], ['Horas conectado', '—'], ['Gasolina y kilómetros', '—']], '#3fd0c9')));
+
+vistas.hogar = () => espacio('casa', 'Hogar', 'Casa, auto, documentos y vida digital',
+  panel('Lo que vence' + HAY, `<div class="trio">${anillo(78, '#ffd84d', '8', 'aceite')}${anillo(35, '#ff9f45', '40', 'seguro')}${anillo(20, '#5aa9ff', '50', 'verificación')}</div><p class="s">Días que faltan</p>`) + panel('Tareas de casa' + HAY, lista([['Ordenar el cuarto de estudio', 'sábado'], ['Comprar papel de baño', 'bajo mínimo']], '#b77bff') + registrar('Nueva tarea')),
+  panel('Vehículo' + HAY, lista([['Auto compacto 2019', '58,000 km'], ['Próximo servicio', 'en 8 días']], '#b77bff')) + panel('Vida digital' + HAY, lista([['Respaldo de fotos del teléfono', 'mensual'], ['Probar el respaldo', 'cada 6 meses']], '#b77bff')));
+
+vistas.ocio = () => espacio('casa', 'Vida y ocio', 'Amistades, planes y descanso protegido',
+  panel('Próximo viaje' + HAY, '<div class="postal grande"><b>Oaxaca</b><br>faltan 50 días</div>' + lista([['Preparación', '14, 7 y 2 días antes']], '#b77bff')) + panel('Amistades' + HAY, lista([['Sofía', 'escríbele: van 30 días'], ['Raúl', 'en 12 días']], '#b77bff') + registrar('Nueva persona')),
+  panel('Descanso protegido' + HAY, lista([['Sábado', '17:00 a 20:00'], ['Domingo', '09:00 a 11:00']], '#b77bff')) + panel('Ocio' + HAY, lista([['Serie "Mar de fondo"', 'viendo']], '#b77bff') + registrar('Agregar plan')));
+
+// ── Cuestionarios dentro del cierre del día ──
+const cierreViejo = vistas.cierre;
+vistas.cierre = () => cierreViejo()
+  .replace(fila('', 'PHQ-9, GAD-7 y WHO-5 (domingo)', 'pendiente mañana'), ['PHQ-9 · 9 preguntas', 'GAD-7 · 7 preguntas', 'WHO-5 · 5 preguntas'].map((t) => fila('', t, '<button>Contestar aquí</button>')).join('') + '<p class="s">Aparecen solo el domingo que tocan.</p>')
+  .replace(/<span class="q"[^>]*>1<\/span>/, '').replace(/<div class="dudas">[\s\S]*?<\/div>/, '');
+
+// ── Ajustes: horario entre semana y fin de semana ──
+const selFin = (valor, desde, hasta, clave) => `<select onchange="finSem.${clave}=+this.value;ir(actual)">${Array.from({ length: hasta - desde + 1 }, (_, i) => i + desde).map((h) => `<option value="${h}" ${h === valor ? 'selected' : ''}>${hh(h % 24)}</option>`).join('')}</select>`;
+const horarios = () => `<span>Entre semana: despierto ${selHora(desp, 4, 11, 'desp')} duermo ${selHora(duerme, 19, 24, 'duerme')}</span> <span>Fin de semana: despierto ${selFin(finSem.desp, 4, 12, 'desp')} duermo ${selFin(finSem.duerme, 19, 24, 'duerme')}</span>`;
+vistas.ajustes = () => cabeza('Ajustes', 'Boceto en la siguiente ronda; ya se ve «Mi horario»') + panel('Mi horario' + FALTA, `<p class="sub">La agenda muestra solo las horas en que estás despierto. Hoy Nexus guarda un solo horario de sueño.</p>${horarios()}`);
+
+// ── Agenda: semana con dos horarios y día completo ──
+function semana() {
+  const H = 64;
+  const nombres = ['Dom 13', 'Lun 14', 'Mar 15', 'Mié 16', 'Jue 17', 'Vie 18', 'Sáb 19'];
+  const ini = Math.min(desp, finSem.desp), fin = Math.max(duerme, finSem.duerme);
+  const horas = Array.from({ length: fin - ini }, (_, i) => i + ini);
+  const dia = (i) => {
+    const lab = i > 0 && i < 6, d0 = lab ? desp : finSem.desp, d1 = lab ? duerme : finSem.duerme;
+    const bl = (h, d, t, c) => (h < d0 || h >= d1) ? '' : `<div class="bloque" style="top:${(h - ini) * H}px;height:${Math.min(d, d1 - h) * H - 4}px;--c:${c}"><b>${t}</b>${d >= 1 ? `<br><small>${hh(h)}–${hh(h + d)}</small>` : ''}</div>`;
+    const bloques = lab
+      ? bl(6.5, .5, 'Traslado', C.sueno) + bl(7, 6, 'Trabajo', C.trabajo) + bl(13, 1, 'Comida', C.comida) + bl(14, 2, 'Trabajo', C.trabajo) + bl(16, .5, 'Traslado', C.sueno) + bl(17, 1, i % 2 ? 'Fuerza' : 'Inglés B2', i % 2 ? C.salud : C.aprender) + bl(18.5, 1, 'Canción', C.creativo) + bl(20, 1, 'Cena', C.comida) + bl(21, .5, 'Lectura', C.lila)
+      : bl(9, 2, i ? 'Canción' : 'Descanso protegido', C.creativo) + bl(14, 1, 'Comida', C.comida) + bl(17, 1, 'Inglés B2', C.aprender) + bl(20, 1, 'Cena', C.comida) + bl(22, .5, 'Lectura', C.lila);
+    return horas.map((h) => `<div class="celda" style="${h < d0 || h >= d1 ? 'visibility:hidden' : ''}"></div>`).join('') + bloques + (i === 2 && d0 <= 10 ? `<div class="marca-pago" style="top:${(10 - ini) * H}px" title="Pago de renta, 10:00"></div>` : '');
+  };
+  return `<div class="p"><div class="semana"><div></div>${nombres.map((n) => `<div class="th">${n}</div>`).join('')}<div class="horas">${horas.map((h) => `<div>${hh(h % 24)}</div>`).join('')}</div>${nombres.map((_, i) => `<div class="dia">${dia(i)}</div>`).join('')}</div></div>`;
+}
+function diaCompleto() {
+  const T = C.trabajo, M = C.comida, S = C.salud, L = C.sueno, V = C.creativo, R = C.lila;
+  const t = [['06:00', '25 min', 'Rutina de mañana', 'Vaso de agua 2 min · estiramientos 10 min · revisar el plan 5 min · vitamina D', S], ['06:25', '5 min', 'Desayuno para llevar', 'Huevo 95 g · frijoles 114 g · 2 tortillas', M], ['06:30', '30 min', 'Traslado al trabajo', 'Según lo que declaraste, más 15 min de margen', L], ['07:00', '6 h', 'Trabajo (empresa)', 'Informe trimestral, 2 h · correo y pendientes · pausa de 10 min a las 13:00', T], ['13:00', '1 h', 'Comida: atún a la mexicana', 'Atún 140 g · jitomate · cebolla · 2 tortillas', M], ['14:00', '2 h', 'Trabajo (empresa)', 'Cierre de 10 min al salir: anotar lo pendiente', T], ['16:00', '30 min', 'Traslado a casa', 'Según lo declarado', L], ['16:30', '30 min', 'Colación y holgura', 'Yogur 150 g', M], ['17:00', '1 h', 'Fuerza', 'Sentadilla 3×10 · press 3×10 · remo 3×12 · plancha 3×30 s', S], ['18:00', '30 min', 'Holgura', 'Aseo y descanso; aquí cabe lo que se mueva', L], ['18:30', '1 h', 'Canción “Luna de enero”', 'Meta de hoy: grabar la voz guía', V], ['19:30', '30 min', 'Holgura', '', L], ['20:00', '1 h', 'Cena: tacos de nopal', 'Nopales 150 g · queso 40 g · 3 tortillas', M], ['21:00', '30 min', 'Lectura', 'Hábito: leer 20 minutos', R], ['21:30', '30 min', 'Holgura', '', L], ['22:00', '30 min', 'Cierre del día', 'Registrar lo que pasó · preparar ropa · apagar pantallas', R]];
+  return `<div class="g c2"><div class="g" style="gap:8px">${t.map(([h, d, n, x, c]) => `<section class="p" style="display:flex;gap:14px;padding:${n === 'Holgura' ? '6px 16px' : '12px 16px'};border-left:4px solid ${c};${n === 'Holgura' ? 'opacity:.6' : ''}"><span class="hora">${h}</span><div style="flex:1"><h2 style="margin:0">${n}</h2><span class="s">${x}</span></div><span class="der">${d}</span></section>`).join('')}</div>
+  <div class="g">${panel('3 prioridades del día', fila('1', 'Grabar la voz guía') + fila('2', 'Entregar el informe') + fila('3', 'Entrenar fuerza'))}${panel('Recordatorios', fila(punto(C.familia), 'Medicamento de Mamá', '09:00') + fila(punto(S), 'Tomar 2 L de agua', 'en el día') + fila(punto(C.aprender), 'Pago de internet', 'el domingo'))}${panel('Totales del día', fila(punto(T), 'Trabajo', '8 h') + fila(punto(L), 'Traslado', '1 h') + fila(punto(S), 'Ejercicio', '1 h') + fila(punto(M), 'Comidas', '2 h') + fila(punto(L), 'Holgura', '2 h'))}</div></div>`;
+}
+agenda = ((vieja) => () => modo === 'Semana' ? semana() : modo === 'Día' ? diaCompleto() : vieja())(agenda);
+const agendaVista = vistas.agenda;
+vistas.agenda = () => agendaVista()
+  .replace(/<div class="cab"><span>Despierto[\s\S]*?<\/div>/, `<div class="cab">${horarios()}</div>`)
+  .replace(/<div class="dudas">[\s\S]*?<\/div>/, '');
+
+// ── Menú y navegación ──
+const PADRE = { familia: 'espacios', mental: 'espacios', fisica: 'espacios', nutricion: 'espacios', finanzas: 'espacios', aprendizaje: 'espacios', trabajo: 'espacios', hogar: 'espacios', ocio: 'espacios', proyectos: 'transversales', metas: 'transversales', habitos: 'transversales', cierre: 'inicio' };
+ir = function (v) {
+  const mismo = v === actual, y = scrollY;
+  actual = v;
+  const padre = PADRE[v] ?? v;
+  document.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === padre));
+  const atras = ['familia', 'mental'].includes(v) ? volver('espacios', 'Espacios') : '';
+  $('#vista').innerHTML = atras + vistas[v]() + '<div style="height:60px"></div>';
+  scrollTo(0, mismo ? y : 0);
+};
+$('#nav').innerHTML = `<button class="marca" onclick="$('#nav').classList.toggle('chico')" title="Encoger o ampliar el menú" aria-label="Nexus Lunar: encoger o ampliar el menú"><span>☾</span><span class="t">Nexus Lunar</span></button>` +
+  [['inicio', '☾', 'Inicio'], ['agenda', '▦', 'Agenda'], ['espacios', '◇', 'Espacios'], ['transversales', '✦', 'Transversales'], ['bibliotecas', '▤', 'Bibliotecas'], ['ajustes', '⚙', 'Ajustes']].map(([v, i, t]) => `<button data-v="${v}" onclick="ir('${v}')" title="${t}"><span>${i}</span><span class="t">${t}</span></button>`).join('');
 ir(location.hash.slice(1) in vistas ? location.hash.slice(1) : 'inicio');
 </script>
 </body>
