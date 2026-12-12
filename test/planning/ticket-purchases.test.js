@@ -73,11 +73,13 @@ test('un gasto con conceptos de Gemini actualiza Finanzas, compras, precio y des
     assert.equal(jitomate(), 1200);
     core.nightSessionService.recordReality('2026-12-04', { title: receta.nombre, status: 'completed', details: { comida: { momento: 'comida', estado: 'comi', receta_real: receta.id, porcion_real: 1 } } });
     core.ticketPurchaseService.syncPantry();
-    const entrada = core.actionLogService.list({}).find((e) => /Compra de un ticket/.test(e.summary));
+    const entrada = core.actionLogService.list({}).find((e) => /compra de 2 renglón/.test(e.summary));
     const undo = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: entrada.id }, source: { actor_type: 'USER' } });
     assert.equal(undo.success, true, JSON.stringify(undo.errors));
     assert.equal(enTicket(), 0);
     assert.equal(core.purchaseService.getPurchase(compra.id).status, 'CANCELLED');
+    const saldo = core.financialTransactionService.listTransactions({}).filter((t) => t.category === 'reversion_ia');
+    assert.equal(saldo.length, 1, 'un solo paso revierte también el gasto');
   } finally {
     core.shutdown();
     fs.rmSync(root, { recursive: true, force: true });
@@ -107,6 +109,7 @@ test('el mismo ticket por dos caminos no se cuenta dos veces', async () => {
     const foto = await subir('foto-uno', 77.5);
     assert.equal(gastos(), antes);
     assert.match(JSON.stringify(foto), /No lo conté otra vez/);
+    assert.equal(core.ecosystemHubService.listReceipts({}).find((x) => x.total === 77.5).linkedToFinance, true, 'la imagen queda enlazada al gasto del texto');
 
     // Primero la imagen y luego el texto: queda en duda hasta que decidas
     await subir('foto-dos', 88.25);
@@ -131,4 +134,28 @@ test('despensa — se gasta primero lo que caduca antes y solo lo que ya estaba 
   ];
   assert.deepEqual(allocateConsumption(lots, [{ date: '2026-12-06', food_id: 'f', grams: 300 }]), { viejo: 2, nuevo: 0.1 });
   assert.deepEqual(allocateConsumption(lots, [{ date: '2026-11-30', food_id: 'f', grams: 300 }]), {}, 'antes de comprar no se descuenta');
+});
+
+test('comprobante sin gasto — guarda sus renglones y, al vincularlo después, deshacer quita todo en un paso', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-ticket3-'));
+  const dataDir = path.join(root, 'data');
+  await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
+  const conceptos = { merchant: 'Mercado ficticio', date: '2026-12-04', total: 36, items: [{ nombre: 'Jitomate', cantidad: 1.2, unidad: 'kg', precio: 36 }] };
+  const fetchFn = async (url) => new Response(JSON.stringify(String(url).includes('/api/chat') ? { message: { content: JSON.stringify(conceptos) } } : { models: [] }), { status: 200 });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-04T18:00:00Z'), fetchFn });
+  try {
+    core.ollamaRuntimeService.updateConfig({ endpoint: 'http://127.0.0.1:11434', enabled: true });
+    const guardado = await core.ecosystemHubService.saveReceipt({ filename: 't.png', base64Content: Buffer.from('ticket-tres').toString('base64'), autoRecordExpense: false });
+    const compras = () => core.purchaseService.listPurchases({}).filter((p) => p.supplier === 'Mercado ficticio' && p.status !== 'CANCELLED').length;
+    assert.equal(compras(), 0);
+    const r = core.ecosystemHubService.recordExpenseFromReceipt(guardado.id, {});
+    assert.equal(compras(), 1, 'los renglones guardados van al historial');
+    const undo = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: r.actionId }, source: { actor_type: 'USER' } });
+    assert.equal(undo.success, true, JSON.stringify(undo.errors));
+    assert.equal(compras(), 0);
+    assert.equal(core.ecosystemHubService.listReceipts({}).find((x) => x.id === guardado.id).linkedToFinance, false);
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

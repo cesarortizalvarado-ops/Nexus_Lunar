@@ -19,7 +19,7 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 | D3 | PHQ-9, GAD-7, WHO-5 y checks propios (app/MCP); Línea de la Vida | ✅ |
 | D4 | Checks y hábitos en el archivo diario de Gemini y sus instrucciones | ✅ |
 | D5 | Despensa de tickets descontada según las comidas marcadas | ✅ |
-| D6 | Tickets: enlazar imagen, guardar renglones sin gasto, deshacer en un paso | pendiente |
+| D6 | Tickets: enlazar imagen, guardar renglones sin gasto, deshacer en un paso | ✅ |
 | D7 | Demo 40, pruebas completas, documentos, unir a `main` y subir | pendiente |
 
 ---

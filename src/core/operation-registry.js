@@ -382,6 +382,14 @@ export function createOperationRegistry(core) {
   m('bridge.export', 'system', 'EXECUTE', req => core.bridgeService.exportPlan(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   q('bridge.quarantine.list', 'system', () => core.bridgeService.listQuarantine(), { bypassModuleCheck: true });
   m('bridge.quarantine.resolve', 'system', 'UPDATE', req => core.bridgeService.resolveQuarantine(req.payload?.event_id, req.payload?.accion), { atomic: false, bypassModuleCheck: true });
+  // Bloque D: deshacer un ticket en un paso (gasto, compra, despensa e imagen)
+  m('tickets.undoExpense', 'finance', 'CORRECT', req => core.transactionService.executeAtomicOperation(() => {
+    const { transaction_id: id, account_id, amount, description, purchase_id } = req.payload ?? {};
+    core.financialTransactionService.recordAdjustment({ account_id, amount, category: 'reversion_ia', description, reason: 'Usuario deshizo el gasto de un ticket' });
+    if (purchase_id) core.ticketPurchaseService.undo({ purchase_id });
+    core.ecosystemHubService.unlinkReceipts(id);
+    return { transaction_id: id, purchase_id: purchase_id ?? null, deshecho: true };
+  }), { atomic: false, bypassModuleCheck: true });
   m('tickets.undo', 'finance', 'UPDATE', req => core.ticketPurchaseService.undo(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   q('food.links.list', 'knowledge', () => core.foodPriceService.listLinks(), { description: 'Enlaces alimento de biblioteca ↔ producto comprado.' });
   q('food.prices.real', 'knowledge', req => core.foodPriceService.realPrices(req.payload.date || core.clock.todayDate()), { description: 'Precio real por kg de los alimentos enlazados (compras de los últimos 90 días).' });

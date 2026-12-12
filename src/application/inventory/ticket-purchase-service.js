@@ -43,7 +43,7 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
     syncPantry,
 
     // → { purchase_id, renglones, ligados } o null si no había renglones útiles
-    record({ comercio = '', fecha, conceptos = [], origin = null }) {
+    record({ comercio = '', fecha, conceptos = [], origin = null, silent = false }) {
       const items = conceptos.map(parseConcept).filter(Boolean);
       if (!items.length) return null;
       // El mismo ticket por dos caminos no es otra compra
@@ -84,7 +84,7 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
         }
         const ligados = rows.filter((r) => r.alimento).length;
         syncPantry(); // comidas ya marcadas desde la fecha de la compra
-        actionLogService.recordToolAction({
+        if (!silent) actionLogService.recordToolAction({
           toolName: 'ticket.purchase',
           summary: `Compra de un ticket${comercio ? ` de ${comercio}` : ''}: ${rows.length} renglón(es), ${ligados} ligado(s) a alimentos (precio y despensa)`,
           entityType: 'purchase',

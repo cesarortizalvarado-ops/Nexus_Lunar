@@ -890,6 +890,7 @@ export function createEcosystemHubService({
     listReceipts: receiptVault.listReceipts,
     saveReceipt: receiptVault.saveReceipt,
     recordExpenseFromReceipt: receiptVault.recordExpenseFromReceipt,
+    unlinkReceipts: receiptVault.unlinkReceipts,
     getProductionMode,
     setProductionMode,
     listInbox,

@@ -178,9 +178,18 @@ export function createBridgeV2Service({
         const conceptos = datos.conceptos ?? [];
         const descripcion = [datos.comercio ?? 'Gasto', conceptos.length ? `(${conceptos.length} concepto${conceptos.length === 1 ? '' : 's'})` : null].filter(Boolean).join(' ');
         const tx = financialTransactionService.recordExpense({ account_id: cuenta.id, amount: datos.total, occurred_at: `${datos.fecha}T12:00:00.000Z`, category: datos.categoria ?? 'general', description: descripcion, reason: datos.notas ?? null });
-        const e = actionLogService.recordToolAction({ toolName: 'puente.gasto', summary: `Llegó de ${quien}: gasto de $${datos.total.toFixed(2)}${datos.comercio ? ` en ${datos.comercio}` : ''}`, entityType: 'financial_transaction', entityId: tx.id, origin: 'EXTERNAL_AGENT' });
         let compra = null;
-        try { compra = ticketPurchaseService?.record({ comercio: datos.comercio ?? '', fecha: datos.fecha, conceptos, origin: 'EXTERNAL_AGENT' }) ?? null; } catch (err) { compra = { error: err.message }; }
+        try { compra = ticketPurchaseService?.record({ comercio: datos.comercio ?? '', fecha: datos.fecha, conceptos, origin: 'EXTERNAL_AGENT', silent: true }) ?? null; } catch (err) { compra = { error: err.message }; }
+        const nueva = compra?.purchase_id && !compra.repetida ? compra : null;
+        const e = actionLogService.recordToolAction({
+          toolName: 'puente.gasto',
+          summary: `Llegó de ${quien}: gasto de $${datos.total.toFixed(2)}${datos.comercio ? ` en ${datos.comercio}` : ''}${nueva ? ` · compra de ${nueva.renglones} renglón(es)` : ''}`,
+          entityType: 'financial_transaction',
+          entityId: tx.id,
+          origin: 'EXTERNAL_AGENT',
+          compensationOp: 'tickets.undoExpense',
+          compensationPayload: { transaction_id: tx.id, account_id: cuenta.id, amount: datos.total, description: `Reversión de ${descripcion}`, purchase_id: nueva?.purchase_id ?? null },
+        });
         return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos, compra };
       }
       if (tipo === 'peso') {

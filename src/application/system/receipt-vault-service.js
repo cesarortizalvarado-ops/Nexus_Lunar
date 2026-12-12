@@ -115,14 +115,14 @@ export function createReceiptVaultService({
     visionTagged = false,
   }) {
     if (!(total > 0) || !financialTransactionService || !financialAccountService) {
-      return { recordedTx: null, actionRecord: null };
+      return { recordedTx: null };
     }
     const targetAccount =
       accountId ||
       (financialAccountService.listAccounts({ status: 'ACTIVE' }) || [])[0]?.id ||
       null;
     if (!targetAccount) {
-      return { recordedTx: null, actionRecord: null };
+      return { recordedTx: null };
     }
     const aiTag = visionTagged ? ' [Leído por IA]' : '';
     const recordedTx = financialTransactionService.recordExpense({
@@ -132,24 +132,29 @@ export function createReceiptVaultService({
       description: `Comprobante${aiTag}: ${merchant || cleanBaseName}`,
       occurred_at: `${date}T12:00:00.000Z`,
     });
-    const actionRecord = recordAiAction({
+    return { recordedTx, logAction: (compra) => logExpense({ recordedTx, targetAccount, merchant, total, cleanBaseName, originMethod, model, compra }) };
+  }
+
+  // Bloque D: el gasto y su compra son UNA sola acción; deshacer quita ambos
+  function logExpense({ recordedTx, targetAccount, merchant, total, cleanBaseName, originMethod, model, compra }) {
+    const nueva = compra && !compra.repetida ? compra : null;
+    return recordAiAction({
       toolName: 'vault_receipt_expense',
-      summary: `Gasto desde comprobante (${merchant || cleanBaseName}): $${Number(total)}`,
+      summary: `Gasto desde comprobante (${merchant || cleanBaseName}): $${Number(total)}${nueva ? ` · compra de ${nueva.renglones} renglón(es)` : ''}`,
       entityType: 'financial_transaction',
       entityId: recordedTx.id,
-      undoOp: 'finance.recordAdjustment',
+      undoOp: 'tickets.undoExpense',
       undoPayload: {
+        transaction_id: recordedTx.id,
         account_id: targetAccount,
         amount: Number(total),
-        category: 'reversion_ia',
         description: `Reversión de comprobante (${merchant || cleanBaseName})`,
-        reason: 'Usuario deshizo gasto registrado desde comprobante',
+        purchase_id: nueva?.purchase_id ?? null,
       },
       sourceApp: 'nexus_lunar',
       origin: originMethod,
       model,
     });
-    return { recordedTx, actionRecord };
   }
 
   async function saveReceipt({
@@ -309,19 +314,21 @@ export function createReceiptVaultService({
     let compra = null;
     let actionRecord = null;
     let autoRecordSkippedReason = null;
+    let repetidoId = null;
     try {
       // ¿Ya está ese gasto? (llegó en texto, o se anotó a mano). Sin fecha leída se miran 7 días.
       const sinFecha = !hasManualDate && resolvedDate === refToday;
       const repetido = autoRecordExpense && resolvedTotal > 0 && financialTransactionService
         ? findSameExpense(financialTransactionService.listTransactions({ transaction_type: 'EXPENSE' }), { total: resolvedTotal, desde: sinFecha ? addDays(resolvedDate, -7) : resolvedDate, hasta: resolvedDate })
         : null;
-      const guardarCompra = () => {
-        try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: repetido ? String(repetido.occurred_at).slice(0, 10) : resolvedDate, conceptos: visionConcepts, origin: null }) ?? null; } catch (err) { warnings.push(`No se pudo guardar el detalle de la compra: ${err.message}`); }
+      repetidoId = repetido?.id ?? null;
+      const guardarCompra = (silent = false) => {
+        try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: repetido ? String(repetido.occurred_at).slice(0, 10) : resolvedDate, conceptos: visionConcepts, origin: null, silent }) ?? null; } catch (err) { warnings.push(`No se pudo guardar el detalle de la compra: ${err.message}`); }
       };
 
       if (autoRecordExpense) {
         if (repetido) {
-          autoRecordSkippedReason = `No lo conté otra vez: ya hay un gasto de $${Number(repetido.amount).toFixed(2)} el ${String(repetido.occurred_at).slice(0, 10)} (${repetido.description}). La imagen quedó guardada; si es otra compra, usa "Registrar gasto".`;
+          autoRecordSkippedReason = `No lo conté otra vez: ya hay un gasto de $${Number(repetido.amount).toFixed(2)} el ${String(repetido.occurred_at).slice(0, 10)} (${repetido.description}). La imagen quedó enlazada a ese gasto.`;
           guardarCompra();
         } else if (!(resolvedTotal > 0)) {
           autoRecordSkippedReason = 'No se registró el gasto en Finanzas porque no se detectó ni indicó un monto mayor a 0.';
@@ -341,9 +348,9 @@ export function createReceiptVaultService({
             autoRecordSkippedReason = 'No se registró el gasto en Finanzas porque no hay una cuenta financiera activa.';
           } else {
             recordedTx = linked.recordedTx;
-            actionRecord = linked.actionRecord;
             // Los renglones del ticket van al historial de compras
-            guardarCompra();
+            guardarCompra(true);
+            actionRecord = linked.logAction(compra);
           }
         }
       }
@@ -374,7 +381,10 @@ export function createReceiptVaultService({
           visionExtracted,
           pdfTextExtracted,
           visionItems,
-          recordedTxId: recordedTx?.id ?? null,
+          // Renglones leídos: sirven si el gasto se registra después
+          conceptos: visionConcepts,
+          // Si el gasto ya había llegado en texto, la imagen queda enlazada a él
+          recordedTxId: recordedTx?.id ?? (autoRecordExpense ? repetidoId : null),
         },
       });
 
@@ -435,7 +445,7 @@ export function createReceiptVaultService({
       (typeof category === 'string' && category.trim()) || current.context?.category || 'compras';
     const resolvedDate = current.context?.date || todayDate();
 
-    const { recordedTx, actionRecord } = linkReceiptExpenseTransaction({
+    const { recordedTx, logAction } = linkReceiptExpenseTransaction({
       merchant: resolvedMerchant,
       total: resolvedTotal,
       category: resolvedCategory,
@@ -448,6 +458,9 @@ export function createReceiptVaultService({
     if (!recordedTx) {
       throw new NexusError(ERROR_CODES.CONFLICT, 'Crea primero una cuenta financiera activa para registrar el gasto del comprobante.');
     }
+    let compra = null;
+    try { compra = recordPurchase?.({ comercio: resolvedMerchant, fecha: resolvedDate, conceptos: current.context?.conceptos ?? [], origin: null, silent: true }) ?? null; } catch { compra = null; }
+    const actionRecord = logAction?.(compra);
 
     memoryService.updateMemory(
       receiptId,
@@ -473,5 +486,12 @@ export function createReceiptVaultService({
   }
 
 
-  return { listReceipts, saveReceipt, recordExpenseFromReceipt };
+  // Al deshacer el gasto, la imagen queda libre para registrarse otra vez
+  function unlinkReceipts(transactionId) {
+    for (const m of memoryService.searchMemory({ origin: 'VAULT_RECEIPT', limit: 500 }) || []) {
+      if (m.context?.recordedTxId === transactionId) memoryService.updateMemory(m.id, { context: { ...m.context, recordedTxId: null } }, { reason: 'Se deshizo el gasto del comprobante' });
+    }
+  }
+
+  return { listReceipts, saveReceipt, recordExpenseFromReceipt, unlinkReceipts };
 }
