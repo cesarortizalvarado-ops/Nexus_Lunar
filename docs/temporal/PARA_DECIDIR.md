@@ -64,6 +64,8 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 ## D. Fallos vistos al analizar (sin tocar)
 
 - La herramienta MCP para guardar en un espacio pide la prioridad como palabra y el motor la exige como número: si la IA la manda, falla.
+- **La IA local ya puede archivar:** cambiar una tarea a archivada, o un elemento de un espacio a archivado o retirado. En los espacios, además, no se filtra la marca de «borrado» si la manda (se puede recuperar). Ninguna herramienta borra definitivamente, restaura ni purga. Importa para la decisión 4.
+- **Sale aunque apagues la carpeta de planes:** si Gemini o Muse mandan el registro de un día, Nexus escribe `diferencias/` con las horas del plan, si se hizo cada bloque, el origen y la causa externa. Los títulos salen como «Privado».
 
 ## E. Para el final
 
