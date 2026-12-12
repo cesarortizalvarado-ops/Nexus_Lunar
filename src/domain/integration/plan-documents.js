@@ -79,13 +79,23 @@ function sessionLines(s) {
   return out;
 }
 
-function sessionsOf(entregables, fecha) {
-  const dia = dayName(fecha).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  return (entregables.rutina?.sesiones ?? []).filter((s) => String(s.dia).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === dia);
+// Cada sesión va el día en que quedó en tu agenda (el día que sugiere la
+// biblioteca puede ser otro). Las que no alcanzaron hueco quedan sin fecha.
+function placeSessions(items, sesiones) {
+  const libres = [...(sesiones ?? [])];
+  const puestas = [];
+  for (const i of items.filter((x) => x.kind === 'exercise' && x.starts_at).sort((x, y) => x.starts_at.localeCompare(y.starts_at))) {
+    const n = libres.findIndex((s) => String(i.title).includes(s.nombre));
+    if (n < 0) continue;
+    const [sesion] = libres.splice(n, 1);
+    const fecha = i.starts_at.slice(0, 10);
+    puestas.push({ ...sesion, dia: dayName(fecha).toLowerCase(), fecha });
+  }
+  return [...puestas, ...libres.map((s) => ({ ...s, dia: null, fecha: null }))];
 }
 
 function paymentLine(a, allowed) {
-  const monto = allowed.has('finanzas.montos') && typeof a.monto_centavos === 'number' ? ` · ${pesos(a.monto_centavos)}` : '';
+  const monto = allowed.has('finanzas.montos') && typeof a.monto_centavos === 'number' && !(allowed.has('agenda.titulos') && String(a.titulo).includes('$')) ? ` · ${pesos(a.monto_centavos)}` : '';
   const titulo = allowed.has('agenda.titulos') ? a.titulo : 'Pago o fecha';
   return `- ${a.fecha} · ${allowed.has('finanzas.montos') ? titulo : String(titulo).replace(/\s*:?\s*\$\s?[\d,.]+/g, '')}${monto}`;
 }
@@ -101,7 +111,7 @@ const paymentData = (a, allowed) => ({
 export function dayDocuments({ fecha, items, entregables, aprobacion, allowed }) {
   const bloques = blocks(items, allowed);
   const comidas = allowed.has('menu.comidas') ? (entregables.menu?.find((d) => d.fecha === fecha)?.comidas ?? []) : [];
-  const sesiones = allowed.has('ejercicio.sesiones') ? sessionsOf(entregables, fecha) : [];
+  const sesiones = allowed.has('ejercicio.sesiones') ? placeSessions(items, entregables.rutina?.sesiones).filter((s) => s.fecha === fecha) : [];
   const pagos = (entregables.pagos_y_fechas ?? []).filter((a) => a.fecha === fecha);
   const j = {
     formato: PLAN_FORMAT, tipo: 'diario', fecha, semana_aprobada: true, nota: notaBase(aprobacion),
@@ -179,13 +189,13 @@ function foodSection(entregables, allowed, guias) {
   return L;
 }
 
-function exerciseSection(entregables, allowed, guias) {
+function exerciseSection(entregables, allowed, guias, items) {
   if (!allowed.has('ejercicio.sesiones')) return [];
   const L = [];
-  const sesiones = entregables.rutina?.sesiones ?? [];
+  const sesiones = placeSessions(items, entregables.rutina?.sesiones);
   if (sesiones.length) {
     L.push('## Sesiones', '');
-    for (const s of sesiones) L.push(`### ${s.dia}`, '', ...sessionLines(s), '');
+    for (const s of sesiones) L.push(`### ${s.fecha ? `${dayName(s.fecha)} ${s.fecha}` : 'Sin hueco en tu agenda'}`, '', ...sessionLines(s), '');
   }
   if (allowed.has('salud.molestias') && entregables.rutina?.avisos?.length) L.push('## Lo que cuida esta semana', '', ...entregables.rutina.avisos.map((a) => `- ${a}`), '');
   if (guias.ejercicios.length) {
@@ -210,7 +220,7 @@ export function weekDocuments({ weekStart, items, entregables, aprobacion, allow
   }
   const extra = {
     alimentacion: foodSection(entregables, allowed, guias),
-    ejercicio: exerciseSection(entregables, allowed, guias),
+    ejercicio: exerciseSection(entregables, allowed, guias, items),
     pagos_y_ahorro: pagos.length ? ['## Fechas, pagos y ahorro', '', ...pagos.map((a) => paymentLine(a, allowed)), ''] : [],
   };
   const areas = Object.keys(AREA_FILES).filter((a) => porArea.has(a) || extra[a]?.length);
@@ -229,7 +239,7 @@ export function weekDocuments({ weekStart, items, entregables, aprobacion, allow
     lista_compras: allowed.has('menu.comidas')
       ? (entregables.lista_compras ?? []).map((x) => ({ alimento: x.nombre ?? x.alimento, cantidad: x.gramos ?? null, unidad: x.gramos ? 'g' : null, ...(allowed.has('finanzas.montos') && typeof x.dinero_centavos === 'number' ? { precio_aprox: x.dinero_centavos / 100 } : {}) }))
       : null,
-    rutina: allowed.has('ejercicio.sesiones') ? (entregables.rutina?.sesiones ?? null) : null,
+    rutina: allowed.has('ejercicio.sesiones') ? (entregables.rutina?.sesiones ? placeSessions(items, entregables.rutina.sesiones) : null) : null,
     pagos_y_fechas: pagos.map((a) => paymentData(a, allowed)),
     archivos_por_area: areas.map((a) => `semana_${weekStart}_${a}.md`),
   };

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createNexusCore } from '../../src/core/nexus-core.js';
+import { dayDocuments } from '../../src/domain/integration/plan-documents.js';
 import { applyFactoryDefaults } from '../../src/core/factory-defaults.js';
 import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { dueWeeks, duePeriods } from '../../src/domain/planning/plan-slots.js';
@@ -146,3 +147,12 @@ test('vencen también las menciones a las 48 h y los resultados de la noche a lo
   assert.equal(core.pendingExpiryService.run().trabajos, 0, 'no se repite');
   core.shutdown();
 }));
+
+test('cada sesión de ejercicio sale el día en que quedó en la agenda, no el que sugiere la biblioteca', () => {
+  const allowed = new Set(['agenda.titulos', 'agenda.horarios', 'ejercicio.sesiones']);
+  const items = [{ id: 'a', kind: 'exercise', title: 'Pierna ficticia', source_area: 'exercise', starts_at: '2026-12-14T20:00:00', ends_at: '2026-12-14T21:00:00' }];
+  const entregables = { rutina: { sesiones: [{ dia: 'lunes', nombre: 'Torso ficticio', ejercicios: [] }, { dia: 'viernes', nombre: 'Pierna ficticia', ejercicios: [] }] } };
+  const d = dayDocuments({ fecha: '2026-12-14', items, entregables, aprobacion: { fecha: '2026-12-12' }, allowed });
+  const json = JSON.parse(d['diario/2026-12-14.json']);
+  assert.deepEqual(json.ejercicio.map((s) => s.nombre), ['Pierna ficticia']);
+});
