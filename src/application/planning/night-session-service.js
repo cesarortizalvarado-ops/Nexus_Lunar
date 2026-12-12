@@ -168,6 +168,9 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       return { habit_id: habit.id, date, status, action_id: rec.action_id };
     },
 
+    answerCheck: (date, input, options) => checksService.answerCheck(date, input, options),
+    answerQuestionnaire: (date, input, options) => checksService.answerQuestionnaire(date, input, options),
+
     // "Tomar agua es de un momento": deja de apartar hueco (desde el siguiente armado)
     setHabitMomentary(habitId, momentary, options = {}) {
       const habit = habitService.getHabit(habitId);
@@ -258,6 +261,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         // Bloque D: lista para palomear; no cuenta en las 8 preguntas
         habitos: habitChecklist(date),
         ...(checksService ? (({ checks, cuestionarios }) => ({ checks, cuestionarios_pendientes: cuestionarios }))(checksService.forDate(date)) : {}),
+        cuestionarios_contestados: checksService?.history(date, date).cuestionarios ?? [],
       };
       // C1: la noche por excepción. Lo planeado cuenta como hecho; solo se
       // pregunta lo distinto, máximo 8 preguntas, y las causas van en lista corta.

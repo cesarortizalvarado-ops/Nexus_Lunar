@@ -62,3 +62,39 @@ test('checks propios — crear, contestar, sumar una opción y deshacer', () => 
   assert.equal(s.listChecks().length, 0);
   assert.equal(s.listChecks({ todos: true }).length, 1);
 }));
+
+test('noche por agente — hábitos, checks y cuestionarios en el archivo del día; lista y diferencias', async () => {
+  const { validateRealDay, differencesMarkdown } = await import('../src/domain/integration/bridge-contract-v2.js');
+  const base = { formato: 'nexus-real-diario/1', origen: 'gemini', fecha: DOMINGO };
+  const ok = validateRealDay({ ...base, habitos: [{ habito_id: 'h1', estado: 'no_cumplido' }], checks: [{ check_id: 'c1', respuesta: 'Sí' }], cuestionarios: [{ cuestionario: 'gad7', respuestas: [0, 0, 0, 0, 0, 0, 0] }] }, { origenCarpeta: 'gemini', hoy: DOMINGO });
+  assert.equal(ok.ok, true, ok.motivo);
+  assert.deepEqual(ok.dia.habitos, [{ habit_id: 'h1', status: 'MISSED' }]);
+  assert.match(validateRealDay({ ...base, cuestionarios: [{ cuestionario: 'phq9', respuestas: [1] }] }, { origenCarpeta: 'gemini', hoy: DOMINGO }).motivo, /9 respuestas/);
+  const md = differencesMarkdown({ fecha: DOMINGO, allowed: new Set(), checks: [{ nombre: 'Secreto', respuesta: 'Sí' }], cuestionarios: [{ nombre: 'PHQ-9', puntos: 9, de: 27, nivel: 'leve' }] });
+  assert.ok(!md.includes('Secreto') && !md.includes('PHQ-9'), 'sin permiso no salen');
+});
+
+test('puente — el archivo de Gemini marca hábito, check y cuestionario, y escribe noche.json', () => withCore((core) => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-puente-noche-'));
+  try {
+    core.bridgeService.setFolder(carpeta);
+    const habit = core.habitService.createHabit({ name: 'Tomar agua', frequency: { type: 'DAILY' }, momentary: true, start_date: '2026-12-01' });
+    const check = core.checksService.saveCheck({ nombre: '¿Saliste?', opciones: ['Sí', 'No'] });
+    core.bridgeService.writeReality();
+    const lista = JSON.parse(fs.readFileSync(path.join(carpeta, 'NexusLunar', 'noche.json'), 'utf8'));
+    assert.equal(lista.habitos[0].habito_id, habit.id);
+    assert.deepEqual(lista.checks[0].opciones, ['Sí', 'No']);
+    assert.equal(lista.cuestionarios.length, 3);
+    const dir = path.join(carpeta, 'AGemini', 'real-diario');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, '2026-12-20.json'), JSON.stringify({ formato: 'nexus-real-diario/1', origen: 'gemini', fecha: '2026-12-20', habitos: [{ habito_id: habit.id, estado: 'cumplido' }], checks: [{ check_id: check.id, respuesta: 'No' }], cuestionarios: [{ cuestionario: 'phq9', respuestas: [0, 0, 0, 0, 0, 0, 0, 0, 2] }] }));
+    core.bridgeService.processInbox();
+    assert.equal(core.checksService.forDate('2026-12-20').checks[0].respuesta, 'No');
+    assert.equal(core.nightSessionService.nightContext('2026-12-20').habitos[0].estado, 'COMPLETED');
+    const md = fs.readFileSync(path.join(carpeta, 'NexusLunar', 'diferencias', '2026-12-20.md'), 'utf8');
+    assert.match(md, /Tomar agua: cumplido/);
+    assert.match(md, /800 911 2000/);
+  } finally {
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  }
+}));

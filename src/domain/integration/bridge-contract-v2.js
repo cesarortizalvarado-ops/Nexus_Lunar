@@ -5,8 +5,12 @@
 // Nexus escribe en NexusLunar/ (planes/, diferencias/, acuses/, procesados/).
 // Especificación para el usuario: docs/integraciones/INSTRUCCIONES_AGENTES.md.
 
+import { validateQuestionnaireAnswers } from '../personal/questionnaires.js';
+
 export const BRIDGE_V2_FORMAT = 'nexus-puente/2';
 export const REAL_DAY_FORMAT = 'nexus-real-diario/1';
+export const NIGHT_LIST_FORMAT = 'nexus-noche/1';
+export const REAL_HABIT_STATES = Object.freeze({ cumplido: 'COMPLETED', a_medias: 'PARTIAL', no_cumplido: 'MISSED', omitido: 'SKIPPED' });
 export const PLAN_FORMAT = 'nexus-plan/1';
 export const ACK_FORMAT = 'nexus-acuse/1';
 
@@ -193,11 +197,11 @@ export function validateRealDay(doc, { origenCarpeta = null, hoy, nombreArchivo 
   if (origenCarpeta && doc.origen !== origenCarpeta) return bad(`El archivo dice origen "${doc.origen}" pero está en la carpeta de "${origenCarpeta}".`);
   if (!isDate(doc.fecha)) return bad('Falta "fecha" (AAAA-MM-DD).');
   if (nombreArchivo && nombreArchivo !== `${doc.fecha}.json`) return bad(`El archivo se llama "${nombreArchivo}" pero la fecha es ${doc.fecha}; debe llamarse "${doc.fecha}.json".`);
-  const permitidos = ['formato', 'origen', 'fecha', 'bloques', 'fuera_del_plan', 'comidas', 'sueno_horas', 'animo', 'energia', 'molestias', 'causa_externa', 'notas'];
+  const permitidos = ['formato', 'origen', 'fecha', 'bloques', 'fuera_del_plan', 'comidas', 'sueno_horas', 'animo', 'energia', 'molestias', 'causa_externa', 'notas', 'habitos', 'checks', 'cuestionarios'];
   const extra = Object.keys(doc).filter((k) => !permitidos.includes(k));
   if (extra.length) return bad(`Campos que el formato no conoce: ${extra.join(', ')}.`);
 
-  const dia = { fecha: doc.fecha, origen: doc.origen, bloques: [], fuera_del_plan: [], comidas: [], registro: {}, molestias: [], causa_externa: null, notas: null };
+  const dia = { fecha: doc.fecha, origen: doc.origen, bloques: [], fuera_del_plan: [], comidas: [], registro: {}, molestias: [], causa_externa: null, notas: null, habitos: [], checks: [], cuestionarios: [] };
   for (const [i, b] of (doc.bloques ?? []).entries()) {
     if (!b || typeof b !== 'object') return bad(`bloques[${i}] no es un objeto.`);
     const x = Object.keys(b).filter((k) => !['bloque_id', 'estado', 'motivo', 'minutos_reales', 'nueva_hora'].includes(k));
@@ -239,6 +243,25 @@ export function validateRealDay(doc, { origenCarpeta = null, hoy, nombreArchivo 
     if (m.sigue !== undefined && typeof m.sigue !== 'boolean') return bad(`molestias[${i}]: "sigue" debe ser true o false.`);
     dia.molestias.push({ zona: m.zona.trim().toLowerCase(), intensidad: m.intensidad ?? null, sigue: m.sigue ?? true });
   }
+  const only = (o, keys) => Object.keys(o ?? {}).filter((k) => !keys.includes(k));
+  for (const [i, h] of (doc.habitos ?? []).entries()) {
+    if (!h || typeof h.habito_id !== 'string' || !h.habito_id) return bad(`habitos[${i}]: falta "habito_id" (tómalo de NexusLunar/noche.json).`);
+    if (only(h, ['habito_id', 'estado']).length) return bad(`habitos[${i}]: campos que no se aceptan: ${only(h, ['habito_id', 'estado']).join(', ')}.`);
+    if (!(h.estado in REAL_HABIT_STATES)) return bad(`habitos[${i}]: "estado" debe ser uno de: ${Object.keys(REAL_HABIT_STATES).join(', ')}.`);
+    dia.habitos.push({ habit_id: h.habito_id, status: REAL_HABIT_STATES[h.estado] });
+  }
+  for (const [i, c] of (doc.checks ?? []).entries()) {
+    if (!c || typeof c.check_id !== 'string' || !c.check_id || typeof c.respuesta !== 'string' || !c.respuesta.trim()) return bad(`checks[${i}]: faltan "check_id" y "respuesta".`);
+    if (only(c, ['check_id', 'respuesta', 'nueva_opcion']).length) return bad(`checks[${i}]: campos que no se aceptan: ${only(c, ['check_id', 'respuesta', 'nueva_opcion']).join(', ')}.`);
+    dia.checks.push({ check_id: c.check_id, valor: c.respuesta.trim(), nueva_opcion: c.nueva_opcion === true });
+  }
+  for (const [i, q] of (doc.cuestionarios ?? []).entries()) {
+    if (!q || typeof q !== 'object') return bad(`cuestionarios[${i}] no es un objeto.`);
+    if (only(q, ['cuestionario', 'respuestas', 'dificultad']).length) return bad(`cuestionarios[${i}]: campos que no se aceptan: ${only(q, ['cuestionario', 'respuestas', 'dificultad']).join(', ')}.`);
+    const errores = validateQuestionnaireAnswers(q.cuestionario, q.respuestas, q.dificultad ?? null);
+    if (errores.length) return bad(`cuestionarios[${i}]: ${errores.join(' ')}`);
+    dia.cuestionarios.push({ cuestionario: q.cuestionario, respuestas: q.respuestas, dificultad: q.dificultad ?? null });
+  }
   for (const k of ['causa_externa', 'notas']) {
     if (doc[k] !== undefined && doc[k] !== null && (typeof doc[k] !== 'string' || doc[k].length > 2000)) return bad(`"${k}" debe ser texto de hasta 2000 caracteres.`);
     if (typeof doc[k] === 'string' && doc[k].trim()) dia[k] = doc[k].trim();
@@ -278,7 +301,7 @@ export function redactHealth(texto, allowed, zonas = []) {
 const STATUS_TEXT = { completed: 'hecho', partial: 'a medias', off_schedule: 'fuera de plan', missed: 'no hecho', missed_with_reason: 'no hecho', postponed: 'movido', cancelled: 'cancelado', interrupted: 'interrumpido', blocked: 'bloqueado' };
 const hhmm = (iso) => (iso ? String(iso).slice(11, 16) : '');
 
-export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new Set(), allowed = new Set(), registro = null, molestias = [], gastos = [] }) {
+export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new Set(), allowed = new Set(), registro = null, molestias = [], gastos = [], habitos = [], checks = [], cuestionarios = [] }) {
   const lines = [`# Diferencias del ${fecha}`, '', `Origen: ${dia?.origen ?? 'pantalla'}${dia?.causa_externa ? ` · Causa externa: ${dia.causa_externa}` : ''}`, ''];
   const real = new Map((capas?.real ?? []).filter((r) => r.bloque).map((r) => [r.bloque, r]));
   // Lo planeado es el plan aprobado (la base que no cambia)
@@ -321,6 +344,13 @@ export function differencesMarkdown({ fecha, capas, dia, cierre, privados = new 
   if (gastos.length && allowed.has('finanzas.montos')) {
     lines.push('', '## Gastos del día', '');
     for (const g of gastos) lines.push(`- ${g.descripcion}: $${g.monto}`);
+  }
+  const marcas = { COMPLETED: 'cumplido', PARTIAL: 'a medias', MISSED: 'no cumplido', SKIPPED: 'se omitió' };
+  if (habitos.length && allowed.has('agenda.titulos')) lines.push('', '## Hábitos', '', ...habitos.map((h) => `- ${h.nombre}: ${marcas[h.estado] ?? h.estado}`));
+  if (allowed.has('bienestar.cuestionarios')) {
+    if (checks.length) lines.push('', '## Checks', '', ...checks.map((c) => `- ${c.nombre}: ${c.respuesta}`));
+    if (cuestionarios.length) lines.push('', '## Cuestionarios', '', ...cuestionarios.map((c) => `- ${c.nombre}: ${c.puntos} de ${c.de} (${c.nivel})`));
+    for (const c of cuestionarios.filter((x) => x.ayuda)) lines.push('', `**${c.ayuda}**`);
   }
   const manana = cierre?.ajustes_para_manana ?? [];
   if (manana.length) {

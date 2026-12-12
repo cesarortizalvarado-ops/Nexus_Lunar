@@ -21,6 +21,8 @@ import {
   BRIDGE_V2_TYPES,
   PLAN_FORMAT,
   REAL_DAY_FORMAT,
+  NIGHT_LIST_FORMAT,
+  REAL_HABIT_STATES,
   classifyEventV2,
   differencesMarkdown,
   mealInput,
@@ -298,9 +300,16 @@ export function createBridgeV2Service({
           ? nightSessionService.addMolestia(fecha, { zona: m.zona, intensidad: painLevel(m.intensidad) }, opts)
           : nightSessionService.addMolestia(fecha, { zona: m.zona, estado: 'resuelta' }, opts)));
       }
+      for (const h of dia.habitos ?? []) tryDo(`hábito ${h.habit_id}`, () => nightSessionService.markHabit(fecha, h, opts));
+      for (const c of dia.checks ?? []) tryDo(`check ${c.check_id}`, () => nightSessionService.answerCheck(fecha, c, opts));
+      const ayudas = [];
+      for (const q of dia.cuestionarios ?? []) {
+        const r = tryDo(`cuestionario ${q.cuestionario}`, () => nightSessionService.answerQuestionnaire(fecha, q, opts));
+        if (r?.ayuda) ayudas.push(r.ayuda);
+      }
       let cierre = null;
       try { cierre = nightSessionService.closeNight(fecha); } catch (err) { errores.push(`cierre de la noche: ${err.message}`); }
-      return { aplicados, errores, cierre };
+      return { aplicados, errores, cierre, ayudas };
     });
   }
 
@@ -312,28 +321,53 @@ export function createBridgeV2Service({
     const allowed = allowedFields() ?? new Set();
     const items = nightSessionService.planForDate(dia.fecha).approved ?? [];
     const privados = new Set(items.filter((it) => !blockForExport(it, new Set([...allowed, 'agenda.horarios']))?.titulo).map((it) => it.id));
-    let registro = null;
-    try { registro = nightSessionService.nightContext(dia.fecha).registro_del_dia; } catch { registro = null; }
+    let noche = null;
+    try { noche = nightSessionService.nightContext(dia.fecha); } catch { noche = null; }
+    const registro = noche?.registro_del_dia ?? null;
     const gastos = (financialTransactionService?.listTransactions?.({}) ?? [])
       .filter((t) => t.transaction_type === 'EXPENSE' && t.status === 'POSTED' && String(t.occurred_at).slice(0, 10) === dia.fecha)
       .map((t) => ({ descripcion: t.description || t.category || 'Gasto', monto: t.amount }));
-    const md = differencesMarkdown({ fecha: dia.fecha, capas, dia, cierre, privados, allowed, registro, molestias: registro?.molestias ?? [], gastos });
+    const md = differencesMarkdown({ fecha: dia.fecha, capas, dia, cierre, privados, allowed, registro, molestias: registro?.molestias ?? [], gastos,
+      habitos: (noche?.habitos ?? []).filter((h) => h.estado),
+      checks: (noche?.checks ?? []).filter((c) => c.respuesta),
+      cuestionarios: noche?.cuestionarios_contestados ?? [] });
     fs.mkdirSync(p('NexusLunar', 'diferencias'), { recursive: true });
     return writeIfChanged(p('NexusLunar', 'diferencias', `${dia.fecha}.md`), md);
   }
 
   // Ayer y hoy: si hay algo registrado (en pantalla, por chat o por un agente)
+  // Lo que toca marcar hoy, para que un agente pueda preguntarlo conversando.
+  // Va aparte de los planes: estos se publican una vez y la lista cambia.
+  function writeNightList(allowed) {
+    let noche = null;
+    try { noche = nightSessionService.nightContext(today()); } catch { return false; }
+    const conTitulos = allowed.has('agenda.titulos');
+    const conSalud = allowed.has('bienestar.cuestionarios');
+    const lista = {
+      formato: NIGHT_LIST_FORMAT,
+      fecha: today(),
+      habitos: conTitulos ? (noche.habitos ?? []).map((h) => ({ habito_id: h.id, nombre: h.nombre })) : [],
+      checks: conSalud ? (noche.checks ?? []).map((c) => ({ check_id: c.id, nombre: c.nombre, opciones: c.opciones })) : [],
+      cuestionarios: conSalud ? (noche.cuestionarios_pendientes ?? []) : [],
+    };
+    fs.mkdirSync(p('NexusLunar'), { recursive: true });
+    return writeIfChanged(p('NexusLunar', 'noche.json'), `${JSON.stringify(lista, null, 2)}\n`);
+  }
+
   function writeReality() {
-    if (!allowedFields()) return { escritos: [] };
+    const allowed = allowedFields();
+    if (!allowed) return { escritos: [] };
     const escritos = [];
+    if (writeNightList(allowed)) escritos.push('noche.json');
     for (const fecha of [addDays(today(), -1), today()]) {
       let capas = null;
-      let registro = null;
+      let noche = null;
       try {
         capas = nightSessionService.dayLayers(fecha);
-        registro = nightSessionService.nightContext(fecha).registro_del_dia;
+        noche = nightSessionService.nightContext(fecha);
       } catch { continue; }
-      if (!capas?.real?.length && !registro) continue;
+      const marcado = noche.habitos?.some((h) => h.estado) || noche.checks?.some((c) => c.respuesta) || noche.cuestionarios_contestados?.length;
+      if (!capas?.real?.length && !noche.registro_del_dia && !marcado) continue;
       // Si ya hay un informe de ese día (con sus sugerencias), no se pisa
       if (fs.existsSync(p('NexusLunar', 'diferencias', `${fecha}.md`)) && !fs.readFileSync(p('NexusLunar', 'diferencias', `${fecha}.md`), 'utf8').includes('Origen: pantalla')) continue;
       if (writeDifferences({ fecha, origen: 'pantalla' }, null)) escritos.push(`diferencias/${fecha}.md`);
@@ -356,7 +390,7 @@ export function createBridgeV2Service({
     const r = applyRealDay(v.dia);
     if (r.aplicados.length) recordEvent(id, origen, 'real_diario', doc, 'APPLIED', { result: { aplicados: r.aplicados, errores: r.errores }, occurred_at: v.dia.fecha });
     try { writeDifferences(v.dia, r.cierre); } catch (err) { r.errores.push(`diferencias: ${err.message}`); }
-    return { estado: r.errores.length ? (r.aplicados.length ? 'aplicado_con_errores' : 'rechazado') : 'aplicado', aplicados: r.aplicados.length, errores: r.errores, motivo: r.aplicados.length ? undefined : r.errores.join(' | ') };
+    return { ...(r.ayudas.length ? { ayuda: r.ayudas.join(' ') } : {}), estado: r.errores.length ? (r.aplicados.length ? 'aplicado_con_errores' : 'rechazado') : 'aplicado', aplicados: r.aplicados.length, errores: r.errores, motivo: r.aplicados.length ? undefined : r.errores.join(' | ') };
   }
 
   // ── Qué permite la política de salida ─────────────────────────────────────
@@ -378,6 +412,8 @@ export function createBridgeV2Service({
       `- Planes en \`NexusLunar/planes/\` (formato \`${PLAN_FORMAT}\`). Resultado de cada archivo en \`NexusLunar/acuses/\`.`,
       '- Cada plan (día, semana, quincena, mes) se publica UNA sola vez y no cambia: es la base y es una guía. La semana trae un resumen y un archivo por área.',
       '- Lo que pasó de verdad (cumplimiento, sueño, ánimo, peso, molestias, comidas, gastos) está en `NexusLunar/diferencias/AAAA-MM-DD.md`: úsalo para ayudar al usuario.',
+      `- Qué marcar hoy (hábitos, checks y cuestionarios pendientes, con sus ids): \`NexusLunar/noche.json\`. Lo contestado va en lo real del día: \`habitos\` [{habito_id, estado: ${Object.keys(REAL_HABIT_STATES).join('|')}}], \`checks\` [{check_id, respuesta}], \`cuestionarios\` [{cuestionario, respuestas, dificultad?}].`,
+      '- Los cuestionarios se preguntan con su texto y sus opciones tal cual. Si en el `phq9` la pregunta 9 es mayor que 0, da de inmediato la Línea de la Vida (México, 24 h): 800 911 2000, o emergencias 911.',
       '- `origen`: "gemini" en AGemini, "muse" en AMuse. Cada evento lleva un `event_id` único que no cambia si se reenvía.',
       '- Un campo que no esté aquí hace que el evento se rechace. En **negrita**, los obligatorios.',
       '- En `gasto.conceptos[].precio` va lo que se pagó por ese renglón (no el precio unitario).',

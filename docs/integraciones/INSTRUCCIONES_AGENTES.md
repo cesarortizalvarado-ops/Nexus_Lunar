@@ -63,6 +63,12 @@ Reglas:
 7. Revisa NexusLunar/acuses/: si un archivo tuyo fue rechazado, dime por qué y
    corrígelo conmigo.
 8. Nunca apruebes la semana: eso solo lo hago yo dentro de Nexus.
+9. En la noche, lee NexusLunar/noche.json: pregúntame por cada hábito, cada
+   check (con sus opciones) y los cuestionarios pendientes, y guárdalo en lo real
+   del día. Los cuestionarios se preguntan con su texto y sus opciones tal cual,
+   sin resumirlos ni adivinar respuestas. Si en el phq9 la pregunta 9 es mayor
+   que 0, dame de inmediato la Línea de la Vida (México, 24 h): 800 911 2000, o
+   emergencias 911.
 ```
 
 ## 3. Formato de capturas (`nexus-puente/2`)
@@ -136,7 +142,10 @@ Un archivo por día en `real-diario/`, con nombre `AAAA-MM-DD.json`. Si se enví
   "energia": 2,
   "molestias": [ { "zona": "rodilla", "intensidad": 3, "sigue": true } ],
   "causa_externa": "Lluvia fuerte",
-  "notas": "Día pesado"
+  "notas": "Día pesado",
+  "habitos": [ { "habito_id": "…", "estado": "cumplido" } ],
+  "checks": [ { "check_id": "…", "respuesta": "Sí" } ],
+  "cuestionarios": [ { "cuestionario": "who5", "respuestas": [4, 3, 3, 2, 5] } ]
 }
 ```
 
@@ -146,6 +155,9 @@ Un archivo por día en `real-diario/`, con nombre `AAAA-MM-DD.json`. Si se enví
 | `comidas[].comida` | `desayuno`, `colacion_manana`, `comida`, `colacion_tarde`, `cena` |
 | `comidas[].estado` | `comi_todo`, `parcial`, `otra_cosa` (con `que_comi`), `no_comi` |
 | `animo`, `energia`, `intensidad` | 1 a 5 |
+| `habitos[].estado` | `cumplido`, `a_medias`, `no_cumplido`, `omitido` |
+| `checks[].respuesta` | Una de sus opciones; con `"nueva_opcion": true` se suma a la lista |
+| `cuestionarios[]` | `phq9` (9 respuestas de 0 a 3, `dificultad` 0 a 3 opcional), `gad7` (7 de 0 a 3), `who5` (5 de 0 a 5). Siempre completos |
 | `causa_externa` | Algo ajeno a ti (emergencia, clima, tráfico): esas ausencias no cuentan como falla al aprender |
 
 Si un `bloque_id` no está en el plan aprobado de ese día, ese bloque se rechaza y lo demás se aplica (el acuse dice cuál falló). Si se manda el mismo archivo sin cambios, se ignora.
@@ -155,6 +167,8 @@ Con este archivo, Nexus:
 2. la compara con el plan;
 3. cierra la noche (como "Cerrar el día") y escribe `NexusLunar/diferencias/AAAA-MM-DD.md`: qué se planeó, qué pasó, las justificaciones y lo que cambia mañana. y cómo estuvo el día (ánimo, molestias y gastos, si el usuario no los desmarcó);
 4. lo guarda en el historial para aprender.
+
+Los `habito_id`, `check_id` y las preguntas de los cuestionarios pendientes salen de `NexusLunar/noche.json` (formato `nexus-noche/1`). Nexus lo actualiza cada vez que cambia; no es un plan.
 
 ## 5. Lo que Nexus publica en `NexusLunar/planes/`
 
