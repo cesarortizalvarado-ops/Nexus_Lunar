@@ -108,6 +108,18 @@ function renderBlock(b, draft) {
   `;
 }
 
+// L1: el sueño está en el plan; aquí se muestra en una línea corta, no como bloque largo
+function sleepLines(sleepBlocks) {
+  const out = { wake: null, sleep: null };
+  for (const b of sleepBlocks) {
+    const id = String(b.id);
+    if (id.startsWith('anchor-sleep-am-')) out.wake = `Te levantas a las ${hhmm(b.ends_at)}`;
+    else if (id.startsWith('anchor-sleep-pm-')) out.sleep = `A dormir a las ${hhmm(b.starts_at)}`;
+    else out.sleep = `Dormir ${hhmm(b.starts_at)}–${hhmm(b.ends_at)}`;
+  }
+  return out;
+}
+
 function renderAgenda(draft) {
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(draft.semana_inicio, i));
   const acciones = draft.entregables?.pagos_y_fechas ?? [];
@@ -117,11 +129,14 @@ function renderAgenda(draft) {
         .map((d) => {
           const blocks = draft.bloques.filter((b) => b.starts_at.startsWith(d) && visible(b));
           const marcas = acciones.filter((a) => a.fecha === d && a.tipo !== 'pago' && a.tipo !== 'ahorro');
+          const sueno = sleepLines(draft.bloques.filter((b) => b.kind === 'sleep' && b.starts_at.startsWith(d)));
           return `
           <section class="week-day" aria-label="${escapeHtml(dayLabel(d))}">
             <h3>${escapeHtml(dayLabel(d))}</h3>
             ${marcas.map((a) => `<div class="week-mark" title="${escapeHtml(a.explicacion ?? '')}">🔔 ${escapeHtml(a.titulo)}</div>`).join('')}
+            ${sueno.wake ? `<div class="week-sleep">☀️ ${escapeHtml(sueno.wake)}</div>` : ''}
             <ul class="week-blocks">${blocks.map((b) => renderBlock(b, draft)).join('') || '<li class="muted">Sin bloques</li>'}</ul>
+            ${sueno.sleep ? `<div class="week-sleep">🌙 ${escapeHtml(sueno.sleep)}</div>` : ''}
           </section>`;
         })
         .join('')}

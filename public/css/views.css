@@ -486,6 +486,7 @@
 .week-block-actions, .week-edit-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .week-edit-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .week-mark { font-size: 0.8rem; color: var(--amber); margin-bottom: 6px; }
+.week-sleep { font-size: 0.8rem; color: var(--text-muted, #a9a3c4); margin: 4px 0; }
 .week-notice { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
 .week-notice.warn { border-left-color: var(--amber); background: var(--amber-tint); }
 .week-notice.ok { border-left-color: var(--emerald); background: var(--emerald-tint); }
