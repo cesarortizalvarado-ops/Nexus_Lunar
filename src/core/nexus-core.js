@@ -371,6 +371,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   const nightRepository = createNightRepository(persistenceService);
   const nightSessionService = createNightSessionService({
+    habitService,
     nightRepository,
     actionLogService,
     knowledgeLibraryService,

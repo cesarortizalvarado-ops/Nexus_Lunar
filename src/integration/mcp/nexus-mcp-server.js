@@ -359,6 +359,17 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_habit_momentary',
+      description: 'Marca un hábito como "de un momento" (tomar agua, una vitamina): no aparta hueco en la agenda y solo se palomea en la noche. Con momentary false vuelve a apartar su hueco. Úsalo solo si el usuario lo dice.',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: {
+        type: 'object',
+        required: ['habit_id', 'momentary'],
+        properties: { habit_id: { type: 'string' }, momentary: { type: 'boolean' } },
+      },
+    },
+    {
       name: 'nexus_record_finance_transaction',
       description: 'Registra un gasto o ingreso real en Finanzas usando una cuenta activa.',
       mode: 'AGENTIC_WRITE',
@@ -991,22 +1002,15 @@ export function createNexusMcpServer({ core }) {
       }
       const scheduledDate = safeArgs.scheduled_date || core.clock.todayDate();
       const status = safeArgs.status || 'COMPLETED';
-      result = await execOp('habits.recordOccurrence', {
-        id: targetHabit.id,
-        scheduled_date: scheduledDate,
-        status,
-        notes: safeArgs.notes ?? '',
-      });
+      result = await execOp('night.markHabit', { date: scheduledDate, habit_id: targetHabit.id, status });
       entityType = 'habit_occurrence';
       entityId = targetHabit.id;
       summary = `Hábito "${targetHabit.name}" (${scheduledDate}): ${status}`;
-      undoOp = 'habits.recordOccurrence';
-      undoPayload = {
-        id: targetHabit.id,
-        scheduled_date: scheduledDate,
-        status: 'SKIPPED',
-        notes: 'Revertido desde Deshacer IA',
-      };
+    } else if (name === 'nexus_habit_momentary') {
+      result = await execOp('night.setHabitMomentary', { id: safeArgs.habit_id, momentary: safeArgs.momentary === true });
+      entityType = 'habit';
+      entityId = safeArgs.habit_id;
+      summary = safeArgs.momentary === true ? 'Hábito de un momento' : 'Hábito que aparta hueco';
     } else if (name === 'nexus_record_finance_transaction') {
       let accountId = safeArgs.account_id;
       if (!accountId) {

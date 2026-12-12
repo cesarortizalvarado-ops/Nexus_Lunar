@@ -70,7 +70,8 @@ export function habitSessionMinutes(h) {
 
 export function collectHabitDemands({ habits = [] } = {}) {
   const demands = [];
-  const active = habits.filter((h) => !h.status || ACTIVE.has(h.status));
+  // Bloque D: los de un momento (agua, vitamina) no ocupan hueco; se marcan en la noche
+  const active = habits.filter((h) => !h.momentary && (!h.status || ACTIVE.has(h.status)));
 
   for (const h of active) {
     const { sesiones, dias, supuesto } = habitWeeklySessions(h);

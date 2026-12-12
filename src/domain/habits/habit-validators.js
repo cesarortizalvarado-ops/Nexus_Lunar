@@ -68,6 +68,9 @@ export function validateHabitInput(input, partial = false) {
   if (!partial || input.frequency !== undefined) {
     validateHabitFrequency(input.frequency);
   }
+  if (input.momentary !== undefined && typeof input.momentary !== 'boolean') {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'momentary debe ser sí o no.', { field: 'momentary' });
+  }
   if (input.status !== undefined && !HABIT_STATUSES.includes(input.status)) {
     throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Estado de hábito inválido: ${input.status}`, { field: 'status' });
   }

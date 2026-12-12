@@ -453,7 +453,7 @@ export function createProactiveReadinessService({
       sleepAlert.detected ? { kind: 'sleep', severity: 'warn', targetView: 'mental', message: sleepAlert.message } : null,
       budgetAlert.detected ? { kind: 'budget', severity: 'warn', targetView: 'finance', message: budgetAlert.message } : null,
       antExpenseAlert.detected ? { kind: 'ant_expense', severity: 'warn', targetView: 'finance', message: antExpenseAlert.message } : null,
-      habitStreakAlert.detected ? { kind: 'habit_streak', severity: 'warn', targetView: 'growth', message: habitStreakAlert.message } : null,
+      // Bloque D: los hábitos no dan avisos; solo se marcan en la noche
       stalledGoalsAlert.detected ? { kind: 'stalled_goals', severity: 'warn', targetView: 'growth', message: stalledGoalsAlert.message } : null,
     ].filter(Boolean);
 

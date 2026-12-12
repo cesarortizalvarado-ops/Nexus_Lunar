@@ -3,6 +3,7 @@ export function createHabitRoutineRepository(persistenceService) {
     ...r,
     frequency: JSON.parse(r.frequency_json),
     preferred_time_window: r.preferred_time_window_json ? JSON.parse(r.preferred_time_window_json) : null,
+    momentary: r.momentary === 1,
   } : null);
 
   const hydrateOcc = r => (r ? {
@@ -26,12 +27,12 @@ export function createHabitRoutineRepository(persistenceService) {
       persistenceService.getDatabase().prepare(`
         INSERT INTO nl_habits (
           id, name, description, category, purpose, frequency_json, target, minimum_requirement,
-          preferred_time_window_json, start_date, end_date, status, version, created_at, updated_at, archived_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          preferred_time_window_json, start_date, end_date, status, version, created_at, updated_at, archived_at, momentary
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         h.id, h.name, h.description, h.category, h.purpose, JSON.stringify(h.frequency),
         h.target, h.minimum_requirement, h.preferred_time_window ? JSON.stringify(h.preferred_time_window) : null,
-        h.start_date, h.end_date, h.status, h.version, h.created_at, h.updated_at, h.archived_at
+        h.start_date, h.end_date, h.status, h.version, h.created_at, h.updated_at, h.archived_at, h.momentary ? 1 : 0
       );
       return h;
     },
@@ -47,12 +48,12 @@ export function createHabitRoutineRepository(persistenceService) {
       persistenceService.getDatabase().prepare(`
         UPDATE nl_habits SET
           name=?, description=?, category=?, purpose=?, frequency_json=?, target=?, minimum_requirement=?,
-          preferred_time_window_json=?, start_date=?, end_date=?, status=?, version=?, updated_at=?, archived_at=?
+          preferred_time_window_json=?, start_date=?, end_date=?, status=?, version=?, updated_at=?, archived_at=?, momentary=?
         WHERE id=?
       `).run(
         h.name, h.description, h.category, h.purpose, JSON.stringify(h.frequency),
         h.target, h.minimum_requirement, h.preferred_time_window ? JSON.stringify(h.preferred_time_window) : null,
-        h.start_date, h.end_date, h.status, h.version, h.updated_at, h.archived_at, h.id
+        h.start_date, h.end_date, h.status, h.version, h.updated_at, h.archived_at, h.momentary ? 1 : 0, h.id
       );
       return h;
     },

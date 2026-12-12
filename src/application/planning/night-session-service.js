@@ -6,6 +6,7 @@
 // toca: lo real va a reality_entries y los cambios a day_adjustments.
 
 import { validatePlanningFields } from '../../domain/personal/planning-profile-fields.js';
+import { isHabitScheduledOnDate } from '../../domain/habits/habit-validators.js';
 import { CAUSAS_NO_HECHO, nightQuestions } from '../../domain/planning/agenda-rules.js';
 import { MISSED_STATUSES } from '../../domain/planning/night-rules.js';
 import { dayIntake, realDayLedger, realWeekLedger, recipeTotalsFrom } from '../../domain/knowledge/real-intake.js';
@@ -30,6 +31,11 @@ import { WEEK_DAY_NAMES } from '../../domain/knowledge/nutrition-plan.js';
 const NOT_TRACKED_KINDS = new Set(['sleep', 'work', 'rest', 'leisure', 'blocked']);
 const needsRecord = (i) => !NOT_TRACKED_KINDS.has(i.kind) && !i.cancelado && !i.agregado_por_ajuste;
 
+const HABIT_MARKS = ['COMPLETED', 'PARTIAL', 'MISSED', 'SKIPPED'];
+const HABIT_MARK_TEXT = { COMPLETED: 'cumplido', PARTIAL: 'a medias', MISSED: 'no cumplido', SKIPPED: 'se omitió' };
+const MARK_FROM_REALITY = { completed: 'COMPLETED', partial: 'PARTIAL', missed_with_reason: 'MISSED', cancelled: 'SKIPPED' };
+const REALITY_FROM_MARK = { COMPLETED: 'completed', PARTIAL: 'partial', MISSED: 'missed_with_reason', SKIPPED: 'cancelled' };
+
 const CHECKIN_FIELDS = ['sleep_hours', 'sleep_quality', 'mood', 'energy', 'stress', 'body_weight_kg', 'night_summary'];
 
 function assertDate(date) {
@@ -43,7 +49,7 @@ function weekdayName(date) {
   return WEEK_DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
-export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, clock = null }) {
+export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, habitService = null, clock = null }) {
   const repo = nightRepository;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
@@ -132,7 +138,49 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     politica: rec.policy ? { modo: rec.policy.modo, motivo: rec.policy.motivo } : null,
     mensaje: 'Solo se menciona: no se registró nada. Pregúntale al usuario si lo anoto.',
   });
+  // Bloque D: la lista de hábitos de la noche y sus marcas
+  const habitMarkOf = (habitId, date) => habitService.getHabitOccurrences(habitId, { from: date, to: date, fillUnknown: false })[0] ?? null;
+  const habitChecklist = (date) => (habitService?.listHabits({ status: 'ACTIVE' }) ?? [])
+    .filter((h) => isHabitScheduledOnDate(h.frequency, date, h.start_date, clock?.timezone ?? 'UTC') && (!h.end_date || date <= h.end_date))
+    .map((h) => ({ id: h.id, nombre: h.name, de_un_momento: h.momentary, estado: habitMarkOf(h.id, date)?.status ?? null }));
+  function saveHabitMark(habit, date, status, options) {
+    return actionLogService.record({
+      ...options,
+      operation_type: 'habit.mark',
+      entity_type: 'habit_occurrence',
+      entity_id: habitMarkOf(habit.id, date)?.id ?? null,
+      summary: `Hábito ${habit.name} (${date}): ${HABIT_MARK_TEXT[status]}`,
+    }, () => ({ entity_id: habitService.recordHabitOccurrence(habit.id, { scheduled_date: date, status }).id }));
+  }
+
   const service = {
+    // Marcar un hábito: si tiene hueco ese día, también queda en lo que pasó
+    markHabit(date, { habit_id: habitId, status = 'COMPLETED' } = {}, options = {}) {
+      assertDate(date);
+      if (!HABIT_MARKS.includes(status)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Marca desconocida: ${status}. Usa: ${HABIT_MARKS.join(', ')}.`, { field: 'status' });
+      const habit = habitService.getHabit(habitId);
+      const block = dayPlan(date).approved?.find((i) => i.source_entity_type === 'nl_habit' && i.source_entity_id === habit.id);
+      if (block) {
+        const r = service.recordReality(date, { item_id: block.id, status: REALITY_FROM_MARK[status] }, options);
+        return { habit_id: habit.id, date, status, ...r };
+      }
+      const rec = saveHabitMark(habit, date, status, options);
+      return { habit_id: habit.id, date, status, action_id: rec.action_id };
+    },
+
+    // "Tomar agua es de un momento": deja de apartar hueco (desde el siguiente armado)
+    setHabitMomentary(habitId, momentary, options = {}) {
+      const habit = habitService.getHabit(habitId);
+      const rec = actionLogService.record({
+        ...options,
+        operation_type: 'habit.momentary',
+        entity_type: 'habit',
+        entity_id: habit.id,
+        summary: momentary ? `${habit.name} es de un momento: ya no aparta hueco` : `${habit.name} vuelve a apartar hueco`,
+      }, () => { habitService.updateHabit(habit.id, { momentary }); return { entity_id: habit.id }; });
+      return { habit_id: habit.id, momentary, action_id: rec.action_id };
+    },
+
     // Reglas de la noche (las usa también el resumen matutino, H-25)
     rules,
 
@@ -207,6 +255,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         // F-1: las 5 comidas del menú sellado y lo que se registró de cada una
         comidas: service.mealsOfDay(date),
         recetas: recipeOptions(),
+        // Bloque D: lista para palomear; no cuenta en las 8 preguntas
+        habitos: habitChecklist(date),
       };
       // C1: la noche por excepción. Lo planeado cuenta como hecho; solo se
       // pregunta lo distinto, máximo 8 preguntas, y las causas van en lista corta.
@@ -258,6 +308,11 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         return { entity_id: row.id };
       });
       if (rec.mentioned) return mentionResult(rec);
+      const mark = MARK_FROM_REALITY[row.status];
+      if (mark && item?.source_entity_type === 'nl_habit') {
+        const habit = habitService?.listHabits({}).find((h) => h.id === item.source_entity_id);
+        if (habit) saveHabitMark(habit, date, mark, options);
+      }
       return { reality_id: row.id, action_id: rec.action_id };
     },
 
@@ -640,6 +695,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       }
       if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
       for (const m of form.molestias ?? []) service.addMolestia(date, m);
+      for (const h of form.habitos ?? []) service.markHabit(date, h);
       // C1: lo que no marcaste distinto se hizo como estaba planeado
       if (form.resto_hecho) {
         const ctx = service.nightContext(date);

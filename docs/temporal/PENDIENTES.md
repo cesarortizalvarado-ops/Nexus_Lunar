@@ -15,7 +15,7 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 | Paso | Qué es | Estado |
 |---|---|---|
 | D1 | Clima: ciudad por internet, corregir escribiendo solo el nombre | ✅ |
-| D2 | Hábitos sin avisos; los de un momento no ocupan hueco; todos se marcan en la noche | pendiente |
+| D2 | Hábitos sin avisos; los de un momento no ocupan hueco; todos se marcan en la noche | ✅ |
 | D3 | PHQ-9, GAD-7, WHO-5 y checks propios (app/MCP); Línea de la Vida | pendiente |
 | D4 | Checks y hábitos en el archivo diario de Gemini y sus instrucciones | pendiente |
 | D5 | Despensa de tickets descontada según las comidas marcadas | pendiente |
