@@ -374,6 +374,8 @@ export async function renderDashboardView(contentEl) {
   state.readiness = readiness;
   state.inboxItems = Array.isArray(inboxItems) ? inboxItems : [];
   state.morningReview = Array.isArray(morningReview) ? morningReview : [];
+  const quarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
+  state.quarantineCount = Array.isArray(quarantine) ? quarantine.length : 0;
   const todayTasks = Array.isArray(pendingTasks) ? pendingTasks : [];
   const activeHabits = Array.isArray(allHabits) ? allHabits.filter((h) => h.status === 'ACTIVE') : [];
 
@@ -416,6 +418,7 @@ export async function renderDashboardView(contentEl) {
     </div>
 
     ${renderCrisisBannerIfAny()}
+    ${state.quarantineCount ? `<div class="alert-banner warn"><span>Hay ${state.quarantineCount} cosa(s) de Gemini o Muse esperando que las revises.</span> <button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>` : ''}
 
     <article class="card notion-page today-brief" aria-labelledby="today-brief-title">
       <div class="card-head">

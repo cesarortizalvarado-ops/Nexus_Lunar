@@ -88,6 +88,7 @@ import { createLegacyNotesMigrationService } from '../application/system/legacy-
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
+import { createPendingExpiryService } from '../application/system/pending-expiry-service.js';
 import { createPlanScheduleService } from '../application/system/plan-schedule-service.js';
 import { createPlanPublicationService } from '../application/system/plan-publication-service.js';
 import { createPublishedPlansRepository } from '../infrastructure/repositories/published-plans-repository.js';
@@ -639,6 +640,7 @@ export function createNexusCore(configOverrides = {}) {
     planPublisher: planPublicationService,
     runAsAgent: (origen, fn) => runWithOperationContext({ source: { actor_type: 'EXTERNAL_AGENT', actor_id: `agente:${origen}` }, origin: 'EXTERNAL_AGENT' }, fn),
   });
+  const pendingExpiryService = createPendingExpiryService({ actionLogService, aiRepository: aiRepo, memoryService, clock });
   // Bloque C: el reloj de Nexus, en orden: lo que llegó → borrador → aprobación
   // vencida → publicación → lo real. Sirve igual a las 23:00 que al encender.
   // La aprobación automática no es una operación: solo vive aquí.
@@ -663,6 +665,9 @@ export function createNexusCore(configOverrides = {}) {
     await step('aprobación automática', () => {
       out.aprobadas = runWithOperationContext({ source: { actor_type: 'ENGINE', actor_id: 'reloj' }, origin: 'ENGINE' }, () => weekAutoBuildService.autoApproveDue().aprobadas);
     });
+    await step('vencimientos', () => {
+      out.vencidos = runWithOperationContext({ source: { actor_type: 'SYSTEM', actor_id: 'reloj' }, origin: 'SYSTEM' }, () => pendingExpiryService.run());
+    });
     await step('publicación', async () => {
       if (!puente() || !salida()) return;
       out.publicado = await run('bridge.publish', agente);
@@ -672,6 +677,7 @@ export function createNexusCore(configOverrides = {}) {
   }
   const core = {
     config: cfg,
+    pendingExpiryService,
     planScheduleService: createPlanScheduleService({ systemRepository }),
     planPublicationService,
     runScheduledTick,

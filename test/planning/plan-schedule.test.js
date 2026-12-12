@@ -89,3 +89,19 @@ test('las horas se cambian en Ajustes y se validan', () => entorno(async ({ abri
   assert.deepEqual(r.aprobadas.map((a) => a.semana_inicio), ['2026-12-06'], 'con la hora en 21:30, a las 22:00 ya aprueba');
   core.shutdown();
 }));
+
+test('lo que espera respuesta vence sin aplicar nada: menciones a las 48 h, propuestas a los 7 días', () => entorno(async ({ abrir }) => {
+  let core = abrir('2026-12-06T18:00:00Z');
+  const chat = core.executeOperation({ operation_type: 'ai.router.get', payload: {}, source: { actor_type: 'USER' } });
+  assert.equal(chat.success, false, 'el enrutador ya no existe');
+  const db = core.persistenceService.getDatabase();
+  db.prepare("INSERT INTO ai_operation_proposals (id, request_id, operation_type, target_entity, proposed_changes_json, explanation, authorization_status, created_at, updated_at) VALUES ('p-viejo', NULL, 'update_weight', 'spaces', '{}', 'ficticia', 'PROPOSED', ?, ?)")
+    .run('2026-12-06T18:00:00.000Z', '2026-12-06T18:00:00.000Z');
+  assert.equal(core.pendingExpiryService.run().propuestas, 0);
+  core.shutdown();
+  core = abrir('2026-12-14T19:00:00Z');
+  assert.equal(core.pendingExpiryService.run().propuestas, 1);
+  assert.equal(core.persistenceService.getDatabase().prepare("SELECT authorization_status AS s FROM ai_operation_proposals WHERE id = 'p-viejo'").get().s, 'REJECTED');
+  assert.ok(core.actionLogService.list({}).some((e) => /Venció sin respuesta/.test(e.summary)));
+  core.shutdown();
+}));
