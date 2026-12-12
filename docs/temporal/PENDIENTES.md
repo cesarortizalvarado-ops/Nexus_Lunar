@@ -147,5 +147,7 @@ Queda para después (necesitan datos que Nexus todavía no guarda):
 
   El motor solo usa unos 70 MB. Electron ocupa unos 280 MB en disco (`node_modules/electron`).
 - Siguiente: empaquetar (AppImage o .deb) y rediseñar las pantallas sobre `docs/INTERFAZ.md`.
-- O-39 resuelta: el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba.
+- **O-39 sigue abierta (corrección del 2026-12-12):** la semana del 13 al 19 está como BORRADOR en `data/` (sin `approved_at` ni registro de aprobación). La aprobación funciona (probada en una copia), pero el botón "Aprobar y sellar" queda al final de una página de unos 7 000 px y pide marcar una casilla antes (H-67).
+- **O-53:** el armado automático y el puente escriben una entrada en la bitácora cada 15 minutos aunque no hagan nada (44 entradas de `week.draft.auto` en un día).
+- **O-54:** `scripts/seed-demo-40.js` ignora argumentos desconocidos y `NEXUS_LUNAR_DATA_DIR`; con `--help` borró y regeneró `data-demo40`.
 - Aviso de `npm audit`: 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`), no de Electron. Revisar al actualizar `exceljs`.

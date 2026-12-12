@@ -286,11 +286,14 @@ Objetivo: dejar el código listo para rediseñar las pantallas y probar si una v
 
 Correcciones a lo que se creía:
 - **O-50 corregida:** `knowledge_documents` no es un sistema viejo. El catálogo único guarda ahí el "contenido para ti" de cada biblioteca, y `nexus_search_knowledge` busca ese contenido. Lo viejo era solo la Semilla MX.
-- **O-39 resuelta:** el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba. Ya aprobada, el armado del sábado no hace otro borrador para esa semana.
+- **O-39 (corrección del 2026-12-12, sigue abierta):** se marcó como resuelta porque el dueño dijo que había aprobado la semana del 13 al 19, pero la base la tiene como borrador, sin fecha de aprobación ni registro en la bitácora. La aprobación funciona (probada en una copia con la ventana de Electron), así que la causa es H-67.
 
 Hallazgos de este bloque:
 - **H-66 (corregido antes del commit):** la primera versión de la ventana escribía su registro en `data/logs/` aunque el motor usara otra carpeta de datos. Ahora va en `logs/` de la carpeta de datos en uso.
 - **O-51 (abierta):** `npm audit` marca 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`). No vienen de Electron. Propuesta: revisarlos al actualizar `exceljs`, que solo se usa para importar Excel.
+- **H-67 (abierto):** el botón "Aprobar y sellar" queda al final de la Semana, a unos 6 800 px de altura, y pide marcar una casilla antes. El dueño creyó haber aprobado y no se guardó. Propuesta: poner la aprobación arriba (junto al título del borrador) o en una barra fija, y que Inicio avise si la semana que empieza mañana sigue sin aprobar.
+- **O-53 (abierta):** el armado automático y el puente escriben en la bitácora cada 15 minutos aunque no hagan nada (44 entradas de `week.draft.auto` en un día). Propuesta: registrar solo cuando armen o lean algo.
+- **O-54 (abierta):** `scripts/seed-demo-40.js` ignora argumentos desconocidos y `NEXUS_LUNAR_DATA_DIR`; con `--help` borró y regeneró `data-demo40`. Propuesta: rechazar argumentos desconocidos.
 - **O-52 (abierta):** quedan dos módulos anteriores al armado actual sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`). El armado no los lee. Propuesta: retirarlos en una limpieza propia, revisando antes sus tablas y la purga.
 
 ### 2.5 Modelo de datos (resueltos en el plan A–G)
@@ -483,7 +486,7 @@ Al cierre del plan C1–C7 (2026-12-11) no quedaba ningún hallazgo abierto. Tra
 
 | Id | Qué falta decidir | Propuesta |
 |---|---|---|
-| ~~O-39~~ | **Resuelta:** el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba | — |
+| O-39 | La semana del 13 al 19 sigue como borrador (la aprobación no se completó, ver H-67) | El dueño la aprueba desde Agenda Semanal → Semana → semana del 13, al final de la página |
 
 **Observaciones menores abiertas** (sección 4, cada una con su propuesta): las que no dicen "Resuelta". Las nuevas de este cierre son O-47 a O-50.
 
