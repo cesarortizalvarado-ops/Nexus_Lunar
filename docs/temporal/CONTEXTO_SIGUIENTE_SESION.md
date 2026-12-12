@@ -11,7 +11,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 ## 1. Estado actual
 
 - **Rama:** `pruebas/perfiles`, subida a GitHub. **No está unida a `main`** (el bloque C va por delante).
-- **Base de datos:** esquema v39. **Pruebas:** 351 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 32/32, 8 perfiles con 624 reglas sin fallas.
+- **Base de datos:** esquema v39. **Pruebas:** 350 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 32/32, 8 perfiles con 624 reglas sin fallas.
 - **Datos:** `data/` es la persona ficticia **Demo 40 completa**. La semana del 13 al 19 de diciembre de 2026 ya está aprobada. `data/real/` no se toca nunca.
 - **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia) o `NEXUS_LUNAR_VENTANA=navegador ./iniciar_nexus_lunar.sh`.
 - **Al primer arranque con el bloque C:** Nexus aprueba sola la semana del 6 al 12 (si sigue sin aprobar), publica semana y días del 6 al 19, la quincena del 1 al 15 y diciembre, y enciende el respaldo semanal a Drive.

@@ -8,14 +8,10 @@ Nexus sigue siendo el centro: guarda tus datos en tu computadora y arma la agend
 
 Se controla en **Ajustes → Permisos y Bitácora → "Qué sale de tu computadora"**.
 
-- Todo empieza **apagado**.
-- Se elige **por destino** (bandeja de salida para agentes, clima) y **por dato** (horarios, títulos, comidas, ejercicio, pendientes, ubicación).
-- **Nunca salen**, ni aunque alguien intente activarlos (ni tú por error ni la IA):
-  - salud clínica y molestias;
-  - ánimo, energía y estrés;
-  - peso y medidas;
-  - montos, pagos, cuentas y movimientos;
-  - notas, memoria y conversaciones.
+- Todo empieza **encendido** (decisión del usuario, 2026-12-12): horarios, títulos, menú, ejercicio, pendientes, salud, molestias, ánimo, peso, montos, cuentas y notas. Desmarca lo que no quieras.
+- Se elige **por destino** (carpeta de tus planes, clima) y **por dato**. El clima solo puede recibir la ubicación de tu ciudad.
+- Ten presente que la carpeta se sincroniza con Google Drive: Gemini y Muse pueden leer lo que sale, incluidos datos de familiares.
+- Para que un área salga solo como "privado" (sin título), se agrega a `PRIVATE_AREAS` en `src/domain/integration/bridge-contract.js`.
 
 Lo que llega de fuera queda en la bitácora como **"Llegó de un agente"** y, cuando se puede, se deshace desde ahí.
 
@@ -57,7 +53,7 @@ Ejemplo: [ejemplos/salida-ejemplo.json](ejemplos/salida-ejemplo.json).
 
 - Cada bloque trae `inicio`, `fin` y `tipo`.
 - El `titulo` aparece solo si diste permiso para ese dato: comidas, ejercicio, pendientes o títulos de agenda.
-- Los bloques de finanzas y bienestar salen como `tipo: "privado"` y **nunca** llevan título.
+- Las áreas marcadas como privadas en el código (hoy ninguna) salen como `tipo: "privado"` y sin título.
 
 ### 2.3 Cómo sincronizar la carpeta en Kubuntu
 
