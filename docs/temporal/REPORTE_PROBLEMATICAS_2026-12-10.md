@@ -271,6 +271,28 @@ Hallazgos de este cierre (corregidos):
 
 Queda a propósito (con motivo, ver `PENDIENTES.md` §4): el sistema viejo de bibliotecas (`knowledge_documents`), que todavía usan el catálogo, la purga y la revisión de preparación (O-50), y unas 20 rutas sin pantalla que usan el chat, los agentes o pruebas.
 
+### 2.4j Limpieza enfocada y ventana propia con Electron (2026-12-11)
+
+Objetivo: dejar el código listo para rediseñar las pantallas y probar si una ventana propia gasta menos que la del navegador. Validación: 328 pruebas, simulación de 2 semanas, F1.14 y 8 perfiles (sección 6).
+
+| Parte | Qué se hizo y por qué | Origen |
+|---|---|---|
+| L1 | La Semana muestra el sueño en una línea por día. El dueño creyó que se había borrado: el plan siempre lo tuvo, pero la pantalla lo ocultaba para no llenarse de bloques largos. Solo cambia lo que se ve; el plan sellado no se toca | Pregunta del dueño |
+| L2 | Retirada la "Semilla MX" (botones en Inicio, Nutrición y bibliotecas; ruta, operación, comando, datos y su prueba). Guardaba recetas como documentos JSON que el menú no lee; el menú usa las bibliotecas de piezas | O-50 |
+| L3 | Rutas HTTP clasificadas por quién las usa. Se quitaron 4 que ninguna pantalla, agente ni prueba usaba: `GET`/`POST /api/availability`, `GET /api/adaptation/suggestions` y `POST /api/bridge/export`. Sus operaciones siguen para la terminal y las pruebas | Plan de limpieza |
+| L4 | `docs/INTERFAZ.md`: reglas del canal (token, origen, formato de respuesta y error, idempotencia, archivos), flujos principales y las 186 rutas con la pantalla que usa cada una. `scripts/tabla-rutas.js` la regenera | Base para la interfaz propia |
+| E1–E4 | Ventana con Electron 45 (`electron/main.js`): arranca el motor con el Node.js del sistema, espera `/health` y abre la interfaz. Seguridad: sin Node en la ventana, solo navega en `127.0.0.1`, enlaces externos al navegador del sistema, una sola copia, permisos negados salvo micrófono; al cerrar apaga el motor con SIGINT. El lanzador y el `.desktop` la usan; `NEXUS_LUNAR_VENTANA=navegador` vuelve a la ventana anterior | Decisión del dueño (probar Electron) |
+| E5 | Medición con una copia de Demo 40 (motor incluido). Electron: 7 procesos, 340–385 MB y 0.5 % de procesador en reposo; 424–435 MB y 13 % navegando 10 pantallas. Vivaldi `--app`: 13 procesos, 625 MB y 1.9 % en reposo; 663 MB y 20 % navegando. Electron ocupa unos 280 MB en disco | Decisión del dueño |
+
+Correcciones a lo que se creía:
+- **O-50 corregida:** `knowledge_documents` no es un sistema viejo. El catálogo único guarda ahí el "contenido para ti" de cada biblioteca, y `nexus_search_knowledge` busca ese contenido. Lo viejo era solo la Semilla MX.
+- **O-39 resuelta:** el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba. Ya aprobada, el armado del sábado no hace otro borrador para esa semana.
+
+Hallazgos de este bloque:
+- **H-66 (corregido antes del commit):** la primera versión de la ventana escribía su registro en `data/logs/` aunque el motor usara otra carpeta de datos. Ahora va en `logs/` de la carpeta de datos en uso.
+- **O-51 (abierta):** `npm audit` marca 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`). No vienen de Electron. Propuesta: revisarlos al actualizar `exceljs`, que solo se usa para importar Excel.
+- **O-52 (abierta):** quedan dos módulos anteriores al armado actual sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`). El armado no los lee. Propuesta: retirarlos en una limpieza propia, revisando antes sus tablas y la purga.
+
 ### 2.5 Modelo de datos (resueltos en el plan A–G)
 
 | Id | Problema | Cómo se resolvió por ahora | Propuesta para el equipo |
@@ -346,7 +368,7 @@ Queda a propósito (con motivo, ver `PENDIENTES.md` §4): el sistema viejo de bi
 | O-47 | El paquete de sincronización móvil incluye un resumen de finanzas | Solo se sirve en 127.0.0.1; si algún día se expone fuera de la computadora, debe pasar por "Qué sale de tu computadora" |
 | O-48 | Las acciones viejas del asistente en `memory_records` (tipo `ai_agent_action`) se quedan como historial; ya no se escriben ni se deshacen desde ahí | Decidir si se migran a `action_log` o se archivan |
 | O-49 | La vista Semana pide el borrador de semanas que no tienen y el servidor responde 404; la consola del navegador lo muestra como error | Responder 200 con `null` o no registrar el 404 como error |
-| O-50 | La herramienta vieja `nexus_search_knowledge` busca en los documentos del sistema de bibliotecas anterior (`knowledge_documents`); la nueva `nexus_search_libraries` busca en el catálogo único | Retirar la vieja cuando se confirme que nada usa `knowledge_documents` |
+| ~~O-50~~ | **Resuelta (L2, `f1e47d3`):** se retiró la Semilla MX. `knowledge_documents` no era viejo: guarda el "contenido para ti" del catálogo único, y `nexus_search_knowledge` busca ese contenido | — |
 
 ---
 
@@ -444,6 +466,10 @@ Es el punto más importante para planear lo que sigue:
 | `03302e9` | C4: espacios Familia y Fiscal; barra lateral desplazable (H-64) |
 | `62e8876` | C5: un solo sistema de espacios (R-22), mediciones y avance de proyectos por el puente |
 | `c975169` | C6: limpieza de código sin uso (H-65) y auditoría en `test/perfiles/` |
+| `efd9efd` | L1: el sueño en una línea por día en la Semana |
+| `f1e47d3` | L2: retiro de la Semilla MX (O-50) |
+| `6577c1c` | L3–L4: 4 rutas sin uso retiradas y `docs/INTERFAZ.md` |
+| (este) | E1–E5: ventana con Electron, medición y documentos |
 
 El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_PUNTA.md` §6.1 y §9.
 
@@ -451,13 +477,13 @@ El detalle de cada hallazgo, con la decisión tomada, está en `PRUEBA_PUNTA_A_P
 
 ## 7. Pendientes (todo junto)
 
-Al cierre del plan C1–C7 (2026-12-11) no queda ningún hallazgo abierto. La rama `pruebas/perfiles` se unió a `main`. Lo pendiente es esto:
+Al cierre del plan C1–C7 (2026-12-11) no quedaba ningún hallazgo abierto. Tras la limpieza y Electron (2.4j) quedan abiertas O-51 (avisos de `npm audit` en dependencias de `exceljs`) y O-52 (módulos de disponibilidad y adaptación sin uso). La rama `pruebas/perfiles` se une a `main` en cada cierre. Lo pendiente es esto:
 
 **Esperan una decisión del dueño:**
 
 | Id | Qué falta decidir | Propuesta |
 |---|---|---|
-| O-39 | La semana real del 13 al 19 de diciembre quedó sellada por el motor anterior | Dejarla, o vaciarla (con respaldo antes) para que Nexus arme una nueva |
+| ~~O-39~~ | **Resuelta:** el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba | — |
 
 **Observaciones menores abiertas** (sección 4, cada una con su propuesta): las que no dicen "Resuelta". Las nuevas de este cierre son O-47 a O-50.
 
@@ -472,7 +498,8 @@ Al cierre del plan C1–C7 (2026-12-11) no queda ningún hallazgo abierto. La ra
 
 | Qué | Nota |
 |---|---|
-| Retirar el sistema viejo de bibliotecas (O-50) | Reestructura propia, con migración de datos |
+| Retirar los módulos de disponibilidad y adaptación (O-52) | El armado no los lee; revisar antes sus tablas y la purga |
+| Empaquetar la ventana (AppImage o .deb) y rediseñar las pantallas | Sobre `docs/INTERFAZ.md`, con la medición de E5 a favor de Electron |
 | Caducidad del inventario en el menú, ocio protegido, pausa de 10 min tras 6 h y cuestionarios PHQ-9/GAD-7/WHO-5 (apagados) | Reglas de los expertos que no entraron en C3 |
 | Vista visual de avances por espacio | Se diseña con la interfaz propia, para no diseñar dos veces |
 | Mapa de lugares visitados | Importando el historial de ubicaciones de Google Takeout; decidir antes si es dato sensible |

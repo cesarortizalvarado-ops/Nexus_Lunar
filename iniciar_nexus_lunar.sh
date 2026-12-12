@@ -3,6 +3,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# Ventana propia (Electron) si está instalada. Para volver a la ventana del
+# navegador: NEXUS_LUNAR_VENTANA=navegador ./iniciar_nexus_lunar.sh
+ELECTRON_BIN="node_modules/electron/dist/electron"
+if [ "${NEXUS_LUNAR_VENTANA:-electron}" != "navegador" ] && [ -x "$ELECTRON_BIN" ]; then
+  exec "$ELECTRON_BIN" . "$@"
+fi
+
 URL="http://127.0.0.1:4318"
 APP_PROFILE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nexus-lunar/app-window-profile"
 

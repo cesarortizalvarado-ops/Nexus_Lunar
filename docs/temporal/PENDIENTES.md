@@ -53,11 +53,14 @@ una tabla que la noche nueva ya no llena), la semilla vieja (`seed-demo.js`, `se
 y la comparación de modelos (`benchmark-models.js`). La auditoría de perfiles vive en `test/perfiles/`.
 
 Se queda, con motivo (para el equipo técnico):
-- **Sistema viejo de bibliotecas (`knowledge_documents`, `nexus_search_knowledge`, "Semilla MX")**: todavía lo
-  usan el catálogo, la creación de bibliotecas, la purga y la revisión de preparación. Retirarlo es una
-  reestructura propia, con migración de datos.
-- **APIs sin pantalla** (unas 20 de 161 rutas): las usan el chat, los agentes o pruebas. Revisar una por una
-  con la interfaz nueva; quitarlas ahora no aporta y puede romper integraciones.
+- **`knowledge_documents`**: no es un sistema viejo. Es donde el catálogo único guarda el "contenido para ti"
+  (textos, guías y multimedia de cada biblioteca); `nexus_search_knowledge` busca ahí. La "Semilla MX", que sí
+  era vieja (recetas en JSON que el menú no lee), se retiró en L2 (2026-12-11).
+- **Rutas sin pantalla** (29 de 186): las usa el chat o los agentes, o las necesitará la interfaz nueva.
+  En L3 se quitaron las 4 que nadie usaba. Lista completa en `docs/INTERFAZ.md`.
+- **Módulos anteriores al armado actual, sin pantalla:** ventanas de disponibilidad (`availability_*`) y
+  adaptación (`adaptation.*`: observaciones, sugerencias, patrones). El armado no los lee. Siguen por la
+  terminal y las pruebas; retirarlos es una limpieza propia con revisión de sus tablas.
 - `inferLibrarySpaces` y `normalizeSpaces`: siguen en uso (importar bibliotecas y migración v27).
 
 ## 5. Siguientes pasos propuestos
@@ -124,3 +127,25 @@ Queda para después (necesitan datos que Nexus todavía no guarda):
 - Ocio protegido como bloque fijo (falta definir cuántas horas pide cada persona).
 - Cuestionarios PHQ-9, GAD-7 y WHO-5 (apagados; se construyen cuando los actives).
 - Pausa de 10 min después de 6 h seguidas (la agenda aún no junta bloques continuos de trabajo).
+
+## Plan limpieza enfocada + Electron (2026-12-11) ✅
+
+- L1 ✅ La Semana muestra el sueño en una línea por día ("Despertar 06:00", "Dormir 23:00"). El plan siempre lo tuvo.
+- L2 ✅ Retirada la Semilla MX. `knowledge_documents` se queda (es el contenido del catálogo único).
+- L3 ✅ Rutas clasificadas; quitadas 4 sin uso (`/api/availability` ×2, `/api/adaptation/suggestions`, `/api/bridge/export`).
+- L4 ✅ `docs/INTERFAZ.md` y `scripts/tabla-rutas.js`.
+- E1–E4 ✅ Ventana con Electron (`electron/main.js`, `npm run app`, lanzador y `.desktop` la usan; `NEXUS_LUNAR_VENTANA=navegador` para la ventana de antes).
+- E5 ✅ Medición con Demo 40 (copia temporal, puerto 4399), motor incluido:
+
+| | Electron | Vivaldi `--app` |
+|---|---|---|
+| Procesos | 7 | 13 |
+| Memoria en reposo | 340–385 MB | 625 MB |
+| Procesador en reposo | 0.5 % | 1.9 % |
+| Memoria navegando 10 pantallas | 424–435 MB (máx. 451) | 663 MB (máx. 688) |
+| Procesador navegando | 13 % | 20 % |
+
+  El motor solo usa unos 70 MB. Electron ocupa unos 280 MB en disco (`node_modules/electron`).
+- Siguiente: empaquetar (AppImage o .deb) y rediseñar las pantallas sobre `docs/INTERFAZ.md`.
+- O-39 resuelta: el dueño aprobó la semana real del 13 al 19 de diciembre tal como estaba.
+- Aviso de `npm audit`: 8 avisos (2 altos) en dependencias de `exceljs` (`unzipper`, `uuid`, `glob`), no de Electron. Revisar al actualizar `exceljs`.

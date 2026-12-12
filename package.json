@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Núcleo local modular de Nexus Lunar con persistencia, seguridad, planificación determinista e infraestructura preparada para IA",
+  "main": "electron/main.js",
   "engines": {
     "node": ">=24.0.0"
   },
@@ -12,6 +13,7 @@
   },
   "scripts": {
     "start": "node src/index.js",
+    "app": "electron .",
     "seed:demo40": "node scripts/seed-demo-40.js",
     "simular:semana": "node scripts/simular-semana.js",
     "start:demo40": "NEXUS_LUNAR_DATA_DIR=data-demo40 NEXUS_LUNAR_BACKUP_DIR=backups-demo40 node src/index.js",
@@ -21,7 +23,7 @@
     "cli": "node src/interfaces/cli/nexus-cli.js",
     "mcp": "node src/interfaces/mcp/mcp-stdio.js",
     "test": "node --test \"test/**/*.test.js\"",
-    "check": "node --check src/index.js src/core/nexus-core.js src/interfaces/cli/nexus-cli.js src/interfaces/mcp/mcp-stdio.js src/integration/mcp/nexus-mcp-server.js src/integration/ai/ollama-runtime-service.js src/integration/ai/ollama-process-manager.js src/integration/voice/local-voice-service.js src/application/system/proactive-readiness-service.js src/application/system/sync-bundle-service.js src/application/system/ecosystem-hub-service.js src/infrastructure/database-cli.js public/app.js",
+    "check": "node --check src/index.js src/core/nexus-core.js src/interfaces/cli/nexus-cli.js src/interfaces/mcp/mcp-stdio.js src/integration/mcp/nexus-mcp-server.js src/integration/ai/ollama-runtime-service.js src/integration/ai/ollama-process-manager.js src/integration/voice/local-voice-service.js src/application/system/proactive-readiness-service.js src/application/system/sync-bundle-service.js src/application/system/ecosystem-hub-service.js src/infrastructure/database-cli.js electron/main.js public/app.js",
     "db:backup": "node src/infrastructure/database-cli.js backup",
     "db:list": "node src/infrastructure/database-cli.js list",
     "db:verify": "node src/infrastructure/database-cli.js verify",
@@ -29,5 +31,8 @@
     "biblioteca": "node scripts/bibliotecas.js",
     "prueba:f114": "node scripts/semana-prueba-f114.js",
     "notas:migrar": "node scripts/migrar-notas-viejas.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
   }
 }

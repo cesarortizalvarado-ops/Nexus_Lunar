@@ -6,7 +6,7 @@
     "hasta": "2026-03-14"
   },
   "borrador_completo": {
-    "plan_id": "e7ef1dd8-6070-49b5-9d1e-888ad820471e",
+    "plan_id": "ddeb7ed7-a7c9-4e5e-869b-a73c1027cf72",
     "semana_inicio": "2026-03-08",
     "estado": "APPROVED",
     "version": 3,
@@ -685,21 +685,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "e7ef1dd8-6070-49b5-9d1e-888ad820471e",
+        "week_plan_id": "ddeb7ed7-a7c9-4e5e-869b-a73c1027cf72",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "e7ef1dd8-6070-49b5-9d1e-888ad820471e",
+        "week_plan_id": "ddeb7ed7-a7c9-4e5e-869b-a73c1027cf72",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "e7ef1dd8-6070-49b5-9d1e-888ad820471e",
+        "week_plan_id": "ddeb7ed7-a7c9-4e5e-869b-a73c1027cf72",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",

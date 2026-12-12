@@ -6,13 +6,13 @@
     "hasta": "2026-04-04"
   },
   "borrador_completo": {
-    "plan_id": "b5482105-87ac-4035-a44b-ca675aac3f44",
+    "plan_id": "48a629fa-c39c-4629-8a60-42114796e661",
     "semana_inicio": "2026-03-29",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "04d773014d330613540e8abcdc8480ca757827ae6fed30287ddb9fafa6c9e2d5",
+    "sello": "19b6ae6bda44be84e79a72c42347e8e311088a04cb5fff5dc29b77c963e5c2d4",
     "restricciones": [
       {
         "date": "2026-03-31",
@@ -106,8 +106,8 @@
         "explanation": "Preparar Avena con plátano y yogur griego (×1), Lentejas con verduras y arroz (×2), Pollo con arroz y calabacita (×2), Pollo con brócoli cocido y arroz (×1), Sopa de verduras con pollo (×2): 70 min activos."
       },
       {
-        "id": "task:44f0da7e-c1ba-4813-8d58-605e0bcb36d5#1",
-        "db_id": "2026-03-29:v3:task:44f0da7e-c1ba-4813-8d58-605e0bcb36d5#1",
+        "id": "task:a3671396-f7a6-4191-aa9d-c6b1aabe4b5a#1",
+        "db_id": "2026-03-29:v3:task:a3671396-f7a6-4191-aa9d-c6b1aabe4b5a#1",
         "kind": "task",
         "title": "Comprar útiles escolares",
         "starts_at": "2026-03-29T08:00:00",
@@ -116,15 +116,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "44f0da7e-c1ba-4813-8d58-605e0bcb36d5",
+        "source_entity_id": "a3671396-f7a6-4191-aa9d-c6b1aabe4b5a",
         "details": {
-          "demand_id": "task:44f0da7e-c1ba-4813-8d58-605e0bcb36d5"
+          "demand_id": "task:a3671396-f7a6-4191-aa9d-c6b1aabe4b5a"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:79118f54-a47a-414d-99b5-3accefb86bd7#1",
-        "db_id": "2026-03-29:v3:task:79118f54-a47a-414d-99b5-3accefb86bd7#1",
+        "id": "task:2024d324-a086-4cd3-a3cb-600ab1ba38c6#1",
+        "db_id": "2026-03-29:v3:task:2024d324-a086-4cd3-a3cb-600ab1ba38c6#1",
         "kind": "task",
         "title": "Agendar revisión dental familiar",
         "starts_at": "2026-03-29T09:00:00",
@@ -133,15 +133,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "79118f54-a47a-414d-99b5-3accefb86bd7",
+        "source_entity_id": "2024d324-a086-4cd3-a3cb-600ab1ba38c6",
         "details": {
-          "demand_id": "task:79118f54-a47a-414d-99b5-3accefb86bd7"
+          "demand_id": "task:2024d324-a086-4cd3-a3cb-600ab1ba38c6"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "project:e3ffc48c-7069-455b-855c-ecc2ee54dad8#1",
-        "db_id": "2026-03-29:v3:project:e3ffc48c-7069-455b-855c-ecc2ee54dad8#1",
+        "id": "project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd#1",
+        "db_id": "2026-03-29:v3:project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd#1",
         "kind": "project_work",
         "title": "Avance: Organizar actividades de los hijos",
         "starts_at": "2026-03-29T10:00:00",
@@ -150,15 +150,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "e3ffc48c-7069-455b-855c-ecc2ee54dad8",
+        "source_entity_id": "dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd",
         "details": {
-          "demand_id": "project:e3ffc48c-7069-455b-855c-ecc2ee54dad8"
+          "demand_id": "project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
       {
-        "id": "project:e3ffc48c-7069-455b-855c-ecc2ee54dad8#2",
-        "db_id": "2026-03-29:v3:project:e3ffc48c-7069-455b-855c-ecc2ee54dad8#2",
+        "id": "project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd#2",
+        "db_id": "2026-03-29:v3:project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd#2",
         "kind": "project_work",
         "title": "Avance: Organizar actividades de los hijos",
         "starts_at": "2026-03-29T11:30:00",
@@ -167,9 +167,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "e3ffc48c-7069-455b-855c-ecc2ee54dad8",
+        "source_entity_id": "dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd",
         "details": {
-          "demand_id": "project:e3ffc48c-7069-455b-855c-ecc2ee54dad8"
+          "demand_id": "project:dd8956a9-0a57-4c61-aa2d-b99e78e5a2bd"
         },
         "explanation": "Presupuesto semanal restante del proyecto (2 h/sem)"
       },
@@ -208,42 +208,42 @@
         "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
       },
       {
-        "id": "space:4f436621-bfb8-4fc9-a029-7eac065dc5fc#1",
-        "db_id": "2026-03-29:v3:space:4f436621-bfb8-4fc9-a029-7eac065dc5fc#1",
-        "kind": "admin",
-        "title": "Mantenimiento de lavadora",
+        "id": "space:68577791-ccba-4e41-99db-d5fc1b022428#1",
+        "db_id": "2026-03-29:v3:space:68577791-ccba-4e41-99db-d5fc1b022428#1",
+        "kind": "social",
+        "title": "Paseo familiar del domingo",
         "starts_at": "2026-03-29T14:00:00",
         "ends_at": "2026-03-29T15:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "home_logistics",
+        "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "4f436621-bfb8-4fc9-a029-7eac065dc5fc",
+        "source_entity_id": "68577791-ccba-4e41-99db-d5fc1b022428",
         "details": {
-          "espacio": "home_logistics",
-          "tipo_elemento": "maintenance",
-          "demand_id": "space:4f436621-bfb8-4fc9-a029-7eac065dc5fc"
+          "espacio": "social",
+          "tipo_elemento": "plan",
+          "demand_id": "space:68577791-ccba-4e41-99db-d5fc1b022428"
         },
-        "explanation": "Hogar: dedicas 60 min por semana a \"Mantenimiento de lavadora\"."
+        "explanation": "Relaciones: dedicas 120 min por semana a \"Paseo familiar del domingo\"."
       },
       {
-        "id": "space:5f2afa95-1da0-4473-b016-a9bfc1edb231#1",
-        "db_id": "2026-03-29:v3:space:5f2afa95-1da0-4473-b016-a9bfc1edb231#1",
-        "kind": "learning",
-        "title": "Apoyo escolar de los hijos",
+        "id": "space:68577791-ccba-4e41-99db-d5fc1b022428#2",
+        "db_id": "2026-03-29:v3:space:68577791-ccba-4e41-99db-d5fc1b022428#2",
+        "kind": "social",
+        "title": "Paseo familiar del domingo",
         "starts_at": "2026-03-29T15:00:00",
         "ends_at": "2026-03-29T16:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "learning",
+        "source_area": "social",
         "source_entity_type": "space_item",
-        "source_entity_id": "5f2afa95-1da0-4473-b016-a9bfc1edb231",
+        "source_entity_id": "68577791-ccba-4e41-99db-d5fc1b022428",
         "details": {
-          "espacio": "learning",
-          "tipo_elemento": "course",
-          "demand_id": "space:5f2afa95-1da0-4473-b016-a9bfc1edb231"
+          "espacio": "social",
+          "tipo_elemento": "plan",
+          "demand_id": "space:68577791-ccba-4e41-99db-d5fc1b022428"
         },
-        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Apoyo escolar de los hijos\"."
+        "explanation": "Relaciones: dedicas 120 min por semana a \"Paseo familiar del domingo\"."
       },
       {
         "id": "fill-leisure-2026-03-29-32",
@@ -261,8 +261,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "dated:pago:7eace528-6f05-4c35-8d8e-74841929b059:2026-03-31#1",
-        "db_id": "2026-03-29:v3:dated:pago:7eace528-6f05-4c35-8d8e-74841929b059:2026-03-31#1",
+        "id": "dated:pago:27331b77-9040-4061-aa39-2fa71c8fd025:2026-03-31#1",
+        "db_id": "2026-03-29:v3:dated:pago:27331b77-9040-4061-aa39-2fa71c8fd025:2026-03-31#1",
         "kind": "finance_action",
         "title": "Pagar Pago de prueba de Madre o padre con dos hijos",
         "starts_at": "2026-03-29T18:00:00",
@@ -271,13 +271,13 @@
         "flexibility": "FLEXIBLE",
         "source_area": "finance",
         "source_entity_type": "pago_unico",
-        "source_entity_id": "7eace528-6f05-4c35-8d8e-74841929b059",
+        "source_entity_id": "27331b77-9040-4061-aa39-2fa71c8fd025",
         "details": {
           "tipo": "pago",
           "monto_centavos": 32000,
           "vence": "2026-03-31",
           "periodo": null,
-          "demand_id": "dated:pago:7eace528-6f05-4c35-8d8e-74841929b059:2026-03-31"
+          "demand_id": "dated:pago:27331b77-9040-4061-aa39-2fa71c8fd025:2026-03-31"
         },
         "explanation": "Pago de prueba de Madre o padre con dos hijos ($320) vence el martes 31 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
@@ -303,8 +303,8 @@
         "explanation": "Renta familiar ficticia ($9,500) vence el martes 31 de marzo. El aviso sale 2 días antes. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#1",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#1",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#1",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#1",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-03-29T19:00:00",
@@ -313,9 +313,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -464,8 +464,8 @@
         "explanation": "Según tu regla de ahorro, deposita $300 el lunes 30 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "cal-b3fbfe47-7d7e-41a8-bce8-4a2e43fcba71",
-        "db_id": "2026-03-29:v3:cal-b3fbfe47-7d7e-41a8-bce8-4a2e43fcba71",
+        "id": "cal-de576e38-d7ad-46d7-a0f1-bde95aef37dd",
+        "db_id": "2026-03-29:v3:cal-de576e38-d7ad-46d7-a0f1-bde95aef37dd",
         "kind": "calendar_event",
         "title": "Recoger a los hijos",
         "starts_at": "2026-03-30T18:30:00",
@@ -474,13 +474,13 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-b3fbfe47-7d7e-41a8-bce8-4a2e43fcba71",
+        "source_entity_id": "cal-de576e38-d7ad-46d7-a0f1-bde95aef37dd",
         "details": {},
         "explanation": "Evento fijo"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#2",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#2",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#2",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#2",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-03-30T19:00:00",
@@ -489,9 +489,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -605,8 +605,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#3",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#3",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#3",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#3",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-03-31T18:00:00",
@@ -615,9 +615,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -684,8 +684,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "cal-bac33c97-65ee-4d36-964d-62d3cec9982c-2026-04-01",
-        "db_id": "2026-03-29:v3:cal-bac33c97-65ee-4d36-964d-62d3cec9982c-2026-04-01",
+        "id": "cal-2b1d23b7-3cd3-4f4f-a620-7451c94cb625-2026-04-01",
+        "db_id": "2026-03-29:v3:cal-2b1d23b7-3cd3-4f4f-a620-7451c94cb625-2026-04-01",
         "kind": "day_note",
         "title": "Día sin clases ficticio",
         "starts_at": "2026-04-01T00:00:00",
@@ -694,7 +694,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-bac33c97-65ee-4d36-964d-62d3cec9982c-2026-04-01",
+        "source_entity_id": "cal-2b1d23b7-3cd3-4f4f-a620-7451c94cb625-2026-04-01",
         "details": {},
         "explanation": "Todo el día"
       },
@@ -760,8 +760,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#4",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#4",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#4",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#4",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-04-01T18:00:00",
@@ -770,15 +770,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
       {
-        "id": "cal-cb97ff68-fe7d-44c7-abb3-55eed2771023",
-        "db_id": "2026-03-29:v3:cal-cb97ff68-fe7d-44c7-abb3-55eed2771023",
+        "id": "cal-116cdf86-8e34-45bc-949f-79aa8add5a0b",
+        "db_id": "2026-03-29:v3:cal-116cdf86-8e34-45bc-949f-79aa8add5a0b",
         "kind": "calendar_event",
         "title": "Recoger a los hijos",
         "starts_at": "2026-04-01T18:30:00",
@@ -787,7 +787,7 @@
         "flexibility": "FIXED",
         "source_area": "calendar",
         "source_entity_type": "calendar_event",
-        "source_entity_id": "cal-cb97ff68-fe7d-44c7-abb3-55eed2771023",
+        "source_entity_id": "cal-116cdf86-8e34-45bc-949f-79aa8add5a0b",
         "details": {},
         "explanation": "Evento fijo"
       },
@@ -854,42 +854,42 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "space:5f2afa95-1da0-4473-b016-a9bfc1edb231#2",
-        "db_id": "2026-03-29:v3:space:5f2afa95-1da0-4473-b016-a9bfc1edb231#2",
-        "kind": "learning",
-        "title": "Apoyo escolar de los hijos",
+        "id": "space:8758978f-a7d5-4f09-8eba-82c9b07fb33f#1",
+        "db_id": "2026-03-29:v3:space:8758978f-a7d5-4f09-8eba-82c9b07fb33f#1",
+        "kind": "admin",
+        "title": "Mantenimiento de lavadora",
         "starts_at": "2026-04-02T06:30:00",
         "ends_at": "2026-04-02T07:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "learning",
+        "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "5f2afa95-1da0-4473-b016-a9bfc1edb231",
+        "source_entity_id": "8758978f-a7d5-4f09-8eba-82c9b07fb33f",
         "details": {
-          "espacio": "learning",
-          "tipo_elemento": "course",
-          "demand_id": "space:5f2afa95-1da0-4473-b016-a9bfc1edb231"
+          "espacio": "home_logistics",
+          "tipo_elemento": "maintenance",
+          "demand_id": "space:8758978f-a7d5-4f09-8eba-82c9b07fb33f"
         },
-        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Apoyo escolar de los hijos\"."
+        "explanation": "Hogar: dedicas 60 min por semana a \"Mantenimiento de lavadora\"."
       },
       {
-        "id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e#1",
-        "db_id": "2026-03-29:v3:space:8d1fe867-236d-4774-a2b8-16bd050b679e#1",
-        "kind": "social",
-        "title": "Paseo familiar del domingo",
+        "id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30#1",
+        "db_id": "2026-03-29:v3:space:d82148c6-74f8-44ed-b50f-ada62c543e30#1",
+        "kind": "learning",
+        "title": "Apoyo escolar de los hijos",
         "starts_at": "2026-04-02T07:30:00",
         "ends_at": "2026-04-02T08:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "social",
+        "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "8d1fe867-236d-4774-a2b8-16bd050b679e",
+        "source_entity_id": "d82148c6-74f8-44ed-b50f-ada62c543e30",
         "details": {
-          "espacio": "social",
-          "tipo_elemento": "plan",
-          "demand_id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e"
+          "espacio": "learning",
+          "tipo_elemento": "course",
+          "demand_id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30"
         },
-        "explanation": "Relaciones: dedicas 120 min por semana a \"Paseo familiar del domingo\"."
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Apoyo escolar de los hijos\"."
       },
       {
         "id": "fill-leisure-2026-04-02-17",
@@ -922,8 +922,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#5",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#5",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#5",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#5",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-04-02T18:00:00",
@@ -932,9 +932,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -1032,23 +1032,23 @@
         "explanation": "Rutina Cuerpo completo A (60 min). Al menos 48 h entre sesiones del mismo músculo. Cumpliste 100 % en la mañana."
       },
       {
-        "id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e#2",
-        "db_id": "2026-03-29:v3:space:8d1fe867-236d-4774-a2b8-16bd050b679e#2",
-        "kind": "social",
-        "title": "Paseo familiar del domingo",
+        "id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30#2",
+        "db_id": "2026-03-29:v3:space:d82148c6-74f8-44ed-b50f-ada62c543e30#2",
+        "kind": "learning",
+        "title": "Apoyo escolar de los hijos",
         "starts_at": "2026-04-03T07:30:00",
         "ends_at": "2026-04-03T08:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "social",
+        "source_area": "learning",
         "source_entity_type": "space_item",
-        "source_entity_id": "8d1fe867-236d-4774-a2b8-16bd050b679e",
+        "source_entity_id": "d82148c6-74f8-44ed-b50f-ada62c543e30",
         "details": {
-          "espacio": "social",
-          "tipo_elemento": "plan",
-          "demand_id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e"
+          "espacio": "learning",
+          "tipo_elemento": "course",
+          "demand_id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30"
         },
-        "explanation": "Relaciones: dedicas 120 min por semana a \"Paseo familiar del domingo\"."
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Apoyo escolar de los hijos\"."
       },
       {
         "id": "fill-leisure-2026-04-03-17",
@@ -1081,8 +1081,8 @@
         "explanation": "Anclaje fijo laboral"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#6",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#6",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#6",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#6",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-04-03T18:00:00",
@@ -1091,9 +1091,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -1177,8 +1177,8 @@
         "explanation": "Una compra por semana con la lista del menú."
       },
       {
-        "id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4#1",
-        "db_id": "2026-03-29:v3:space:aec162bb-8248-4a5e-b17b-2558f28131e4#1",
+        "id": "space:da35e860-88b7-45fb-a8f3-30141205f898#1",
+        "db_id": "2026-03-29:v3:space:da35e860-88b7-45fb-a8f3-30141205f898#1",
         "kind": "project_work",
         "title": "Informe mensual laboral",
         "starts_at": "2026-04-04T07:30:00",
@@ -1187,17 +1187,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "aec162bb-8248-4a5e-b17b-2558f28131e4",
+        "source_entity_id": "da35e860-88b7-45fb-a8f3-30141205f898",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4"
+          "demand_id": "space:da35e860-88b7-45fb-a8f3-30141205f898"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Informe mensual laboral\"."
       },
       {
-        "id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4#2",
-        "db_id": "2026-03-29:v3:space:aec162bb-8248-4a5e-b17b-2558f28131e4#2",
+        "id": "space:da35e860-88b7-45fb-a8f3-30141205f898#2",
+        "db_id": "2026-03-29:v3:space:da35e860-88b7-45fb-a8f3-30141205f898#2",
         "kind": "project_work",
         "title": "Informe mensual laboral",
         "starts_at": "2026-04-04T08:30:00",
@@ -1206,17 +1206,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "aec162bb-8248-4a5e-b17b-2558f28131e4",
+        "source_entity_id": "da35e860-88b7-45fb-a8f3-30141205f898",
         "details": {
           "espacio": "career",
           "tipo_elemento": "work_item",
-          "demand_id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4"
+          "demand_id": "space:da35e860-88b7-45fb-a8f3-30141205f898"
         },
         "explanation": "Trabajo: dedicas 120 min por semana a \"Informe mensual laboral\"."
       },
       {
-        "id": "space:c1ce722c-c7d7-40eb-b25b-fba8c7743cb9#1",
-        "db_id": "2026-03-29:v3:space:c1ce722c-c7d7-40eb-b25b-fba8c7743cb9#1",
+        "id": "space:f6844e13-a225-4d30-b74f-083e18cf835d#1",
+        "db_id": "2026-03-29:v3:space:f6844e13-a225-4d30-b74f-083e18cf835d#1",
         "kind": "creative",
         "title": "Álbum familiar ficticio",
         "starts_at": "2026-04-04T09:30:00",
@@ -1225,11 +1225,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "creative",
         "source_entity_type": "space_item",
-        "source_entity_id": "c1ce722c-c7d7-40eb-b25b-fba8c7743cb9",
+        "source_entity_id": "f6844e13-a225-4d30-b74f-083e18cf835d",
         "details": {
           "espacio": "creative",
           "tipo_elemento": "creative_project",
-          "demand_id": "space:c1ce722c-c7d7-40eb-b25b-fba8c7743cb9"
+          "demand_id": "space:f6844e13-a225-4d30-b74f-083e18cf835d"
         },
         "explanation": "Creativo: dedicas 60 min por semana a \"Álbum familiar ficticio\"."
       },
@@ -1281,8 +1281,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#7",
-        "db_id": "2026-03-29:v3:habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d#7",
+        "id": "habit:540c7259-9889-425f-bf61-2afbf7952db6#7",
+        "db_id": "2026-03-29:v3:habit:540c7259-9889-425f-bf61-2afbf7952db6#7",
         "kind": "habit",
         "title": "Preparar mochilas",
         "starts_at": "2026-04-04T18:00:00",
@@ -1291,9 +1291,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "98f7ffa9-7db2-4f44-b2ec-3344a13c558d",
+        "source_entity_id": "540c7259-9889-425f-bf61-2afbf7952db6",
         "details": {
-          "demand_id": "habit:98f7ffa9-7db2-4f44-b2ec-3344a13c558d"
+          "demand_id": "habit:540c7259-9889-425f-bf61-2afbf7952db6"
         },
         "explanation": "Hábito: 7 sesiones por semana (30 min)."
       },
@@ -2104,7 +2104,7 @@
           "desde": "2026-03-29",
           "origen": {
             "tipo": "pago_unico",
-            "id": "7eace528-6f05-4c35-8d8e-74841929b059",
+            "id": "27331b77-9040-4061-aa39-2fa71c8fd025",
             "nombre": "Pago de prueba de Madre o padre con dos hijos"
           },
           "explicacion": "Pago de prueba de Madre o padre con dos hijos ($320) vence el martes 31 de marzo."
@@ -2131,7 +2131,7 @@
           "dia_completo": true,
           "origen": {
             "tipo": "fecha_importante",
-            "id": "bf2d4021-559d-4c74-8198-b1c66ceb967a",
+            "id": "78f0b9da-a82d-44c2-9f66-8c5cc912a5c7",
             "categoria": "anniversary"
           },
           "explicacion": "Hoy: Aniversario familiar ficticio."
@@ -2215,14 +2215,14 @@
           "a": "2026-04-01T19:00:00–19:30"
         },
         {
-          "id": "space:5f2afa95-1da0-4473-b016-a9bfc1edb231#2",
-          "titulo": "Apoyo escolar de los hijos",
+          "id": "space:8758978f-a7d5-4f09-8eba-82c9b07fb33f#1",
+          "titulo": "Mantenimiento de lavadora",
           "de": "2026-03-31T07:00:00–08:00",
           "a": "2026-04-02T06:30:00–07:30"
         },
         {
-          "id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e#1",
-          "titulo": "Paseo familiar del domingo",
+          "id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30#1",
+          "titulo": "Apoyo escolar de los hijos",
           "de": "2026-04-02T06:30:00–07:30",
           "a": "2026-04-02T07:30:00–08:30"
         },
@@ -2233,8 +2233,8 @@
           "a": "2026-04-02T18:30:00–19:00"
         },
         {
-          "id": "space:8d1fe867-236d-4774-a2b8-16bd050b679e#2",
-          "titulo": "Paseo familiar del domingo",
+          "id": "space:d82148c6-74f8-44ed-b50f-ada62c543e30#2",
+          "titulo": "Apoyo escolar de los hijos",
           "de": "2026-04-02T07:30:00–08:30",
           "a": "2026-04-03T07:30:00–08:30"
         },
@@ -2245,19 +2245,19 @@
           "a": "2026-04-03T18:30:00–19:00"
         },
         {
-          "id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4#1",
+          "id": "space:da35e860-88b7-45fb-a8f3-30141205f898#1",
           "titulo": "Informe mensual laboral",
           "de": "2026-04-03T07:30:00–08:30",
           "a": "2026-04-04T07:30:00–08:30"
         },
         {
-          "id": "space:aec162bb-8248-4a5e-b17b-2558f28131e4#2",
+          "id": "space:da35e860-88b7-45fb-a8f3-30141205f898#2",
           "titulo": "Informe mensual laboral",
           "de": "2026-04-04T07:30:00–08:30",
           "a": "2026-04-04T08:30:00–09:30"
         },
         {
-          "id": "space:c1ce722c-c7d7-40eb-b25b-fba8c7743cb9#1",
+          "id": "space:f6844e13-a225-4d30-b74f-083e18cf835d#1",
           "titulo": "Álbum familiar ficticio",
           "de": "2026-04-04T08:30:00–09:30",
           "a": "2026-04-04T09:30:00–10:30"
@@ -2272,21 +2272,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "b5482105-87ac-4035-a44b-ca675aac3f44",
+        "week_plan_id": "48a629fa-c39c-4629-8a60-42114796e661",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "b5482105-87ac-4035-a44b-ca675aac3f44",
+        "week_plan_id": "48a629fa-c39c-4629-8a60-42114796e661",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "b5482105-87ac-4035-a44b-ca675aac3f44",
+        "week_plan_id": "48a629fa-c39c-4629-8a60-42114796e661",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -2301,8 +2301,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "04d773014d330613540e8abcdc8480ca757827ae6fed30287ddb9fafa6c9e2d5",
-    "recalculado": "04d773014d330613540e8abcdc8480ca757827ae6fed30287ddb9fafa6c9e2d5"
+    "sello": "19b6ae6bda44be84e79a72c42347e8e311088a04cb5fff5dc29b77c963e5c2d4",
+    "recalculado": "19b6ae6bda44be84e79a72c42347e8e311088a04cb5fff5dc29b77c963e5c2d4"
   },
   "reglas": [
     {
@@ -2611,7 +2611,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (04d773014d33…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (19b6ae6bda44…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

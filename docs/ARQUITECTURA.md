@@ -12,7 +12,8 @@ Actualizado: 2026-12-11 (esquema v37, 328 pruebas).
 - **Node.js 24** (ESM), sin framework ni compilación.
 - **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 30 migraciones, esquema v37.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
-- **Interfaz:** HTML, CSS y JavaScript nativos en `public/`.
+- **Interfaz:** HTML, CSS y JavaScript nativos en `public/`. El contrato con el motor está en `docs/INTERFAZ.md`.
+- **Ventana propia:** Electron 45 (`electron/main.js`). Arranca `node src/index.js` con el Node.js del sistema como proceso hijo (el Node de Electron no garantiza `node:sqlite`), espera `/health` y abre la interfaz. La ventana no tiene acceso a Node, solo navega dentro de `127.0.0.1`, abre los enlaces externos en el navegador del sistema, permite una sola copia y niega permisos salvo el micrófono. Al cerrarla, apaga el motor con SIGINT. Si el motor ya estaba activo, solo abre la ventana.
 - **Pruebas:** `node:test` (`npm test`), siempre en carpetas temporales.
 - **Opcionales:** `exceljs` (importar Excel) y Ollama local para la IA.
 
@@ -26,7 +27,8 @@ Actualizado: 2026-12-11 (esquema v37, 328 pruebas).
 | `src/integration/` | IA (Ollama, chat, MCP), importadores, voz | Nunca arma el plan |
 | `src/interfaces/` | HTTP, terminal (CLI) y MCP | Solo traducen; no tienen lógica |
 | `src/core/` | Arranque del núcleo, registro de operaciones, auditoría, reloj | — |
-| `public/` | Interfaz web (vistas en `public/js/views/`) | — |
+| `public/` | Interfaz web (vistas en `public/js/views/`) | Solo muestra y pide; no calcula |
+| `electron/` | Ventana propia (`main.js`) | No toca la base de datos; solo arranca y apaga el motor |
 | `test/` | Pruebas (`test/perfiles/`: auditoría de 8 perfiles ficticios) | Solo datos ficticios |
 | `scripts/` | Semillas demo, simulador, respaldos, bibliotecas | — |
 | `conocimiento-demo/` | 4 bibliotecas ficticias por área (general, salud física, nutrición, agenda; 141 piezas) | — |

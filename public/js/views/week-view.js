@@ -113,8 +113,8 @@ function sleepLines(sleepBlocks) {
   const out = { wake: null, sleep: null };
   for (const b of sleepBlocks) {
     const id = String(b.id);
-    if (id.startsWith('anchor-sleep-am-')) out.wake = `Te levantas a las ${hhmm(b.ends_at)}`;
-    else if (id.startsWith('anchor-sleep-pm-')) out.sleep = `A dormir a las ${hhmm(b.starts_at)}`;
+    if (id.startsWith('anchor-sleep-am-')) out.wake = `Despertar ${hhmm(b.ends_at)}`;
+    else if (id.startsWith('anchor-sleep-pm-')) out.sleep = `Dormir ${hhmm(b.starts_at)}`;
     else out.sleep = `Dormir ${hhmm(b.starts_at)}–${hhmm(b.ends_at)}`;
   }
   return out;

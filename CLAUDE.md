@@ -11,6 +11,7 @@ Este archivo se lee al inicio de cada sesión. Es corto a propósito.
 ### Documentos vigentes
 
 - `docs/NEXUS.md`: qué hace Nexus hoy, pantalla por pantalla.
+- `docs/INTERFAZ.md`: cómo habla la pantalla con el motor (reglas, flujos y todas las rutas). Base para rediseñar las pantallas.
 - `docs/ARQUITECTURA.md`: cómo está hecho el código. Úsalo para decidir **cómo** construir lo que pide `VISION.md`.
 - `docs/bibliotecas/`: formato de las bibliotecas, plantillas y guías.
 - `docs/integraciones/`: contrato del puente con agentes externos, instrucciones de memoria para Gemini y Muse, banco, actividad y clima.
@@ -33,10 +34,10 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 
 ## 3. Estado técnico
 
-- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v37), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
+- **Stack:** Node.js 24 (ESM, probado con v24.22.3), base de datos `node:sqlite` (archivo SQLite local, esquema v37), servidor `node:http`, interfaz HTML/CSS/JS nativos sin framework ni compilación, pruebas con `node:test`. Dependencia opcional: `exceljs` (importar Excel). Ventana propia: Electron 45 (dependencia de desarrollo, `electron/main.js`). IA opcional: Ollama local (`http://127.0.0.1:11434`), configurable en Ajustes.
 - **Cómo instalar:** `cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && npm install`
 - **Cómo ejecutar:**
-  - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`).
+  - Con ventana propia: `./iniciar_nexus_lunar.sh` (o el acceso `Nexus_Lunar.desktop`). Abre la ventana de Electron y arranca el motor con tu Node.js; al cerrar la ventana se apaga el motor. Ventana del navegador como antes: `NEXUS_LUNAR_VENTANA=navegador ./iniciar_nexus_lunar.sh`. También `npm run app`.
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`

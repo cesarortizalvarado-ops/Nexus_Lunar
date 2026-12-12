@@ -49,6 +49,8 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 
 ## 4. Pantallas
 
+Nexus se abre en su propia ventana (Electron) desde el acceso "Nexus Lunar" del menú. Al cerrarla, se apaga. En la Semana, el sueño se ve como una línea corta al inicio y al final de cada día ("Despertar 06:00", "Dormir 23:00").
+
 | Pantalla | Qué tiene hoy |
 |---|---|
 | **Inicio** | Tu día, calendario, resultados de tareas de fondo |
