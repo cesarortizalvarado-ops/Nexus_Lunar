@@ -19,6 +19,7 @@ export function createProactiveReadinessService({
   wellbeingService,
   knowledgeDocumentService,
   habitService = null,
+  checksService = null,
   memoryService = null,
   persistenceService = null,
   clock,
@@ -448,7 +449,9 @@ export function createProactiveReadinessService({
     const habitStreakAlert = evaluateHabitStreakDetector(refDate);
     const stalledGoalsAlert = evaluateStalledGoalsDetector(refDate, activeGoals);
 
+    const ayuda = checksService?.helpAlert(refDate) ?? null;
     const proactiveAlerts = [
+      ayuda ? { kind: 'crisis_help', severity: 'err', targetView: 'mental', message: ayuda } : null,
       stressAlert.detected ? { kind: 'stress', severity: 'err', targetView: 'mental', message: stressAlert.message } : null,
       sleepAlert.detected ? { kind: 'sleep', severity: 'warn', targetView: 'mental', message: sleepAlert.message } : null,
       budgetAlert.detected ? { kind: 'budget', severity: 'warn', targetView: 'finance', message: budgetAlert.message } : null,

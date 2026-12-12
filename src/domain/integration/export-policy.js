@@ -14,6 +14,7 @@ export const EXPORT_FIELDS = Object.freeze({
   'salud.clinica': { texto: 'Estudios, diagnósticos y datos clínicos' },
   'salud.molestias': { texto: 'Molestias y dolores registrados' },
   'bienestar.animo': { texto: 'Ánimo, energía, estrés y sueño' },
+  'bienestar.cuestionarios': { texto: 'Cuestionarios de salud mental y tus checks diarios' },
   'cuerpo.peso': { texto: 'Peso, IMC y metas de calorías' },
   'finanzas.montos': { texto: 'Montos, pagos, ahorro y gastos' },
   'finanzas.cuentas': { texto: 'Cuentas y movimientos' },

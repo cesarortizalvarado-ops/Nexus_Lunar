@@ -359,6 +359,38 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_check_save',
+      description: 'Crea o cambia un check diario del usuario (una pregunta con respuestas para elegir). Con id lo cambia (manda la lista completa de opciones); activo false lo quita de la lista. Solo cuando el usuario lo pida.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        properties: { id: { type: 'string' }, nombre: { type: 'string' }, opciones: { type: 'array', items: { type: 'string' } }, activo: { type: 'boolean' } },
+      },
+    },
+    {
+      name: 'nexus_check_answer',
+      description: 'Anota la respuesta del usuario a un check del día (los checks vienen en nexus_night_context). valor debe ser una de sus opciones; si dijo otra cosa y quiere sumarla, nueva_opcion true.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'check_id', 'valor'],
+        properties: { date: { type: 'string' }, check_id: { type: 'string' }, valor: { type: 'string' }, nueva_opcion: { type: 'boolean' } },
+      },
+    },
+    {
+      name: 'nexus_questionnaire_answer',
+      description: 'Guarda un cuestionario contestado (phq9, gad7, who5; los pendientes vienen en nexus_night_context con sus preguntas y opciones). Lee cada pregunta y sus opciones tal cual, sin cambiarlas ni resumirlas. respuestas: el valor numérico de cada pregunta, en orden y completas; no adivines ninguna. Si el resultado trae "ayuda", muéstrala completa de inmediato. No diagnostiques.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        required: ['date', 'cuestionario', 'respuestas'],
+        properties: { date: { type: 'string' }, cuestionario: { type: 'string', enum: ['phq9', 'gad7', 'who5'] }, respuestas: { type: 'array', items: { type: 'integer' } }, dificultad: { type: 'integer', description: 'Solo PHQ-9, 0 a 3' } },
+      },
+    },
+    {
       name: 'nexus_habit_momentary',
       description: 'Marca un hábito como "de un momento" (tomar agua, una vitamina): no aparta hueco en la agenda y solo se palomea en la noche. Con momentary false vuelve a apartar su hueco. Úsalo solo si el usuario lo dice.',
       mode: 'AGENTIC_WRITE',
@@ -1006,6 +1038,21 @@ export function createNexusMcpServer({ core }) {
       entityType = 'habit_occurrence';
       entityId = targetHabit.id;
       summary = `Hábito "${targetHabit.name}" (${scheduledDate}): ${status}`;
+    } else if (name === 'nexus_check_save') {
+      result = await execOp('checks.save', safeArgs);
+      entityType = 'daily_check';
+      entityId = result.id;
+      summary = `Check "${result.nombre}"`;
+    } else if (name === 'nexus_check_answer') {
+      result = await execOp('checks.answer', safeArgs);
+      entityType = 'check_answer';
+      entityId = safeArgs.check_id;
+      summary = `${result.nombre}: ${result.valor}`;
+    } else if (name === 'nexus_questionnaire_answer') {
+      result = await execOp('questionnaires.answer', safeArgs);
+      entityType = 'questionnaire_answer';
+      entityId = safeArgs.cuestionario;
+      summary = `${result.nombre}: ${result.puntos} de ${result.de}`;
     } else if (name === 'nexus_habit_momentary') {
       result = await execOp('night.setHabitMomentary', { id: safeArgs.habit_id, momentary: safeArgs.momentary === true });
       entityType = 'habit';

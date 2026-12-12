@@ -95,6 +95,8 @@ import { createPlanPublicationService } from '../application/system/plan-publica
 import { createPublishedPlansRepository } from '../infrastructure/repositories/published-plans-repository.js';
 import { createBankImportService } from '../application/finance/bank-import-service.js';
 import { createActivityImportService } from '../application/personal/activity-import-service.js';
+import { createChecksService } from '../application/personal/checks-service.js';
+import { createChecksRepository } from '../infrastructure/repositories/checks-repository.js';
 import { createWeatherService } from '../application/system/weather-service.js';
 import { createActionLogRepository } from '../infrastructure/repositories/action-log-repository.js';
 import { createActionLogService } from '../application/system/action-log-service.js';
@@ -370,7 +372,9 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeLibraryService,
   });
   const nightRepository = createNightRepository(persistenceService);
+  const checksService = createChecksService({ repository: createChecksRepository(persistenceService), actionLogService, clock });
   const nightSessionService = createNightSessionService({
+    checksService,
     habitService,
     nightRepository,
     actionLogService,
@@ -533,6 +537,7 @@ export function createNexusCore(configOverrides = {}) {
     wellbeingService,
     knowledgeDocumentService,
     habitService,
+    checksService,
     memoryService,
     persistenceService,
     clock,
@@ -767,6 +772,7 @@ export function createNexusCore(configOverrides = {}) {
     bankImportService,
     activityImportService,
     weatherService,
+    checksService,
     ecosystemHubService,
     structuredSpacesService,
     purgeService,

@@ -49,7 +49,7 @@ function weekdayName(date) {
   return WEEK_DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
-export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, habitService = null, clock = null }) {
+export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, habitService = null, checksService = null, clock = null }) {
   const repo = nightRepository;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
@@ -257,6 +257,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         recetas: recipeOptions(),
         // Bloque D: lista para palomear; no cuenta en las 8 preguntas
         habitos: habitChecklist(date),
+        ...(checksService ? (({ checks, cuestionarios }) => ({ checks, cuestionarios_pendientes: cuestionarios }))(checksService.forDate(date)) : {}),
       };
       // C1: la noche por excepción. Lo planeado cuenta como hecho; solo se
       // pregunta lo distinto, máximo 8 preguntas, y las causas van en lista corta.
@@ -696,6 +697,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       if (form.registro && Object.keys(form.registro).length > 0) service.recordCheckin(date, form.registro);
       for (const m of form.molestias ?? []) service.addMolestia(date, m);
       for (const h of form.habitos ?? []) service.markHabit(date, h);
+      for (const c of form.checks ?? []) checksService.answerCheck(date, c);
+      for (const q of form.cuestionarios ?? []) checksService.answerQuestionnaire(date, q);
       // C1: lo que no marcaste distinto se hizo como estaba planeado
       if (form.resto_hecho) {
         const ctx = service.nightContext(date);

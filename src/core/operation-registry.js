@@ -392,6 +392,12 @@ export function createOperationRegistry(core) {
   q('night.realDay', 'planning', req => core.nightSessionService.realDay(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Lo comido de verdad en un día contra su meta (F-2).' });
   q('night.realWeek', 'planning', req => core.nightSessionService.realWeek(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Total real de la semana y días fuera de tolerancia (F-3, D-3).' });
   m('night.recordMeals', 'planning', 'UPDATE', req => core.nightSessionService.recordMeals(req.payload.date, { todas: req.payload.todas ?? null, comidas: req.payload.comidas ?? [] }));
+  q('checks.list', 'planning', req => core.checksService.listChecks(req.payload), { sensitivity: 'SENSITIVE', description: 'Tus checks diarios.' });
+  q('checks.day', 'planning', req => core.checksService.forDate(req.payload.date), { sensitivity: 'SENSITIVE', description: 'Checks de un día y cuestionarios que tocan.' });
+  q('checks.history', 'planning', req => core.checksService.history(req.payload.from, req.payload.to), { sensitivity: 'SENSITIVE', description: 'Respuestas de checks y cuestionarios entre dos fechas.' });
+  m('checks.save', 'planning', 'UPDATE', req => core.checksService.saveCheck(req.payload));
+  m('checks.answer', 'planning', 'UPDATE', req => core.checksService.answerCheck(req.payload.date, req.payload));
+  m('questionnaires.answer', 'planning', 'UPDATE', req => core.checksService.answerQuestionnaire(req.payload.date, req.payload));
   m('night.markHabit', 'planning', 'UPDATE', req => core.nightSessionService.markHabit(req.payload.date, req.payload));
   m('night.setHabitMomentary', 'planning', 'UPDATE', req => core.nightSessionService.setHabitMomentary(req.payload.id, req.payload.momentary === true));
   m('night.addMolestia', 'planning', 'UPDATE', req => core.nightSessionService.addMolestia(req.payload.date, req.payload));

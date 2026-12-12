@@ -6,6 +6,9 @@ import { randomUUID } from 'node:crypto';
 
 export const UNDOABLE_ENTITIES = Object.freeze({
   reality_entry: { table: 'reality_entries', key: 'id', label: 'registro de lo que pasó' },
+  daily_check: { table: 'daily_checks', key: 'id', label: 'check propio' },
+  check_answer: { table: 'check_answers', key: 'id', label: 'respuesta de un check' },
+  questionnaire_answer: { table: 'questionnaire_answers', key: 'id', label: 'cuestionario contestado' },
   daily_checkin: { table: 'daily_checkins', key: 'date', label: 'registro del día' },
   personal_profile: { table: 'specialized_spaces_profile', key: 'id', label: 'perfil (gustos y datos personales)' },
   habit: { table: 'nl_habits', key: 'id', label: 'hábito' },

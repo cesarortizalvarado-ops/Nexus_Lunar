@@ -26,6 +26,8 @@ function selectResourcesForTimezone(timezone = 'America/Mexico_City') {
   return [...MX_RESOURCES];
 }
 
+export const helpResources = (timezone) => selectResourcesForTimezone(timezone).slice(0, 2);
+
 const BENIGN_EXCLUSIONS_RE = [
   /\b(?:me\s+)?muero\s+de\s+(?:risa|hambre|sueno|frio|calor|pena|verguenza|envidia|ganas|aburrimiento)\b/g,
   /\b(?:el|este|la|esta)\s+(?:calor|frio|trafico|ruido|trabajo|tarea)\s+me\s+(?:esta\s+)?matando\b/g,

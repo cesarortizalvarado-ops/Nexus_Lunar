@@ -22,18 +22,27 @@ export function createExportPolicyService({ systemRepository, auditService = nul
         campos: EXPORT_FIELDS,
       };
     },
-    // Bloque D: quien ya tenía el clima encendido recibe una vez la ubicación
-    // por IP; si luego la apaga, se queda apagada.
-    offerIpLocation() {
+    // Bloque D: lo que ya estaba encendido recibe una vez los datos nuevos; si
+    // luego los apagas, se quedan apagados.
+    offerNewFields() {
       const mod = systemRepository.findModuleById(MODULE_ID);
-      if (!mod || mod.configuration?.ipLocationOffered) return false;
-      const clima = mod.configuration?.exportPolicy?.destinos?.clima;
-      const agregar = Boolean(clima?.activo && clima.campos?.includes('ubicacion.ciudad') && !clima.campos.includes('ubicacion.ip'));
-      const exportPolicy = agregar
-        ? { destinos: { ...mod.configuration.exportPolicy.destinos, clima: { ...clima, campos: [...clima.campos, 'ubicacion.ip'] } } }
-        : mod.configuration?.exportPolicy;
-      systemRepository.saveModule({ ...mod, configuration: { ...(mod.configuration ?? {}), ...(exportPolicy ? { exportPolicy } : {}), ipLocationOffered: true } });
-      return agregar;
+      if (!mod) return [];
+      const offered = new Set(mod.configuration?.offeredExportFields ?? []);
+      const pending = [['clima', 'ubicacion.ip', 'ubicacion.ciudad'], ['bandeja_salida', 'bienestar.cuestionarios', 'bienestar.animo']].filter(([, campo]) => !offered.has(campo));
+      if (!pending.length) return [];
+      const saved = mod.configuration?.exportPolicy;
+      const destinos = { ...(saved?.destinos ?? {}) };
+      const added = [];
+      for (const [dest, campo, requiere] of pending) {
+        offered.add(campo);
+        const conf = destinos[dest];
+        if (conf?.activo && conf.campos?.includes(requiere) && !conf.campos.includes(campo)) {
+          destinos[dest] = { ...conf, campos: [...conf.campos, campo] };
+          added.push(campo);
+        }
+      }
+      systemRepository.saveModule({ ...mod, configuration: { ...(mod.configuration ?? {}), ...(saved ? { exportPolicy: { ...saved, destinos } } : {}), offeredExportFields: [...offered] } });
+      return added;
     },
     set(policy = {}) {
       const errors = validateExportPolicy(policy);
