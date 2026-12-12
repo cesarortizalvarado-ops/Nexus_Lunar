@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v39, 351 pruebas).
+Actualizado: 2026-12-12 (base de datos v41, 361 pruebas).
 
 ---
 
@@ -23,20 +23,20 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 | **Sábado 23:00** | Si no aprobaste, la semana se sella sola (queda como automática y te lo avisa por la mañana). Se publica una sola vez la semana (resumen y un archivo por área) y sus 7 días | Automático; las horas se cambian en Ajustes → Permisos y Bitácora → Horario de tus planes. Si estaba apagada, al encender |
 | **Día 15 y último día, 23:00** | Se publica la quincena que sigue; el último día, también el mes siguiente | Automático |
 | **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
-| **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, comidas, sueño, ánimo, molestias. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
+| **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, hábitos, comidas, sueño, ánimo, molestias, checks y cuestionarios. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
 
 **Tres capas de agenda:** plan aprobado (no cambia), plan del día (aprobado + ajustes) y lo que pasó (lo registrado en la noche).
 
 ## 3. Lo que trae el borrador
 
 - **Lo fijo:** trabajo, sueño, eventos del calendario, compromisos con hora, citas de los espacios y tu **ocio protegido** (las franjas que guardaste en tu perfil para descansar; nada se agenda encima).
-- **Lo flexible:** hábitos (respetando sus días), metas, proyectos y tareas, lo que piden los espacios de vida (horas de curso, mantenimiento del hogar, contactos, trámites), descanso.
+- **Lo flexible:** hábitos (respetando sus días; los de un momento, como tomar agua o una vitamina, no apartan hueco y solo se marcan en la noche; ninguno da avisos), metas, proyectos y tareas, lo que piden los espacios de vida (horas de curso, mantenimiento del hogar, contactos, trámites), descanso.
 - **Entregables:**
   - menú de 5 comidas por día, calculado con tu meta corporal, tu peso real y tus gustos;
   - lista de compras con precios (los de tus tickets cuando existen) y ajuste si la semana pasada gastaste de más;
   - rutina de ejercicio con series por grupo muscular, que cambia si tienes una molestia;
   - pagos y ahorro como **avisos puntuales** a las 10:00 de su día (no ocupan tiempo ni cuentan en la carga) y fechas importantes con avisos previos;
-  - **lo de tu despensa que vence pronto** (en 2 días) entra al menú y no se vuelve a comprar; lo ya vencido solo se avisa.
+  - **lo de tu despensa:** lo que compraste con ticket se descuenta según las comidas que marcas como comidas (una "parcial" descuenta la mitad) y el menú y la lista de compras usan lo que queda; lo que vence en 2 días entra al menú y lo ya vencido solo se avisa.
 - **Ajustes automáticos:**
   - **semana de alivio** si dormiste mal, tu ánimo bajó o tu cumplimiento cayó (carga al 70 %), con sus razones;
   - **aprendizaje:** cuánto tardas de verdad, qué franjas te funcionan, sugerencias ("¿lectura solo en fin de semana?");
@@ -48,6 +48,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 - **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo. Las tareas pueden depender de otra (no se agendan antes) y los proyectos tener etapas.
 - **Reglas de los expertos por espacio:** repasos de lo aprendido a 1/3/7/14/30 días; aviso con más de 3 proyectos creativos y "destrabar" lo que lleva 14 días sin avance; trámites y obligaciones fiscales avisados con 90/60/30/7 días; cumpleaños, viajes y citas con aviso previo; revisión del domingo, plan de la quincena el día de pago y compras y cocina por lotes cuando hay menú.
 - **Bienestar:** ánimo bajo 3 días seguidos (con la Línea de la Vida), más de 3 hábitos nuevos, semana laboral arriba de 48 h, la meta de 150 min de actividad de la OMS. Un hábito fallado 2 días seguidos pasa a su versión mínima de 2 minutos.
+- **Checks y cuestionarios:** PHQ-9, GAD-7 y WHO-5 con su texto oficial en español, cada 2 semanas el domingo en la noche, y checks propios a diario. No cuentan en las preguntas de la noche y no dan diagnóstico. Si la pregunta 9 del PHQ-9 sale positiva, Nexus muestra la Línea de la Vida. Hoy se contestan conversando (MCP) o por Gemini; las pantallas llegan con la interfaz nueva.
 - **Salud:** ritmo de peso seguro, IMC como referencia (no diagnóstico) y aviso si tu última medición (presión, glucosa, colesterol, triglicéridos) está fuera del rango de referencia.
 - **"Qué leyó Nexus":** cada borrador muestra qué datos usó para armarse.
 
@@ -116,11 +117,11 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 | **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; reescribir un plan ya publicado |
 | **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
-| **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido; falta escribir tu ciudad) | Cambiar tu plan |
+| **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido: detecta tu ciudad por internet con ipapi.co; si se equivoca, escribes solo el nombre) | Cambiar tu plan |
 
-Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". **Todo viene encendido**, incluidos montos, peso, salud, ánimo y molestias; desmarca lo que no quieras. El clima solo recibe la ubicación de tu ciudad. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". **Todo viene encendido**, incluidos montos, peso, salud, ánimo y molestias; desmarca lo que no quieras. El clima solo recibe la ubicación de tu ciudad; para detectarla, ipapi.co ve tu dirección IP (se apaga en el dato "ubicación"). Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
-**Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad (el plan todavía no los descuenta, porque nada registra cuánto se consumió). La compra se deshace desde la bitácora (el gasto se deshace aparte). Si el mismo ticket llega dos veces (texto e imagen), no se cuenta dos veces: con el mismo importe y día, la imagen se guarda sin registrar gasto y el texto queda en duda hasta que decidas.
+**Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad. Deshacerlo en la bitácora quita el gasto y la compra en un solo paso. Si la imagen llega después del texto (mismo importe y día), no se cuenta dos veces: la imagen queda enlazada a ese gasto. Si un comprobante se guardó sin gasto, al registrarlo después entran también sus renglones.
 
 **Plazos:** lo que la IA solo mencionó se cierra a las 48 h; sus propuestas y los resultados de la noche, a los 7 días, sin aplicar nada.
 
@@ -128,7 +129,7 @@ Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sal
 
 - Persona ficticia **Demo 40** con 17 semanas de historia: `docs/pruebas/DEMO40.md`.
 - `npm run seed:demo40` crea su base en `data-demo40/`; `npm run start:demo40` la abre.
-- `npm run seed:completo -- --dir=RUTA` le agrega datos para todas las pantallas (hábitos, rutinas, despensa, ánimo, proyectos por etapas y los 8 espacios). Así está hoy `data/`.
+- `npm run seed:completo -- --dir=RUTA` le agrega datos para todas las pantallas (hábitos, rutinas, despensa, ánimo, proyectos por etapas, checks, cuestionarios y los 8 espacios). Así está hoy `data/`.
 - `npm run simular:semana -- 1,2` corre dos semanas completas con reloj ficticio.
 - `npm run prueba:f114` recorre la semana de prueba completa y revisa R-01 a R-19.
 - Los informes quedan en `docs/pruebas/informes/`.

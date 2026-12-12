@@ -10,7 +10,11 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Siguiente paso: presentar UN plan del bloque de Nexus (abajo), ajustarlo una vez y ejecutarlo.**
+**El bloque D (motor antes de la interfaz) terminó el 2026-12-12 y está en `main`.** Esquema v41, 361 pruebas,
+F1.14 49/49, simulación 44/44 y 8 perfiles sin hallazgos. Las decisiones de abajo ya están aplicadas.
+
+**Siguiente paso: presentar UN plan de la interfaz nueva** sobre `docs/INTERFAZ.md`, ajustarlo una vez y
+ejecutarlo. Debe cubrir lo que hoy no tiene pantalla (`PENDIENTES.md` §1.1). La limpieza del código va al final.
 El usuario pide no inferir: preguntar.
 
 ### Decisiones del usuario sobre los pendientes (2026-12-12)
@@ -49,8 +53,8 @@ plan. Nexus se queda sin chat (confirmado): la interfaz nueva se diseña sin él
 
 ## 1. Estado actual (2026-12-12)
 
-- **Ramas:** se trabaja en `pruebas/perfiles`; `main` está al día en GitHub (el bloque C ya está unido). La rama se creó para la auditoría de 8 perfiles que hizo otro modelo (`peticiones/PETICION_PRUEBAS_PERFILES.md`); se deja mientras no pida borrarla.
-- **Base de datos:** esquema v39. **Pruebas:** 351 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 44/44, 8 perfiles con 624 reglas sin fallas.
+- **Ramas:** se trabaja en `pruebas/perfiles`; `main` está al día en GitHub (bloques C y D unidos). La rama se creó para la auditoría de 8 perfiles que hizo otro modelo (`peticiones/PETICION_PRUEBAS_PERFILES.md`); se deja mientras no pida borrarla.
+- **Base de datos:** esquema v41. **Pruebas:** 361 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 44/44, 8 perfiles sin hallazgos.
 - **Datos:** `data/` es la persona ficticia **Demo 40 completa**. Semanas del 6 y del 13 de diciembre aprobadas y publicadas. `data/real/` no se toca ni se copia (al armar una copia de `data/`, copiar solo `db`, `knowledge` y `files`).
 - **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia). En modo navegador, cerrar la pestaña no apaga el motor. Si está abierto, hay que cerrarlo y abrirlo para que use código nuevo.
 - **Carpeta compartida:** publicada con el código nuevo; respaldo semanal a Drive activo. Los dos planes viejos se borraron.
@@ -59,7 +63,7 @@ plan. Nexus se queda sin chat (confirmado): la interfaz nueva se diseña sin él
 ## 2. Orden de trabajo decidido por el usuario
 
 1. **Bloque C del motor** ✅ (sección 3).
-2. **Interfaz final** (sección 4): primero la idea, luego bocetos, luego estilo, luego pantalla por pantalla, conectando lo que falte en el motor. El usuario vio varias fallas de la interfaz actual y quiere corregirlas ahí.
+2. **Bloque D** ✅ (lo que faltaba del motor) y después **interfaz final** (sección 4): primero la idea, luego bocetos, luego estilo, luego pantalla por pantalla, conectando lo que falte en el motor. El usuario vio varias fallas de la interfaz actual y quiere corregirlas ahí.
 3. **Limpieza del código al final** (sección 5).
 
 Werewolf_IA es una petición nueva (§0); falta decidir en qué momento entra.
@@ -83,7 +87,7 @@ Lo parcial o pendiente está en `PENDIENTES.md` §1.1 y §1.2.
 
 **Objetivo:** pensarla ya como la interfaz final, aunque algunos espacios sigan genéricos. Cada espacio con
 huecos listos para lo que recomendaron los expertos (`docs/temporal/expertos/SINTESIS.md`); el rediseño debe
-detectar qué falta en el motor. Contrato con el motor: `docs/INTERFAZ.md` (185 rutas aprox.; 30 sin pantalla).
+detectar qué falta en el motor. Contrato con el motor: `docs/INTERFAZ.md` (192 rutas; 37 sin pantalla).
 Estilo de `CLAUDE.md` §5: asistente, no panel administrativo; oscuro, sobrio, premium, acentos violeta y
 morado, sin rosa ni magenta; legible y con teclado.
 
@@ -122,7 +126,6 @@ propia, un solo ajuste de modelo, plan más legible.
 
 - **Respaldo semanal a Drive:** encendido de fábrica desde el bloque C.
 - **rclone:** el `client_id` compartido de Google tendrá límites desde el 1 de abril de 2027; conviene crear uno propio.
-- **Agenda:** hábitos de un momento (tomar agua, vitamina) ocupan 30 min; podrían ser avisos puntuales como los pagos.
 - **Huecos del motor** (`PENDIENTES.md` §3): datos clínicos con rangos fijos, preferencias por pieza desde el asistente y el puente.
 - **Siguientes etapas de `VISION.md` §10:** personalizar a fondo los espacios, cargar los datos reales del usuario, apps del ecosistema.
 - **`npm audit`:** quedan 5 avisos moderados de `glob` dentro de `exceljs` (solo al escribir Excel).

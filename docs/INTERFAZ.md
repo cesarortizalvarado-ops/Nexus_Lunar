@@ -20,9 +20,11 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 | **Mañana** | `GET /api/morning/brief` (vista previa) o `POST /api/morning/brief` (lo genera y lo guarda) |
 | **Noche** | `GET /api/night/context?date=` → `POST /api/night/form` con lo que salió distinto. Molestias: `PATCH /api/night/molestia`. Menciones del chat: `PATCH /api/night/mention/confirm` o `dismiss` |
 | **Día en 3 capas** | `GET /api/day/layers?date=`: plan aprobado, plan del día y lo que pasó |
+| **Hábitos en la noche** | `GET /api/night/context?date=` trae `habitos`; `PATCH /api/night/habit` marca uno (o dentro de `POST /api/night/form`) |
+| **Checks y cuestionarios** | `GET /api/checks/day?date=`, `PUT /api/checks` (crear o editar), `PATCH /api/checks/answer`, `PATCH /api/checks/questionnaire`, `GET /api/checks/history`. El contexto de la noche dice cuáles tocan; si la pregunta 9 del PHQ-9 sale positiva, la respuesta trae la ayuda inmediata |
 | **Comida real** | `GET /api/night/meals?date=`, `PATCH /api/night/meals`, `GET /api/night/real-day`, `GET /api/night/real-week` |
 | **Horario de planes** | `GET`/`PATCH /api/plan-schedule` (hora de la semana y de quincena y mes); la publicación la hace el servidor sola |
-| **Tickets** | `POST /api/vault/receipts` (por defecto lee el ticket y registra gasto, compra, precios y despensa) |
+| **Tickets** | `POST /api/vault/receipts` (por defecto lee el ticket y registra gasto, compra, precios y despensa; si el gasto ya había llegado en texto, enlaza la imagen). Deshacer el gasto quita también la compra |
 | **Mes y quincena** | `GET /api/periods`, `GET /api/periods/outlook`, `GET`/`PATCH /api/periods/paydays` |
 | **Bibliotecas** | listar, importar, exportar, crear y borrar desde Ajustes → Bibliotecas; preferencias por pieza en `/api/preferences` |
 | **Respaldos** | descargar, verificar y restaurar desde `/api/backups` |
@@ -30,13 +32,14 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 
 ## 3. Rutas sin pantalla todavía
 
-Hay **30 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario). Están marcadas como "(sin pantalla)" en la tabla.
+Hay **37 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (185), por área
+## 4. Todas las rutas (192), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
+
 
 
 ### action-log
@@ -110,6 +113,17 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 |---|---|---|---|
 | `GET` | `/api/calendar/events` | `calendar.listEvents` | (sin pantalla) |
 | `POST` | `/api/calendar/events` | `calendar.createEvent` | (sin pantalla) |
+
+### checks
+
+| Método | Ruta | Operación | Pantalla que la usa |
+|---|---|---|---|
+| `GET` | `/api/checks` | `checks.list` | (sin pantalla) |
+| `GET` | `/api/checks/day` | `checks.day` | (sin pantalla) |
+| `GET` | `/api/checks/history` | `checks.history` | (sin pantalla) |
+| `PUT` | `/api/checks` | `checks.save` | (sin pantalla) |
+| `PATCH` | `/api/checks/answer` | `checks.answer` | (sin pantalla) |
+| `PATCH` | `/api/checks/questionnaire` | `questionnaires.answer` | (sin pantalla) |
 
 ### copilot
 
@@ -278,6 +292,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/night/context` | `night.context` | week |
+| `PATCH` | `/api/night/habit` | `night.markHabit` | (sin pantalla) |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
 | `GET` | `/api/night/meals` | `night.meals` | (sin pantalla) |

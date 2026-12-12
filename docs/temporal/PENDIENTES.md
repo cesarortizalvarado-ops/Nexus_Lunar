@@ -1,11 +1,11 @@
 # Pendientes de Nexus Lunar
 
 Lista viva. Al terminar Nexus, este archivo se borra junto con `docs/temporal/`.
-Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.**
+Actualizado: 2026-12-12 (después del bloque D). **Para retomar, empieza por `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.**
 
 ---
 
-## Plan bloque D (aprobado el 2026-12-12) — EN CURSO
+## Plan bloque D (aprobado el 2026-12-12) ✅
 
 Si una sesión se corta, retomar desde el primer paso sin ✅. Cada paso tiene su commit.
 Decidido: solo motor (las pantallas van con la interfaz nueva); los tres cuestionarios cada 2 semanas el
@@ -20,7 +20,7 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 | D4 | Checks y hábitos en el archivo diario de Gemini y sus instrucciones | ✅ |
 | D5 | Despensa de tickets descontada según las comidas marcadas | ✅ |
 | D6 | Tickets: enlazar imagen, guardar renglones sin gasto, deshacer en un paso | ✅ |
-| D7 | Demo 40, pruebas completas, documentos, unir a `main` y subir | pendiente |
+| D7 | Demo 40, pruebas completas, documentos, unir a `main` y subir | ✅ |
 
 ---
 
@@ -39,20 +39,19 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 1. **Archivos viejos en `~/AsistentePersonal/NexusLunar/planes/`** (publicados antes del bloque C, con borradores de periodos siguientes): borrarlos o dejar que Nexus los sobrescriba cuando toque cada periodo.
 
-## 1.1 Bloque C (2026-12-12): parcial o pendiente
+## 1.1 Después del bloque D: parcial o pendiente
 
-- **Despensa de tickets:** se anota con caducidad pero el plan no la descuenta ni la usa para el menú; falta registrar el consumo (o decidir cómo se da por usada).
+- **Pantallas (van con la interfaz nueva):** marcar un hábito como "de un momento", checks y cuestionarios, hábitos en el cierre de la noche y visor de tickets. Hoy se hace conversando (MCP) o por Gemini.
+- **Gemini:** falta que el usuario pegue en su memoria las instrucciones nuevas (regla 9 de `docs/integraciones/INSTRUCCIONES_AGENTES.md`) y probarlo con Gemini real.
+- **Despensa:** solo descuenta las comidas que se marcan y los productos enlazados a un alimento de la biblioteca.
 - **Vencido y rechazado usan el mismo estado** (mención `DISMISSED`, propuesta `REJECTED`); se distinguen por la línea `pending.expire` de la bitácora. Hoy nada aprende de esos estados.
-- **Deshacer un ticket son dos acciones** en la bitácora: la compra (precio y despensa) y el gasto.
-- **Vincular después un comprobante sin gasto** registra el gasto pero no la compra (no se guardan sus renglones).
-- **Cuestionarios PHQ-9, GAD-7 y WHO-5:** no existen todavía (con "todo encendido" habrá que construirlos).
-- **Clima:** encendido, pero falta escribir la ciudad en Ajustes.
+- **Marcar un bloque de hábito** deja dos líneas en la bitácora (lo que pasó y el hábito); cada una se deshace por separado.
 - **Lectura de tickets con la IA real:** probada una vez fuera de Nexus con Gemma 4 12B; las pruebas simulan la respuesta.
 - **Metas de la rutina en pantalla:** la lista de sesiones del borrador muestra el día que sugiere la biblioteca, no el día en que quedó en la agenda (los planes publicados ya usan la agenda). Va al rediseño.
 
 ## 1.2 Peticiones del usuario (2026-12-12, después del bloque C)
 
-- ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). La imagen subida después del texto queda guardada pero sin enlazar a ese gasto.
+- ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). Desde D6 la imagen queda enlazada a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
 - **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`.
@@ -75,7 +74,6 @@ Resueltos en C2: dependencias entre tareas, proyectos por etapas, ritmo de peso 
 |---|---|
 | Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios |
 | Preferencias por pieza (R4, lo que falta) | El asistente y el puente todavía no pueden marcar preferencias (solo la pantalla) |
-| Hábitos de un momento | Todo hábito ocupa 30 min en la agenda; "tomar agua" o "vitamina" deberían ser avisos puntuales como los pagos |
 
 ## 4. Código que sobra
 

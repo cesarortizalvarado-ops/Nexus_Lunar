@@ -100,12 +100,13 @@ Se guarda un registro por día. Reimportar el mismo día lo actualiza, no lo dup
 ## 5. Clima
 
 En **Ajustes → "Clima para tus actividades al aire libre"**:
-1. Escribe tu ciudad y sus coordenadas aproximadas (por ejemplo, 19.4 y -99.1).
-2. Activa "Servicio de clima" con "Coordenadas aproximadas" en "Qué sale de tu computadora".
+1. No hace falta escribir nada: Nexus detecta tu ciudad por internet (ipapi.co ve tu dirección IP).
+2. Si se equivoca, escribe solo el nombre de la ciudad. Dejarlo vacío vuelve a detectarla.
+3. Viene encendido. Se apaga en "Qué sale de tu computadora".
 
 Cómo funciona:
 - Usa Open-Meteo, que no pide cuenta.
-- Solo envía las coordenadas redondeadas (unos 10 km); **el nombre de tu ciudad no sale**.
+- Al pronóstico solo le envía las coordenadas redondeadas (unos 10 km). Si escribes la ciudad, su nombre sale una vez para buscar sus coordenadas.
 - Se actualiza cada 3 horas.
 - Si hay lluvia, mucho calor o frío el día de una actividad al aire libre (caminata, correr, bici, parque), aparece un aviso en **Semana**.
 - **Tu plan aprobado nunca cambia por el clima.**
