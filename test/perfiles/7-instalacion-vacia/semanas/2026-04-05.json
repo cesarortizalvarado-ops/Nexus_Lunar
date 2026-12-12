@@ -6,13 +6,13 @@
     "hasta": "2026-04-11"
   },
   "borrador_completo": {
-    "plan_id": "e65349d5-bd88-4fa2-b3ae-fc28397e17d6",
+    "plan_id": "d8226255-2ca9-4fff-a1b3-f993b91d45fe",
     "semana_inicio": "2026-04-05",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "06b5db512740ed6d411ffc94e3e5ad61592f2d117f67808b6dccce089e7a4288",
+    "sello": "e9bc614b60f3e6a84e28d1bbc1b0a2d8dc2544c2eb9c8912294c23232c02b91f",
     "restricciones": [
       {
         "date": "2026-04-07",
@@ -614,6 +614,8 @@
     "entregables": {
       "menu": null,
       "lista_compras": null,
+      "de_tu_despensa": [],
+      "caducidad": [],
       "nutricion_avisos": [],
       "nutricion_sin_datos": [],
       "nutricion_metas": null,
@@ -685,21 +687,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "e65349d5-bd88-4fa2-b3ae-fc28397e17d6",
+        "week_plan_id": "d8226255-2ca9-4fff-a1b3-f993b91d45fe",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "e65349d5-bd88-4fa2-b3ae-fc28397e17d6",
+        "week_plan_id": "d8226255-2ca9-4fff-a1b3-f993b91d45fe",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "e65349d5-bd88-4fa2-b3ae-fc28397e17d6",
+        "week_plan_id": "d8226255-2ca9-4fff-a1b3-f993b91d45fe",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -714,8 +716,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "06b5db512740ed6d411ffc94e3e5ad61592f2d117f67808b6dccce089e7a4288",
-    "recalculado": "06b5db512740ed6d411ffc94e3e5ad61592f2d117f67808b6dccce089e7a4288"
+    "sello": "e9bc614b60f3e6a84e28d1bbc1b0a2d8dc2544c2eb9c8912294c23232c02b91f",
+    "recalculado": "e9bc614b60f3e6a84e28d1bbc1b0a2d8dc2544c2eb9c8912294c23232c02b91f"
   },
   "reglas": [
     {
@@ -771,7 +773,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (06b5db512740…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (e9bc614b60f3…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

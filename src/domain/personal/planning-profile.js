@@ -63,5 +63,6 @@ export function planningProfile(profile = {}) {
     allergies: p.allergies ?? [],
     piecePreferences: p.piecePreferences ?? {},
     bodyGoalHistory: p.bodyGoalHistory ?? [],
+    protectedLeisure: Array.isArray(p.protectedLeisure) ? p.protectedLeisure : [],
   };
 }

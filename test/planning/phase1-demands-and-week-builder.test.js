@@ -78,7 +78,8 @@ test('F1.4 — buildWeekDraft dom-sab sin huecos vacios entre 06:00 y 23:00, res
   assert.equal(draft1.deliverables.scheduleByDay.length, 7);
   for (const day of draft1.deliverables.scheduleByDay) {
     // Verificar cobertura total 00:00..24:00 (1440 min) sin huecos ni solapamientos
-    const sorted = [...day.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    // (los avisos puntuales, como la pausa de 10 min, no ocupan horario: B3/B4)
+    const sorted = [...day.items].filter((it) => it.startsAt !== it.endsAt).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     let covered = 0;
     for (let i = 0; i < sorted.length; i += 1) {
       if (i > 0) {
@@ -88,6 +89,13 @@ test('F1.4 — buildWeekDraft dom-sab sin huecos vacios entre 06:00 y 23:00, res
     }
     assert.equal(covered, 1440, `El día ${day.date} debe cubrir los 1440 minutos sin huecos`);
   }
+  // B4: 9 h seguidas de trabajo → aviso de pausa de 10 min a las 6 h (13:00)
+  const lunes = draft1.deliverables.scheduleByDay[1].items;
+  const pausa = lunes.find((it) => it.title === 'Pausa de 10 min');
+  assert.ok(pausa, 'pausa tras 6 h seguidas');
+  assert.equal(pausa.startsAt, '2026-12-07T13:00:00');
+  assert.equal(pausa.startsAt, pausa.endsAt);
+  assert.ok(!draft1.deliverables.scheduleByDay[0].items.some((it) => it.title === 'Pausa de 10 min'), 'el domingo sin trabajo no hay pausa');
 
   // Verificar trabajo L-V 07:00-16:00
   const workItems = draft1.items.filter((it) => it.kind === 'work');

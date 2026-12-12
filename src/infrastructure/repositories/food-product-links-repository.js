@@ -30,6 +30,19 @@ export function createFoodProductLinksRepository(persistenceService) {
     productExists(productId) {
       return Boolean(db().prepare('SELECT 1 FROM products WHERE id = ?').get(productId));
     },
+    // B4: lo que hay en la despensa de cada alimento enlazado (gramos y la
+    // caducidad más próxima)
+    pantryByFood() {
+      return db()
+        .prepare(`
+          SELECT l.food_id AS alimento, SUM(i.quantity * l.grams_per_unit) AS gramos, MIN(i.expires_on) AS vence
+          FROM food_product_links l JOIN inventories i ON i.product_id = l.product_id
+          WHERE i.quantity > 0
+          GROUP BY l.food_id
+        `)
+        .all()
+        .map((r) => ({ alimento: r.alimento, gramos: Math.round(r.gramos), vence: r.vence ?? null }));
+    },
     // Compras (no canceladas) de los productos enlazados desde una fecha
     listLinkedPurchaseItems(sinceDate, untilDate) {
       return db()

@@ -6,6 +6,7 @@
 //   weeklyFoodBudgetMinor → entero en centavos, ≥ 0
 //   bodyGoalHistory       → [{ from: 'AAAA-MM-DD', profile: 'perfil.x' }], fechas únicas
 //   savingsRules          → [{ name, amount > 0, frequency: 'weekly', weekday? 0–6, goalId? }]
+//   protectedLeisure      → [{ days: [0–6], start: 'HH:MM', end: 'HH:MM' }] (B4: ocio protegido)
 
 import { validatePreferences } from './piece-preferences.js';
 import { NexusError, ERROR_CODES } from '../../shared/errors.js';
@@ -44,6 +45,18 @@ export function validatePlanningFields(profile = {}) {
       if (typeof h.profile !== 'string' || !h.profile.trim()) fail('bodyGoalHistory', `bodyGoalHistory[${i}].profile debe nombrar un perfil de meta.`);
       if (seen.has(h.from)) fail('bodyGoalHistory', `bodyGoalHistory tiene dos cambios el mismo día (${h.from}).`);
       seen.add(h.from);
+    });
+  }
+
+  // B4 (expertos de Vida y ocio): franjas de ocio que el motor no llena
+  const ocio = profile.protectedLeisure;
+  if (ocio !== undefined && ocio !== null) {
+    if (!Array.isArray(ocio)) fail('protectedLeisure', 'protectedLeisure debe ser una lista de franjas.');
+    const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+    ocio.forEach((o, i) => {
+      if (!o || !Array.isArray(o.days) || o.days.length === 0 || !o.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) fail('protectedLeisure', `protectedLeisure[${i}].days debe listar días 0 (domingo) a 6 (sábado).`);
+      if (!HM.test(String(o.start ?? '')) || !HM.test(String(o.end ?? ''))) fail('protectedLeisure', `protectedLeisure[${i}] necesita inicio y fin HH:MM.`);
+      if (o.end <= o.start) fail('protectedLeisure', `protectedLeisure[${i}]: el fin debe ser después del inicio (mismo día).`);
     });
   }
 

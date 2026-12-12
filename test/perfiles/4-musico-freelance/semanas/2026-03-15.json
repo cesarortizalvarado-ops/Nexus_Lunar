@@ -6,13 +6,13 @@
     "hasta": "2026-03-21"
   },
   "borrador_completo": {
-    "plan_id": "e67332e7-e008-421c-a8eb-34c943569a73",
+    "plan_id": "8e7f73a0-e6a9-431d-8eda-8ca78490b5f4",
     "semana_inicio": "2026-03-15",
     "estado": "APPROVED",
     "version": 3,
     "version_actual": 3,
     "version_aprobada": 3,
-    "sello": "ada0949218c3d48af4d448ca9af30d94bf9181a3549ba237e1c5bbf9ce1db624",
+    "sello": "767a263eb2522cf66cd254b43724a84547f0f08c403f18e3bb0c2fbe95be6898",
     "restricciones": [
       {
         "date": "2026-03-17",
@@ -123,8 +123,8 @@
         "explanation": "Hoy es día de pago (2026-03-15): reparte el dinero de la quincena."
       },
       {
-        "id": "task:227bf273-14b4-4fd0-971f-488ca97b3c1b#1",
-        "db_id": "2026-03-15:v3:task:227bf273-14b4-4fd0-971f-488ca97b3c1b#1",
+        "id": "task:563d3657-7b08-47ef-b7cb-8c6b56d49c27#1",
+        "db_id": "2026-03-15:v3:task:563d3657-7b08-47ef-b7cb-8c6b56d49c27#1",
         "kind": "task",
         "title": "Grabar voces guía",
         "starts_at": "2026-03-15T10:00:00",
@@ -133,15 +133,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "227bf273-14b4-4fd0-971f-488ca97b3c1b",
+        "source_entity_id": "563d3657-7b08-47ef-b7cb-8c6b56d49c27",
         "details": {
-          "demand_id": "task:227bf273-14b4-4fd0-971f-488ca97b3c1b"
+          "demand_id": "task:563d3657-7b08-47ef-b7cb-8c6b56d49c27"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
       {
-        "id": "task:b8ddea07-c634-42d5-be68-420e86cf682a#1",
-        "db_id": "2026-03-15:v3:task:b8ddea07-c634-42d5-be68-420e86cf682a#1",
+        "id": "task:84023287-92e9-43ce-aaa1-98543a6480ab#1",
+        "db_id": "2026-03-15:v3:task:84023287-92e9-43ce-aaa1-98543a6480ab#1",
         "kind": "task",
         "title": "Enviar mezcla al cliente",
         "starts_at": "2026-03-15T11:00:00",
@@ -150,9 +150,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "tasks",
         "source_entity_type": "personal_task",
-        "source_entity_id": "b8ddea07-c634-42d5-be68-420e86cf682a",
+        "source_entity_id": "84023287-92e9-43ce-aaa1-98543a6480ab",
         "details": {
-          "demand_id": "task:b8ddea07-c634-42d5-be68-420e86cf682a"
+          "demand_id": "task:84023287-92e9-43ce-aaa1-98543a6480ab"
         },
         "explanation": "Tarea pendiente sin proyecto asignado"
       },
@@ -191,61 +191,61 @@
         "explanation": "Revisión semanal de metas (20 min) y de gastos (20 min), el domingo."
       },
       {
-        "id": "space:af3507b3-c1d4-4433-bede-1383668c9ed5#1",
-        "db_id": "2026-03-15:v3:space:af3507b3-c1d4-4433-bede-1383668c9ed5#1",
-        "kind": "reading",
-        "title": "Estudiar mezcla de audio",
-        "starts_at": "2026-03-15T14:00:00",
-        "ends_at": "2026-03-15T15:00:00",
-        "priority_tier": "COMPLEMENTARY",
-        "flexibility": "FLEXIBLE",
-        "source_area": "learning",
-        "source_entity_type": "space_item",
-        "source_entity_id": "af3507b3-c1d4-4433-bede-1383668c9ed5",
-        "details": {
-          "espacio": "learning",
-          "tipo_elemento": "resource",
-          "demand_id": "space:af3507b3-c1d4-4433-bede-1383668c9ed5"
-        },
-        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
-      },
-      {
-        "id": "space:af3507b3-c1d4-4433-bede-1383668c9ed5#2",
-        "db_id": "2026-03-15:v3:space:af3507b3-c1d4-4433-bede-1383668c9ed5#2",
-        "kind": "reading",
-        "title": "Estudiar mezcla de audio",
-        "starts_at": "2026-03-15T15:00:00",
-        "ends_at": "2026-03-15T16:00:00",
-        "priority_tier": "COMPLEMENTARY",
-        "flexibility": "FLEXIBLE",
-        "source_area": "learning",
-        "source_entity_type": "space_item",
-        "source_entity_id": "af3507b3-c1d4-4433-bede-1383668c9ed5",
-        "details": {
-          "espacio": "learning",
-          "tipo_elemento": "resource",
-          "demand_id": "space:af3507b3-c1d4-4433-bede-1383668c9ed5"
-        },
-        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
-      },
-      {
-        "id": "space:c00c7c64-1c31-4c81-8aab-b3df2e3379b4#1",
-        "db_id": "2026-03-15:v3:space:c00c7c64-1c31-4c81-8aab-b3df2e3379b4#1",
+        "id": "space:029229a4-b913-48db-8245-2258590f4e32#1",
+        "db_id": "2026-03-15:v3:space:029229a4-b913-48db-8245-2258590f4e32#1",
         "kind": "admin",
         "title": "Respaldar proyecto de audio ficticio",
-        "starts_at": "2026-03-15T16:00:00",
-        "ends_at": "2026-03-15T16:30:00",
+        "starts_at": "2026-03-15T14:00:00",
+        "ends_at": "2026-03-15T14:30:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "home_logistics",
         "source_entity_type": "space_item",
-        "source_entity_id": "c00c7c64-1c31-4c81-8aab-b3df2e3379b4",
+        "source_entity_id": "029229a4-b913-48db-8245-2258590f4e32",
         "details": {
           "espacio": "home_logistics",
           "tipo_elemento": "maintenance",
-          "demand_id": "space:c00c7c64-1c31-4c81-8aab-b3df2e3379b4"
+          "demand_id": "space:029229a4-b913-48db-8245-2258590f4e32"
         },
         "explanation": "Hogar: dedicas 30 min por semana a \"Respaldar proyecto de audio ficticio\"."
+      },
+      {
+        "id": "space:4c1c0dd1-5796-4310-b69c-73e24497e087#1",
+        "db_id": "2026-03-15:v3:space:4c1c0dd1-5796-4310-b69c-73e24497e087#1",
+        "kind": "reading",
+        "title": "Estudiar mezcla de audio",
+        "starts_at": "2026-03-15T14:30:00",
+        "ends_at": "2026-03-15T15:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "learning",
+        "source_entity_type": "space_item",
+        "source_entity_id": "4c1c0dd1-5796-4310-b69c-73e24497e087",
+        "details": {
+          "espacio": "learning",
+          "tipo_elemento": "resource",
+          "demand_id": "space:4c1c0dd1-5796-4310-b69c-73e24497e087"
+        },
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
+      },
+      {
+        "id": "space:4c1c0dd1-5796-4310-b69c-73e24497e087#2",
+        "db_id": "2026-03-15:v3:space:4c1c0dd1-5796-4310-b69c-73e24497e087#2",
+        "kind": "reading",
+        "title": "Estudiar mezcla de audio",
+        "starts_at": "2026-03-15T15:30:00",
+        "ends_at": "2026-03-15T16:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "learning",
+        "source_entity_type": "space_item",
+        "source_entity_id": "4c1c0dd1-5796-4310-b69c-73e24497e087",
+        "details": {
+          "espacio": "learning",
+          "tipo_elemento": "resource",
+          "demand_id": "space:4c1c0dd1-5796-4310-b69c-73e24497e087"
+        },
+        "explanation": "Aprendizaje: dedicas 120 min por semana a \"Estudiar mezcla de audio\"."
       },
       {
         "id": "fill-leisure-2026-03-15-33",
@@ -310,8 +310,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#1",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#1",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#1",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#1",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-16T08:00:00",
@@ -320,15 +320,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#2",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#2",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#2",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#2",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-16T09:00:00",
@@ -337,15 +337,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#3",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#3",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#3",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#3",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-16T10:00:00",
@@ -354,15 +354,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#4",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#4",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#4",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#4",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-16T11:00:00",
@@ -371,9 +371,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
@@ -488,8 +488,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#5",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#5",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#5",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#5",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-17T08:00:00",
@@ -498,15 +498,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#6",
-        "db_id": "2026-03-15:v3:goal:9b33ce0e-43d5-405a-b9ed-628b4329783c#6",
+        "id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#6",
+        "db_id": "2026-03-15:v3:goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2#6",
         "kind": "project_work",
         "title": "Meta: Publicar un sencillo ficticio",
         "starts_at": "2026-03-17T09:00:00",
@@ -515,15 +515,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "goals",
         "source_entity_type": "goal",
-        "source_entity_id": "9b33ce0e-43d5-405a-b9ed-628b4329783c",
+        "source_entity_id": "93cfed29-0112-4072-9b8a-d2d5cca4a9c2",
         "details": {
-          "demand_id": "goal:9b33ce0e-43d5-405a-b9ed-628b4329783c"
+          "demand_id": "goal:93cfed29-0112-4072-9b8a-d2d5cca4a9c2"
         },
         "explanation": "Dedicación semanal declarada en meta (6 h/sem)"
       },
       {
-        "id": "project:ab6a54e2-29b3-4ee1-972a-11e359a3657e#1",
-        "db_id": "2026-03-15:v3:project:ab6a54e2-29b3-4ee1-972a-11e359a3657e#1",
+        "id": "project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11#1",
+        "db_id": "2026-03-15:v3:project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11#1",
         "kind": "project_work",
         "title": "Avance: Mezcla de canción ficticia",
         "starts_at": "2026-03-17T10:00:00",
@@ -532,15 +532,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "ab6a54e2-29b3-4ee1-972a-11e359a3657e",
+        "source_entity_id": "0285cb2e-7d21-4bc4-85ad-9ef0995f7a11",
         "details": {
-          "demand_id": "project:ab6a54e2-29b3-4ee1-972a-11e359a3657e"
+          "demand_id": "project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
       {
-        "id": "project:ab6a54e2-29b3-4ee1-972a-11e359a3657e#2",
-        "db_id": "2026-03-15:v3:project:ab6a54e2-29b3-4ee1-972a-11e359a3657e#2",
+        "id": "project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11#2",
+        "db_id": "2026-03-15:v3:project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11#2",
         "kind": "project_work",
         "title": "Avance: Mezcla de canción ficticia",
         "starts_at": "2026-03-17T11:30:00",
@@ -549,9 +549,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "ab6a54e2-29b3-4ee1-972a-11e359a3657e",
+        "source_entity_id": "0285cb2e-7d21-4bc4-85ad-9ef0995f7a11",
         "details": {
-          "demand_id": "project:ab6a54e2-29b3-4ee1-972a-11e359a3657e"
+          "demand_id": "project:0285cb2e-7d21-4bc4-85ad-9ef0995f7a11"
         },
         "explanation": "Presupuesto semanal restante del proyecto (3 h/sem)"
       },
@@ -633,8 +633,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#1",
-        "db_id": "2026-03-15:v3:project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#1",
+        "id": "project:dedba59e-4031-4b76-8823-3035851eae57#1",
+        "db_id": "2026-03-15:v3:project:dedba59e-4031-4b76-8823-3035851eae57#1",
         "kind": "project_work",
         "title": "Avance: Producción de EP Luna",
         "starts_at": "2026-03-18T08:00:00",
@@ -643,15 +643,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d",
+        "source_entity_id": "dedba59e-4031-4b76-8823-3035851eae57",
         "details": {
-          "demand_id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d"
+          "demand_id": "project:dedba59e-4031-4b76-8823-3035851eae57"
         },
         "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
       },
       {
-        "id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#2",
-        "db_id": "2026-03-15:v3:project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#2",
+        "id": "project:dedba59e-4031-4b76-8823-3035851eae57#2",
+        "db_id": "2026-03-15:v3:project:dedba59e-4031-4b76-8823-3035851eae57#2",
         "kind": "project_work",
         "title": "Avance: Producción de EP Luna",
         "starts_at": "2026-03-18T09:30:00",
@@ -660,15 +660,15 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d",
+        "source_entity_id": "dedba59e-4031-4b76-8823-3035851eae57",
         "details": {
-          "demand_id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d"
+          "demand_id": "project:dedba59e-4031-4b76-8823-3035851eae57"
         },
         "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
       },
       {
-        "id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#3",
-        "db_id": "2026-03-15:v3:project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#3",
+        "id": "project:dedba59e-4031-4b76-8823-3035851eae57#3",
+        "db_id": "2026-03-15:v3:project:dedba59e-4031-4b76-8823-3035851eae57#3",
         "kind": "project_work",
         "title": "Avance: Producción de EP Luna",
         "starts_at": "2026-03-18T11:00:00",
@@ -677,9 +677,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d",
+        "source_entity_id": "dedba59e-4031-4b76-8823-3035851eae57",
         "details": {
-          "demand_id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d"
+          "demand_id": "project:dedba59e-4031-4b76-8823-3035851eae57"
         },
         "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
       },
@@ -777,8 +777,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#4",
-        "db_id": "2026-03-15:v3:project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d#4",
+        "id": "project:dedba59e-4031-4b76-8823-3035851eae57#4",
+        "db_id": "2026-03-15:v3:project:dedba59e-4031-4b76-8823-3035851eae57#4",
         "kind": "project_work",
         "title": "Avance: Producción de EP Luna",
         "starts_at": "2026-03-19T08:00:00",
@@ -787,75 +787,56 @@
         "flexibility": "FLEXIBLE",
         "source_area": "projects",
         "source_entity_type": "personal_project",
-        "source_entity_id": "d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d",
+        "source_entity_id": "dedba59e-4031-4b76-8823-3035851eae57",
         "details": {
-          "demand_id": "project:d5aa6522-8d20-49b3-ab94-8fc7dc80fa2d"
+          "demand_id": "project:dedba59e-4031-4b76-8823-3035851eae57"
         },
         "explanation": "Presupuesto semanal restante del proyecto (6 h/sem)"
       },
       {
-        "id": "space:58db4739-271b-40e1-9d7c-2328774d4619#1",
-        "db_id": "2026-03-15:v3:space:58db4739-271b-40e1-9d7c-2328774d4619#1",
-        "kind": "project_work",
-        "title": "Cliente de producción eventual",
-        "starts_at": "2026-03-19T09:30:00",
-        "ends_at": "2026-03-19T10:30:00",
-        "priority_tier": "COMPLEMENTARY",
-        "flexibility": "FLEXIBLE",
-        "source_area": "career",
-        "source_entity_type": "space_item",
-        "source_entity_id": "58db4739-271b-40e1-9d7c-2328774d4619",
-        "details": {
-          "espacio": "career",
-          "tipo_elemento": "opportunity",
-          "demand_id": "space:58db4739-271b-40e1-9d7c-2328774d4619"
-        },
-        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
-      },
-      {
-        "id": "space:58db4739-271b-40e1-9d7c-2328774d4619#2",
-        "db_id": "2026-03-15:v3:space:58db4739-271b-40e1-9d7c-2328774d4619#2",
-        "kind": "project_work",
-        "title": "Cliente de producción eventual",
-        "starts_at": "2026-03-19T10:30:00",
-        "ends_at": "2026-03-19T11:30:00",
-        "priority_tier": "COMPLEMENTARY",
-        "flexibility": "FLEXIBLE",
-        "source_area": "career",
-        "source_entity_type": "space_item",
-        "source_entity_id": "58db4739-271b-40e1-9d7c-2328774d4619",
-        "details": {
-          "espacio": "career",
-          "tipo_elemento": "opportunity",
-          "demand_id": "space:58db4739-271b-40e1-9d7c-2328774d4619"
-        },
-        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
-      },
-      {
-        "id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#1",
-        "db_id": "2026-03-15:v3:space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#1",
+        "id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19#1",
+        "db_id": "2026-03-15:v3:space:29c14c77-6e80-43b0-aebc-83b3bf466c19#1",
         "kind": "creative",
         "title": "EP Luna: edición y master",
-        "starts_at": "2026-03-19T11:30:00",
-        "ends_at": "2026-03-19T13:00:00",
+        "starts_at": "2026-03-19T09:30:00",
+        "ends_at": "2026-03-19T11:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
         "source_area": "creative",
         "source_entity_type": "space_item",
-        "source_entity_id": "f5fdfc72-7906-4a02-bbdd-a74376b0e64d",
+        "source_entity_id": "29c14c77-6e80-43b0-aebc-83b3bf466c19",
         "details": {
           "espacio": "creative",
           "tipo_elemento": "creative_project",
-          "demand_id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d"
+          "demand_id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19"
         },
         "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
       },
       {
-        "id": "fill-leisure-2026-03-19-26",
-        "db_id": "2026-03-15:v3:fill-leisure-2026-03-19-26",
+        "id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19#2",
+        "db_id": "2026-03-15:v3:space:29c14c77-6e80-43b0-aebc-83b3bf466c19#2",
+        "kind": "creative",
+        "title": "EP Luna: edición y master",
+        "starts_at": "2026-03-19T11:00:00",
+        "ends_at": "2026-03-19T12:30:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "creative",
+        "source_entity_type": "space_item",
+        "source_entity_id": "29c14c77-6e80-43b0-aebc-83b3bf466c19",
+        "details": {
+          "espacio": "creative",
+          "tipo_elemento": "creative_project",
+          "demand_id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19"
+        },
+        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+      },
+      {
+        "id": "fill-leisure-2026-03-19-25",
+        "db_id": "2026-03-15:v3:fill-leisure-2026-03-19-25",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-19T13:00:00",
+        "starts_at": "2026-03-19T12:30:00",
         "ends_at": "2026-03-19T18:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -913,8 +894,8 @@
         "explanation": "Anclaje fijo de sueño"
       },
       {
-        "id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#2",
-        "db_id": "2026-03-15:v3:space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#2",
+        "id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19#3",
+        "db_id": "2026-03-15:v3:space:29c14c77-6e80-43b0-aebc-83b3bf466c19#3",
         "kind": "creative",
         "title": "EP Luna: edición y master",
         "starts_at": "2026-03-20T08:00:00",
@@ -923,17 +904,17 @@
         "flexibility": "FLEXIBLE",
         "source_area": "creative",
         "source_entity_type": "space_item",
-        "source_entity_id": "f5fdfc72-7906-4a02-bbdd-a74376b0e64d",
+        "source_entity_id": "29c14c77-6e80-43b0-aebc-83b3bf466c19",
         "details": {
           "espacio": "creative",
           "tipo_elemento": "creative_project",
-          "demand_id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d"
+          "demand_id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19"
         },
         "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
       },
       {
-        "id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#3",
-        "db_id": "2026-03-15:v3:space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#3",
+        "id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19#4",
+        "db_id": "2026-03-15:v3:space:29c14c77-6e80-43b0-aebc-83b3bf466c19#4",
         "kind": "creative",
         "title": "EP Luna: edición y master",
         "starts_at": "2026-03-20T09:30:00",
@@ -942,11 +923,11 @@
         "flexibility": "FLEXIBLE",
         "source_area": "creative",
         "source_entity_type": "space_item",
-        "source_entity_id": "f5fdfc72-7906-4a02-bbdd-a74376b0e64d",
+        "source_entity_id": "29c14c77-6e80-43b0-aebc-83b3bf466c19",
         "details": {
           "espacio": "creative",
           "tipo_elemento": "creative_project",
-          "demand_id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d"
+          "demand_id": "space:29c14c77-6e80-43b0-aebc-83b3bf466c19"
         },
         "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
       },
@@ -973,23 +954,38 @@
         "explanation": "Según tu regla de ahorro, deposita $250 el viernes 20 de marzo. Nexus solo lo recuerda; el pago lo haces tú."
       },
       {
-        "id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#4",
-        "db_id": "2026-03-15:v3:space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d#4",
-        "kind": "creative",
-        "title": "EP Luna: edición y master",
+        "id": "space:e4197a92-8b69-402f-8a4e-e4a68e92bc06#1",
+        "db_id": "2026-03-15:v3:space:e4197a92-8b69-402f-8a4e-e4a68e92bc06#1",
+        "kind": "project_work",
+        "title": "Cliente de producción eventual",
         "starts_at": "2026-03-20T11:00:00",
-        "ends_at": "2026-03-20T12:30:00",
+        "ends_at": "2026-03-20T12:00:00",
         "priority_tier": "COMPLEMENTARY",
         "flexibility": "FLEXIBLE",
-        "source_area": "creative",
+        "source_area": "career",
         "source_entity_type": "space_item",
-        "source_entity_id": "f5fdfc72-7906-4a02-bbdd-a74376b0e64d",
+        "source_entity_id": "e4197a92-8b69-402f-8a4e-e4a68e92bc06",
         "details": {
-          "espacio": "creative",
-          "tipo_elemento": "creative_project",
-          "demand_id": "space:f5fdfc72-7906-4a02-bbdd-a74376b0e64d"
+          "espacio": "career",
+          "tipo_elemento": "opportunity",
+          "demand_id": "space:e4197a92-8b69-402f-8a4e-e4a68e92bc06"
         },
-        "explanation": "Creativo: dedicas 360 min por semana a \"EP Luna: edición y master\"."
+        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
+      },
+      {
+        "id": "fill-leisure-2026-03-20-24",
+        "db_id": "2026-03-15:v3:fill-leisure-2026-03-20-24",
+        "kind": "leisure",
+        "title": "Tiempo libre con intención",
+        "starts_at": "2026-03-20T12:00:00",
+        "ends_at": "2026-03-20T12:30:00",
+        "priority_tier": "OPTIONAL",
+        "flexibility": "FLEXIBLE",
+        "source_area": "wellbeing",
+        "source_entity_type": "fill_rule",
+        "source_entity_id": "leisure",
+        "details": {},
+        "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
         "id": "training:2026-03-15:3#1",
@@ -1102,11 +1098,30 @@
         "explanation": "Una compra por semana con la lista del menú."
       },
       {
-        "id": "fill-leisure-2026-03-21-18",
-        "db_id": "2026-03-15:v3:fill-leisure-2026-03-21-18",
+        "id": "space:e4197a92-8b69-402f-8a4e-e4a68e92bc06#2",
+        "db_id": "2026-03-15:v3:space:e4197a92-8b69-402f-8a4e-e4a68e92bc06#2",
+        "kind": "project_work",
+        "title": "Cliente de producción eventual",
+        "starts_at": "2026-03-21T09:00:00",
+        "ends_at": "2026-03-21T10:00:00",
+        "priority_tier": "COMPLEMENTARY",
+        "flexibility": "FLEXIBLE",
+        "source_area": "career",
+        "source_entity_type": "space_item",
+        "source_entity_id": "e4197a92-8b69-402f-8a4e-e4a68e92bc06",
+        "details": {
+          "espacio": "career",
+          "tipo_elemento": "opportunity",
+          "demand_id": "space:e4197a92-8b69-402f-8a4e-e4a68e92bc06"
+        },
+        "explanation": "Trabajo: dedicas 120 min por semana a \"Cliente de producción eventual\"."
+      },
+      {
+        "id": "fill-leisure-2026-03-21-20",
+        "db_id": "2026-03-15:v3:fill-leisure-2026-03-21-20",
         "kind": "leisure",
         "title": "Tiempo libre con intención",
-        "starts_at": "2026-03-21T09:00:00",
+        "starts_at": "2026-03-21T10:00:00",
         "ends_at": "2026-03-21T18:00:00",
         "priority_tier": "OPTIONAL",
         "flexibility": "FLEXIBLE",
@@ -1117,8 +1132,8 @@
         "explanation": "Bloque intencional para cubrir tiempo disponible (R-06)"
       },
       {
-        "id": "habit:f6e484f2-6bec-4e61-8457-b4ef36e5d80f#1",
-        "db_id": "2026-03-15:v3:habit:f6e484f2-6bec-4e61-8457-b4ef36e5d80f#1",
+        "id": "habit:501218a7-3fc4-4b57-af7e-69dc1bbee402#1",
+        "db_id": "2026-03-15:v3:habit:501218a7-3fc4-4b57-af7e-69dc1bbee402#1",
         "kind": "habit",
         "title": "Revisar ingresos y gastos",
         "starts_at": "2026-03-21T18:00:00",
@@ -1127,9 +1142,9 @@
         "flexibility": "FLEXIBLE",
         "source_area": "habits",
         "source_entity_type": "nl_habit",
-        "source_entity_id": "f6e484f2-6bec-4e61-8457-b4ef36e5d80f",
+        "source_entity_id": "501218a7-3fc4-4b57-af7e-69dc1bbee402",
         "details": {
-          "demand_id": "habit:f6e484f2-6bec-4e61-8457-b4ef36e5d80f"
+          "demand_id": "habit:501218a7-3fc4-4b57-af7e-69dc1bbee402"
         },
         "explanation": "Hábito: 1 sesión por semana los días 6 (30 min)."
       },
@@ -1833,6 +1848,8 @@
           ]
         }
       ],
+      "de_tu_despensa": [],
+      "caducidad": [],
       "nutricion_avisos": [
         "Peso usado: 81 kg (tendencia de tus pesos de la última semana)."
       ],
@@ -1966,21 +1983,21 @@
     },
     "versiones": [
       {
-        "week_plan_id": "e67332e7-e008-421c-a8eb-34c943569a73",
+        "week_plan_id": "8e7f73a0-e6a9-431d-8eda-8ca78490b5f4",
         "version": 1,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador armado"
       },
       {
-        "week_plan_id": "e67332e7-e008-421c-a8eb-34c943569a73",
+        "week_plan_id": "8e7f73a0-e6a9-431d-8eda-8ca78490b5f4",
         "version": 2,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "ENGINE",
         "change_summary": "Borrador vuelto a armar"
       },
       {
-        "week_plan_id": "e67332e7-e008-421c-a8eb-34c943569a73",
+        "week_plan_id": "8e7f73a0-e6a9-431d-8eda-8ca78490b5f4",
         "version": 3,
         "created_at": "2026-04-13T00:00:00.000Z",
         "origin": "USER_DIRECT",
@@ -1995,8 +2012,8 @@
   "sello_verificado": {
     "sellado": true,
     "ok": true,
-    "sello": "ada0949218c3d48af4d448ca9af30d94bf9181a3549ba237e1c5bbf9ce1db624",
-    "recalculado": "ada0949218c3d48af4d448ca9af30d94bf9181a3549ba237e1c5bbf9ce1db624"
+    "sello": "767a263eb2522cf66cd254b43724a84547f0f08c403f18e3bb0c2fbe95be6898",
+    "recalculado": "767a263eb2522cf66cd254b43724a84547f0f08c403f18e3bb0c2fbe95be6898"
   },
   "reglas": [
     {
@@ -2305,7 +2322,7 @@
     {
       "regla": "I-11",
       "ok": true,
-      "detalle": "Sello aprobado verificado (ada0949218c3…). El sello quedó igual después de las noches."
+      "detalle": "Sello aprobado verificado (767a263eb252…). El sello quedó igual después de las noches."
     },
     {
       "regla": "I-12",

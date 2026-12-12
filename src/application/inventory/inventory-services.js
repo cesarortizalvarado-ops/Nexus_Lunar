@@ -5,6 +5,17 @@ import { normalizeUnit, validatePositiveQuantity, assertCompatibleUnit } from '.
 import { evaluateReplenishmentNeed } from '../../domain/inventory/replenishment.js';
 import { addDays } from '../../shared/clock.js';
 
+// v38 (B4): caducidad opcional "AAAA-MM-DD"; null la borra; sin dato no se toca
+function checkExpiry(expires_on) {
+  if (expires_on === undefined) return undefined;
+  if (expires_on === null || expires_on === '') return null;
+  const v = String(expires_on).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(`${v}T00:00:00Z`))) {
+    throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La caducidad debe ser una fecha AAAA-MM-DD.', { field: 'expires_on' });
+  }
+  return v;
+}
+
 export { evaluateReplenishmentNeed };
 
 function computeProductReplenishmentFromRepo({ inventoryRepository, productId, windowDays = 30, referenceDate }) {
@@ -159,7 +170,8 @@ export function createInventoryService({ inventoryRepository, transactionService
       };
     },
 
-    registerInventory({ product_id, location = 'default', quantity, unit, cause = 'Registro inicial de inventario' }) {
+    registerInventory({ product_id, location = 'default', quantity, unit, cause = 'Registro inicial de inventario', expires_on }) {
+      const vence = checkExpiry(expires_on);
       const p = inventoryRepository.findProductById(product_id);
       if (!p) throw new NexusError(ERROR_CODES.NOT_FOUND, `Producto no encontrado: ${product_id}`);
       const u = unit ? normalizeUnit(unit) : p.unit;
@@ -175,6 +187,7 @@ export function createInventoryService({ inventoryRepository, transactionService
           quantity: qty,
           unit: u,
           updated_at: now,
+          ...(vence !== undefined ? { expires_on: vence } : {}),
         });
         inventoryRepository.insertInventoryMovement({
           id: randomUUID(),
@@ -196,7 +209,8 @@ export function createInventoryService({ inventoryRepository, transactionService
       });
     },
 
-    adjustInventory({ product_id, location = 'default', delta, quantity_delta, unit, cause, movement_type = 'ADJUSTMENT', reference_id = null }) {
+    adjustInventory({ product_id, location = 'default', delta, quantity_delta, unit, cause, movement_type = 'ADJUSTMENT', reference_id = null, expires_on }) {
+      const vence = checkExpiry(expires_on);
       if (!cause || !cause.trim()) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Toda modificación de inventario requiere causa identificable (cause).', { field: 'cause' });
       }
@@ -222,6 +236,7 @@ export function createInventoryService({ inventoryRepository, transactionService
           quantity: nextQty,
           unit: u,
           updated_at: now,
+          ...(vence !== undefined ? { expires_on: vence } : {}),
         });
         inventoryRepository.insertInventoryMovement({
           id: randomUUID(),

@@ -236,7 +236,89 @@ export function expandProfileAnchors(grid, anchors = {}) {
       details: fx.details || {},
     });
   }
+
+  // B4 (expertos de Vida y ocio): ocio protegido. Se aparta después de los
+  // eventos fijos; si algo fijo ya ocupa parte, se aparta lo que queda libre.
+  for (const franja of Array.isArray(anchors.leisure) ? anchors.leisure : []) {
+    const from = Math.floor(hhmmToMinutes(franja.start) / slotMin);
+    const to = Math.ceil(hhmmToMinutes(franja.end) / slotMin);
+    for (const day of grid.days.filter((d) => (franja.days ?? []).includes(new Date(`${d.date}T12:00:00Z`).getUTCDay()))) {
+      let i = from;
+      while (i < to) {
+        if (day.slots[i]?.occupiedBy !== null) { i += 1; continue; }
+        let j = i;
+        while (j < to && day.slots[j]?.occupiedBy === null) j += 1;
+        reserveSlots(grid, day.dayIndex, i, j - i, {
+          id: `anchor-leisure-${day.date}-${i}`,
+          kind: 'leisure',
+          title: 'Ocio protegido',
+          startsAt: minutesToIso(day.date, i * slotMin),
+          endsAt: minutesToIso(day.date, j * slotMin),
+          priorityTier: 'IMPORTANT',
+          flexibility: 'FIXED',
+          sourceArea: 'social',
+          sourceEntityType: 'anchor',
+          sourceEntityId: 'protected_leisure',
+          explanation: 'Tu tiempo libre protegido: Nexus no agenda nada aquí',
+          details: { ocio_protegido: true },
+        });
+        i = j;
+      }
+    }
+  }
   return conflicts;
+}
+
+// B4 (expertos de Salud mental): pausa de 10 min tras 6 h seguidas de trabajo o
+// estudio. Es un aviso puntual (no ocupa la cuadrícula).
+const PAUSE_KINDS = new Set(['work', 'project_work', 'task', 'learning', 'admin']);
+export function continuousWorkPauses(items = [], { horas = 6 } = {}) {
+  const out = [];
+  const limite = horas * 60;
+  const byDay = new Map();
+  for (const it of items) {
+    if (!PAUSE_KINDS.has(it.kind) || it.startsAt === it.endsAt) continue;
+    const d = it.startsAt.slice(0, 10);
+    if (!byDay.has(d)) byDay.set(d, []);
+    byDay.get(d).push(it);
+  }
+  const toMin = (iso) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+  for (const [date, list] of byDay) {
+    list.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    let runStart = null;
+    let runEnd = null;
+    let marcado = false;
+    for (const it of list) {
+      const s = toMin(it.startsAt);
+      const e = toMin(it.endsAt) || 1440;
+      if (runEnd === null || s > runEnd) {
+        runStart = s;
+        runEnd = e;
+        marcado = false;
+      } else {
+        runEnd = Math.max(runEnd, e);
+      }
+      while (runEnd - runStart > limite && !marcado) {
+        const at = runStart + limite;
+        out.push({
+          id: `pause-${date}-${at}#0`,
+          kind: 'rest',
+          title: 'Pausa de 10 min',
+          startsAt: minutesToIso(date, at),
+          endsAt: minutesToIso(date, at),
+          priorityTier: 'IMPORTANT',
+          flexibility: 'FLEXIBLE',
+          sourceArea: 'mental',
+          sourceEntityType: 'regla',
+          sourceEntityId: 'pausa_6h',
+          explanation: `Llevas ${horas} h seguidas de trabajo o estudio: levántate, estírate y toma agua 10 minutos.`,
+          details: { puntual: true, pausa: true },
+        });
+        marcado = true;
+      }
+    }
+  }
+  return out;
 }
 
 function dayAllocatedMinutes(day) {
@@ -630,7 +712,9 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const fijados = new Set((ctx.lockedItems || []).map((it) => it.demandId ?? String(it.id).split('#')[0]));
   const puntuales = datedActionPoints({ datedActions: ctx.datedActions, weekStart: grid.weekStart, weekEnd: addDaysIso(grid.weekStart, 6), horaAvisos: mergedRules.agenda.horaAvisos })
     .filter((p) => !fijados.has(p.demandId));
-  const items = [...grid.items.filter((it) => it.kind !== 'blocked'), ...puntuales].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const conHorario = grid.items.filter((it) => it.kind !== 'blocked');
+  const pausas = continuousWorkPauses(conHorario, { horas: mergedRules.agenda.pausaTrasHoras ?? 6 });
+  const items = [...conHorario, ...puntuales, ...pausas].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   // C1: sueño, carga y margen entre lugares (avisan; no cambian nada)
   const capacity = loadSummary({ disponibles: grid.capacityMin ?? 0, items, rules: mergedRules.agenda });
   notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));

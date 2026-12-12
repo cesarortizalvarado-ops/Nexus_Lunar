@@ -92,10 +92,11 @@ export function createInventoryRepository(persistenceService) {
     },
     upsertInventory(inv) {
       persistenceService.getDatabase().prepare(`
-        INSERT INTO inventories (id, product_id, location, quantity, unit, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(product_id, location) DO UPDATE SET quantity = excluded.quantity, updated_at = excluded.updated_at
-      `).run(inv.id, inv.product_id, inv.location, inv.quantity, inv.unit, inv.updated_at);
+        INSERT INTO inventories (id, product_id, location, quantity, unit, updated_at, expires_on)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(product_id, location) DO UPDATE SET quantity = excluded.quantity, updated_at = excluded.updated_at,
+          expires_on = CASE WHEN ? = 1 THEN excluded.expires_on WHEN excluded.quantity <= 0 THEN NULL ELSE inventories.expires_on END
+      `).run(inv.id, inv.product_id, inv.location, inv.quantity, inv.unit, inv.updated_at, inv.expires_on ?? null, inv.expires_on !== undefined ? 1 : 0);
       return this.findInventoryByProductAndLocation(inv.product_id, inv.location);
     },
     insertInventoryMovement(m) {

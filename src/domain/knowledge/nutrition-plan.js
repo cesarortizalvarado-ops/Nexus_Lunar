@@ -278,6 +278,48 @@ export function planNutritionWeek(input) {
     return { fecha: addDays(weekStart, d), dia: nombre, tipo_dia: tipoDia, comidas };
   });
 
+  // B4 (expertos de Nutrición): lo que caduca en 3 días entra primero al menú.
+  // Solo con alimentos de la despensa enlazados a la biblioteca y con fecha.
+  const despensa = (input.despensa ?? []).filter((x) => x?.alimento && alimentos.has(x.alimento));
+  const limiteCaducidad = addDays(weekStart, 2);
+  const porCaducar = despensa.filter((x) => x.vence && x.vence <= limiteCaducidad).sort((a, b) => a.vence.localeCompare(b.vence) || a.alimento.localeCompare(b.alimento));
+  const usaAlimento = (recetaId, alimento) => Boolean(recetaId && get(recetaId)?.ingredientes?.some((i) => i.alimento === alimento));
+  const caducidad = [];
+  for (const item of porCaducar) {
+    const nombreAl = alimentos.get(item.alimento)?.nombre ?? item.alimento;
+    if (item.vence < weekStart) {
+      avisos.push(`${nombreAl} de tu despensa caducó el ${item.vence}: revísalo antes de usarlo; no lo puse en el menú.`);
+      continue;
+    }
+    const diasAntes = dias.filter((dia) => dia.fecha <= item.vence);
+    if (diasAntes.some((dia) => dia.comidas.some((c) => usaAlimento(c.receta, item.alimento)))) {
+      caducidad.push({ alimento: item.alimento, vence: item.vence, cambio: null });
+      continue;
+    }
+    let hecho = null;
+    for (const dia of diasAntes) {
+      for (const comida of dia.comidas) {
+        const actual = comida.receta ? totalsOf(comida.receta).energia_kcal ?? 0 : 0;
+        const [cand] = candidatesFor(comida.momento, comida.receta ? [comida.receta] : [])
+          .filter((r) => usaAlimento(r.id, item.alimento))
+          .sort((a, b) => rank(a) - rank(b) || Math.abs((totalsOf(a.id).energia_kcal ?? 0) - actual) - Math.abs((totalsOf(b.id).energia_kcal ?? 0) - actual) || a.id.localeCompare(b.id));
+        if (!cand) continue;
+        const de = comida.receta;
+        if (de) use(de, -1);
+        use(cand.id, 1);
+        comida.receta = cand.id;
+        comida.porcion = 1;
+        comida.cambio = { de, motivo: `${nombreAl} caduca el ${item.vence}` };
+        ajustes.push({ tipo: 'caducidad', dia: dia.dia, momento: comida.momento, de, a: cand.id, texto: `${dt(dia.dia)} · ${mt(comida.momento)}: ${de ? rn(de) : '(vacío)'} → ${rn(cand.id)} (usa ${nombreAl}, que caduca el ${item.vence}).` });
+        hecho = { dia: dia.dia, momento: comida.momento, receta: cand.id };
+        break;
+      }
+      if (hecho) break;
+    }
+    caducidad.push({ alimento: item.alimento, vence: item.vence, cambio: hecho });
+    if (!hecho) avisos.push(`${nombreAl} caduca el ${item.vence} y ninguna receta de tu biblioteca para esos días lo usa: úsalo por tu cuenta o agrégale una receta.`);
+  }
+
   // 5. Libro de cantidades y ajustes por día
   const dayTotals = (comidas) => {
     const totals = { energia_kcal: 0, proteina_g: 0, carbohidratos_g: 0, grasa_g: 0, fibra_g: 0, dinero_centavos: 0 };
@@ -488,6 +530,17 @@ export function planNutritionWeek(input) {
       }
     }
   }
+  // B4: lo que ya tienes en la despensa se descuenta de la lista de compras
+  const enDespensa = new Map(despensa.filter((x) => !(x.vence && x.vence < weekStart)).map((x) => [x.alimento, Math.max(0, Number(x.gramos) || 0)]));
+  const de_tu_despensa = [];
+  for (const item of compras.values()) {
+    const tienes = enDespensa.get(item.alimento) ?? 0;
+    if (tienes <= 0) continue;
+    const usa = Math.min(tienes, item.gramos);
+    de_tu_despensa.push({ alimento: item.alimento, nombre: alimentos.get(item.alimento)?.nombre ?? item.alimento, gramos: Math.round(usa) });
+    item.gramos -= usa;
+  }
+  for (const [k, item] of compras) if (item.gramos <= 0.5) compras.delete(k);
   const lista_compras = [...compras.values()].sort((a, b) => a.alimento.localeCompare(b.alimento)).map((item) => {
     const alimento = alimentos.get(item.alimento);
     const precio = alimento.precio_referencia?.dinero_centavos_por_kg;
@@ -512,6 +565,8 @@ export function planNutritionWeek(input) {
     dias,
     semana,
     lista_compras,
+    de_tu_despensa: de_tu_despensa.sort((a, b) => a.alimento.localeCompare(b.alimento)),
+    caducidad,
     ajustes,
     avisos,
     sin_datos: sinDatos,

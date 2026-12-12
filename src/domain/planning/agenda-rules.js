@@ -17,6 +17,8 @@ export const AGENDA_RULES = Object.freeze({
   nocheMaxPreguntas: 8,
   // B3: hora de los avisos puntuales (pagos y ahorro), que no ocupan tiempo
   horaAvisos: '10:00',
+  // B4: aviso de pausa de 10 min tras estas horas seguidas de trabajo o estudio
+  pausaTrasHoras: 6,
 });
 
 // Causas en lista corta para lo que no se hizo

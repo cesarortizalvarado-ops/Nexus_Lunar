@@ -108,6 +108,8 @@ export function createWeekInputsService({
     else faltantes.push('Horario de sueño del perfil: se usa 23:00 a 06:00.');
     if (profile.work.length > 0) anchors.work = profile.work;
     else faltantes.push('Horario de trabajo del perfil: no hay; la semana no reserva trabajo.');
+    // B4: ocio protegido (franja que el motor no llena)
+    if (profile.protectedLeisure.length > 0) anchors.leisure = profile.protectedLeisure;
     if (clock && (calendarService || commitmentService)) {
       const from = `${addDaysIso(weekStart, -1)}T00:00:00.000Z`;
       const to = `${addDaysIso(weekStart, 8)}T23:59:59.999Z`;
@@ -186,6 +188,8 @@ export function createWeekInputsService({
         registros_peso,
         rutina_semanal: trainingPlan?.rutina_semanal,
         carga: load,
+        // B4: despensa (alimentos enlazados a productos): lo que caduca entra primero
+        despensa: foodPriceService?.pantry ? foodPriceService.pantry() : [],
       };
       nutritionPlan = planNutritionWeek(nutritionInput);
       // H-28 (P4): calibración del gasto con la comida y los pesos reales de las 4 semanas anteriores
