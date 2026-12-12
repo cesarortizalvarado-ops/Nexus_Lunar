@@ -197,7 +197,7 @@ export function createOllamaRuntimeService({
     const nextModel =
       typeof model === 'string' && model.trim()
         ? model.trim()
-        : (current.model || (typeof config.ollamaModel === 'string' && config.ollamaModel.trim()) || 'qwen2.5:7b');
+        : (current.model || (typeof config.ollamaModel === 'string' && config.ollamaModel.trim()) || 'gemma4:12b');
 
     if (shouldDisable) {
       const next = {
@@ -476,7 +476,7 @@ export function createOllamaRuntimeService({
     if (!active.endpoint) {
       throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'Ollama no está configurado en Nexus Lunar.');
     }
-    const resolvedModel = model || active.model || 'qwen2.5:7b';
+    const resolvedModel = model || active.model || 'gemma4:12b';
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -508,7 +508,7 @@ export function createOllamaRuntimeService({
     if (!active.endpoint) {
       throw new NexusError(ERROR_CODES.SERVICE_UNAVAILABLE, 'Ollama no está configurado en Nexus Lunar.');
     }
-    const resolvedModel = model || active.model || 'qwen2.5:7b';
+    const resolvedModel = model || active.model || 'gemma4:12b';
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {

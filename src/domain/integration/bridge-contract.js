@@ -87,8 +87,16 @@ export function classifyEvent(ev, { hoy }) {
   return { estado: 'valido', tipo: ev.tipo, datos };
 }
 
+// Quita cantidades de dinero de un texto ("Ahorro CETES: $500" → "Ahorro CETES"). Los montos nunca salen.
+export function withoutMoney(text) {
+  return String(text ?? '').replace(/\s*[:·—-]?\s*\$\s?[\d.,]+(\s*(MXN|pesos))?/gi, '').replace(/\s*\(\s*\)/g, '').trim() || null;
+}
+
 // Bloque del plan → lo que puede salir, según los campos permitidos.
+// H-74 (decisión del 2026-12-12): descanso, ocio y avisos de pago o ahorro salen con su nombre, sin montos.
+// Salud, Fiscal y Familia siguen sin título (espacios sensibles); el ánimo y lo clínico nunca salen.
 const PRIVATE_AREAS = ['finance', 'wellbeing', 'health_medical', 'fiscal', 'family_care'];
+const NAMED_WELLBEING_KINDS = ['rest', 'leisure', 'break'];
 export function blockForExport(item, allowed) {
   if (!allowed.has('agenda.horarios')) return null;
   const out = { inicio: item.starts_at, fin: item.ends_at, tipo: item.kind };
@@ -97,9 +105,15 @@ export function blockForExport(item, allowed) {
   if (item.kind === 'meal' || item.kind === 'meal_prep') campoTitulo = 'menu.comidas';
   else if (item.kind === 'exercise') campoTitulo = 'ejercicio.sesiones';
   else if (['task', 'project_work'].includes(item.kind)) campoTitulo = 'pendientes.titulos';
-  if (PRIVATE_AREAS.includes(area) || item.kind === 'finance_action') {
+  const nombrado = item.kind === 'finance_action' || (area === 'wellbeing' && NAMED_WELLBEING_KINDS.includes(item.kind));
+  if (nombrado) {
+    if (allowed.has('agenda.titulos')) out.titulo = withoutMoney(item.title) ?? undefined;
+    if (!out.titulo) delete out.titulo;
+    return out;
+  }
+  if (PRIVATE_AREAS.includes(area)) {
     out.tipo = 'privado';
-    return out; // nunca título de finanzas ni bienestar
+    return out; // nunca título de salud, fiscal, familia ni otro bienestar
   }
   if (allowed.has(campoTitulo)) out.titulo = item.title;
   return out;

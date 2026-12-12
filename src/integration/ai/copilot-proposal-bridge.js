@@ -234,7 +234,7 @@ export async function probeOllamaHealth({ endpoint = null, timeoutMs = 2000 } = 
 
 export function createOllamaTransport({
   endpoint = 'http://127.0.0.1:11434/api/generate',
-  model = 'qwen2.5:7b',
+  model = 'gemma4:12b',
   timeoutMs = 15000,
 } = {}) {
   return async function ollamaTransport({ prompt }) {

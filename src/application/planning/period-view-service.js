@@ -3,6 +3,7 @@
 // lee del archivo (no cambia aunque después se edite algo).
 
 import { createHash } from 'node:crypto';
+import { withoutMoney } from '../../domain/integration/bridge-contract.js';
 import path from 'node:path';
 import { monthOutlook, quincenaOutlook } from '../../domain/planning/period-outlook.js';
 import { addDaysIso as addDays } from '../../domain/planning/dated-actions.js';
@@ -91,7 +92,7 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     const montos = allowed.has('finanzas.montos');
     const titulos = allowed.has('agenda.titulos');
     // Un título puede traer el monto dentro ("Ahorro CETES: $500"): sin permiso de montos se quita
-    const sinDinero = (t) => (montos ? t : String(t ?? '').replace(/\s*[:·—-]?\s*\$\s?[\d.,]+(\s*(MXN|pesos))?/gi, '').trim() || null);
+    const sinDinero = (t) => (montos ? t : withoutMoney(t));
     const ev = (e) => ({ fecha: e.fecha, tipo: e.tipo, titulo: titulos ? sinDinero(e.titulo) ?? GENERIC[e.tipo] : GENERIC[e.tipo], ...(montos && e.monto_centavos !== null ? { monto: e.monto_centavos / 100 } : {}) });
     const base = {
       formato: 'nexus-plan/1',

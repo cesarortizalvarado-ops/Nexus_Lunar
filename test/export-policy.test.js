@@ -50,3 +50,21 @@ test('política de salida — se lee y cambia por la API con el token de la pant
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('H-74 — descanso, ocio y avisos de pago o ahorro salen con nombre y sin montos; salud, fiscal y familia siguen privados', async () => {
+  const { blockForExport, withoutMoney } = await import('../src/domain/integration/bridge-contract.js');
+  const allowed = new Set(['agenda.horarios', 'agenda.titulos']);
+  const b = (kind, source_area, title) => blockForExport({ kind, source_area, title, starts_at: '2026-12-14T10:00:00-06:00', ends_at: '2026-12-14T10:00:00-06:00' }, allowed);
+  assert.equal(b('rest', 'wellbeing', 'Desconexión y relajación').titulo, 'Desconexión y relajación');
+  assert.equal(b('leisure', 'wellbeing', 'Tiempo libre con intención').titulo, 'Tiempo libre con intención');
+  assert.equal(b('finance_action', 'finance', 'Ahorro CETES: $500').titulo, 'Ahorro CETES');
+  assert.equal(b('finance_action', 'finance', 'Pagar renta ($6,000)').titulo, 'Pagar renta');
+  for (const area of ['health_medical', 'fiscal', 'family_care']) {
+    const x = b('admin', area, 'Algo sensible');
+    assert.equal(x.tipo, 'privado');
+    assert.equal(x.titulo, undefined);
+  }
+  assert.equal(b('rest', 'wellbeing', 'Descanso').tipo, 'rest');
+  assert.equal(blockForExport({ kind: 'rest', source_area: 'wellbeing', title: 'Descanso', starts_at: 'a', ends_at: 'b' }, new Set(['agenda.horarios'])).titulo, undefined, 'sin permiso de títulos, no sale el nombre');
+  assert.equal(withoutMoney('Ahorro CETES: $1,500.50 MXN'), 'Ahorro CETES');
+});

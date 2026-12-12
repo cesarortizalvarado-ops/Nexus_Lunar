@@ -391,7 +391,7 @@ async function tryLegacyOllamaReply({ endpoint, model, message, recentMessages, 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: model || 'qwen2.5:7b',
+        model: model || 'gemma4:12b',
         stream: false,
         format: 'json',
         prompt: JSON.stringify({
@@ -1257,7 +1257,7 @@ export function createCopilotChatService({
           finalReply = legacyReply;
           mode = 'ai_assisted';
           aiAvailable = true;
-          activeModel = ollamaConfig.model || 'qwen2.5:7b';
+          activeModel = ollamaConfig.model || 'gemma4:12b';
           durationMs = Date.now() - aiStartedAt;
         }
       }

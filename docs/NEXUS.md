@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v38, 339 pruebas).
+Actualizado: 2026-12-12 (base de datos v38, 340 pruebas).
 
 ---
 
@@ -70,7 +70,7 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de 
 
 ## 5. Asistente de IA
 
-- **Hoy usa Ollama local** (configurable en Ajustes). Si Ollama está apagado, todo lo esencial sigue funcionando como formulario.
+- **Hoy usa Ollama local con Gemma 4 12B** (`gemma4:12b`, configurable en Ajustes). Si Ollama está apagado, todo lo esencial sigue funcionando como formulario.
 - Lo que le pides se registra directo, con bitácora y deshacer. Lo que infiere queda **marcado como inferido**.
 - Las fechas y la agenda las calcula Nexus: si preguntas "¿qué tengo el martes en la tarde?" o "¿qué pagos tengo esta semana?", la respuesta sale de tu plan (o del borrador, avisando que falta aprobarlo) y la IA solo la redacta; si quita una hora o fecha, ves el texto de Nexus tal cual. "Me duele la rodilla un poco" se anota al instante, sin IA, y se puede deshacer.
 - Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar". No hay ajuste manual: **tu etiqueta en la biblioteca manda**, y lo que marcaste (favorita, evitar, nunca) nunca se infiere.
@@ -116,7 +116,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |
 
-Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". La entrega de planes viene encendida (horarios, títulos, menú, ejercicio y pendientes); los montos nunca salen, ni dentro de un título. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". La entrega de planes viene encendida (horarios, títulos, menú, ejercicio y pendientes); descanso, ocio y avisos de pago o ahorro salen con su nombre, y los montos nunca salen, ni dentro de un título. Salud, Fiscal y Familia salen como "Privado". Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
 ## 9. Probar sin datos reales
 

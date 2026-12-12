@@ -18,7 +18,7 @@ export function createConfig(overrides = {}) {
     allowPublicBind: Boolean(overrides.allowPublicBind ?? false),
     externalTransmissionAllowed: Boolean(overrides.externalTransmissionAllowed ?? false),
     ollamaEndpoint: overrides.ollamaEndpoint ?? process.env.NEXUS_LUNAR_OLLAMA_ENDPOINT ?? process.env.OLLAMA_ENDPOINT ?? null,
-    ollamaModel: overrides.ollamaModel ?? process.env.NEXUS_LUNAR_OLLAMA_MODEL ?? process.env.OLLAMA_MODEL ?? 'qwen2.5:7b',
+    ollamaModel: overrides.ollamaModel ?? process.env.NEXUS_LUNAR_OLLAMA_MODEL ?? process.env.OLLAMA_MODEL ?? 'gemma4:12b',
   };
 }
 

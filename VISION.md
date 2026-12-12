@@ -169,6 +169,8 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 - **La entrega de planes en documento viene encendida.** Para automatizar lo más posible, Nexus escribe los planes del día, la semana, la quincena y el mes en `NexusLunar/planes/` de la carpeta que yo elija, al aprobar y cada vez que cambian. Si no hay carpeta, al aprobar me lo dice y me deja elegirla: una carpeta local (solo para mí) o la compartida con Gemini y Muse. Solo salen horarios, títulos, comidas, ejercicio y pendientes; salud, ánimo, peso, montos de dinero y notas nunca salen. El clima y el respaldo semanal a Drive siguen apagados hasta que yo los active.
 - **Mi etiqueta manda.** Lo que marco en una pieza de la biblioteca (favorita, mejor evitar, nunca) siempre gana; Nexus solo deduce gustos de lo que no he etiquetado, lo aplica marcado como inferido y lo puedo deshacer. No hay un ajuste aparte para decidir qué hacer con lo inferido.
+- **Nombres sin montos (H-74).** En los planes compartidos, el descanso, el ocio y los avisos de pago o ahorro salen con su nombre ("Ahorro CETES"), nunca con la cantidad. Lo de Salud, Fiscal y Familia sigue sin nombre.
+- **Modelo principal: Gemma 4 12B** (`gemma4:12b`) para el chat y el día a día; es también el modelo por defecto del código.
 - **Primero el motor, después la interfaz.** El rediseño de la interfaz es un proyecto aparte y enfocado, después de dejar arreglado el motor. La limpieza a fondo del código también va aparte.
 
 **Orden de construcción:**
