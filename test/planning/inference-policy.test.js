@@ -72,7 +72,7 @@ test('P12 — la 6.ª "se pasó en la cena" se aplica; al deshacerla, el tipo pa
   });
 });
 
-test('Ajustes — forzar un modo; las reglas de la noche respetan la política (I-4, I-5)', async () => {
+test('Sin modos forzados (2026-12-12): si deshiciste casi todo, la regla de la noche solo menciona (I-4)', async () => {
   await withDemo(async (core) => {
     const db = core.persistenceService.getDatabase();
     const raw = (operation_type, payload) => core.executeOperationAsync({ operation_type, payload, source: { actor_type: 'USER' } });
@@ -81,10 +81,13 @@ test('Ajustes — forzar un modo; las reglas de la noche respetan la política (
       assert.equal(r.success, true, `${operation_type}: ${JSON.stringify(r.errors)}`);
       return r.result;
     };
-    const tabla = await run('inference.override', { type: 'molestia_fisica', mode: 'MENTION_ONLY' });
+    // Historial: 6 molestias inferidas que el usuario deshizo → Nexus aprende a solo mencionar
+    const ins = db.prepare("INSERT INTO action_log (id, occurred_at, origin, inference_type, confidence, operation_type, entity_type, entity_id, summary, review_status) VALUES (?, ?, 'INFERRED_RULE', 'molestia_fisica', 0.8, 'night.adjust', 'day_adjustment', ?, 'Molestia inferida', 'UNDONE')");
+    for (let i = 0; i < 6; i += 1) ins.run(`hist-${i}`, `2026-11-0${i + 1}T22:00:00.000Z`, `adj-${i}`);
+    const tabla = await run('inference.policy', {});
     const fila = tabla.find((r) => r.tipo === 'molestia_fisica');
     assert.equal(fila.modo, 'MENTION_ONLY');
-    assert.equal(fila.forzado, 'MENTION_ONLY');
+    assert.equal(fila.forzado, null, 'ya no hay modos forzados');
 
     // Lunes: no fue al gym por la rodilla; la regla propondría cambiar el martes
     await run('night.recordReality', { date: MON, item_id: 'it-torso', status: 'missed_with_reason', reason: 'Me dolía la rodilla' });
@@ -101,9 +104,6 @@ test('Ajustes — forzar un modo; las reglas de la noche respetan la política (
     const adj = db.prepare("SELECT origin FROM day_adjustments WHERE target_item_id = 'it-pierna'").get();
     assert.equal(adj.origin, 'USER_DIRECT');
 
-    // Volver a automático
-    const auto = await run('inference.override', { type: 'molestia_fisica', mode: 'AUTO' });
-    assert.equal(auto.find((r) => r.tipo === 'molestia_fisica').forzado, null);
-    assert.equal((await raw('inference.override', { type: 'inventado', mode: 'APPLY' })).success, false);
+    assert.equal((await raw('inference.override', { type: 'molestia_fisica', mode: 'APPLY' })).success, false, 'la operación de forzar ya no existe');
   });
 });

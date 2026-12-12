@@ -79,9 +79,8 @@ export function createActionLogService({
   transactionService = null,
   clock = null,
   currentOperationContext = () => null,
-  // Paso 12: reglas de la política (tabla de la biblioteca) y modos forzados en Ajustes
+  // Paso 12: reglas de la política (tabla de la biblioteca). Sin modos forzados (2026-12-12)
   getPolicyRules = () => null,
-  getPolicyOverrides = () => ({}),
 }) {
   const repo = actionLogRepository;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
@@ -202,7 +201,7 @@ export function createActionLogService({
   // Paso 12 (I-1, I-5): modo para el siguiente caso de un tipo de inferencia
   function policyFor(type) {
     const stats = statsByType(repo.listInferred())[type] ?? {};
-    return policyForStats(stats, getPolicyRules() ?? DEFAULT_POLICY_RULES, (getPolicyOverrides() ?? {})[type] ?? null);
+    return policyForStats(stats, getPolicyRules() ?? DEFAULT_POLICY_RULES);
   }
 
   return {
@@ -214,13 +213,10 @@ export function createActionLogService({
     inferencePolicy() {
       const stats = statsByType(repo.listInferred());
       const rules = getPolicyRules() ?? DEFAULT_POLICY_RULES;
-      const overrides = getPolicyOverrides() ?? {};
-      return Object.entries(INFERENCE_TYPES).map(([tipo, descripcion]) => ({
-        tipo,
-        descripcion,
-        ...policyForStats(stats[tipo] ?? {}, rules, overrides[tipo] ?? null),
-        etiqueta: POLICY_LABELS[policyForStats(stats[tipo] ?? {}, rules, overrides[tipo] ?? null).modo],
-      }));
+      return Object.entries(INFERENCE_TYPES).map(([tipo, descripcion]) => {
+        const p = policyForStats(stats[tipo] ?? {}, rules);
+        return { tipo, descripcion, ...p, etiqueta: POLICY_LABELS[p.modo] };
+      });
     },
 
     listMentions(options) {

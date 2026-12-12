@@ -401,7 +401,10 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         actionLogService.listMentions({ state: null }).filter((e) => e.mention_replay?.metodo === 'dislikeRecipe').map((e) => e.mention_replay.receta)
       );
       const menciones = [];
-      for (const rec of rejectedRecipes(repo.listRejectionRealities(), { alreadyDisliked: profile.dislikedRecipes ?? [], rules: r })) {
+      // H-69: tu etiqueta manda. Si la receta ya tiene etiqueta tuya (favorita,
+      // mejor evitar o nunca), Nexus no deduce nada sobre ella.
+      const etiquetadas = [...(profile.dislikedRecipes ?? []), ...Object.keys(profile.piecePreferences ?? {})];
+      for (const rec of rejectedRecipes(repo.listRejectionRealities(), { alreadyDisliked: etiquetadas, rules: r })) {
         if (yaMencionadas.has(rec.receta)) continue; // ya se te preguntó; no se repite cada noche
         const out = service.dislikeRecipe(rec.receta, {
           origin: 'INFERRED_RULE',

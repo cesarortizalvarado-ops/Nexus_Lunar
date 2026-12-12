@@ -152,13 +152,6 @@ export function createNexusCore(configOverrides = {}) {
         return null;
       }
     },
-    getPolicyOverrides: () => {
-      try {
-        return ecosystemHubService?.getInferenceOverrides?.() ?? {};
-      } catch {
-        return {};
-      }
-    },
   });
   auditService.addChangeObserver(actionLogService.onAuditChange);
   const dispatcher = createOperationDispatcher({

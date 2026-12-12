@@ -144,3 +144,17 @@ test('sin plan aprobado — el contexto lo dice y cerrar la noche lo explica', a
     assert.throws(() => core.nightSessionService.closeNight('2027-01-20'), /No hay un plan aprobado/);
   });
 });
+
+test('H-69 — tu etiqueta manda: una receta Favorita no se vuelve "no le gusta" por rechazos', async () => {
+  await withDemo(async (core) => {
+    core.piecePreferencesService.set('receta.pollo_brocoli_cocido', 'favorita');
+    const lunes = core.nightSessionService.closeNightForm(MON, {
+      bloques: [{ item_id: 'it-comida', status: 'missed_with_reason', reason: 'Hoy no se me antojó', details: { rechazo: { receta: 'receta.pollo_brocoli_cocido', motivo: 'no_le_gusta' } } }],
+    });
+    assert.equal((lunes.gustos_aprendidos ?? []).length, 0, 'no se deduce nada sobre una receta que ya etiquetaste');
+    const perfil = JSON.parse(core.persistenceService.getDatabase().prepare("SELECT profile_json FROM specialized_spaces_profile WHERE id = 'default'").get().profile_json);
+    assert.ok(!(perfil.dislikedRecipes ?? []).includes('receta.pollo_brocoli_cocido'));
+    assert.equal(perfil.piecePreferences['receta.pollo_brocoli_cocido'], 'favorita');
+    assert.equal(core.actionLogService.list({ inferredOnly: true, inferenceType: 'no_le_gusta' }).length, 0);
+  });
+});

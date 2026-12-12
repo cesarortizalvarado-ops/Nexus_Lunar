@@ -564,7 +564,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'PATCH', path: '/api/night/mention/confirm', status: 200, operation_type: 'night.mention.confirm', readBody: true },
   { method: 'PATCH', path: '/api/night/mention/dismiss', status: 200, operation_type: 'night.mention.dismiss', readBody: true },
   { method: 'GET', path: '/api/inference/policy', status: 200, operation_type: 'inference.policy' },
-  { method: 'PUT', path: '/api/inference/policy', status: 200, operation_type: 'inference.override', readBody: true },
   {
     method: 'GET',
     path: '/api/morning/brief',

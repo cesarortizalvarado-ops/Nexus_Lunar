@@ -407,12 +407,9 @@ export function createOperationRegistry(core) {
   q('trash.list', 'planning', () => core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t), { sensitivity: 'SENSITIVE', description: 'Lo que está en la papelera y se puede recuperar.' });
   m('trash.restore', 'planning', 'EXECUTE', req => core.actionLogService.restoreFromTrash(req.payload.id, { origin: 'USER_DIRECT' }), { atomic: false, bypassModuleCheck: true });
 
-  // Paso 12 (F1.13): política de inferencias, menciones y modos forzados
+  // Paso 12 (F1.13): política de inferencias y menciones. Decisión 2026-12-12: sin
+  // modos forzados en Ajustes; Nexus aprende solo de lo que conservas o deshaces.
   q('inference.policy', 'planning', () => core.actionLogService.inferencePolicy(), { description: 'Modo de cada tipo de inferencia (aplica, destaca o solo menciona)' });
-  m('inference.override', 'ai_prepared', 'UPDATE', req => {
-    core.ecosystemHubService.setInferenceOverride(req.payload.type, req.payload.mode ?? 'AUTO', Object.keys(INFERENCE_TYPES));
-    return core.actionLogService.inferencePolicy();
-  }, { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
   q('night.mentions', 'planning', req => core.actionLogService.listMentions({ state: req.payload.state ?? 'PENDING' }), { sensitivity: 'SENSITIVE' });
   m('night.mention.confirm', 'planning', 'UPDATE', req => core.nightSessionService.confirmMention(req.payload.id));
   m('night.mention.dismiss', 'planning', 'UPDATE', req => core.nightSessionService.dismissMention(req.payload.id));

@@ -217,7 +217,6 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/inference/policy` | `inference.policy` | system |
-| `PUT` | `/api/inference/policy` | `inference.override` | system |
 
 ### inventory
 

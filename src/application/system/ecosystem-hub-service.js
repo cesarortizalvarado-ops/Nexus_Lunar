@@ -130,42 +130,6 @@ export function createEcosystemHubService({
     return { ...DEFAULT_AI_PERMISSIONS };
   }
 
-  // Paso 12 (I-5): modos forzados por tipo de inferencia, junto a los permisos de la IA
-  const INFERENCE_OVERRIDE_MODES = ['APPLY', 'APPLY_AND_HIGHLIGHT', 'MENTION_ONLY'];
-  function getInferenceOverrides() {
-    try {
-      const saved = systemRepository?.findModuleById?.('ai_prepared')?.configuration?.inferenceOverrides;
-      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return { ...saved };
-    } catch {
-      // Ignorar si aún no está inicializado
-    }
-    return {};
-  }
-
-  function setInferenceOverride(type, mode, knownTypes = []) {
-    if (knownTypes.length > 0 && !knownTypes.includes(type)) {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Tipo de inferencia desconocido: ${type}`, { field: 'type' });
-    }
-    if (mode !== null && mode !== 'AUTO' && !INFERENCE_OVERRIDE_MODES.includes(mode)) {
-      throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Modo inválido: ${mode}. Usa AUTO, ${INFERENCE_OVERRIDE_MODES.join(', ')}.`, { field: 'mode' });
-    }
-    const next = getInferenceOverrides();
-    if (mode === null || mode === 'AUTO') delete next[type];
-    else next[type] = mode;
-    const existingMod = systemRepository?.findModuleById?.('ai_prepared') ?? null;
-    if (!existingMod || !systemRepository?.saveModule) {
-      throw new NexusError(ERROR_CODES.CONFLICT, 'El módulo de IA no está inicializado; no se pudo guardar el modo.');
-    }
-    const nextConfiguration = { ...(existingMod.configuration ?? {}), inferenceOverrides: next };
-    systemRepository.saveModule({ ...existingMod, configuration: nextConfiguration });
-    try {
-      const inMem = moduleRegistry?.getModule?.('ai_prepared');
-      if (inMem && moduleRegistry.registerModule) moduleRegistry.registerModule({ ...inMem, configuration: nextConfiguration });
-    } catch {
-      // SQLite conserva la configuración
-    }
-    return next;
-  }
 
   function getAiPermissions() {
     return {
@@ -1009,8 +973,6 @@ export function createEcosystemHubService({
   return {
     getAiPermissions,
     updateAiPermissions,
-    getInferenceOverrides,
-    setInferenceOverride,
     getModelRouter,
     updateModelRouter,
     listMorningReview,
