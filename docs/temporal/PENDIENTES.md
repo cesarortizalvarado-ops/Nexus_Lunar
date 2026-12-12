@@ -37,12 +37,12 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 ## 1. Decisiones que esperan al usuario
 
-1. **Archivos viejos en `~/AsistentePersonal/NexusLunar/planes/`** (publicados antes del bloque C, con borradores de periodos siguientes): borrarlos o dejar que Nexus los sobrescriba cuando toque cada periodo.
+Ninguna por ahora (los planes viejos de la carpeta compartida ya se borraron).
 
 ## 1.1 Después del bloque D: parcial o pendiente
 
 - **Pantallas (van con la interfaz nueva):** marcar un hábito como "de un momento", checks y cuestionarios, hábitos en el cierre de la noche y visor de tickets. Hoy se hace conversando (MCP) o por Gemini.
-- **Gemini:** falta que el usuario pegue en su memoria las instrucciones nuevas (regla 9 de `docs/integraciones/INSTRUCCIONES_AGENTES.md`) y probarlo con Gemini real.
+- **Gemini y Muse, al final (decidido el 2026-12-12):** primero Nexus funcionando al 100; después el usuario actualiza la memoria de cada agente con **todo** lo que necesita saber (no solo la regla 9) y se hacen las pruebas de formato de entrega con los dos.
 - **Despensa:** solo descuenta las comidas que se marcan y los productos enlazados a un alimento de la biblioteca.
 - **Vencido y rechazado usan el mismo estado** (mención `DISMISSED`, propuesta `REJECTED`); se distinguen por la línea `pending.expire` de la bitácora. Hoy nada aprende de esos estados.
 - **Marcar un bloque de hábito** deja dos líneas en la bitácora (lo que pasó y el hábito); cada una se deshace por separado.
