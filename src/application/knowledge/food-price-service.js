@@ -67,6 +67,6 @@ export function createFoodPriceService({ repository, knowledgeLibraryService = n
   }
 
   // B4: despensa por alimento (gramos y caducidad más próxima)
-  const pantry = () => (typeof repository.pantryByFood === 'function' ? repository.pantryByFood() : []);
+  const pantry = (desde = null) => (typeof repository.pantryByFood === 'function' ? repository.pantryByFood(desde) : []);
   return { listLinks: () => repository.list(), setLink, removeLink, realPrices, withRealPrices, pantry };
 }

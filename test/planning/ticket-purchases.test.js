@@ -58,7 +58,21 @@ test('un gasto con conceptos de Gemini actualiza Finanzas, compras, precio y des
     assert.equal(core.foodPriceService.realPrices('2026-12-04')['alimento.huevo_entero']?.dinero_centavos_por_kg ?? core.foodPriceService.realPrices('2026-12-05')['alimento.huevo_entero'].dinero_centavos_por_kg, 8600);
     const enTicket = () => core.persistenceService.getDatabase().prepare("SELECT COALESCE(SUM(quantity), 0) AS q FROM inventories WHERE location = 'ticket'").get().q;
     assert.equal(enTicket(), 2.2);
-    assert.ok(!core.foodPriceService.pantry().some((x) => x.alimento === 'alimento.jitomate'), 'el plan no descuenta lo del ticket');
+    const jitomate = () => core.foodPriceService.pantry('2026-12-04').find((x) => x.alimento === 'alimento.jitomate')?.gramos ?? 0;
+    assert.equal(jitomate(), 1200, 'el plan usa lo del ticket');
+
+    // Bloque D: lo comido sale de la despensa; deshacer lo devuelve y no cuenta doble
+    const receta = core.knowledgeLibraryService.listPieces().find((p) => p.tipo === 'receta' && p.ingredientes.some((i) => i.alimento === 'alimento.jitomate'));
+    const usa = receta.ingredientes.filter((i) => i.alimento === 'alimento.jitomate').reduce((t, i) => t + i.g, 0);
+    const comida = core.nightSessionService.recordReality('2026-12-04', { title: receta.nombre, status: 'completed', details: { comida: { momento: 'comida', estado: 'comi', receta_real: receta.id, porcion_real: 0.5 } } });
+    core.ticketPurchaseService.syncPantry();
+    core.ticketPurchaseService.syncPantry();
+    assert.equal(jitomate(), Math.round(1200 - usa * 0.5));
+    core.actionLogService.undo(comida.action_id);
+    core.ticketPurchaseService.syncPantry();
+    assert.equal(jitomate(), 1200);
+    core.nightSessionService.recordReality('2026-12-04', { title: receta.nombre, status: 'completed', details: { comida: { momento: 'comida', estado: 'comi', receta_real: receta.id, porcion_real: 1 } } });
+    core.ticketPurchaseService.syncPantry();
     const entrada = core.actionLogService.list({}).find((e) => /Compra de un ticket/.test(e.summary));
     const undo = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: entrada.id }, source: { actor_type: 'USER' } });
     assert.equal(undo.success, true, JSON.stringify(undo.errors));
@@ -107,4 +121,14 @@ test('el mismo ticket por dos caminos no se cuenta dos veces', async () => {
     core.shutdown();
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('despensa — se gasta primero lo que caduca antes y solo lo que ya estaba comprado', async () => {
+  const { allocateConsumption } = await import('../../src/domain/inventory/ticket-items.js');
+  const lots = [
+    { food_id: 'f', product_id: 'nuevo', units: 1, grams_per_unit: 1000, bought: '2026-12-05', expires: '2026-12-20' },
+    { food_id: 'f', product_id: 'viejo', units: 2, grams_per_unit: 100, bought: '2026-12-01', expires: '2026-12-10' },
+  ];
+  assert.deepEqual(allocateConsumption(lots, [{ date: '2026-12-06', food_id: 'f', grams: 300 }]), { viejo: 2, nuevo: 0.1 });
+  assert.deepEqual(allocateConsumption(lots, [{ date: '2026-11-30', food_id: 'f', grams: 300 }]), {}, 'antes de comprar no se descuenta');
 });

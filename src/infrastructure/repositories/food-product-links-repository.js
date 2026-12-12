@@ -34,16 +34,43 @@ export function createFoodProductLinksRepository(persistenceService) {
     // caducidad más próxima)
     // Lo que entra por tickets no cuenta todavía para el plan: nada registra
     // que ya te lo comiste y la lista de compras saldría corta
-    pantryByFood() {
+    // Lo de tickets ya caducado antes de la fecha no cuenta
+    pantryByFood(desde = null) {
       return db()
         .prepare(`
           SELECT l.food_id AS alimento, SUM(i.quantity * l.grams_per_unit) AS gramos, MIN(i.expires_on) AS vence
           FROM food_product_links l JOIN inventories i ON i.product_id = l.product_id
-          WHERE i.quantity > 0 AND i.location != 'ticket'
+          WHERE i.quantity > 0 AND (i.location != 'ticket' OR ? IS NULL OR i.expires_on IS NULL OR i.expires_on >= ?)
           GROUP BY l.food_id
         `)
-        .all()
+        .all(desde, desde)
         .map((r) => ({ alimento: r.alimento, gramos: Math.round(r.gramos), vence: r.vence ?? null }));
+    },
+    // Bloque D: compras de tickets, comidas marcadas y lo ya descontado por ellas
+    ticketLots() {
+      return db()
+        .prepare(`
+          SELECT l.food_id, l.grams_per_unit, pi.product_id, pi.quantity AS units, substr(pu.purchase_date, 1, 10) AS bought
+          FROM purchase_items pi JOIN purchases pu ON pu.id = pi.purchase_id
+          JOIN food_product_links l ON l.product_id = pi.product_id
+          WHERE pu.status != 'CANCELLED' AND pu.notes = 'Ticket'
+        `)
+        .all();
+    },
+    eatenMeals() {
+      return db()
+        .prepare("SELECT occurred_on, details_json FROM reality_entries WHERE json_extract(details_json, '$.comida.porcion_real') > 0")
+        .all()
+        .map((r) => ({ date: r.occurred_on, comida: JSON.parse(r.details_json).comida }));
+    },
+    ticketStock() {
+      return db()
+        .prepare(`
+          SELECT i.product_id, i.quantity,
+            COALESCE((SELECT SUM(m.quantity_delta) FROM inventory_movements m WHERE m.inventory_id = i.id AND m.reference_id = 'meals'), 0) AS by_meals
+          FROM inventories i WHERE i.location = 'ticket'
+        `)
+        .all();
     },
     // Compras (no canceladas) de los productos enlazados desde una fecha
     listLinkedPurchaseItems(sinceDate, untilDate) {

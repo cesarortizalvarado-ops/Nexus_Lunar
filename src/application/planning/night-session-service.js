@@ -49,7 +49,7 @@ function weekdayName(date) {
   return WEEK_DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
-export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, habitService = null, checksService = null, clock = null }) {
+export function createNightSessionService({ nightRepository, actionLogService, knowledgeLibraryService = null, habitService = null, checksService = null, afterMeals = null, clock = null }) {
   const repo = nightRepository;
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
@@ -627,6 +627,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         if (rec.mentioned) registradas.push({ momento: meal.momento, ...mentionResult(rec) });
         else registradas.push({ momento: meal.momento, estado: input.estado, reality_id: row.id, action_id: rec.action_id });
       }
+      afterMeals?.(); // Bloque D: lo comido sale de la despensa
       return { date, registradas };
     },
 

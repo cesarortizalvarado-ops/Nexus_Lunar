@@ -2,14 +2,14 @@
 // el precio de los alimentos (para los planes siguientes) y la despensa. El
 // gasto en Finanzas lo registra quien recibe el ticket, una sola vez.
 
-import { gramsPerUnit, matchFood, normalize, parseConcept, shelfDays } from '../../domain/inventory/ticket-items.js';
+import { allocateConsumption, gramsPerUnit, matchFood, normalize, parseConcept, shelfDays } from '../../domain/inventory/ticket-items.js';
 import { addDaysIso } from '../../domain/planning/periods.js';
 
-// La despensa de los tickets va aparte (con su caducidad) y el plan no la
-// descuenta: todavía nada registra cuánto se ha consumido
+// La despensa de los tickets va aparte (con su caducidad) y se descuenta según
+// las comidas que marcas en la noche
 export const TICKET_LOCATION = 'ticket';
 
-export function createTicketPurchaseService({ inventoryRepository, productService, purchaseService, inventoryService, foodPriceService, knowledgeLibraryService = null, actionLogService, transactionService }) {
+export function createTicketPurchaseService({ inventoryRepository, productService, purchaseService, inventoryService, foodPriceService, pantryRepository, knowledgeLibraryService = null, actionLogService, transactionService }) {
   const alimentos = () => (knowledgeLibraryService?.listPieces?.() ?? []).filter((p) => p.tipo === 'alimento');
 
   function productFor(item) {
@@ -17,7 +17,31 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
     return same ?? productService.createProduct({ name: item.nombre, unit: item.unit, category: 'ticket', description: 'Creado desde un ticket (inferido)' });
   }
 
+  // Deja la despensa de tickets = comprado − lo que dicen las comidas marcadas.
+  // Se recalcula entero, así que corregir o deshacer una comida no cuenta doble.
+  function syncPantry({ reset = false } = {}) {
+    const piezas = new Map((knowledgeLibraryService?.listPieces?.() ?? []).map((p) => [p.id, p]));
+    const lots = pantryRepository.ticketLots().map((l) => ({ ...l, expires: addDaysIso(l.bought, shelfDays(piezas.get(l.food_id) ?? null)) }));
+    const uses = reset || !lots.length ? [] : pantryRepository.eatenMeals().flatMap(({ date, comida }) => {
+      const receta = piezas.get(comida.receta_real);
+      return (receta?.ingredientes ?? []).map((i) => ({ date, food_id: i.alimento, grams: i.g * comida.porcion_real }));
+    });
+    const consumed = allocateConsumption(lots, uses);
+    let cambios = 0;
+    for (const row of pantryRepository.ticketStock()) {
+      const current = Number(row.quantity);
+      const target = Math.max(0, current - Number(row.by_meals) - (consumed[row.product_id] ?? 0));
+      const delta = Number((target - current).toFixed(6));
+      if (!delta) continue;
+      inventoryService.adjustInventory({ product_id: row.product_id, location: TICKET_LOCATION, delta, cause: 'Según las comidas que marcaste', movement_type: 'CONSUMPTION', reference_id: 'meals' });
+      cambios += 1;
+    }
+    return { cambios };
+  }
+
   return {
+    syncPantry,
+
     // → { purchase_id, renglones, ligados } o null si no había renglones útiles
     record({ comercio = '', fecha, conceptos = [], origin = null }) {
       const items = conceptos.map(parseConcept).filter(Boolean);
@@ -59,6 +83,7 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
           });
         }
         const ligados = rows.filter((r) => r.alimento).length;
+        syncPantry(); // comidas ya marcadas desde la fecha de la compra
         actionLogService.recordToolAction({
           toolName: 'ticket.purchase',
           summary: `Compra de un ticket${comercio ? ` de ${comercio}` : ''}: ${rows.length} renglón(es), ${ligados} ligado(s) a alimentos (precio y despensa)`,
@@ -75,6 +100,7 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
     // Deshacer: la compra se cancela (ya no cuenta para precios) y sale de la despensa
     undo({ purchase_id }) {
       return transactionService.executeAtomicOperation(() => {
+        syncPantry({ reset: true });
         const purchase = purchaseService.getPurchase(purchase_id);
         for (const it of purchase.items) {
           const inv = inventoryRepository.findInventoryByProductAndLocation(it.product_id, TICKET_LOCATION);
@@ -82,6 +108,7 @@ export function createTicketPurchaseService({ inventoryRepository, productServic
           if (qty > 0) inventoryService.adjustInventory({ product_id: it.product_id, location: TICKET_LOCATION, delta: -qty, cause: 'Se deshizo el ticket', reference_id: purchase_id });
         }
         purchaseService.cancelPurchase(purchase_id);
+        syncPantry();
         return { purchase_id, cancelada: true };
       });
     },

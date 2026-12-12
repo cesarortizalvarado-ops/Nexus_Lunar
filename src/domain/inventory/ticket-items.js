@@ -66,3 +66,24 @@ export function gramsPerUnit(unit, alimento) {
 }
 
 export const shelfDays = (alimento) => (Number(alimento?.dias_refrigerador) > 0 ? Number(alimento.dias_refrigerador) : PANTRY_DEFAULT_DAYS);
+
+// Bloque D: de qué compra sale cada comida marcada. Primero lo que caduca
+// antes, y solo lo que ya estaba comprado y vigente ese día.
+// lots: [{ food_id, product_id, units, grams_per_unit, bought, expires }]
+// uses: [{ date, food_id, grams }] → { product_id: unidades consumidas }
+export function allocateConsumption(lots = [], uses = []) {
+  const left = lots.map((l) => ({ ...l, grams: l.units * l.grams_per_unit })).sort((a, b) => a.expires.localeCompare(b.expires) || a.bought.localeCompare(b.bought));
+  const consumed = {};
+  for (const use of [...uses].sort((a, b) => a.date.localeCompare(b.date))) {
+    let pending = use.grams;
+    for (const lot of left) {
+      if (pending <= 0) break;
+      if (lot.food_id !== use.food_id || lot.bought > use.date || lot.expires < use.date || lot.grams <= 0) continue;
+      const take = Math.min(lot.grams, pending);
+      lot.grams -= take;
+      pending -= take;
+      consumed[lot.product_id] = (consumed[lot.product_id] ?? 0) + take / lot.grams_per_unit;
+    }
+  }
+  return consumed;
+}

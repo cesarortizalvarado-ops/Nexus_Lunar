@@ -374,6 +374,7 @@ export function createNexusCore(configOverrides = {}) {
   const nightRepository = createNightRepository(persistenceService);
   const checksService = createChecksService({ repository: createChecksRepository(persistenceService), actionLogService, clock });
   const nightSessionService = createNightSessionService({
+    afterMeals: () => ticketPurchaseService.syncPantry(),
     checksService,
     habitService,
     nightRepository,
@@ -611,7 +612,7 @@ export function createNexusCore(configOverrides = {}) {
   const piecePreferencesService = createPiecePreferencesService({ nightRepository, actionLogService, knowledgeLibraryService, clock });
   const ticketPurchaseService = createTicketPurchaseService({
     inventoryRepository: inventoryRepo, productService, purchaseService, inventoryService,
-    foodPriceService, knowledgeLibraryService, actionLogService, transactionService,
+    foodPriceService, pantryRepository: createFoodProductLinksRepository(persistenceService), knowledgeLibraryService, actionLogService, transactionService,
   });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
@@ -681,6 +682,8 @@ export function createNexusCore(configOverrides = {}) {
     await step('vencimientos', () => {
       out.vencidos = runWithOperationContext({ source: { actor_type: 'SYSTEM', actor_id: 'reloj' }, origin: 'SYSTEM' }, () => pendingExpiryService.run());
     });
+    // Deshacer una comida se refleja aquí en la despensa
+    await step('despensa', () => runWithOperationContext({ source: { actor_type: 'SYSTEM', actor_id: 'reloj' }, origin: 'SYSTEM' }, () => ticketPurchaseService.syncPantry()));
     await step('publicación', async () => {
       if (!puente() || !salida()) return;
       out.publicado = await run('bridge.publish', agente);

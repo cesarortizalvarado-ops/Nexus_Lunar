@@ -283,7 +283,7 @@ export function painLevel(n) {
 // Comida del agente → entrada de recordMeals (F-1)
 export function mealInput(c) {
   if (c.estado === 'comi_todo') return { momento: c.comida, estado: 'comi' };
-  if (c.estado === 'parcial') return { momento: c.comida, estado: 'comi', porcion: 0.5, nota: 'Comí una parte' };
+  if (c.estado === 'parcial') return { momento: c.comida, estado: 'comi', parcial: true, nota: 'Comí una parte' };
   if (c.estado === 'no_comi') return { momento: c.comida, estado: 'no_comi' };
   return { momento: c.comida, estado: 'cambie', descripcion: c.que_comi };
 }

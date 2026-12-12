@@ -39,7 +39,7 @@ export function mealRealityFields(meal, input = {}) {
     receta_plan: meal.receta,
     porcion_plan: meal.porcion,
     receta_real: estado === 'comi' ? meal.receta : estado === 'cambie' ? input.receta_real ?? null : null,
-    porcion_real: estado === 'no_comi' ? 0 : input.porcion ?? meal.porcion,
+    porcion_real: estado === 'no_comi' ? 0 : input.porcion ?? (input.parcial ? meal.porcion / 2 : meal.porcion),
     descripcion: input.descripcion ?? null,
   };
   return {
