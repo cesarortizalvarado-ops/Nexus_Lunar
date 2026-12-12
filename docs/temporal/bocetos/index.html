@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexus Lunar · Bocetos ronda 3 (datos ficticios)</title>
+<title>Nexus Lunar · Bocetos ronda 4 (datos ficticios)</title>
 <style>
 :root{--fondo:#0c0a1f;--panel:rgba(27,22,58,.82);--panel2:rgba(40,32,82,.7);--borde:rgba(148,120,255,.24);--texto:#ece9ff;--suave:#a49ecb;--violeta:#8b5cf6;--violeta2:#6d3fe0;--verde:#4ade80;--ambar:#f5c451;--azul:#5aa9ff;--cian:#3fd0c9;--coral:#ff8f70;--lila:#b794ff;--radio:14px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -405,6 +405,77 @@ ir = function (v) {
 $('#nav').innerHTML = `<button class="marca" onclick="$('#nav').classList.toggle('chico')" title="Encoger o ampliar el menú" aria-label="Nexus Lunar: encoger o ampliar el menú"><span>☾</span><span class="t">Nexus Lunar</span></button>` +
   [['inicio', '☾', 'Inicio'], ['agenda', '▦', 'Agenda'], ['espacios', '◇', 'Espacios'], ['transversales', '✦', 'Transversales'], ['bibliotecas', '▤', 'Bibliotecas'], ['ajustes', '⚙', 'Ajustes']].map(([v, i, t]) => `<button data-v="${v}" onclick="ir('${v}')" title="${t}"><span>${i}</span><span class="t">${t}</span></button>`).join('');
 ir(location.hash.slice(1) in vistas ? location.hash.slice(1) : 'inicio');
+</script>
+<script>
+// ronda 4: agregar, editar y borrar en cada espacio, e imagen por tarjeta
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `.datos{margin-top:14px}.datos .tipos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.datos .tipos .on{background:var(--violeta2)}
+  .forma{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;border:1px solid var(--borde);border-radius:10px;padding:10px;margin:8px 0}
+  .forma label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--suave)}
+  .forma input,.forma select{background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:5px 9px;color:var(--texto);font:inherit}
+  .fila .acciones{margin-left:auto;display:flex;gap:6px}.fila .acciones button{padding:3px 10px;font-size:13px}
+  body .tarjeta.esp.con-foto{background:linear-gradient(rgba(10,8,28,.45),rgba(10,8,28,.82)),var(--foto) center/cover}`;
+  document.head.append(css);
+  const F = (n, t = 'text', op) => ({ n, t, op });
+  const T = (n, campos, ejemplos, falta) => ({ n, campos: campos.map((c) => (typeof c === 'string' ? F(c) : c)), filas: ejemplos, falta });
+  const fecha = F('Fecha', 'date'), monto = F('Monto', 'number'), min = F('Minutos', 'number');
+  const est = (...op) => F('Estado', 'select', op);
+  const D = {
+    fisica: [T('Actividad', ['Actividad', fecha, min], [['Fuerza', '2026-12-10', '45']]), T('Cita médica o dental', ['Cita', fecha, est('programada', 'hecha', 'cancelada')], [['Dentista', '2026-12-21', 'programada']]), T('Medicamento o suplemento', ['Nombre', est('activo', 'pausado', 'terminado')], [['Vitamina D', 'activo']]), T('Peso y medidas', [fecha, F('Peso kg', 'number'), F('Cintura cm', 'number')], [['2026-12-12', '78', '92']]), T('Molestia', ['Zona', F('Intensidad', 'select', ['leve', 'media', 'fuerte'])], [['Rodilla derecha', 'leve']])],
+    nutricion: [T('Peso y meta', [F('Peso actual kg', 'number'), F('Peso deseado kg', 'number')], [['78', '72']]), T('Producto en despensa', ['Producto', F('Cantidad', 'number'), F('Unidad', 'select', ['g', 'kg', 'ml', 'l', 'pieza'])], [['Frijoles', '500', 'g']]), T('Compra', ['Qué', fecha, monto], [['Verduras', '2026-12-12', '180']])],
+    mental: [T('Cómo te fue', [fecha, F('Ánimo 1 a 5', 'number'), F('Energía 1 a 5', 'number'), F('Estrés 1 a 5', 'number'), F('Horas de sueño', 'number')], [['2026-12-11', '4', '4', '2', '7']]), T('Lo que te ayuda', ['Qué'], [['Caminar']], true)],
+    finanzas: [T('Gasto', ['Concepto', fecha, monto], [['Supermercado', '2026-12-11', '640']]), T('Ingreso', ['Concepto', fecha, monto], [['Quincena', '2026-12-15', '12000']]), T('Cuenta', ['Nombre', F('Tipo', 'select', ['corriente', 'ahorro', 'tarjeta', 'efectivo']), F('Saldo', 'number')], [['Cuenta nómina', 'corriente', '3100']]), T('Pago con fecha', ['Pago', fecha, monto], [['Internet', '2026-12-20', '450']]), T('Presupuesto', ['Categoría', monto], [['Comida', '3000']]), T('Apartado', ['Para qué', monto], [['Internet', '450']]), T('Inversión', ['Dónde', monto], [['Fondo de prueba', '1500']], true)],
+    fiscal: [T('Declaración u obligación', ['Nombre', fecha, est('pendiente', 'en curso', 'hecha')], [['Declaración mensual', '2026-12-17', 'pendiente']]), T('Documento', ['Documento', F('Vence', 'date'), est('vigente', 'por renovar', 'archivado')], [['e.firma', '2027-06-30', 'vigente']]), T('Gasto deducible', ['Concepto', fecha, monto], [['Consulta dental', '2026-11-27', '800']])],
+    aprendizaje: [T('Curso o idioma', ['Nombre', est('activo', 'pendiente', 'pausado', 'terminado')], [['Inglés B2', 'activo']]), T('Unidad o tema', ['Tema', est('pendiente', 'activo', 'terminado')], [['Condicionales', 'activo']]), T('Libro o recurso', ['Título', est('activo', 'pendiente', 'terminado')], [['Gramática práctica', 'activo']]), T('Nota', ['Idea'], [['«would» suaviza una petición']])],
+    trabajo: [T('Empleo', ['Empresa o actividad', F('Tipo', 'select', ['empresa', 'independiente', 'creador de contenido', 'app'])], [['Empresa ficticia', 'empresa']]), T('Entregable', ['Entregable', fecha, est('pendiente', 'en curso', 'hecho')], [['Informe trimestral', '2026-12-14', 'en curso']]), T('Cliente u oportunidad', ['Nombre', est('contacto', 'propuesta', 'activo', 'cerrado')], [['Cliente Norte', 'propuesta']]), T('Logro', ['Logro', fecha], [['Cierre sin errores', '2026-11-30']]), T('Idea o pieza creativa', ['Título', est('idea', 'en producción', 'revisión', 'publicada')], [['Luna de enero', 'en producción']]), T('Canal o plataforma', ['Nombre', est('activo', 'pausado')], [['Canal ficticio', 'activo']]), T('Equipo o herramienta', ['Nombre'], [['Interfaz de audio']]), T('Jornada de app', [fecha, F('Horas', 'number'), F('Ganancia', 'number'), F('Kilómetros', 'number')], [['2026-12-06', '5', '620', '74']], true)],
+    familia: [T('Persona a tu cuidado', ['Nombre', 'Parentesco'], [['Mamá', 'madre']]), T('Mascota', ['Nombre', 'Especie'], [['Luna', 'perrita']]), T('Cuidado que se repite', ['Cuidado', F('Siguiente fecha', 'date'), F('Cada cuántos meses', 'number')], [['Desparasitar a Luna', '2026-12-23', '3']]), T('Cita o evento', ['Cita', fecha], [['Veterinario de Luna', '2026-12-17']]), T('Contacto de emergencia', ['Nombre', 'Teléfono'], [['Veterinario ficticio', '000 000']], true)],
+    hogar: [T('Bien o vehículo', ['Nombre', est('activo', 'en mantenimiento', 'retirado')], [['Auto', 'activo']]), T('Póliza o trámite', ['Nombre', F('Vence', 'date'), monto], [['Seguro del auto', '2027-01-21', '6200']]), T('Mantenimiento', ['Qué', F('Siguiente fecha', 'date'), F('Cada cuántos meses', 'number')], [['Cambio de aceite', '2026-12-20', '6']]), T('Proveedor', ['Nombre', 'Oficio'], [['Plomería ficticia', 'plomería']]), T('Vida digital', ['Cuenta o suscripción', F('Se renueva', 'date'), monto], [['Nube ficticia', '2027-01-05', '49']]), T('Movilidad', ['Trayecto o verificación', fecha], [['Verificación', '2027-02-15']])],
+    ocio: [T('Persona', ['Nombre', F('Escribirle cada (días)', 'number')], [['Sofía', '21']]), T('Salida o viaje', ['Plan', fecha, est('planeando', 'confirmado', 'hecho', 'cancelado')], [['Oaxaca', '2027-01-30', 'planeando']]), T('Película, serie, juego o música', ['Título', est('pendiente', 'en curso', 'terminado', 'abandonado')], [['Serie ficticia', 'pendiente']])],
+  };
+  const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sel = {}; let forma = null, borrado = null;
+  const clave = () => (actual === 'finanzas' && pestanaFin === 'Fiscal' ? 'fiscal' : actual);
+  function pintar() {
+    const viejo = document.getElementById('datos'); if (viejo) viejo.remove();
+    const tipos = D[clave()]; if (!tipos) return;
+    const k = clave(), i = sel[k] ?? 0, t = tipos[i];
+    const s = document.createElement('section');
+    s.id = 'datos'; s.className = 'p datos';
+    const campo = (c, j) => { const v = forma?.v[j] ?? ''; return `<label>${c.n}${c.t === 'select' ? `<select>${c.op.map((o) => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input type="${c.t}" value="${e(v)}">`}</label>`; };
+    s.innerHTML = `<h2>Tus datos de este espacio${t.falta ? FALTA : HAY}</h2><div class="tipos">${tipos.map((x, j) => `<button class="${j === i ? 'on' : ''}" data-tipo="${j}">${x.n}</button>`).join('')}</div>` +
+      (forma ? `<div class="forma">${t.campos.map(campo).join('')}<button class="primario" data-a="guardar">Guardar</button><button data-a="cancelar">Cancelar</button></div>` : `<p><button class="primario" data-a="nuevo">+ Agregar ${t.n.toLowerCase()}</button></p>`) +
+      t.filas.map((f, j) => `<div class="fila"><span>${f.map(e).join(' · ')}</span><span class="acciones"><button data-a="editar" data-n="${j}">Editar</button><button data-a="borrar" data-n="${j}">Borrar</button></span></div>`).join('') +
+      (borrado && borrado.t === t ? `<div class="fila"><span class="s">Se borró «${e(borrado.f[0])}».</span><span class="acciones"><button data-a="deshacer">Deshacer</button></span></div>` : '');
+    s.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.tipo) { sel[k] = +b.dataset.tipo; forma = null; }
+      else if (b.dataset.a === 'nuevo') forma = { n: -1, v: [] };
+      else if (b.dataset.a === 'editar') forma = { n: +b.dataset.n, v: [...t.filas[+b.dataset.n]] };
+      else if (b.dataset.a === 'cancelar') forma = null;
+      else if (b.dataset.a === 'guardar') { const v = [...s.querySelectorAll('.forma input,.forma select')].map((x) => x.value.trim()); if (v.every((x) => !x)) return; if (forma.n < 0) t.filas.unshift(v); else t.filas[forma.n] = v; forma = null; }
+      else if (b.dataset.a === 'borrar') { const n = +b.dataset.n; borrado = { t, n, f: t.filas.splice(n, 1)[0] }; forma = null; }
+      else if (b.dataset.a === 'deshacer') { borrado.t.filas.splice(borrado.n, 0, borrado.f); borrado = null; }
+      pintar();
+    };
+    const v = $('#vista'); v.insertBefore(s, v.lastElementChild);
+  }
+  // Imagen por tarjeta: se emparejan por el nombre del archivo
+  const NOMBRES = { 'Salud física': 'salud-fisica', 'Nutrición': 'nutricion', 'Salud mental': 'salud-mental', 'Trabajo': 'trabajo', 'Finanzas y fiscal': 'finanzas', 'Aprendizaje': 'aprendizaje', 'Familia': 'familia', 'Hogar': 'hogar', 'Vida y ocio': 'vida-y-ocio', 'Proyectos': 'proyectos', 'Metas': 'metas', 'Hábitos': 'habitos' };
+  const fotos = {};
+  function ponerFotos() {
+    document.querySelectorAll('.tarjeta.esp').forEach((c) => { const u = fotos[NOMBRES[c.querySelector('h2')?.textContent]]; if (u) { c.style.setProperty('--foto', `url("${u}")`); c.classList.add('con-foto'); } });
+  }
+  const entrada = document.createElement('input');
+  entrada.type = 'file'; entrada.accept = 'image/*'; entrada.multiple = true; entrada.hidden = true;
+  entrada.onchange = () => { for (const f of entrada.files) fotos[f.name.replace(/\.[^.]+$/, '').toLowerCase()] = URL.createObjectURL(f); ponerFotos(); };
+  const boton = document.createElement('button');
+  boton.textContent = 'Probar imágenes de tarjetas'; boton.onclick = () => entrada.click();
+  $('.barraherr').prepend(boton, entrada);
+  const irAntes = window.ir;
+  window.ir = (v) => { if (v !== actual) { forma = null; borrado = null; } irAntes(v); pintar(); ponerFotos(); };
+  ir(actual);
+})();
 </script>
 </body>
 </html>

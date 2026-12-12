@@ -161,6 +161,13 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ---
 
+### Ronda 3 revisada y ronda 4 (2026-12-12)
+
+- El usuario aprobó la dirección de diseño de las tarjetas; faltan detalles.
+- Pidió: agregar, editar y borrar en cada espacio (hecho en boceto), imagen propia por tarjeta (medidas en `bocetos/imagenes/LEEME.md`), y ver lo que espera su decisión: `PARA_DECIDIR.md` y `TRES_VIAS.md`.
+
+---
+
 ## 5. Limpieza del código (al final)
 
 - **O-52:** retirar módulos anteriores al armado actual sin pantalla: disponibilidad (`availability_*`) y adaptación (`adaptation.*`), revisando antes sus tablas y la purga.
