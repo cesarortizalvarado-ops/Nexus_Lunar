@@ -237,11 +237,7 @@ function renderDraftTools(draft) {
         <button type="submit" class="btn btn-secondary btn-sm">Aplicar y reacomodar</button>
       </form>
       ${draft.restricciones?.length ? `<p class="muted">Restricciones: ${draft.restricciones.map((c) => `${escapeHtml(dayLabel(c.date))} ${escapeHtml(c.reason)}`).join(' · ')}</p>` : ''}
-      <div class="card week-approve">
-        <h3>Aprobar y sellar</h3>
-        <p>Al aprobar, la versión ${draft.version} queda sellada y ya no cambia. Los cambios del día a día van al plan del día.</p>
-        <label class="checkbox-inline"><input type="checkbox" id="week-approve-check"> Revisé la semana y la apruebo</label>
-        <button type="button" class="btn btn-primary" id="week-approve-btn" disabled>Aprobar y sellar</button>
+      <div class="week-tools-foot">
         <button type="button" class="btn btn-secondary btn-sm" data-week-rebuild>Volver a armar</button>
       </div>
     </div>
@@ -413,6 +409,11 @@ export async function renderWeekSubMode() {
     return `
       ${renderWeekNav(weekStart)}
       <div class="card-head"><div><h2>Borrador — versión ${draft.version}</h2><small>Revisa, cambia lo que quieras y aprueba. Lo que muevas queda fijo.</small></div><span class="badge badge-warn">Borrador</span></div>
+      <div class="card week-approve" role="region" aria-label="Aprobar la semana">
+        <p><strong>Esta semana todavía no está aprobada.</strong> Al aprobar, la versión ${draft.version} queda sellada y ya no cambia; los cambios del día a día van al plan del día. Tus planes se guardan en tu carpeta en ese momento.</p>
+        <label class="checkbox-inline"><input type="checkbox" id="week-approve-check"> Revisé la semana y la apruebo</label>
+        <button type="button" class="btn btn-primary" id="week-approve-btn" disabled>Aprobar y sellar</button>
+      </div>
       ${renderChanges(draft)}
       ${renderNotices(draft)}
       ${renderWeatherNotice()}

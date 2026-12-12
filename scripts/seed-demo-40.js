@@ -581,9 +581,40 @@ export function seedDemo40Database({
   }
 }
 
+// O-54 (2026-12-12): opciones estrictas. Una opción desconocida (o --help) ya
+// no borra ni regenera nada: muestra la ayuda y termina.
+const AYUDA = `Uso: npm run seed:demo40 -- [opciones]
+
+Crea la persona ficticia Demo 40 en una carpeta de datos de prueba.
+BORRA esa carpeta antes de crearla (salvo con --no-reset).
+
+  --dir=RUTA     carpeta de datos (por omisión: NEXUS_LUNAR_DATA_DIR o ./data-demo40)
+  --seed=N       semilla de los datos al azar (por omisión 40)
+  --no-reset     no borra la carpeta antes
+  --help         muestra esta ayuda sin tocar nada
+
+Nunca escribe en ./data, ./data/db ni ./data/real.`;
+
+export function parseSeedArgs(args = [], env = {}) {
+  const out = { seed: 40, reset: true, dataDir: env.NEXUS_LUNAR_DATA_DIR || null, help: false };
+  for (const a of args) {
+    if (a === '--help' || a === '-h') out.help = true;
+    else if (a === '--no-reset') out.reset = false;
+    else if (a.startsWith('--seed=') && Number.isInteger(Number(a.slice(7)))) out.seed = Number(a.slice(7));
+    else if (a.startsWith('--dir=') && a.length > 6) out.dataDir = a.slice(6);
+    else return { ...out, error: `Opción desconocida: ${a}` };
+  }
+  return out;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const args = process.argv.slice(2);
-  const seedArg = args.find((a) => a.startsWith('--seed='));
-  const result = seedDemo40Database({ seed: seedArg ? Number(seedArg.split('=')[1]) : 40, reset: !args.includes('--no-reset') });
+  const opts = parseSeedArgs(process.argv.slice(2), process.env);
+  if (opts.help || opts.error) {
+    if (opts.error) console.error(opts.error);
+    console.log(AYUDA);
+    process.exit(opts.error ? 2 : 0);
+  }
+  const dataDir = opts.dataDir ? path.resolve(opts.dataDir) : undefined;
+  const result = seedDemo40Database({ seed: opts.seed, reset: opts.reset, ...(dataDir ? { dataDir, backupDir: path.join(dataDir, 'backups') } : {}) });
   console.log(JSON.stringify(result, null, 2));
 }

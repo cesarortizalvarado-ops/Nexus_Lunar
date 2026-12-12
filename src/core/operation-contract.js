@@ -163,7 +163,14 @@ export function createOperationDispatcher({
     return { replayed: false, response: null };
   }
 
-  function finalizeMutationSuccess(req, result, auditSeqBefore, { domain, module_id, auditMode, event_type }) {
+  function finalizeMutationSuccess(req, result, auditSeqBefore, { domain, module_id, auditMode: declaredMode, event_type, quietWhen }) {
+    // O-53: las revisiones automáticas que no hicieron nada no ensucian la bitácora
+    let auditMode = declaredMode;
+    if (typeof quietWhen === 'function') {
+      let quiet = false;
+      try { quiet = Boolean(quietWhen(result)); } catch { quiet = false; }
+      if (quiet) auditMode = 'NONE';
+    }
     const response = okResponse(req.operation_id, result, {
       metadata: {
         operation_type: req.operation_type,
@@ -257,6 +264,7 @@ export function createOperationDispatcher({
       sensitiveOperation: Boolean(opts.sensitiveOperation ?? false),
       atomic: opts.atomic !== undefined ? Boolean(opts.atomic) : kind === 'MUTATION',
       auditMode: opts.auditMode ?? 'AUTO',
+      quietWhen: typeof opts.quietWhen === 'function' ? opts.quietWhen : null,
       event_type: opts.event_type ?? null,
       bypassModuleCheck: Boolean(opts.bypassModuleCheck ?? false),
     };

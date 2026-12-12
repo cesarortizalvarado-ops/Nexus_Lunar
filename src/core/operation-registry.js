@@ -28,6 +28,8 @@ export function createOperationRegistry(core) {
       bypassModuleCheck: Boolean(spec.bypassModuleCheck ?? false),
       event_type: spec.event_type ?? (kind === 'MUTATION' ? `operation.${spec.operation_type}` : null),
       description: spec.description ?? '',
+      // O-53: si devuelve true con el resultado, la operación no se anota en la bitácora
+      quietWhen: typeof spec.quietWhen === 'function' ? spec.quietWhen : null,
       handler: spec.handler,
     });
     specs.set(normalized.operation_type, normalized);
@@ -374,9 +376,9 @@ export function createOperationRegistry(core) {
     // Al elegir carpeta, los planes se entregan en ese momento
     return res.carpeta ? { ...res, entrega: core.bridgeService.deliverPlans() } : res;
   }, { atomic: false, bypassModuleCheck: true });
-  m('bridge.process', 'system', 'EXECUTE', () => core.bridgeService.processInbox(), { atomic: false, bypassModuleCheck: true });
-  m('bridge.publish', 'system', 'EXECUTE', () => core.bridgeService.publishPlans(), { atomic: false, bypassModuleCheck: true, description: 'Puente v2: publica los planes diario, semanal, quincenal y mensual en NexusLunar/planes/' });
-  m('bridge.export.v1', 'system', 'EXECUTE', req => core.bridgeService.exportPlanV1(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
+  m('bridge.process', 'system', 'EXECUTE', () => core.bridgeService.processInbox(), { atomic: false, bypassModuleCheck: true, quietWhen: (r) => !r?.archivos });
+  m('bridge.publish', 'system', 'EXECUTE', () => core.bridgeService.publishPlans(), { atomic: false, bypassModuleCheck: true, quietWhen: (r) => !r?.publicado || (r.escritos ?? []).length === 0, description: 'Puente v2: publica los planes diario, semanal, quincenal y mensual en NexusLunar/planes/' });
+  m('bridge.export.v1', 'system', 'EXECUTE', req => core.bridgeService.exportPlanV1(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, quietWhen: (r) => Boolean(r?.omitido) });
   m('bridge.export', 'system', 'EXECUTE', req => core.bridgeService.exportPlan(req.payload ?? {}), { atomic: false, bypassModuleCheck: true });
   q('bridge.quarantine.list', 'system', () => core.bridgeService.listQuarantine(), { bypassModuleCheck: true });
   m('bridge.quarantine.resolve', 'system', 'UPDATE', req => core.bridgeService.resolveQuarantine(req.payload?.event_id, req.payload?.accion), { atomic: false, bypassModuleCheck: true });
@@ -413,7 +415,7 @@ export function createOperationRegistry(core) {
   q('night.mentions', 'planning', req => core.actionLogService.listMentions({ state: req.payload.state ?? 'PENDING' }), { sensitivity: 'SENSITIVE' });
   m('night.mention.confirm', 'planning', 'UPDATE', req => core.nightSessionService.confirmMention(req.payload.id));
   m('night.mention.dismiss', 'planning', 'UPDATE', req => core.nightSessionService.dismissMention(req.payload.id));
-  m('week.draft.auto', 'planning', 'EXECUTE', () => core.weekAutoBuildService.tick());
+  m('week.draft.auto', 'planning', 'EXECUTE', () => core.weekAutoBuildService.tick(), { quietWhen: (r) => !r?.armado });
   m('night.form', 'planning', 'EXECUTE', req => core.nightSessionService.closeNightForm(req.payload.date, req.payload.form ?? {}));
 
   // === BORRADOR SEMANAL: armar, editar, aprobar y sellar (paso 11a, F1.12; R-01 a R-04) ===
