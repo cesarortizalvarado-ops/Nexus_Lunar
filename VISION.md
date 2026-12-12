@@ -110,7 +110,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 **Confirmados por mí:**
 
-- **Yo decido sobre el plan.** La agenda semanal solo se sella con mi aprobación. Ahí veo todo junto, incluido lo que Nexus infirió, y lo acepto o lo cambio.
+- **Yo decido sobre el plan.** La agenda semanal se sella con mi aprobación. Ahí veo todo junto, incluido lo que Nexus infirió, y lo acepto o lo cambio. Si el sábado a las 23:00 no la he aprobado, Nexus la sella sola y queda marcada como automática.
 - **Lo que le pido, se hace.** Si le digo al asistente que registre o agregue algo, lo hace directo, sin pedirme aprobación otra vez. No tiene sentido confirmar mis propias peticiones.
 - **Lo que Nexus infiere, también se aplica, pero marcado.** Si Nexus deduce algo que no le dije, lo registra como **inferido** en la bitácora. En la revisión nocturna puedo filtrar lo inferido y dejarlo, cambiarlo o deshacerlo. Nexus aprende qué inferencias suelo conservar y cuáles corrijo.
 - **Cero fricción y todo reversible.** No hay confirmaciones en el uso diario. Todo queda en la bitácora con opción de deshacer; lo que se borra va a una papelera. Nexus nunca ejecuta pagos, inversiones ni publicaciones: solo me los recuerda en la agenda.
@@ -119,7 +119,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Borrador, no imposición.** El plan se adapta a mis condiciones, no al revés.
 - **Local-first:** mis datos personales viven en mi equipo.
 - **Lo esencial funciona sin IA y sin Internet:** agenda, registros, memoria, borrador, resumen matutino y sesión nocturna (como formulario).
-- **Respaldos solo cuando yo quiera y donde yo diga.** Nexus nunca guarda respaldos en mi computadora ni copias internas que ocupen espacio sin que yo lo sepa. La única excepción automática es el respaldo semanal directo a Drive, que yo activo.
+- **Respaldos solo cuando yo quiera y donde yo diga.** Nexus nunca guarda respaldos en mi computadora ni copias internas que ocupen espacio sin que yo lo sepa. La única excepción automática es el respaldo semanal directo a Drive, que viene encendido y puedo apagar.
 - **Lo externo entra por contratos.** Lo que llega de otra app o de una IA externa se valida antes de entrar; si no cumple el contrato, se rechaza o queda en cuarentena, y nunca toca el plan aprobado.
 - **Distinguir lo que pasó de lo que se planeó, se supuso o se infirió.**
 - **El plan aprobado de la semana se conserva tal cual;** los cambios se registran aparte.
@@ -157,7 +157,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 - **Datos:** mientras se construye, persona ficticia. Mi base real se respalda y se guarda aparte, sin borrarla.
 - **Lo construido:** se conserva el flujo del Sábado como experiencia y la base técnica (seguridad, respaldos, auditoría). El núcleo de planificación se reescribe tomando lo mejor de los dos planificadores actuales. Los espacios se personalizan. El ecosistema y el router de modelos se mantienen.
 - **Respaldos:** a mano, cuando yo lo pido, en el archivo y la carpeta que yo elija (decisión del 2026-12-10). Restaurar se hace desde un archivo y antes pregunta si quiero respaldar lo actual.
-- **Respaldo semanal directo a Drive (decisión del 2026-12-11):** si lo activo, cada vez que apruebo una semana Nexus arma el respaldo completo (con todos los planes, el historial y la bitácora) y lo sube con rclone a una carpeta de Drive fuera de AsistentePersonal. La copia de mi computadora se borra en cuanto Drive confirma la subida. **Por qué:** los respaldos automáticos en el disco se acumulan, ocupan espacio y quedan en carpetas que no conozco; en Drive tengo espacio de sobra y sé dónde están. Así pierdo como máximo una semana si la computadora falla, y el plan aprobado de esa semana ya va dentro del respaldo. Sin internet, espera un solo archivo y el siguiente lo reemplaza; nunca se acumulan.
+- **Respaldo semanal directo a Drive (decisión del 2026-12-11; encendido de fábrica desde el 2026-12-12):** cada vez que se aprueba una semana, Nexus arma el respaldo completo (con todos los planes, el historial y la bitácora) y lo sube con rclone a una carpeta de Drive fuera de AsistentePersonal. La copia de mi computadora se borra en cuanto Drive confirma la subida. **Por qué:** los respaldos automáticos en el disco se acumulan, ocupan espacio y quedan en carpetas que no conozco; en Drive tengo espacio de sobra y sé dónde están. Sin internet, espera un solo archivo y el siguiente lo reemplaza; nunca se acumulan.
 
 **Decisiones del 2026-12-11:**
 
@@ -167,21 +167,21 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 **Decisiones del 2026-12-12:**
 
-- **La entrega de planes en documento viene encendida.** Para automatizar lo más posible, Nexus escribe los planes del día, la semana, la quincena y el mes en `NexusLunar/planes/` de la carpeta que yo elija, al aprobar y cada vez que cambian. Si no hay carpeta, al aprobar me lo dice y me deja elegirla: una carpeta local (solo para mí) o la compartida con Gemini y Muse. Solo salen horarios, títulos, comidas, ejercicio y pendientes; salud, ánimo, peso, montos de dinero y notas nunca salen. El clima y el respaldo semanal a Drive siguen apagados hasta que yo los active.
+- **Todo viene encendido (2026-12-12).** La IA local, el clima, el respaldo semanal a Drive y la entrega de planes funcionan de fábrica; apago lo que me estorbe. Si a algo le falta un dato (por ejemplo, mi ciudad para el clima), Nexus lo dice. En los planes compartidos sale toda la información, incluidos montos, peso, IMC, metas de calorías, salud, ánimo y molestias: confío en mi entorno de dispositivos y así Gemini puede ayudarme. Cada dato se puede desmarcar y el código permite volver a marcar áreas como privadas.
 - **Mi etiqueta manda.** Lo que marco en una pieza de la biblioteca (favorita, mejor evitar, nunca) siempre gana; Nexus solo deduce gustos de lo que no he etiquetado, lo aplica marcado como inferido y lo puedo deshacer. No hay un ajuste aparte para decidir qué hacer con lo inferido.
 - **Nombres sin montos (H-74).** En los planes compartidos, el descanso, el ocio y los avisos de pago o ahorro salen con su nombre ("Ahorro CETES"), nunca con la cantidad. Lo de Salud, Fiscal y Familia sigue sin nombre.
 - **Modelo principal: Gemma 4 12B** (`gemma4:12b`) para el chat y el día a día; es también el modelo por defecto del código.
 - **Orden: un bloque corto de motor, luego la interfaz final y la limpieza del código al final.** La interfaz se piensa ya como la definitiva (aunque algunos espacios sigan genéricos) y debe detectar qué falta en el motor; la limpieza va al final para no limpiar dos veces.
 - **Un solo modelo de IA** para todo (chat, copiloto, lectura de tickets y tareas de la noche), elegido en Ajustes; si un día hay más memoria de video, se cambia por uno más grande. *Por implementar (bloque C).*
-- **Planes más completos y con horario fijo.** El plan semanal sale como un resumen general más un archivo detallado por área (alimentación, ejercicio, proyectos, hábitos, cada espacio, pagos sin montos), y los 7 planes diarios se crean juntos. Se suben a las 23:00 (hora cambiable en Ajustes): el sábado el semanal y los 7 diarios; el día 14 la quincena que empieza el 16; el último día del mes el mes siguiente y la quincena que empieza el 1. Así Gemini y Muse los tienen antes de las 7:00. *Por implementar (bloque C).*
-- **Lo que espera mi aprobación no detiene el flujo.** Si la semana no está aprobada a las 23:00 del sábado, se sella sola y queda marcado; lo demás que espera aprobación tiene un plazo y se resuelve solo, salvo la purga y restaurar un respaldo, que nunca son automáticos. *Por implementar (bloque C), con la confirmación final pendiente; ver `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.*
+- **Los planes son una guía y se publican una sola vez.** El plan semanal sale como resumen general más un archivo por área, junto con los 7 diarios. A las 23:00 (hora cambiable en Ajustes): el sábado la semana y sus días; el día 15 la quincena que empieza el 16; el último día del mes el mes siguiente y la quincena que empieza el 1. No se reescriben ni cambian: lo que de verdad pasa se guarda aparte y se compara, para aprender. Si la computadora estaba apagada, se hace al encender (solo la semana y el periodo que corren). Las recetas, ejercicios y guías salen de mis bibliotecas; no se inventan.
+- **Lo que espera mi aprobación no detiene el flujo.** Lo que la IA solo mencionó se cierra a las 48 h; sus propuestas y los resultados de la noche, a los 7 días. Vencer no es un "no": no cambia nada ni Nexus aprende de ello. La cuarentena del puente y la Bandeja siguen esperando. La purga y restaurar un respaldo nunca son automáticos.
 
 **Orden de construcción:**
 
 0. Preparación. **Terminada.**
 1. Agenda semanal completa, revisión conversacional, resumen matutino y sesión nocturna, con datos ficticios. **Terminada** (semana de prueba F1.14 con R-01 a R-19 cumplidos).
 2. Personalizar los espacios de vida para que alimenten la agenda; búsqueda en bibliotecas. **Empezada:** los espacios ya ponen tiempo en la agenda; falta personalizarlos a fondo.
-3. Terminar lo que está a medias y revisar a fondo la inteligencia determinista. **Casi terminada:** motor B1–B8 y chat (2026-12-12); falta el bloque C (un modelo, planes detallados con horario, aprobación automática).
+3. Terminar lo que está a medias y revisar a fondo la inteligencia determinista. **Terminada:** motor B1–B8, chat y bloque C (2026-12-12).
 4. Interfaz propia, ya pensada como la final. **Siguiente**, después del bloque C.
 4.1. Ordenar y limpiar el código, al terminar la interfaz.
 5. Cargar mis datos reales.

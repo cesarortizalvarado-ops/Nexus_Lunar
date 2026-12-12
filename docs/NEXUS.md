@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v38, 340 pruebas).
+Actualizado: 2026-12-12 (base de datos v39, 351 pruebas).
 
 ---
 
@@ -19,7 +19,9 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 |---|---|---|
 | **Sábado 21:00** | Nexus arma solo el borrador de la semana siguiente, si no existe | Automático (se revisa cada 15 min y al abrir la app) |
 | **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda Semanal → Semana, o conversando con el asistente |
-| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus deja tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o la frase "apruebo la semana" en el chat |
+| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus publica tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o la frase "apruebo la semana" en el chat |
+| **Sábado 23:00** | Si no aprobaste, la semana se sella sola (queda como automática y te lo avisa por la mañana). Se publica una sola vez la semana (resumen y un archivo por área) y sus 7 días | Automático; las horas se cambian en Ajustes → Permisos y Bitácora → Horario de tus planes. Si estaba apagada, al encender |
+| **Día 15 y último día, 23:00** | Se publica la quincena que sigue; el último día, también el mes siguiente | Automático |
 | **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
 | **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, comidas, sueño, ánimo, molestias. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
 
@@ -103,7 +105,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 - Todo vive en tu computadora: `data/db/nexus-lunar.sqlite`.
 - **Nexus nunca guarda respaldos en tu computadora.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
-- **Respaldo semanal a Drive (opcional, apagado al inicio):** al aprobar cada semana, Nexus sube el respaldo completo con rclone a `NexusLunar-Respaldos` en tu Drive (fuera de AsistentePersonal) y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
+- **Respaldo semanal a Drive (encendido de fábrica):** al aprobar cada semana, Nexus sube el respaldo completo con rclone a `NexusLunar-Respaldos` en tu Drive (fuera de AsistentePersonal) y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Se apaga en Ajustes → Respaldos. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
 - Antes de borrar o reemplazar datos, Nexus pregunta si quieres respaldar y dónde.
 - **La purga total** solo la puedes hacer tú desde Ajustes. Ni la IA ni otros programas tienen acceso.
 
@@ -111,12 +113,16 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 | Conexión | Qué hace | Qué nunca hace |
 |---|---|---|
-| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; sacar montos, salud, ánimo o notas personales |
+| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; reescribir un plan ya publicado |
 | **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
-| **Clima (Open-Meteo)** | Avisos en el día, solo con tu permiso y ubicación aproximada | Cambiar tu plan |
+| **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido; falta escribir tu ciudad) | Cambiar tu plan |
 
-Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". La entrega de planes viene encendida (horarios, títulos, menú, ejercicio y pendientes); descanso, ocio y avisos de pago o ahorro salen con su nombre, y los montos nunca salen, ni dentro de un título. Salud, Fiscal y Familia salen como "Privado". Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". **Todo viene encendido**, incluidos montos, peso, salud, ánimo y molestias; desmarca lo que no quieras. El clima solo recibe la ubicación de tu ciudad. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+
+**Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los pone en la despensa hasta que pasa su vida útil. La compra se deshace desde la bitácora (el gasto se deshace aparte).
+
+**Plazos:** lo que la IA solo mencionó se cierra a las 48 h; sus propuestas y los resultados de la noche, a los 7 días, sin aplicar nada.
 
 ## 9. Probar sin datos reales
 

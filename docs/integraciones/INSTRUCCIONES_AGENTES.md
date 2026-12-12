@@ -153,7 +153,7 @@ Si un `bloque_id` no está en el plan aprobado de ese día, ese bloque se rechaz
 Con este archivo, Nexus:
 1. registra la realidad;
 2. la compara con el plan;
-3. cierra la noche (como "Cerrar el día") y escribe `NexusLunar/diferencias/AAAA-MM-DD.md`: qué se planeó, qué pasó, las justificaciones y lo que cambia mañana. Los bloques privados salen como "Privado" y los motivos de salud como "Ajuste por salud";
+3. cierra la noche (como "Cerrar el día") y escribe `NexusLunar/diferencias/AAAA-MM-DD.md`: qué se planeó, qué pasó, las justificaciones y lo que cambia mañana. y cómo estuvo el día (ánimo, molestias y gastos, si el usuario no los desmarcó);
 4. lo guarda en el historial para aprender.
 
 ## 5. Lo que Nexus publica en `NexusLunar/planes/`
@@ -162,16 +162,16 @@ Cada plan va en dos archivos: `.json` (`nexus-plan/1`, para el agente) y `.md` (
 
 | Plan | Cuándo se publica | Qué trae |
 |---|---|---|
-| **Diario** | Cada mañana y cuando cambia el plan del día | Bloques con `bloque_id`, hora y título; ajustes y su motivo; menú del día; avisos (sueño corto, clima, molestias) |
-| **Semanal** | Al crear o cambiar el borrador y al aprobarlo | Agenda por día, menú, lista de compras, rutina, fechas importantes; dice si es borrador (y su versión) o semana aprobada |
-| **Quincenal** | La actual y la siguiente, cuando algo cambia (Nexus revisa cada 15 minutos) | Día de cobro, qué apartar y para qué pago, ahorro y fechas importantes; sin montos |
-| **Mensual** | El mes actual y el siguiente, cuando algo cambia | Pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día; sin montos |
+| **Diario** | Los 7 juntos con la semana (sábado 23:00 o al aprobar) | Bloques con `bloque_id`, hora y título; menú con ingredientes; ejercicios con series y repeticiones; pagos del día |
+| **Semanal** | Al aprobar, o el sábado a las 23:00 | `semana_AAAA-MM-DD.md` (resumen) y un archivo por área (`…_alimentacion.md`, `…_ejercicio.md`, etc.): menú, lista de compras con precios aproximados, sesiones, agenda del área |
+| **Quincenal** | El día 15 y el último día del mes a las 23:00 | Día de cobro, qué apartar y para qué pago, ahorro y fechas importantes, con montos |
+| **Mensual** | El último día del mes a las 23:00 | Pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día, con montos |
 
-**Lo que nunca sale**, aunque lo pidas al agente: salud clínica, ánimo, molestias, notas privadas, montos y cuentas. Los títulos (nombres de pagos, personas y bloques) salen solo si los permites en Ajustes → "Qué sale de tu computadora". Los bloques de esas áreas salen solo como "privado" con su horario.
+**Cada plan se publica una sola vez y no cambia.** Es el plan base, una guía: los borradores no se publican, y lo que de verdad pasa (ajustes, lo hecho, gastos, ánimo, molestias) está en `NexusLunar/diferencias/`. Salen todos los datos que el usuario no haya desmarcado en Ajustes → "Qué sale de tu computadora".
 
 ## 5.1 Planes quincenal y mensual (los escribe Nexus)
 
-En `NexusLunar/planes/quincenal/quincena_AAAA-MM-DD.json` (la fecha es el primer día) y `NexusLunar/planes/mensual/mes_AAAA-MM.json`, formato `nexus-plan/1`, con su versión `.md` para leer. Nexus publica el periodo actual y el siguiente, y solo reescribe si algo cambió.
+En `NexusLunar/planes/quincenal/quincena_AAAA-MM-DD.json` (la fecha es el primer día) y `NexusLunar/planes/mensual/mes_AAAA-MM.json`, formato `nexus-plan/1`, con su versión `.md` para leer.
 
 | Campo | Qué es |
 |---|---|
@@ -181,7 +181,7 @@ En `NexusLunar/planes/quincenal/quincena_AAAA-MM-DD.json` (la fecha es el primer
 | `cobro` (quincena) | El día de pago que abre la quincena |
 | `apartados` (quincena) | Qué apartar ese día y para qué (`para`, `vence`, `tipo`: completo, vencido o prorrateo) con su `explicacion` |
 
-**Los montos nunca salen** de la computadora del usuario. Sin el permiso de títulos, los nombres salen como "Pago" o "Fecha importante". Úsalos para recordarle al usuario a su hora ("hoy es día de pago: aparta para Internet, vence el 20"), nunca para cambiar nada: los cambios se piden con una captura.
+Sin el permiso de títulos, los nombres salen como "Pago" o "Fecha importante". Úsalos para recordarle al usuario a su hora ("hoy es día de pago: aparta para Internet, vence el 20"), nunca para cambiar nada: los cambios se piden con una captura.
 
 ## 6. Acuses
 

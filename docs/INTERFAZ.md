@@ -16,11 +16,13 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 
 | Flujo | Pasos |
 |---|---|
-| **Borrador del sábado** | `GET /api/week/draft?weekStart=AAAA-MM-DD` → editar con `PATCH /api/week/draft/move`, `resize`, `remove`, `add`, `constraint` → `POST /api/week/draft/approve` (sella; después nada lo cambia) → `GET /api/week/seal` para comprobar el sello |
+| **Borrador del sábado** | `GET /api/week/draft?weekStart=AAAA-MM-DD` → editar con `PATCH /api/week/draft/move`, `resize`, `remove`, `add`, `constraint` → `POST /api/week/draft/approve` (sella; después nada lo cambia; el sábado a las 23:00 se sella sola) → `GET /api/week/seal` para comprobar el sello |
 | **Mañana** | `GET /api/morning/brief` (vista previa) o `POST /api/morning/brief` (lo genera y lo guarda) |
 | **Noche** | `GET /api/night/context?date=` → `POST /api/night/form` con lo que salió distinto. Molestias: `PATCH /api/night/molestia`. Menciones del chat: `PATCH /api/night/mention/confirm` o `dismiss` |
 | **Día en 3 capas** | `GET /api/day/layers?date=`: plan aprobado, plan del día y lo que pasó |
 | **Comida real** | `GET /api/night/meals?date=`, `PATCH /api/night/meals`, `GET /api/night/real-day`, `GET /api/night/real-week` |
+| **Horario de planes** | `GET`/`PATCH /api/plan-schedule` (hora de la semana y de quincena y mes); la publicación la hace el servidor sola |
+| **Tickets** | `POST /api/vault/receipts` (por defecto lee el ticket y registra gasto, compra, precios y despensa) |
 | **Mes y quincena** | `GET /api/periods`, `GET /api/periods/outlook`, `GET`/`PATCH /api/periods/paydays` |
 | **Bibliotecas** | listar, importar, exportar, crear y borrar desde Ajustes → Bibliotecas; preferencias por pieza en `/api/preferences` |
 | **Respaldos** | descargar, verificar y restaurar desde `/api/backups` |
@@ -28,7 +30,7 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 
 ## 3. Rutas sin pantalla todavía
 
-Hay **29 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario). Están marcadas como "(sin pantalla)" en la tabla.
+Hay **30 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario). Están marcadas como "(sin pantalla)" en la tabla.
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
@@ -72,8 +74,6 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `POST` | `/api/ai/queue/:id/run` | `ai.queue.run` | system |
 | `GET` | `/api/ai/actions` | `ai.actions.list` | system, js/chat-panel |
 | `POST` | `/api/ai/actions/:id/undo` | `ai.actions.undo` | system, js/chat-panel |
-| `GET` | `/api/ai/router` | `ai.router.get` | system |
-| `PUT` | `/api/ai/router` | `ai.router.update` | system |
 | `GET` | `/api/ai/morning-review` | `ai.morningReview.list` | dashboard |
 | `POST` | `/api/ai/morning-review/:id/resolve` | `ai.morningReview.resolve` | dashboard |
 
@@ -97,12 +97,12 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/bridge` | `bridge.status` | system, js/dialogs |
+| `GET` | `/api/bridge` | `bridge.status` | dashboard, system, js/dialogs |
 | `PATCH` | `/api/bridge/folder` | `bridge.folder.set` | system, js/dialogs |
 | `POST` | `/api/bridge/process` | `bridge.process` | system |
 | `POST` | `/api/bridge/publish` | `bridge.publish` | system |
-| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | system |
-| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | system |
+| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | dashboard, system |
+| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | dashboard, system |
 
 ### calendar
 
@@ -300,6 +300,13 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `GET` | `/api/periods/outlook` | `period.outlook` | period |
 | `GET` | `/api/periods/paydays` | `period.paydays.get` | period |
 | `PATCH` | `/api/periods/paydays` | `period.paydays.set` | period |
+
+### plan-schedule
+
+| Método | Ruta | Operación | Pantalla que la usa |
+|---|---|---|---|
+| `GET` | `/api/plan-schedule` | `planning.schedule.get` | system |
+| `PATCH` | `/api/plan-schedule` | `planning.schedule.set` | system |
 
 ### preferences
 

@@ -1,7 +1,7 @@
 # Pendientes de Nexus Lunar
 
 Lista viva. Al terminar Nexus, este archivo se borra junto con `docs/temporal/`.
-Actualizado: 2026-12-12 (después de B1–B8, chat con Gemma y H-74). **Para retomar, empieza por `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.**
+Actualizado: 2026-12-12 (después del bloque C). **Para retomar, empieza por `docs/temporal/CONTEXTO_SIGUIENTE_SESION.md`.**
 
 ---
 
@@ -18,12 +18,16 @@ Actualizado: 2026-12-12 (después de B1–B8, chat con Gemma y H-74). **Para ret
 
 ## 1. Decisiones que esperan al usuario
 
-1. **Confirmar el bloque C** (`CONTEXTO_SIGUIENTE_SESION.md` §3): cambiar la regla de aprobación para que la semana se selle sola el sábado a las 23:00; que los planes de Salud, Fiscal y Familia no salgan; y volver a subir el día que la noche ajustó.
+1. **Archivos viejos en `~/AsistentePersonal/NexusLunar/planes/`** (publicados antes del bloque C, con borradores de periodos siguientes): borrarlos o dejar que Nexus los sobrescriba cuando toque cada periodo.
 
-(Resuelto el 2026-12-12: la semana del 13 al 19 ya la aprobaste en `data/` con Demo 40 completo.)
-(Resuelta el 2026-12-12, H-74: descanso, ocio y avisos de pago o ahorro salen con su nombre, sin montos; Salud, Fiscal y Familia siguen como "Privado".)
+## 1.1 Bloque C (2026-12-12): parcial o pendiente
 
-(Resueltas el 2026-12-11: respaldo semanal directo a Drive sin contraseña, y la línea de respaldos de `VISION.md`.)
+- **Deshacer un ticket son dos acciones** en la bitácora: la compra (precio y despensa) y el gasto.
+- **Vincular después un comprobante sin gasto** registra el gasto pero no la compra (no se guardan sus renglones).
+- **Cuestionarios PHQ-9, GAD-7 y WHO-5:** no existen todavía (con "todo encendido" habrá que construirlos).
+- **Clima:** encendido, pero falta escribir la ciudad en Ajustes.
+- **Lectura de tickets con la IA real:** probada una vez fuera de Nexus con Gemma 4 12B; las pruebas simulan la respuesta.
+- **Metas de la rutina en pantalla:** la lista de sesiones del borrador muestra el día que sugiere la biblioteca, no el día en que quedó en la agenda (los planes publicados ya usan la agenda). Va al rediseño.
 
 ## 2. A medias
 
@@ -44,7 +48,6 @@ Resueltos en C2: dependencias entre tareas, proyectos por etapas, ritmo de peso 
 |---|---|
 | Datos clínicos a medias | Panel clínico con rangos fijos en el código (`clinical-reference-library.js`) que solo usa el motor viejo de espacios |
 | Preferencias por pieza (R4, lo que falta) | El asistente y el puente todavía no pueden marcar preferencias (solo la pantalla) |
-| Precios de tickets (H-5) | Los conceptos de un ticket todavía no ajustan el precio de los alimentos de la lista de compras |
 | Hábitos de un momento | Todo hábito ocupa 30 min en la agenda; "tomar agua" o "vitamina" deberían ser avisos puntuales como los pagos |
 
 ## 4. Código que sobra
@@ -67,7 +70,7 @@ Se queda, con motivo (para el equipo técnico):
 
 ## 5. Siguientes pasos propuestos
 
-**Orden decidido (2026-12-12):** (1) bloque C del motor, (2) interfaz final, (3) limpieza del código. Detalle en `CONTEXTO_SIGUIENTE_SESION.md`.
+**Orden decidido (2026-12-12):** (1) bloque C del motor ✅, (2) interfaz final, (3) limpieza del código. Detalle en `CONTEXTO_SIGUIENTE_SESION.md`.
 
 
 - Espacios nuevos que salen de la investigación: Vida digital y seguridad, Familia/cuidados/mascotas, Fiscal y trámites, Movilidad (ver `SINTESIS.md`).
@@ -80,7 +83,7 @@ Se queda, con motivo (para el equipo técnico):
 - Limpieza del código sobrante (sección 4).
 - Interfaz propia (fuera del navegador) cuando el núcleo esté terminado.
 
-- **Planes más detallados en Drive** (petición del usuario, 2026-12-12): un archivo general y uno por área para la semana, y los 7 diarios juntos, con horario de subida. Va en el bloque C (C2 y C3).
+- **Planes más detallados en Drive** (petición del usuario, 2026-12-12): un archivo general y uno por área para la semana, y los 7 diarios juntos, con horario de subida. ✅ Hecho en el bloque C.
 
 ## 6. Peticiones entregadas
 

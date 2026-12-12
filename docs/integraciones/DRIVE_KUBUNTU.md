@@ -98,15 +98,15 @@ systemctl --user disable --now nexus-drive-sync.timer
 ## Horarios y entregas
 
 Para que Gemini o Muse te entreguen el plan a una hora fija (por ejemplo, a las 06:30):
-1. Nexus debe estar **abierto o corriendo** a las 05:30 para publicar el plan del día. Si la computadora está apagada, el plan se publica al encenderla.
-2. rclone lo sube a las 05:40.
-3. El agente lo lee de `AsistentePersonal/NexusLunar/planes/diario/` a la hora que le pidas.
+1. Nexus publica los planes el sábado, el día 15 y el último día del mes a las 23:00 (y al aprobar). Si la computadora está apagada, se publican al encenderla.
+2. rclone los sube en la siguiente sincronización (cada hora).
+3. El agente los lee de `AsistentePersonal/NexusLunar/planes/` a la hora que le pidas.
 
-Si cambias la hora del plan del día en Nexus, cambia también la línea `OnCalendar=*-*-* 05:40:00` en `~/.config/systemd/user/nexus-drive-sync.timer` y corre `systemctl --user daemon-reload`.
+Los planes del día de toda la semana ya están arriba desde el sábado por la noche.
 
 ## Respaldo semanal a Drive
 
-Es aparte de la carpeta `AsistentePersonal` y se activa en **Ajustes → Respaldos → Respaldo semanal a Drive**.
+Es aparte de la carpeta `AsistentePersonal` y viene encendido; se apaga en **Ajustes → Respaldos → Respaldo semanal a Drive**.
 
 - **No tienes que crear ninguna carpeta:** rclone crea `NexusLunar-Respaldos` en tu Drive la primera vez que sube algo.
 - **Debe quedar fuera de `AsistentePersonal`.** Esa carpeta se sincroniza en los dos sentidos: Drive bajaría los respaldos a tu computadora, y al borrar la copia local también se borraría de Drive. Nexus no acepta un destino dentro de `AsistentePersonal`.
