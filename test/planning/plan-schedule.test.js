@@ -120,3 +120,29 @@ test('encendido de fábrica: la IA y el respaldo a Drive, sin volver a encender 
   assert.equal(core.ollamaRuntimeService.getConfig().enabled, false);
   core.shutdown();
 }));
+
+test('vencen también las menciones a las 48 h y los resultados de la noche a los 7 días', () => entorno(async ({ abrir }) => {
+  const core = abrir('2026-12-14T19:00:00Z');
+  const db = core.persistenceService.getDatabase();
+  const mencion = (summary, occurredAt) => {
+    const entry = core.actionLogService.recordToolAction({ toolName: 'prueba.mencion', summary, entityType: 'prueba', entityId: summary });
+    const id = entry?.id ?? core.actionLogService.list({}).find((e) => e.summary === summary).id;
+    db.prepare("UPDATE action_log SET policy_mode = 'MENTION_ONLY', mention_state = 'PENDING', occurred_at = ? WHERE id = ?").run(occurredAt, id);
+    return id;
+  };
+  const vieja = mencion('mención ficticia vieja', '2026-12-12T18:00:00.000Z');
+  const nueva = mencion('mención ficticia nueva', '2026-12-13T18:00:00.000Z');
+  const trabajo = core.memoryService.createMemory({
+    information_type: 'INTENTION', summary: 'Cola IA: ficticia', content: 'ficticia', sensitivity: 'INTERNAL',
+    context: { origin: 'AI_QUEUE_JOB', title: 'ficticia', jobStatus: 'COMPLETED', completedAt: '2026-12-06T09:00:00.000Z' },
+  });
+  const antes = core.actionLogService.listMentions({ state: 'PENDING' }).length;
+  const r = core.pendingExpiryService.run();
+  assert.equal(r.trabajos, 1);
+  assert.equal(core.memoryService.getMemory(trabajo.id).context.reviewStatus, 'EXPIRED');
+  const quedan = core.actionLogService.listMentions({ state: 'PENDING' }).map((m) => m.id);
+  assert.ok(!quedan.includes(vieja) && quedan.includes(nueva));
+  assert.ok(antes - quedan.length >= 1);
+  assert.equal(core.pendingExpiryService.run().trabajos, 0, 'no se repite');
+  core.shutdown();
+}));
