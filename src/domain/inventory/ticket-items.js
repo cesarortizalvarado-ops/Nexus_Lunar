@@ -30,8 +30,11 @@ export function parseConcept(c) {
   const cantidad = Number(c.cantidad) > 0 ? Number(c.cantidad) : 1;
   let familia = 'pieza';
   let total = cantidad;
-  if (unidad) [familia, total] = [unidad[0], cantidad * unidad[1]];
-  else if (tamano) [familia, total] = [tamano[0], cantidad * tamano[1]];
+  // "Frijol 900 g" leído como 1 g: la cantidad son los paquetes, no los gramos
+  const sonPaquetes = tamano && (!unidad || (unidad[0] === tamano[0] && cantidad * unidad[1] < tamano[1] / 2));
+  if (sonPaquetes) [familia, total] = [tamano[0], cantidad * tamano[1]];
+  // Menos de 20 g o ml sin tamaño a la vista no se compra: son piezas
+  else if (unidad && !(unidad[1] < 1 && cantidad < 20)) [familia, total] = [unidad[0], cantidad * unidad[1]];
   const unit = familia === 'peso' ? 'kg' : familia === 'volumen' ? 'l' : 'unit';
   const quantity = Number(total.toFixed(6));
   if (!(quantity > 0)) return null;

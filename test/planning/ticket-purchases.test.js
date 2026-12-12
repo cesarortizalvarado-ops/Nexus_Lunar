@@ -20,6 +20,10 @@ const ALIMENTOS = [
 test('renglones: unidades, tamaños en el texto y alimentos; ante la duda no liga', () => {
   assert.deepEqual(parseConcept({ descripcion: 'Frijol negro 900 g', precio: 39.5 }), { nombre: 'Frijol negro', unit: 'kg', quantity: 0.9, precio: 39.5, unit_price: 39.5 / 0.9 });
   assert.equal(parseConcept({ descripcion: 'Leche', cantidad: 2, unidad: 'L', precio: 56 }).unit_price, 28);
+  // Lo que Gemma 4 12B devolvió en la prueba real
+  assert.equal(parseConcept({ nombre: 'Frijol negro 900 g', cantidad: 1, unidad: 'g', precio: 39.5 }).quantity, 0.9);
+  assert.equal(parseConcept({ nombre: 'Frijol negro 900 g', cantidad: 900, unidad: 'g', precio: 39.5 }).quantity, 0.9);
+  assert.equal(parseConcept({ nombre: 'Pan', cantidad: 1, unidad: 'g', precio: 30 }).unit, 'unit');
   assert.equal(parseConcept({ descripcion: 'IVA', precio: 10 }), null);
   assert.equal(parseConcept({ descripcion: 'Pan' }), null, 'sin precio no sirve para el historial');
   assert.equal(matchFood('Huevo blanco', ALIMENTOS).id, 'alimento.huevo_entero');
