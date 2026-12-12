@@ -76,7 +76,7 @@ export function renderWeatherSettingsCard() {
       <div class="card-head">
         <div>
           <h3>🌦 Clima para tus actividades al aire libre</h3>
-          <small>Usa Open-Meteo (sin cuenta). Solo envía coordenadas redondeadas (unos 10 km); el nombre de tu ciudad no sale. Requiere activar "Servicio de clima" en "Qué sale de tu computadora"</small>
+          <small>Usa Open-Meteo (sin cuenta). Solo envía coordenadas redondeadas (unos 10 km); el nombre de tu ciudad no sale. Viene encendido; escribe tu ubicación una vez</small>
         </div>
       </div>
       <form id="weather-location-form" class="field-row" style="align-items:flex-end;">
