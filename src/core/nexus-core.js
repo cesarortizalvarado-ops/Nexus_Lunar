@@ -56,7 +56,6 @@ import { createLibraryCatalogService } from '../application/knowledge/library-ca
 import * as nexuslibFiles from '../infrastructure/knowledge/nexuslib-files.js';
 import { createLibraryAuthoringService } from '../application/knowledge/library-authoring-service.js';
 import { createKnowledgePiecesRepository } from '../infrastructure/repositories/knowledge-pieces-repository.js';
-import { createStarterLibrarySeeder } from '../application/knowledge/starter-library-seeder.js';
 import { createDoctorService } from '../application/system/doctor-service.js';
 import { createProactiveReadinessService } from '../application/system/proactive-readiness-service.js';
 import { createSyncBundleService } from '../application/system/sync-bundle-service.js';
@@ -286,11 +285,6 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeRepository: knowledgeRepo,
     adapters: defaultFormatAdapters,
     clock,
-  });
-  const starterLibrarySeeder = createStarterLibrarySeeder({
-    productService,
-    libraryService,
-    knowledgeDocumentService,
   });
 
   const habitService = createHabitService({ habitRoutineRepository: habitRoutineRepo, transactionService, auditService, clock });
@@ -680,7 +674,6 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeDocumentService,
     importService,
     exportService,
-    starterLibrarySeeder,
     doctorService,
     proactiveReadinessService,
     syncBundleService,

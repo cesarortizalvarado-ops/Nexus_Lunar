@@ -111,7 +111,6 @@ export const state = {
 
   // Sistema e IA local
   backups: [],
-  seedResult: null,
   doctorReport: null,
   readiness: null,
   voiceCapabilities: null,

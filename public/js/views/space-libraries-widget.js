@@ -131,7 +131,7 @@ export function renderSpaceSubTabs(spaceId, activeTab = 'progress', counts = {})
 
 export function renderSpaceLibrariesSection(
   spaceId,
-  { spaceTitle = 'este espacio', allowSeedMx = false } = {}
+  { spaceTitle = 'este espacio' } = {}
 ) {
   const central = spaceId === 'all';
   const spaceLibs = filterLibrariesForSpace(spaceId, state.libraries);
@@ -222,7 +222,6 @@ export function renderSpaceLibrariesSection(
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
           <label class="field" style="min-width:220px;"><span>Área al importar</span><select id="lib-import-area">${areaOptions(state.libraryImportArea ?? '', { empty: 'La que diga su ficha' })}</select></label>
           <button type="button" class="btn btn-primary btn-sm" data-lib-import="all">⬆ Importar biblioteca</button>
-          ${allowSeedMx ? '<button type="button" class="btn btn-secondary btn-sm" id="space-lib-seed-btn">Cargar Semilla MX</button>' : ''}
         </div>
       </div>
       ${spaceLibs.length === 0 ? '<div class="alert-banner warn" style="margin-bottom:14px;"><span>Todavía no hay bibliotecas. Importa una o crea la primera abajo.</span></div>' : ''}
@@ -736,14 +735,6 @@ export async function handleSpaceLibrariesClick(e, rerender) {
 
   if (e.target.id === 'space-lib-back-btn') {
     state.openedSpaceLibraryId = null;
-    await rerender();
-    return true;
-  }
-
-  if (e.target.id === 'space-lib-seed-btn') {
-    const result = await apiFetch('/api/knowledge/seed-starter', { method: 'POST', body: JSON.stringify({}) });
-    state.seedResult = result;
-    showToast(`Catálogo MX cargado: ${result.recipesCreated} recetas nuevas, ${result.productsCreated} insumos nuevos.`, { type: 'ok' });
     await rerender();
     return true;
   }

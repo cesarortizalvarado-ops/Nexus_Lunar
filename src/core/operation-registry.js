@@ -309,7 +309,6 @@ export function createOperationRegistry(core) {
     const job = core.exportService.createExportJob(req.payload);
     return core.exportService.executeExport(job.id);
   }, { async: true, atomic: false, sensitivity: 'INTERNAL' });
-  m('knowledge.seedStarter', 'knowledge', 'CREATE', () => core.starterLibrarySeeder.seedStarterLibraries(), { sensitivity: 'INTERNAL', description: 'Siembra idempotente de 27 productos en MXN y 15 recetas base en SQLite.' });
 
   // === HABITS & ROUTINES ===
   q('habits.list', 'habits', req => core.habitService.listHabits(req.payload));

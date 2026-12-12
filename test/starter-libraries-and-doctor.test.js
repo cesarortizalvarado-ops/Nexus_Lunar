@@ -8,7 +8,6 @@ import { createNexusCore } from '../src/core/nexus-core.js';
 import { createCoreHttpServer } from '../src/interfaces/http/http-server.js';
 import { runCli } from '../src/interfaces/cli/nexus-cli.js';
 import { seedDemo40Database } from '../scripts/seed-demo-40.js';
-import { STARTER_RECIPES, STARTER_PANTRY_PRODUCTS } from '../src/domain/knowledge/starter-catalog-data.js';
 
 function makeTempDirs() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-b7-test-'));
@@ -41,29 +40,12 @@ const sampleProfile = {
   preferences: { dislikedIngredients: [] },
 };
 
-test('BLOQUE 7 · 1 — Siembra idempotente de bibliotecas semilla MX (27 productos, 15 recetas)', async () => {
+test('L2 — la semilla MX vieja ya no existe: las recetas y despensa vienen de las bibliotecas', async () => {
   const dirs = makeTempDirs();
-  const core = createNexusCore({
-    dataDir: dirs.dataDir,
-    backupDir: dirs.backupDir,
-    timezone: 'America/Mexico_City',
-  });
-
+  const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir, timezone: 'America/Mexico_City' });
   try {
-    const first = await core.executeOperationAsync({ operation_type: 'knowledge.seedStarter', payload: {} });
-    assert.equal(first.success, true);
-    assert.equal(first.result.productsCreated, STARTER_PANTRY_PRODUCTS.length);
-    assert.equal(first.result.productsExisting, 0);
-    assert.equal(first.result.recipesCreated, STARTER_RECIPES.length);
-    assert.equal(first.result.recipesExisting, 0);
-    assert.equal(first.result.totalStarterRecipes, 15);
-
-    const second = await core.executeOperationAsync({ operation_type: 'knowledge.seedStarter', payload: {} });
-    assert.equal(second.success, true);
-    assert.equal(second.result.productsCreated, 0);
-    assert.equal(second.result.productsExisting, 27);
-    assert.equal(second.result.recipesCreated, 0);
-    assert.equal(second.result.recipesExisting, 15);
+    const r = await core.executeOperationAsync({ operation_type: 'knowledge.seedStarter', payload: {} });
+    assert.equal(r.success, false);
   } finally {
     core.shutdown();
     dirs.cleanup();

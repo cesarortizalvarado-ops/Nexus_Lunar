@@ -38,8 +38,7 @@ export async function renderNutritionView(contentEl) {
         state.inventoryProducts.length === 0 || spaceLibs.length === 0
           ? `
         <div class="alert-banner warn">
-          <span>Aún faltan recetas o insumos base para armar tu menú semanal automático.</span>
-          <button type="button" class="btn btn-primary btn-sm" id="nutrition-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>
+          <span>Aún faltan recetas o insumos base para armar tu menú semanal automático. Impórtalos desde Ajustes → Bibliotecas.</span>
         </div>
       `
           : ''
@@ -117,22 +116,12 @@ export async function renderNutritionView(contentEl) {
     `;
   } else if (activeTab === 'configure') {
     bodyHtml = `
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Catálogo Inicial MX</h3>
-            <small>Carga o sincroniza los 27 insumos base y 15 recetas saludables sin duplicar registros</small>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="nutrition-seed-btn">Cargar Semilla MX (15 Recetas + 27 Insumos)</button>
-        </div>
-      </article>
       ${renderInventoryTab()}
     `;
   } else {
     bodyHtml = renderSpaceLibrariesSection('nutrition', {
       spaceTitle: 'Nutrición y Alimentación',
       allowFoodForm: true,
-      allowSeedMx: true,
     });
   }
 
@@ -194,13 +183,6 @@ export async function handleNutritionClick(e, rerender) {
   if (unlink) {
     await apiFetch('/api/food/links', { method: 'DELETE', body: JSON.stringify({ food_id: unlink.dataset.foodUnlink, product_id: unlink.dataset.product }) });
     showToast('Enlace quitado. Se puede deshacer desde la bitácora.', { type: 'ok' });
-    await rerender();
-    return true;
-  }
-  if (e.target.id === 'nutrition-seed-btn') {
-    const result = await apiFetch('/api/knowledge/seed-starter', { method: 'POST', body: JSON.stringify({}) });
-    state.seedResult = result;
-    showToast(`Catálogo MX cargado: ${result.recipesCreated} recetas nuevas, ${result.productsCreated} insumos nuevos.`, { type: 'ok' });
     await rerender();
     return true;
   }

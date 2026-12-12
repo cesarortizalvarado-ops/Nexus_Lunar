@@ -273,11 +273,6 @@ function renderProactiveReadinessCard(readiness) {
                   <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(item.message)}</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-shrink:0;">
-                  ${
-                    item.quickAction === 'seed_starter'
-                      ? '<button type="button" class="btn btn-primary btn-sm" id="dash-seed-starter-btn">Cargar Semilla MX</button>'
-                      : ''
-                  }
                   <button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(item.targetView)}">Completar</button>
                 </div>
               </div>
@@ -852,14 +847,6 @@ export async function handleDashboardClick(e, rerender) {
     state.calendarYear = y;
     state.calendarMonth = m;
     state.selectedCalendarDate = today;
-    await rerender();
-    return true;
-  }
-
-  if (e.target.id === 'dash-seed-starter-btn') {
-    const seeded = await apiFetch('/api/knowledge/seed-starter', { method: 'POST' });
-    state.seedResult = seeded;
-    showToast('Recetario e insumos base MX cargados.', { type: 'ok' });
     await rerender();
     return true;
   }

@@ -378,7 +378,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'POST', path: '/api/knowledge/documents', status: 201, operation_type: 'knowledge.documents.create', readBody: true },
   { method: 'GET', path: '/api/knowledge/formats', status: 200, operation_type: 'knowledge.formats' },
   { method: 'POST', path: '/api/knowledge/import-content', status: 201, operation_type: 'knowledge.importContent', readBody: true },
-  { method: 'POST', path: '/api/knowledge/seed-starter', status: 201, operation_type: 'knowledge.seedStarter' },
 
   // Planificación y Adaptación
   { method: 'GET', path: '/api/adaptation/suggestions', status: 200, operation_type: 'adaptation.suggestions.list' },
