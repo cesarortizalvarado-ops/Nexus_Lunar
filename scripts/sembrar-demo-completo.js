@@ -28,10 +28,24 @@ function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// Bloque D: hábito de un momento, checks propios y una ronda de cuestionarios
+// de hace 3 semanas (para que vuelvan a salir pendientes). No repite.
+async function sembrarChecks(core, op) {
+  const agua = core.habitService.listHabits({}).find((h) => h.name === MARCA_HABITO);
+  if (agua && !agua.momentary) await op('habits.update', { id: agua.id, momentary: true });
+  if (core.checksService.listChecks({ todos: true }).length) return;
+  await op('checks.save', { nombre: '¿Saliste a tomar sol? (demo)', opciones: ['Sí', 'No', 'Poco'] });
+  await op('checks.save', { nombre: '¿Cuánto rato de pantalla antes de dormir? (demo)', opciones: ['Nada', 'Menos de 30 min', 'Más de 30 min'] });
+  const date = addDays(core.clock.todayDate(), -21);
+  for (const [cuestionario, respuestas] of [['phq9', [1, 0, 1, 1, 0, 0, 0, 0, 0]], ['gad7', [1, 1, 0, 0, 0, 1, 0]], ['who5', [3, 3, 4, 2, 4]]]) {
+    await op('questionnaires.answer', { date, cuestionario, respuestas });
+  }
+}
+
 export async function sembrarDemoCompleto({ dataDir, nuevo = false, timezone = 'America/Mexico_City', nowFn = null, log = () => {} } = {}) {
   if (!dataDir) throw new Error('Falta la carpeta de datos (--dir=RUTA).');
   const backupDir = path.join(dataDir, 'backups-demo');
-  if (nuevo) seedDemo40Database({ dataDir, backupDir });
+  if (nuevo) await seedDemo40Database({ dataDir, backupDir });
   if (!fs.existsSync(path.join(dataDir, 'db', 'nexus-lunar.sqlite'))) throw new Error(`No hay base de Nexus en ${dataDir}. Usa --nuevo para crear Demo 40 ahí.`);
 
   const core = createNexusCore({ dataDir, backupDir, timezone, ...(nowFn ? { nowFn } : {}) });
@@ -50,7 +64,13 @@ export async function sembrarDemoCompleto({ dataDir, nuevo = false, timezone = '
   try {
     const habitos = core.habitService.listHabits({}) ?? [];
     const yaEsta = (Array.isArray(habitos) ? habitos : habitos.items ?? []).some((h) => h.name === MARCA_HABITO);
-    if (yaEsta) return { omitido: true, motivo: 'Demo 40 ya tiene los datos completos (no se repite).', errores: [] };
+    if (yaEsta) {
+      await sembrarChecks(core, op);
+      const nuevos = Object.values(cuenta).reduce((a, b) => a + b, 0);
+      return nuevos
+        ? { omitido: false, cuenta, errores }
+        : { omitido: true, motivo: 'Demo 40 ya tiene los datos completos (no se repite).', errores };
+    }
 
     const hoy = core.clock.todayDate();
     const en = (n) => addDays(hoy, n);
@@ -194,6 +214,8 @@ export async function sembrarDemoCompleto({ dataDir, nuevo = false, timezone = '
       for (const d of dias) await op('spacesV2.events.log', { item_id: id, event_type: tipo, event_date: en(d), duration_minutes: minutos, notes: 'Registro ficticio de Demo 40' });
     }
     if (guardados['Consulta dental deducible (demo)']) await op('spacesV2.events.log', { item_id: guardados['Consulta dental deducible (demo)'], event_type: 'payment', event_date: en(-15), value_num: 800, unit: 'MXN', notes: 'Pago ficticio' });
+
+    await sembrarChecks(core, op);
 
     log(`Listo. ${Object.values(cuenta).reduce((a, b) => a + b, 0)} registros nuevos; ${errores.length} con error.`);
     return { omitido: false, cuenta, errores };
