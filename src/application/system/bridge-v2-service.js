@@ -493,6 +493,7 @@ export function createBridgeV2Service({
       '- Los cuestionarios se preguntan con su texto y sus opciones tal cual. Si en el `phq9` la pregunta 9 es mayor que 0, da de inmediato la Línea de la Vida (México, 24 h): 800 911 2000, o emergencias 911.',
       '- `origen`: "gemini" en AGemini, "muse" en AMuse. Cada evento lleva un `event_id` único que no cambia si se reenvía.',
       '- Un campo que no esté aquí hace que el evento se rechace. En **negrita**, los obligatorios.',
+      '- `clima`: un evento por día (hoy y los 6 siguientes). Su `event_id` SÍ cambia en cada envío (incluye la fecha y hora del envío); si se repite, el pronóstico nuevo se ignora. Para cada día vale el último recibido.',
       '- En `gasto.conceptos[].precio` va lo que se pagó por ese renglón (no el precio unitario).',
       '- Los borradores no se publican; una semana aprobada nunca se modifica. La aprueba el usuario y, si no lo hace, Nexus la sella el sábado a las 23:00. Ningún agente aprueba.',
       '',

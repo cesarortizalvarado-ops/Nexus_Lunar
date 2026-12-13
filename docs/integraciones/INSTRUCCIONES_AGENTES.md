@@ -71,6 +71,8 @@ Reglas:
    emergencias 911.
 ```
 
+**Muse:** su texto ya listo para pegar, con el clima y un ejemplo de cada tipo, está en [`FORMATO_MUSE.md`](FORMATO_MUSE.md).
+
 ## 3. Formato de capturas (`nexus-puente/2`)
 
 ```json
