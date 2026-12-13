@@ -52,7 +52,7 @@ Cada archivo importa otras cosas (reloj, errores, enumeraciones): revisar sus `i
 
 | # | Cambio | Sin esto |
 |---|---|---|
-| N1 | Una llave propia para Atrium en `/api/mcp`, que el usuario pueda quitar | Atrium no puede usar MCP en absoluto, ni para leer (403) |
+| N1 | (Reemplazado por la puerta local de §10, sin llave) | Atrium no puede usar MCP en absoluto, ni para leer (403) |
 | N2 | Que la puerta reciba el mensaje del usuario, la conversación, el origen y el modelo | No se sabe qué pidió el usuario ni qué hizo la IA |
 | N3 | Deshacer desde Atrium | El botón «Deshacer» del chat no funciona |
 | N4 | Herramientas de lectura para agenda de un día, pagos con fecha y semana actual | El chat no contesta «¿qué tengo el jueves?» con horas exactas |
@@ -114,8 +114,10 @@ Es posible. Reemplaza a N1: no hay llave ni token.
 2. **Contexto por llamada:** aplicación, conversación, origen y texto de la petición. Sin ellos, las escrituras se rechazan.
 3. **Permisos:** vale lo más estricto entre Nexus (por área, en Ajustes) y lo que declare Atrium. Hoy Nexus solo limita las escrituras: hay que limitar también las lecturas por área.
 4. **Bitácora y deshacer:** guardar ese contexto y ofrecer deshacer desde Atrium (N3).
-5. **Sin borrados:** lista cerrada de herramientas y una prueba que falle si aparece borrado definitivo, restaurar o purga.
+5. **Lo prohibido:** lista cerrada de herramientas y una prueba que falle si aparece borrado definitivo, restaurar, purga, importar archivos o bibliotecas, o agregar fichas. `nexus_propose_operation` hoy solo admite cuatro tipos de propuesta y requiere que el usuario acepte: se mantiene así.
 6. **Inventario auditable:** `docs/integraciones/HERRAMIENTAS_MCP.md` generado desde el código, antes de conectar.
 7. Después: N4 y N5. El chat y la IA de Nexus se conservan (N7 se revisa cuando Atrium funcione y el usuario lo apruebe).
+
+Además: Atrium dice en cada llamada si es **pedido** o **inferido**, y solo lo pedido puede aprobar la semana. Si Nexus está cerrado, Atrium avisa con un error claro y nunca usa `npm run mcp`.
 
 Límite: cualquier programa de tu mismo usuario podría decir que es Atrium. Sin token no hay forma de impedirlo.
