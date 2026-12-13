@@ -26,19 +26,22 @@ async function proximos(hoy) {
   const dias = (await Promise.all(meses.map((m) => apiFetch(`/api/dashboard/calendar?year=${Number(m.slice(0, 4))}&month=${Number(m.slice(5))}`).catch(() => null))))
     .flatMap((c) => c?.days ?? []);
   return dias
-    .filter((d) => d.date > hoy && d.date <= sumar(hoy, 7))
+    .filter((d) => d.date >= hoy && d.date <= sumar(hoy, 7))
     .flatMap((d) => (d.items ?? []).filter((i) => i.type !== 'weekly_baseline' && !i.metadata?.paid).map((i) => ({ fecha: d.date, titulo: i.title, monto: i.metadata?.amount })));
 }
 
 export async function renderTodayView(contentEl) {
   const hoy = todayLocalIso(state.health?.timezone);
-  const [ctx, pendiente, semana, clima, cuarentena] = await Promise.all([
+  const [ctx, pendiente, fechas, clima, cuarentena, listo] = await Promise.all([
     apiFetch(`/api/night/context?date=${hoy}`).catch(() => null),
     draftPendiente(hoy),
     proximos(hoy),
     apiFetch('/api/weather').catch(() => null),
     apiFetch('/api/bridge/quarantine').catch(() => []),
+    apiFetch(`/api/system/readiness?referenceDate=${hoy}`).catch(() => null),
   ]);
+  const semana = fechas.filter((i) => i.fecha > hoy);
+  const ayuda = (listo?.proactiveAlerts ?? []).find((a) => a.kind === 'crisis_help')?.message ?? state.lastCrisisAlert?.message;
   state.weather = clima;
   state.quarantineCount = Array.isArray(cuarentena) ? cuarentena.length : 0;
   const ahora = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: state.health?.timezone });
@@ -48,12 +51,14 @@ export async function renderTodayView(contentEl) {
   const destacado = actual ?? siguiente;
   const d = fechaDe(hoy);
   const avisos = [
+    ...fechas.filter((i) => i.fecha === hoy).map((i) => `<div class="list-row"><span>Hoy: ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`),
     ...(state.quarantineCount ? [`<div class="list-row"><span>${state.quarantineCount} cosa(s) de Gemini o Muse esperan que las revises</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>`] : []),
     ...(ctx?.molestias_por_confirmar ?? []).map((m) => `<div class="list-row"><span>Molestia: ${escapeHtml(m.zona)}</span><small class="muted">desde ${escapeHtml(m.desde)}</small></div>`),
   ];
 
   contentEl.innerHTML = `<section class="view-stack">
     <div class="today-head"><h2>${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}</h2></div>
+    ${ayuda ? `<div class="alert-banner err" role="alert" style="flex-direction:column;align-items:flex-start;"><strong>Apoyo inmediato y líneas de ayuda</strong><div style="white-space:pre-line;">${escapeHtml(ayuda)}</div></div>` : ''}
     ${pendiente ? `<div class="alert-banner warn" role="status"><span>La semana que empieza el ${corto(pendiente.inicio)} está en borrador. Si no la apruebas, se sella sola el sábado a las 23:00.</span><button type="button" class="btn btn-primary btn-sm" data-jump-view="plan">Revisar</button></div>` : ''}
     ${renderWeatherNotice()}
     <div class="today-grid">
