@@ -60,7 +60,9 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 - Werewolf Atrium: contestado en su conversación (es Werewolf_IA renombrado, en `/home/dante/PROYECTOS/Apps/Werewolf_Atrium/`; ver su `PLAN.md`).
 - (Decidido el 2026-12-13) Los planes se quedan en ambos lados mientras están vigentes; al vencer se mueven a una carpeta solo de Drive (mensual el día 2; quincenal el 2 y el 17; semanal el lunes).
-- (Decidido el 2026-12-13) Los diarios se van con su semana, el lunes.
+- (2026-12-13, después) Los planes diarios y lo que de verdad pasó **se quedan**. Los de mes, quincena, semana y por área están **por analizar**: el archivo automático quedó apagado.
+- ¿«Los respaldos siguen en `NexusLunar/planes/`» incluye la copia semanal de la base (hoy en `NexusLunar-Respaldos`, solo en Drive)?
+- (Decidido) La ganancia de una jornada cuenta como ingreso. Los tipos de trabajo son opcionales, pueden convivir y habrá uno predeterminado (va con la interfaz).
 - **Por confirmar:** la carpeta se llama `NexusLunar-Historial` y está fuera de `AsistentePersonal`.
 - **Sin contestar:** ¿qué pasa con `NexusLunar/diferencias`, `acuses`, `procesados`, `noche.json` y `LEEME_FORMATO.md`?
 - ¿La ganancia de una jornada de app entra también a Finanzas como ingreso? Hoy no.

@@ -105,3 +105,17 @@ cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RCLONE_CONFIG=/dev/null NEXUS_LUNAR
 - Nexus todavía le pide cosas al modelo en dos sitios además del chat: redactar el resumen de la mañana (`morning-brief-service.js`) y leer la imagen de un ticket (`receipt-vault-service.js`). La regla actual es «Nexus sin IA»: preguntar si se quitan con N7.
 - Nexus tiene que estar abierto para que Atrium funcione.
 - Peticiones remotas por Drive, conexiones con otras aplicaciones y automatizaciones están en `PLAN.md`: **después** de que el chat funcione.
+
+## 10. Conexión pedida por Atrium (2026-12-13): plan, sin hacer
+
+Es posible. Reemplaza a N1: no hay llave ni token.
+
+1. **Puerta local:** el motor abierto de Nexus escucha además en un socket de Linux (`$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`, solo para tu usuario). No usa la red, no abre otro motor ni otra base.
+2. **Contexto por llamada:** aplicación, conversación, origen y texto de la petición. Sin ellos, las escrituras se rechazan.
+3. **Permisos:** vale lo más estricto entre Nexus (por área, en Ajustes) y lo que declare Atrium. Hoy Nexus solo limita las escrituras: hay que limitar también las lecturas por área.
+4. **Bitácora y deshacer:** guardar ese contexto y ofrecer deshacer desde Atrium (N3).
+5. **Sin borrados:** lista cerrada de herramientas y una prueba que falle si aparece borrado definitivo, restaurar o purga.
+6. **Inventario auditable:** `docs/integraciones/HERRAMIENTAS_MCP.md` generado desde el código, antes de conectar.
+7. Después: N4 y N5. El chat y la IA de Nexus se conservan (N7 se revisa cuando Atrium funcione y el usuario lo apruebe).
+
+Límite: cualquier programa de tu mismo usuario podría decir que es Atrium. Sin token no hay forma de impedirlo.

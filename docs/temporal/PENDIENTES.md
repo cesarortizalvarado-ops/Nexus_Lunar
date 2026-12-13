@@ -54,8 +54,10 @@ Ninguna por ahora (los planes viejos de la carpeta compartida ya se borraron).
 - ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). Desde D6 la imagen queda enlazada a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
-- **Rama `bloque-e/respuestas`:** probar, unir a main y subir cuando se pida. Paso 8 (respaldo dentro de AsistentePersonal) en espera.
-- Confirmar: carpeta `NexusLunar-Historial`. Decirle a Gemini y Muse dónde quedan los planes vencidos.
+- **Subir `main` a GitHub** cuando se pida. Paso 8 (respaldo dentro de AsistentePersonal) en espera.
+- Decidir qué planes vencidos se mueven a una carpeta solo de Drive (el archivo está apagado).
+- Tipo de trabajo predeterminado (opcional), con la interfaz nueva.
+- Conexión de Atrium: aprobar el plan (§10 de su documento).
 - Pantalla para capturar la jornada de app (va con la interfaz nueva).
 - Quitar de Nexus la IA del resumen de la mañana y de los tickets (con N7, cuando Atrium funcione).
 - **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`. Ahora se llama Werewolf Atrium (carpeta `../Werewolf_Atrium`); arranque en `docs/temporal/atrium/PARA_WEREWOLF_ATRIUM.md`, con los cambios N1–N7 pendientes en Nexus.

@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-13 (base de datos v41, 367 pruebas).
+Actualizado: 2026-12-13 (base de datos v41, 368 pruebas).
 
 ---
 

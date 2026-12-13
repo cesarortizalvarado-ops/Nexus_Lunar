@@ -65,7 +65,7 @@ Object.assign(TIPOS_CREACION, {
   meta: { texto: 'Meta nueva', campos: { titulo: 'texto', descripcion: 'texto?', fecha_objetivo: 'fecha?' } },
   evento: { texto: 'Evento o fecha importante (con hora entra a la agenda)', campos: { titulo: 'texto', fecha: 'fecha', hora: 'hora?', minutos: 'entero?', categoria: 'lista:cumpleanos|aniversario|renovacion|vencimiento|otra?', notas: 'texto?' } },
   ingreso: { texto: 'Ingreso de dinero', campos: { fecha: 'fecha', total: 'numero', concepto: 'texto?', categoria: 'texto?', cuenta: 'texto?' } },
-  jornada: { texto: 'Jornada de conductor de app (la gasolina va aparte, como gasto)', campos: { fecha: 'fecha', horas: 'numero', ganancia: 'numero', km: 'numero?', app: 'texto?' } },
+  jornada: { texto: 'Jornada de conductor de app (la gasolina va aparte, como gasto)', campos: { fecha: 'fecha', horas: 'numero', ganancia: 'numero', km: 'numero?', app: 'texto?', cuenta: 'texto?' } },
   clima: { texto: 'Pronóstico del tiempo de un día', campos: { fecha: 'fecha', lluvia_pct: 'entero?', max_c: 'grados?', min_c: 'grados?', ciudad: 'texto?' } },
   espacio: { texto: 'Elemento de un espacio de vida', campos: { area: 'texto', clase: 'texto', titulo: 'texto', estado: 'texto?', prioridad: 'lista:baja|media|alta?', fecha_limite: 'fecha?', monto: 'numero?', notas: 'texto?' } },
 });

@@ -104,7 +104,7 @@ Reglas:
 | `ingreso` | **fecha**, **total**, concepto, categoria, cuenta | Ingreso en Finanzas |
 | `espacio` | **area**, **clase**, **titulo**, estado, prioridad (`baja`, `media`, `alta`), fecha_limite, monto, notas | Elemento en un espacio de vida. Las áreas y clases válidas están en `NexusLunar/LEEME_FORMATO.md` |
 | `clima` | **fecha**, lluvia_pct (0 a 100), max_c, min_c, ciudad. Un evento por día; trae al menos un dato | Pronóstico para los avisos de actividades al aire libre |
-| `jornada` | **fecha**, **horas**, **ganancia**, km, app | Jornada de conductor de app en el espacio de Trabajo. La gasolina se manda aparte como `gasto` |
+| `jornada` | **fecha**, **horas**, **ganancia**, km, app, cuenta | Jornada de conductor de app en el espacio de Trabajo. La ganancia se registra sola como ingreso: no mandes además un `ingreso`. La gasolina va aparte como `gasto` |
 
 Qué pide cada acción de `cambio_borrador`:
 
@@ -187,8 +187,6 @@ Cada plan va en dos archivos: `.json` (`nexus-plan/1`, para el agente) y `.md` (
 | **Semanal** | Al aprobar, o el sábado a las 23:00 | `semana_AAAA-MM-DD.md` (resumen) y un archivo por área (`…_alimentacion.md`, `…_ejercicio.md`, etc.): menú, lista de compras con precios aproximados, sesiones, agenda del área |
 | **Quincenal** | El día 15 y el último día del mes a las 23:00 | Día de cobro, qué apartar y para qué pago, ahorro y fechas importantes, con montos |
 | **Mensual** | El último día del mes a las 23:00 | Pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día, con montos |
-
-**Los planes vencidos no se quedan en `planes/`:** dos días después de terminar pasan a `NexusLunar-Historial/planes/` en Drive.
 
 **Cada plan se publica una sola vez y no cambia.** Es el plan base, una guía: los borradores no se publican, y lo que de verdad pasa (ajustes, lo hecho, gastos, ánimo, molestias) está en `NexusLunar/diferencias/`. Sale toda la información; el usuario solo puede apagar la carpeta completa en Ajustes → "Qué sale de tu computadora".
 

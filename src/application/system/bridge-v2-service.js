@@ -213,6 +213,7 @@ export function createBridgeV2Service({
         const item = structuredSpacesService.saveItem({
           area: 'career', kind: 'shift', title: `Jornada ${datos.fecha}${datos.app ? ` · ${datos.app}` : ''}`,
           due_date: datos.fecha, amount: datos.ganancia, attrs: { horas: datos.horas, km: datos.km ?? null }, origin: 'ai',
+          account_id: datos.cuenta ? findAccount(datos.cuenta).id : undefined,
         });
         return { id: item.id, action_id: anotar(`jornada del ${datos.fecha}: ${datos.horas} h, $${datos.ganancia.toFixed(2)}`, `space_v2:${item.area}`, item.id, 'spacesV2.items.update', { id: item.id, is_deleted: true }) };
       }

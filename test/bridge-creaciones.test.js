@@ -39,6 +39,12 @@ test('puente — crea hábito, meta, evento, fecha, ingreso y elemento de espaci
     assert.equal((acuse.match(/"aplicado"/g) ?? []).length, 8, acuse);
     const jornada = core.structuredSpacesService.queryItems({ area: 'career' }).items.find((i) => i.kind === 'shift');
     assert.deepEqual([jornada.amount, jornada.attrs.horas, jornada.attrs.km], [900, 6, 120]);
+    const ingresos = () => core.financialTransactionService.listTransactions({}).filter((x) => x.description.startsWith('Jornada ')).map((x) => [x.transaction_type ?? x.type, x.amount]);
+    assert.equal(ingresos().length, 1, JSON.stringify(ingresos()));
+    assert.equal(jornada.attrs.ingreso.monto, 900);
+    core.structuredSpacesService.saveItem({ id: jornada.id, is_deleted: true });
+    assert.equal(ingresos().length, 2, 'quitar la jornada revierte el ingreso');
+    assert.equal(ingresos().reduce((s, x) => s + x[1], 0), 0, JSON.stringify(ingresos()));
     const clima = core.weatherService.forecast({});
     assert.equal(clima.activo, true);
     assert.equal(clima.pronostico.find((d) => d.fecha === '2026-12-09').fuente, 'Gemini');

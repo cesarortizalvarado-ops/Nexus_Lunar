@@ -106,6 +106,23 @@ export function createStructuredSpacesService({
     }
   }
 
+  // La ganancia de una jornada de app cuenta como ingreso. Sin cuentas en
+  // Finanzas la jornada se guarda igual: nada de esto es obligatorio.
+  // attrs.ingreso lleva lo ya registrado, para ajustar si la jornada cambia o se quita.
+  function syncShiftIncome(item, cuentaPedida) {
+    if (item.kind !== 'shift' || !financialTransactionService || !financialAccountService) return item;
+    const previo = item.attrs?.ingreso ?? null;
+    const debe = item.is_deleted ? 0 : Number(item.amount || 0);
+    const diferencia = Math.round((debe - (previo?.monto ?? 0)) * 100) / 100;
+    if (!diferencia) return item;
+    const cuenta = previo?.cuenta ?? cuentaPedida ?? (financialAccountService.listAccounts({ status: 'ACTIVE' }) || [])[0]?.id;
+    if (!cuenta) return item;
+    const movimiento = { account_id: cuenta, amount: diferencia, category: FIN_AREA_CAT[item.area] || 'general', description: item.title, occurred_at: `${item.due_date}T12:00:00.000Z` };
+    if (previo) financialTransactionService.recordAdjustment({ ...movimiento, occurred_at: nowIso(), reason: 'La jornada se cambió o se quitó' });
+    else financialTransactionService.recordIncome(movimiento);
+    return structuredSpacesRepository.updateItem({ ...item, attrs: { ...item.attrs, ingreso: { cuenta, monto: debe } } });
+  }
+
   function saveItem(input = {}) {
     const now = nowIso();
     if (input.id) {
@@ -135,12 +152,12 @@ export function createStructuredSpacesService({
         amount: input.amount !== undefined ? patch.amount : existing.amount,
         currency: input.currency !== undefined ? patch.currency : existing.currency,
         parent_id: nextParentId,
-        attrs: patch.attrs ? { ...existing.attrs, ...patch.attrs } : existing.attrs,
+        attrs: patch.attrs ? { ...existing.attrs, ...patch.attrs, ingreso: existing.attrs?.ingreso } : existing.attrs,
         is_sensitive: patch.is_sensitive !== undefined ? Boolean(patch.is_sensitive) : existing.is_sensitive,
         is_deleted: patch.is_deleted !== undefined ? Boolean(patch.is_deleted) : existing.is_deleted,
         updated_at: now,
       };
-      const updated = structuredSpacesRepository.updateItem(next);
+      const updated = syncShiftIncome(structuredSpacesRepository.updateItem(next), input.account_id);
       auditService?.recordChange({
         entity_type: 'space_item',
         entity_id: updated.id,
@@ -156,7 +173,7 @@ export function createStructuredSpacesService({
     if (norm.parent_id) assertValidParentRef(norm.parent_id, null);
     const cat = getAreaCatalog(norm.area);
     const defaultSens = cat.defaultSensitiveKinds?.includes(norm.kind) ? 1 : 0;
-    const item = structuredSpacesRepository.insertItem({
+    const creado = structuredSpacesRepository.insertItem({
       id: randomUUID(),
       area: norm.area,
       kind: norm.kind,
@@ -168,13 +185,14 @@ export function createStructuredSpacesService({
       amount: norm.amount,
       currency: norm.currency,
       parent_id: norm.parent_id,
-      attrs: norm.attrs ?? {},
+      attrs: { ...(norm.attrs ?? {}), ingreso: undefined },
       is_sensitive: norm.is_sensitive !== undefined ? norm.is_sensitive : defaultSens,
       origin: norm.origin,
       is_deleted: 0,
       created_at: now,
       updated_at: now,
     });
+    const item = syncShiftIncome(creado, input.account_id);
     auditService?.recordChange({
       entity_type: 'space_item',
       entity_id: item.id,
