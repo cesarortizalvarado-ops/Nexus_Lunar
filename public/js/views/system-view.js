@@ -182,6 +182,17 @@ function renderPreferencesAndSyncCards() {
   `;
 }
 
+// Lo que la cola de la noche dejó listo para que lo aceptes o descartes
+function renderMorningReviewCard() {
+  const lista = Array.isArray(state.morningReview) ? state.morningReview : [];
+  if (!lista.length) return '';
+  return `
+    <article class="card">
+      <div class="card-head"><h3>🗂️ Análisis de la noche por revisar (${lista.length})</h3></div>
+      <div class="list-stack">${lista.map((r) => `<div class="list-row"><span><strong>${escapeHtml(r.title)}</strong><br><small class="muted">${escapeHtml(String(r.resultText || '').slice(0, 260))}</small></span><span style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" data-morning-resolve="${escapeHtml(r.id)}" data-morning-action="ACCEPTED">Aceptar</button><button type="button" class="btn btn-secondary btn-sm" data-morning-resolve="${escapeHtml(r.id)}" data-morning-action="DISMISSED">Descartar</button></span></div>`).join('')}</div>
+    </article>`;
+}
+
 function renderAiQueueCard() {
   const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
   return `
@@ -525,6 +536,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'data' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
     activeSysTab === 'data' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
+  state.morningReview = activeSysTab === 'ai' ? await apiFetch('/api/ai/morning-review').catch(() => []) : [];
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.planSchedule = await apiFetch('/api/plan-schedule').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
@@ -582,6 +594,7 @@ export async function renderSystemView(contentEl) {
       ${renderPreferencesAndSyncCards()}
       ${renderPermissionsAndAuditCards()}
       ${renderAiQueueCard()}
+      ${renderMorningReviewCard()}
     `;
   } else if (activeSysTab === 'privacy') {
     sysBody = `
@@ -808,6 +821,13 @@ export async function handleSystemClick(e, rerender) {
       await apiFetch('/api/bridge/quarantine', { method: 'PATCH', body: JSON.stringify({ event_id: bq.dataset.bridgeQ, accion: bq.dataset.accion }) });
       showToast(bq.dataset.accion === 'aplicar' ? 'Aplicado.' : 'Descartado.', { type: 'ok' });
     } catch (err) { showToast(`No se pudo: ${err.message}`, { type: 'err' }); }
+    await rerender();
+    return true;
+  }
+  const morningBtn = e.target.closest('[data-morning-resolve]');
+  if (morningBtn) {
+    await apiFetch(`/api/ai/morning-review/${encodeURIComponent(morningBtn.dataset.morningResolve)}/resolve`, { method: 'POST', body: JSON.stringify({ action: morningBtn.dataset.morningAction }) });
+    showToast(morningBtn.dataset.morningAction === 'ACCEPTED' ? 'Revisión aceptada.' : 'Revisión descartada.', { type: 'ok' });
     await rerender();
     return true;
   }

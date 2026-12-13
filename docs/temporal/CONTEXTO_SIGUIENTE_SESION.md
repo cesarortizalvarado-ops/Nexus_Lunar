@@ -1,4 +1,4 @@
-# Contexto para la siguiente sesión (escrito el 2026-12-12)
+# Contexto para la siguiente sesión (actualizado el 2026-12-13)
 
 Documento de traspaso entre conversaciones. Dice **dónde quedó Nexus Lunar, qué se decidió y qué sigue**,
 en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigente sigue en `VISION.md`
@@ -9,6 +9,10 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 ---
 
 ## 0. Lo primero al retomar
+
+**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 380 pruebas. No se ha subido a GitHub.
+Sigue: que el usuario la use y diga qué cambiar. Por decidir: el horario distinto en fin de semana (motor nuevo).
+Lo que quedó fuera está en `PENDIENTES.md`. Lo de abajo en esta sección es historia del 2026-12-12.
 
 **El bloque D (motor antes de la interfaz) terminó el 2026-12-12 y está en `main`.** Esquema v41, 361 pruebas,
 F1.14 49/49, simulación 44/44 y 8 perfiles sin hallazgos. Las decisiones de abajo ya están aplicadas.
@@ -181,7 +185,7 @@ propia, un solo ajuste de modelo, plan más legible.
 - Todo en `main` (380 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
 - Hecho: planes y archivos vencidos a `NexusLunar/PlanesVencidos` y copia semanal a `NexusLunar/Respaldos` (solo en Drive, probado en real); sincronización con filtro instalada; puerta local de Atrium (`docs/integraciones/HERRAMIENTAS_MCP.md`); la jornada de app cuenta como ingreso.
 - Falta: interfaz nueva (con captura de jornada y tipo de trabajo predeterminado), N6 y N7 de Atrium, clima de Muse, instrucciones de Gemini y Muse.
-- El formato para Muse ya está en `docs/integraciones/FORMATO_MUSE.md`. El plan de la interfaz está en `PENDIENTES.md`, **aprobado**; hechos los pasos 1 a 6; bocetos de Bibliotecas y Ajustes aprobados («sigue con todo»).
+- El formato para Muse ya está en `docs/integraciones/FORMATO_MUSE.md`. El plan de la interfaz está en `PENDIENTES.md`, **aprobado**; hechos todos los pasos; bocetos de Bibliotecas y Ajustes aprobados («sigue con todo»).
 
 ## 5. Limpieza del código (al final)
 

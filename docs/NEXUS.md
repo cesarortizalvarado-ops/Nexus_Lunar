@@ -18,12 +18,12 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 | Momento | Qué pasa | Dónde |
 |---|---|---|
 | **Sábado 21:00** | Nexus arma solo el borrador de la semana siguiente, si no existe | Automático (se revisa cada 15 min y al abrir la app) |
-| **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda Semanal → Semana, o conversando con el asistente |
+| **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda → Semana (arrastrando y estirando bloques), o conversando con el asistente |
 | **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus publica tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o pidiéndoselo a la IA local, sin frase exacta. Gemini y Muse no pueden |
-| **Sábado 23:00** | Si no aprobaste, la semana se sella sola (queda como automática y te lo avisa por la mañana). Se publica una sola vez la semana (resumen y un archivo por área) y sus 7 días | Automático; las horas se cambian en Ajustes → Permisos y Bitácora → Horario de tus planes. Si estaba apagada, al encender |
+| **Sábado 23:00** | Si no aprobaste, la semana se sella sola (queda como automática y te lo avisa por la mañana). Se publica una sola vez la semana (resumen y un archivo por área) y sus 7 días | Automático; las horas se cambian en Ajustes → General → Horario de tus planes. Si estaba apagada, al encender |
 | **Día 15 y último día, 23:00** | Se publica la quincena que sigue; el último día, también el mes siguiente | Automático |
-| **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
-| **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, hábitos, comidas, sueño, ánimo, molestias, checks y cuestionarios. Nexus calcula los ajustes para mañana | Agenda Semanal → Semana → Cerrar el día, o conversando |
+| **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio |
+| **Cada noche** | "Cerrar el día": qué se hizo, qué no y por qué, hábitos, comidas, sueño, ánimo, molestias, checks y cuestionarios. Nexus calcula los ajustes para mañana | Inicio → Cerrar el día, o conversando |
 
 **Tres capas de agenda:** plan aprobado (no cambia), plan del día (aprobado + ajustes) y lo que pasó (lo registrado en la noche).
 
@@ -56,20 +56,24 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 
 Nexus se abre en su propia ventana (Electron) desde el acceso "Nexus Lunar" del menú. Al cerrarla, se apaga. En la Semana, el sueño se ve como una línea corta al inicio y al final de cada día ("Despertar 06:00", "Dormir 23:00").
 
+El menú tiene seis entradas. Hábitos, proyectos y metas cuelgan de **Transversales**; los espacios de vida, de **Espacios**.
+
 | Pantalla | Qué tiene hoy |
 |---|---|
-| **Inicio** | Tu día, calendario, resultados de tareas de fondo |
-| **Agenda Semanal** | Semana (borrador, edición, aprobación, 3 capas, cerrar el día), Mes y quincena (lo que viene y cómo va), Horarios fijos, Fechas importantes |
-| **Finanzas** | Cuentas, movimientos, presupuestos, pagos, bóveda de tickets, importar estado de cuenta (CSV) |
-| **Salud Física** | Registros, entrenamiento, importar pasos (Google Fit / Health Connect / ActivityWatch) |
-| **Nutrición** | Alimentos, recetas, despensa, menú |
-| **Salud Mental** | Sueño, ánimo, estrés |
-| **Metas y Hábitos** | Metas, proyectos, tareas, hábitos |
-| **Aprendizaje, Creativo, Hogar (con vida digital y movilidad), Trabajo, Vida y Ocio, Familia y cuidados (dependientes, mascotas, citas), Fiscal y trámites** | Elementos del espacio que alimentan la agenda. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema |
-| **Ajustes** | Modelos de IA, permisos, bitácora con deshacer y papelera, qué sale de tu computadora, puente con agentes, clima, respaldos, purga |
-| **📚 Bibliotecas** | Todas las bibliotecas agrupadas por área de vida: importar, crear, exportar, borrar y cambiar el área |
+| **Inicio** | Lo de hoy y lo que toca ahora, avisos (pagos, molestias, lo que falta para la agenda, cosas de Gemini o Muse), próximos 7 días, resumen del día, bandeja de entrada y **Cerrar el día** |
+| **Agenda** | Día, Semana (cuadrícula; en el borrador se arrastra y se estira), Quincena y Mes (con las semanas aprobadas). Aprobar está arriba |
+| **Espacios → Finanzas** (con Fiscal) | Cuentas, movimientos, presupuestos, pagos, tickets con su foto, importar estado de cuenta (CSV), trámites fiscales |
+| **Espacios → Salud física** | Registros, entrenamiento, importar pasos (Google Fit / Health Connect / ActivityWatch) |
+| **Espacios → Nutrición** | Alimentos, recetas, despensa, menú |
+| **Espacios → Salud mental** | Sueño, ánimo, estrés; hábitos cumplidos y ánimo por día |
+| **Espacios → Trabajo** (con Creador de contenido) | Empleos y horarios, jornada de app, tipo de trabajo predeterminado |
+| **Espacios → Familia** | Calendario de 4 semanas, fechas importantes, personas y mascotas |
+| **Espacios → Aprendizaje, Hogar, Vida y ocio** | Elementos del espacio que alimentan la agenda |
+| **Transversales** | Proyectos (por etapas, con sus tareas), Metas, Hábitos (la semana para marcar; «de un momento» no aparta hueco) |
+| **Bibliotecas** | Una tarjeta por área de vida: importar, crear, exportar, borrar y cambiar el área |
+| **Ajustes** | General, Inteligencia, Privacidad y salida, Datos (respaldos, bitácora, purga) y Conexiones |
 
-Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área.
+Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema. Las imágenes de fondo y de las tarjetas las pones tú en `data/imagenes/`.
 
 ## 5. Asistente de IA
 
@@ -105,11 +109,11 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 ## 7. Datos, respaldos y purga
 
 - Todo vive en tu computadora: `data/db/nexus-lunar.sqlite`.
-- **Nexus nunca guarda respaldos en tu computadora.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
-- **Respaldo semanal a Drive (encendido de fábrica):** al aprobar cada semana, Nexus sube el respaldo completo a `AsistentePersonal/NexusLunar/Respaldos`, una carpeta que solo está en Drive, y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Se apaga en Ajustes → Respaldos.
+- **Nexus nunca guarda respaldos en tu computadora.** Ajustes → Datos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
+- **Respaldo semanal a Drive (encendido de fábrica):** al aprobar cada semana, Nexus sube el respaldo completo a `AsistentePersonal/NexusLunar/Respaldos`, una carpeta que solo está en Drive, y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Se apaga en Ajustes → Datos.
 - **Planes vencidos:** dos días después de terminar pasan solos a `AsistentePersonal/NexusLunar/PlanesVencidos` (solo en Drive), igual que las diferencias, acuses y archivos procesados viejos. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
 - Antes de borrar o reemplazar datos, Nexus pregunta si quieres respaldar y dónde.
-- **La purga total** solo la puedes hacer tú desde Ajustes. Ni la IA ni otros programas tienen acceso.
+- **La purga total** solo la puedes hacer tú desde Ajustes → Datos. Ni la IA ni otros programas tienen acceso.
 
 ## 8. Conexiones con el exterior (todas opcionales)
 
@@ -120,7 +124,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido: detecta tu ciudad por internet con ipapi.co; si se equivoca, escribes solo el nombre) | Cambiar tu plan |
 
-En los planes sale toda la información: no hay apagadores por dato, solo se enciende o apaga cada destino en Ajustes → "Qué sale de tu computadora". El clima solo recibe la ubicación de tu ciudad; para detectarla, ipapi.co ve tu dirección IP. También se puede recibir el pronóstico de Muse por Drive, y ese prevalece. Por Drive llegan además hábitos, metas, eventos, ingresos, elementos de los espacios y jornadas de conductor de app. La IA no agrega fichas a las bibliotecas. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+En los planes sale toda la información: no hay apagadores por dato, solo se enciende o apaga cada destino en Ajustes → Privacidad y salida. El clima solo recibe la ubicación de tu ciudad; para detectarla, ipapi.co ve tu dirección IP. También se puede recibir el pronóstico de Muse por Drive, y ese prevalece. Por Drive llegan además hábitos, metas, eventos, ingresos, elementos de los espacios y jornadas de conductor de app. La IA no agrega fichas a las bibliotecas. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
 **Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad. Deshacerlo en la bitácora quita el gasto y la compra en un solo paso. Si la imagen llega después del texto (mismo importe y día), no se cuenta dos veces: la imagen queda enlazada a ese gasto. Si un comprobante se guardó sin gasto, al registrarlo después entran también sus renglones.
 

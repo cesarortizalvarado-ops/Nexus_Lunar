@@ -95,9 +95,9 @@ test('Phase 8 · 1 (A1–A4, M-7, Frontend) — Parser rápido no escribe frases
   const financeView = fs.readFileSync(path.resolve('public/js/views/finance-view.js'), 'utf8');
   assert.ok(financeView.includes('recurringCommitments'), 'finance-view debe leer recurringCommitments');
 
-  const dashboardView = fs.readFileSync(path.resolve('public/js/views/dashboard-view.js'), 'utf8');
-  const submitFnBlock = dashboardView.slice(dashboardView.indexOf('export async function handleDashboardSubmit'));
-  assert.ok(!submitFnBlock.includes('e.target'), 'handleDashboardSubmit no debe referenciar e.target no definido');
+  const todayView = fs.readFileSync(path.resolve('public/js/views/today-view.js'), 'utf8');
+  const submitFnBlock = todayView.slice(todayView.indexOf('export async function handleTodaySubmit'), todayView.indexOf('export async function renderTodayView'));
+  assert.ok(!submitFnBlock.includes('e.target'), 'handleTodaySubmit no debe referenciar e.target no definido');
 
   const appJs = fs.readFileSync(path.resolve('public/app.js'), 'utf8');
   const searchFn = appJs.slice(appJs.indexOf('function renderSearchDrawer'), appJs.indexOf('searchFormEl?.addEventListener'));

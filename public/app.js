@@ -3,13 +3,12 @@ import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
 import { backupNow } from './js/user-files.js';
-import { handleDashboardChange, handleDashboardClick, handleDashboardSubmit, renderDashboardView } from './js/views/dashboard-view.js';
 import { handleFinanceClick, handleFinanceSubmit, renderFinanceView } from './js/views/finance-view.js';
 import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/views/health-view.js';
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
 import { handleGrowthClick, renderGrowthView } from './js/views/growth-view.js';
-import { renderTodayView } from './js/views/today-view.js';
+import { handleTodayClick, handleTodaySubmit, renderTodayView } from './js/views/today-view.js';
 import { renderCloseView } from './js/views/close-view.js';
 import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
 import { handleExtrasChange, handleExtrasSubmit } from './js/views/space-extras.js';
@@ -30,7 +29,6 @@ const VIEW_META = {
   espacios: { label: 'ESPACIOS', title: 'Espacios de vida' },
   transversales: { label: 'TRANSVERSALES', title: 'Proyectos, Metas y Hábitos' },
   dashboard: { label: 'INICIO', title: 'Inicio' },
-  panorama: { label: 'PANORAMA', title: 'Hábitos, proyectos y calendario' },
   cierre: { label: 'CIERRE DEL DÍA', title: 'Cerrar el día' },
   finance: { label: 'FINANZAS', title: 'Finanzas Personales' },
   health: { label: 'SALUD FÍSICA', title: 'Salud Física y Rendimiento' },
@@ -54,7 +52,7 @@ const VIEW_ORDER = ['dashboard', 'plan', 'espacios', 'transversales', 'libraries
 const VIEW_PARENT = {
   finance: 'espacios', health: 'espacios', nutrition: 'espacios', mental: 'espacios', learning: 'espacios', creative: 'espacios',
   home_logistics: 'espacios', career: 'espacios', social: 'espacios', family_care: 'espacios', fiscal: 'espacios', growth: 'transversales',
-  panorama: 'dashboard', cierre: 'dashboard',
+  cierre: 'dashboard',
 };
 const VIEW_ALIASES = { areas: 'growth', spaces: 'health' };
 
@@ -142,7 +140,6 @@ async function refreshGlobalStatus() {
 async function renderCurrentView() {
   try {
     if (state.currentView === 'dashboard') await renderTodayView(contentEl);
-    else if (state.currentView === 'panorama') await renderDashboardView(contentEl);
     else if (state.currentView === 'cierre') await renderCloseView(contentEl);
     else if (state.currentView === 'espacios') await renderSpacesHub(contentEl);
     else if (state.currentView === 'transversales') renderTransversalHub(contentEl);
@@ -249,7 +246,7 @@ contentEl.addEventListener('click', async (e) => {
 
     if (await handleSpaceLibrariesClick(e, renderCurrentView)) return;
 
-    if (state.currentView === 'panorama' && (await handleDashboardClick(e, renderCurrentView))) return;
+    if (state.currentView === 'dashboard' && (await handleTodayClick(e, renderCurrentView))) return;
     if (state.currentView === 'cierre' && (await handleWeekClick(e, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleFinanceClick(e, renderCurrentView)) return;
@@ -287,7 +284,6 @@ contentEl.addEventListener('click', async (e) => {
 contentEl.addEventListener('change', async (e) => {
   try {
     if (await handleSpaceLibrariesChange(e, renderCurrentView)) return;
-    if (state.currentView === 'panorama' && (await handleDashboardChange(e, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleAreasChange(e, renderCurrentView)) return;
       if (handleSpacesChange(e)) return;
@@ -309,7 +305,7 @@ contentEl.addEventListener('submit', async (e) => {
   try {
     if (await handleSpaceLibrariesSubmit(form, renderCurrentView)) return;
     if (await handleImportsSubmit(form, renderCurrentView, e)) return;
-    if (state.currentView === 'panorama' && (await handleDashboardSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'dashboard' && (await handleTodaySubmit(form, renderCurrentView))) return;
     if (state.currentView === 'cierre' && (await handleWeekSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleFinanceSubmit(form, renderCurrentView)) return;

@@ -52,7 +52,7 @@ test('H-47: sueño, ánimo y comida de las pantallas llegan a lo que lee la agen
     assert.ok(bit.length >= 2);
 
     // Las pantallas ya no guardan sueño ni comida como notas sueltas
-    for (const v of ['dashboard-view', 'mental-view', 'health-view', 'nutrition-view']) {
+    for (const v of ['today-view', 'mental-view', 'health-view', 'nutrition-view']) {
       const src = fs.readFileSync(path.resolve('public/js/views', `${v}.js`), 'utf8');
       assert.ok(!src.includes("'/api/memory'") && !src.includes('/api/memory?q='), `${v} todavía usa /api/memory`);
     }

@@ -12,7 +12,7 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 - **Bitácora y deshacer:** todo cambio hecho por la pantalla queda en la bitácora con origen "usuario" y se puede deshacer desde `/api/action-log`.
 - **Archivos:** respaldos y bibliotecas se descargan con `GET` (el archivo llega como descarga, la persona elige dónde guardarlo) y se suben como `application/octet-stream`. Restaurar pide la cabecera `x-nexus-confirm: RESTAURAR`.
 
-**Menú (2026-12-13):** Inicio, Agenda, Espacios, Transversales, Bibliotecas y Ajustes (`Alt+1` a `Alt+6`). Espacios y Transversales son tarjetas que abren cada pantalla (`public/js/views/hub-view.js`). Inicio es `today-view.js` (hoy, avisos y 7 días), el Cierre del día `close-view.js`, y la vista anterior de Inicio quedó como «Panorama».
+**Menú (2026-12-13):** Inicio, Agenda, Espacios, Transversales, Bibliotecas y Ajustes (`Alt+1` a `Alt+6`). Espacios y Transversales son tarjetas que abren cada pantalla (`public/js/views/hub-view.js`). Inicio es `today-view.js` (hoy, avisos y 7 días), el Cierre del día `close-view.js`. La vista anterior de Inicio se retiró.
 
 **Imágenes propias:** van en `data/imagenes/` (`fondo`, `salud-fisica`, `nutricion`, `salud-mental`, `trabajo`, `finanzas`, `aprendizaje`, `familia`, `hogar`, `vida-y-ocio`, `proyectos`, `metas`, `habitos`; en `.jpg`, `.webp` o `.png`). La pantalla las lista con `GET /api/appearance/images` y las pide en `GET /imagenes/<nombre>`.
 
@@ -79,8 +79,8 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `POST` | `/api/ai/queue/:id/run` | `ai.queue.run` | system |
 | `GET` | `/api/ai/actions` | `ai.actions.list` | system, js/chat-panel |
 | `POST` | `/api/ai/actions/:id/undo` | `ai.actions.undo` | system, js/chat-panel |
-| `GET` | `/api/ai/morning-review` | `ai.morningReview.list` | dashboard |
-| `POST` | `/api/ai/morning-review/:id/resolve` | `ai.morningReview.resolve` | dashboard |
+| `GET` | `/api/ai/morning-review` | `ai.morningReview.list` | system, today |
+| `POST` | `/api/ai/morning-review/:id/resolve` | `ai.morningReview.resolve` | system, today |
 
 ### backups
 
@@ -102,12 +102,12 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/bridge` | `bridge.status` | dashboard, system, today, js/dialogs |
+| `GET` | `/api/bridge` | `bridge.status` | system, today, js/dialogs |
 | `PATCH` | `/api/bridge/folder` | `bridge.folder.set` | system, js/dialogs |
 | `POST` | `/api/bridge/process` | `bridge.process` | system |
 | `POST` | `/api/bridge/publish` | `bridge.publish` | system |
-| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | dashboard, system, today |
-| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | dashboard, system, today |
+| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | system, today |
+| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | system, today |
 
 ### calendar
 
@@ -145,9 +145,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/dashboard/habits-mood` | `dashboard.habitsMood` | dashboard, hub, mental |
-| `GET` | `/api/dashboard/projects-goals` | `dashboard.projectsGoals` | dashboard, growth |
-| `GET` | `/api/dashboard/calendar` | `dashboard.masterCalendar` | dashboard, today |
+| `GET` | `/api/dashboard/habits-mood` | `dashboard.habitsMood` | hub, mental |
+| `GET` | `/api/dashboard/projects-goals` | `dashboard.projectsGoals` | growth |
+| `GET` | `/api/dashboard/calendar` | `dashboard.masterCalendar` | today |
 
 ### day
 
@@ -211,9 +211,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/habits` | `habits.list` | areas, dashboard |
-| `POST` | `/api/habits` | `habits.create` | areas, dashboard |
-| `POST` | `/api/habits/:id/occurrences` | `habits.recordOccurrence` | areas, dashboard |
+| `GET` | `/api/habits` | `habits.list` | areas |
+| `POST` | `/api/habits` | `habits.create` | areas |
+| `POST` | `/api/habits/:id/occurrences` | `habits.recordOccurrence` | areas |
 
 ### health
 
@@ -225,9 +225,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/inbox` | `inbox.list` | dashboard |
-| `POST` | `/api/inbox` | `inbox.capture` | dashboard |
-| `POST` | `/api/inbox/:id/resolve` | `inbox.resolve` | dashboard |
+| `GET` | `/api/inbox` | `inbox.list` | today |
+| `POST` | `/api/inbox` | `inbox.capture` | today |
+| `POST` | `/api/inbox/:id/resolve` | `inbox.resolve` | today |
 
 ### inference
 
@@ -286,8 +286,8 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/morning/brief` | `morning.brief.preview` | dashboard |
-| `POST` | `/api/morning/brief` | `morning.brief` | dashboard |
+| `GET` | `/api/morning/brief` | `morning.brief.preview` | today |
+| `POST` | `/api/morning/brief` | `morning.brief` | today |
 
 ### night
 
@@ -300,7 +300,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
 | `GET` | `/api/night/meals` | `night.meals` | (sin pantalla) |
 | `PATCH` | `/api/night/meals` | `night.recordMeals` | (sin pantalla) |
-| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | dashboard, mental, js/api |
+| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | mental, js/api |
 | `PATCH` | `/api/night/reality` | `night.recordReality` | nutrition |
 | `GET` | `/api/night/checkins` | `night.checkins` | mental, js/api |
 | `GET` | `/api/night/food-log` | `night.foodLog` | nutrition |
@@ -393,7 +393,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 |---|---|---|---|
 | `GET` | `/api/system/status` | `system.status` | (sin pantalla) |
 | `GET` | `/api/system/doctor` | `system.doctor` | system |
-| `GET` | `/api/system/readiness` | `system.readiness` | dashboard, finance, mental, today, js/chat-panel |
+| `GET` | `/api/system/readiness` | `system.readiness` | finance, mental, today, js/chat-panel |
 | `GET` | `/api/system/purge-preview` | `system.purgePreview` | system |
 | `GET` | `/api/system/production-mode` | `system.productionMode.get` | system |
 | `POST` | `/api/system/production-mode` | `system.productionMode.set` | system |
@@ -402,11 +402,11 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/tasks` | `tasks.list` | areas, dashboard |
-| `POST` | `/api/tasks` | `tasks.create` | areas, dashboard |
-| `PATCH` | `/api/tasks/:id/status` | `tasks.changeStatus` | areas, dashboard |
-| `PATCH` | `/api/tasks/:id` | `tasks.update` | areas, dashboard |
-| `DELETE` | `/api/tasks/:id` | `tasks.archive` | areas, dashboard |
+| `GET` | `/api/tasks` | `tasks.list` | areas |
+| `POST` | `/api/tasks` | `tasks.create` | areas |
+| `PATCH` | `/api/tasks/:id/status` | `tasks.changeStatus` | areas |
+| `PATCH` | `/api/tasks/:id` | `tasks.update` | areas |
+| `DELETE` | `/api/tasks/:id` | `tasks.archive` | areas |
 
 ### trash
 
@@ -457,8 +457,8 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/wellbeing/moods` | `wellbeing.mood.list` | dashboard, mental, spaces |
-| `POST` | `/api/wellbeing/moods` | `wellbeing.mood.record` | dashboard, mental, spaces |
+| `GET` | `/api/wellbeing/moods` | `wellbeing.mood.list` | mental, spaces |
+| `POST` | `/api/wellbeing/moods` | `wellbeing.mood.record` | mental, spaces |
 | `GET` | `/api/wellbeing/important-dates` | `wellbeing.dates.list` | spaces |
 | `POST` | `/api/wellbeing/important-dates` | `wellbeing.dates.create` | spaces |
 | `PATCH` | `/api/wellbeing/important-dates/:id` | `wellbeing.dates.update` | spaces |

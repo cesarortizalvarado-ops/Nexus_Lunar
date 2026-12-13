@@ -1,6 +1,7 @@
 // Inicio: el día de hoy, lo que toca, los avisos y los 7 días siguientes.
 // Solo muestra lo que calculó el motor.
-import { apiFetch, escapeHtml, todayLocalIso } from '../api.js';
+import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { humanizeDomain } from '../human-labels.js';
 import { state } from '../state.js';
 import { renderWeatherNotice } from './imports-widget.js';
 
@@ -30,15 +31,70 @@ async function proximos(hoy) {
     .flatMap((d) => (d.items ?? []).filter((i) => i.type !== 'weekly_baseline' && !i.metadata?.paid).map((i) => ({ fecha: d.date, titulo: i.title, monto: i.metadata?.amount })));
 }
 
+// Lo que falta para armar bien la agenda y lo que el motor detectó
+function faltantes(listo) {
+  if (!listo) return [];
+  const ir = (vista) => (vista && vista !== 'dashboard' ? `<button type="button" class="btn btn-secondary btn-sm" data-jump-view="${escapeHtml(vista)}">Ir</button>` : '');
+  const fila = (texto, vista) => `<div class="list-row"><span>${texto}</span>${ir(vista)}</div>`;
+  return [
+    ...(listo.requiredMissing ?? []).map((i) => fila(`<strong>Falta para tu agenda · ${escapeHtml(i.area)}:</strong> ${escapeHtml(i.message)}`, i.targetView)),
+    ...(listo.recommendedMissing ?? []).map((i) => fila(`${escapeHtml(i.area)}: ${escapeHtml(i.message)}`, i.targetView)),
+    ...(listo.stressAlert?.detected ? [fila(escapeHtml(listo.stressAlert.message), 'mental')] : []),
+    ...(listo.antExpenseAlert?.detected ? [fila(escapeHtml(listo.antExpenseAlert.message), 'finance')] : []),
+    ...(listo.proactiveAlerts ?? []).filter((a) => !['stress', 'ant_expense', 'crisis_help'].includes(a.kind)).map((a) => fila(escapeHtml(a.message), a.targetView)),
+  ];
+}
+
+function renderInbox(pendientes) {
+  const areas = [['general', 'General'], ['finance', 'Finanzas'], ['nutrition', 'Nutrición'], ['health', 'Salud física'], ['learning', 'Aprendizaje'], ['home_logistics', 'Hogar'], ['creative', 'Creativo']];
+  return `
+    <article class="card">
+      <div class="card-head"><h3>Bandeja de entrada (${pendientes.length})</h3></div>
+      <form id="dash-inbox-form" class="field-row" style="align-items:end;">
+        <label class="field" style="flex:1;"><span>Apunta algo al vuelo</span><input type="text" name="content" required></label>
+        <label class="field"><span>Área</span><select name="suggestedArea">${areas.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+        <button type="submit" class="btn btn-primary btn-sm">Apuntar</button>
+      </form>
+      <div class="list-stack">${pendientes.slice(0, 5).map((i) => `<div class="list-row"><span>${escapeHtml(i.content)} <small class="muted">${escapeHtml(humanizeDomain(i.suggestedArea))}</small></span><span style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" data-inbox-to-task="${escapeHtml(i.id)}">A tarea</button><button type="button" class="btn btn-secondary btn-sm" data-inbox-archive="${escapeHtml(i.id)}">Listo</button></span></div>`).join('')}</div>
+    </article>`;
+}
+
+export async function handleTodayClick(e, rerender) {
+  const boton = e.target.closest('[data-inbox-archive], [data-inbox-to-task]');
+  if (!boton) return false;
+  const tarea = boton.dataset.inboxToTask;
+  await apiFetch(`/api/inbox/${encodeURIComponent(tarea ?? boton.dataset.inboxArchive)}/resolve`, { method: 'POST', body: JSON.stringify({ action: tarea ? 'CONVERT_TASK' : 'ARCHIVE' }) });
+  showToast(tarea ? 'Convertido en tarea.' : 'Atendido.', { type: 'ok' });
+  await rerender();
+  return true;
+}
+
+export async function handleTodaySubmit(form, rerender) {
+  if (form.id !== 'dash-inbox-form') return false;
+  const fd = new FormData(form);
+  const res = await apiFetch('/api/inbox', { method: 'POST', body: JSON.stringify({ content: fd.get('content'), suggestedArea: fd.get('suggestedArea') || 'general' }) });
+  if (res?.crisisAlert) {
+    state.lastCrisisAlert = res.crisisAlert;
+    showToast('Aviso de apoyo inmediato activado en pantalla.', { type: 'err' });
+  } else {
+    showToast('Apuntado.', { type: 'ok' });
+  }
+  await rerender();
+  return true;
+}
+
 export async function renderTodayView(contentEl) {
   const hoy = todayLocalIso(state.health?.timezone);
-  const [ctx, pendiente, fechas, clima, cuarentena, listo] = await Promise.all([
+  const [ctx, pendiente, fechas, clima, cuarentena, listo, resumen, bandeja, analisis] = await Promise.all([
     apiFetch(`/api/night/context?date=${hoy}`).catch(() => null),
     draftPendiente(hoy),
     proximos(hoy),
     apiFetch('/api/weather').catch(() => null),
     apiFetch('/api/bridge/quarantine').catch(() => []),
     apiFetch(`/api/system/readiness?referenceDate=${hoy}`).catch(() => null),
+    apiFetch(`/api/morning/brief?date=${hoy}`).catch(() => null),
+    apiFetch('/api/inbox?status=PENDING').catch(() => []),
+    apiFetch('/api/ai/morning-review').catch(() => []),
   ]);
   const semana = fechas.filter((i) => i.fecha > hoy);
   const ayuda = (listo?.proactiveAlerts ?? []).find((a) => a.kind === 'crisis_help')?.message ?? state.lastCrisisAlert?.message;
@@ -54,7 +110,10 @@ export async function renderTodayView(contentEl) {
     ...fechas.filter((i) => i.fecha === hoy).map((i) => `<div class="list-row"><span>Hoy: ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`),
     ...(state.quarantineCount ? [`<div class="list-row"><span>${state.quarantineCount} cosa(s) de Gemini o Muse esperan que las revises</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>`] : []),
     ...(ctx?.molestias_por_confirmar ?? []).map((m) => `<div class="list-row"><span>Molestia: ${escapeHtml(m.zona)}</span><small class="muted">desde ${escapeHtml(m.desde)}</small></div>`),
+    ...(analisis?.length ? [`<div class="list-row"><span>${analisis.length} análisis de la noche por revisar</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>`] : []),
+    ...faltantes(listo),
   ];
+  const pendientes = Array.isArray(bandeja) ? bandeja : [];
 
   contentEl.innerHTML = `<section class="view-stack">
     <div class="today-head"><h2>${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}</h2></div>
@@ -68,6 +127,7 @@ export async function renderTodayView(contentEl) {
         ${bloques.length
           ? `<div class="list-stack">${bloques.map((b) => `<div class="list-row${b === actual ? ' is-now' : ''}"><span><span class="mono">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span><small class="muted">${b.realidad ? 'registrado' : ''}</small></div>`).join('')}</div>`
           : '<p class="muted">No hay semana aprobada para hoy.</p>'}
+        ${resumen?.texto ? `<details class="collapsible"><summary>Resumen del día</summary><pre class="today-brief-text">${escapeHtml(resumen.texto)}</pre></details>` : ''}
         <p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre">Cerrar el día</button></p>
       </article>
       <div class="view-stack">
@@ -81,7 +141,7 @@ export async function renderTodayView(contentEl) {
             ? `<div class="list-stack">${semana.map((i) => `<div class="list-row"><span><span class="mono">${corto(i.fecha)}</span> ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`).join('')}</div>`
             : '<p class="muted">Nada con fecha.</p>'}
         </article>
-        <button type="button" class="btn btn-secondary" data-jump-view="panorama">Ver panorama: hábitos, proyectos y calendario</button>
+        ${renderInbox(pendientes)}
       </div>
     </div>
   </section>`;

@@ -26,7 +26,15 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 ## Plan de la interfaz (aprobado el 2026-12-13)
 
-Hecho: paso 0 (bocetos en `bocetos/index.html`, sin comentarios del usuario todavía) paso 1 (menú, estilo B, fondo e imágenes) y paso 2 (Inicio y Cierre del día; la vista vieja de Inicio quedó como «Panorama»). Sigue el paso 3 (Agenda). Faltan 3 a 7. **Hecho el paso 3** (2026-12-13): Día, Semana (cuadrícula con arrastrar y estirar en el borrador), Quincena y Mes; los bocetos de la ronda 5 quedaron aprobados. «Horarios de trabajo y fechas» es una pestaña provisional de Agenda: en el paso 4 pasa a Trabajo y Familia. La tarjeta «Ritual mensual» se retiró (sus cifras están en Mes y Panorama). **Hecho el paso 4** (2026-12-13): Fiscal dentro de Finanzas y Creador de contenido dentro de Trabajo; jornada de app y tipo de trabajo predeterminado; visor de tickets y foto de ticket por la carpeta compartida (`gasto.foto`); calendario de 4 semanas en Familia; hábitos y ánimo por día en Salud mental; cada tarjeta con su dato. **Hecho el paso 5** (2026-12-13): Proyectos (con sus etapas), Metas y Hábitos en pantallas propias; semana de hábitos para marcar; «de un momento» al crear y después. **Hecho el paso 6** (2026-12-13): Bibliotecas por área y Ajustes en cinco grupos; un solo modelo (ya estaba). Sin hacer, por no tener motor: buscar en todas las bibliotecas y descargar plantilla desde esa pantalla. El horario distinto en fin de semana (bocetos) es motor nuevo y no está en los pasos: preguntar. Las tarjetas Fiscal y Creativo del menú Espacios son provisionales: en el paso 4 Fiscal entra en Finanzas y Creativo en Trabajo.
+**Terminados los pasos 0 a 7** (2026-12-13).
+
+Quedó fuera, por no tener motor detrás (preguntar antes de construir):
+
+- Horario distinto en fin de semana (bocetos de Agenda y «Mi horario» en Ajustes).
+- Los demás paneles marcados «falta motor» en los bocetos (entre ellos deducibles sugeridos, lista por régimen y «descargar todo» para el contador): no se muestran.
+- En Bibliotecas: buscar en todas y descargar plantilla desde esa pantalla.
+
+De la pantalla vieja «Panorama» (retirada): la bandeja de entrada, el resumen del día y lo que falta para la agenda están en Inicio; los análisis de la noche por revisar, en Ajustes → Inteligencia.
 
 0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
 1. Base: menú, estilo B, fondo e imágenes de tarjetas.
