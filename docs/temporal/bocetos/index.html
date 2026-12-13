@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexus Lunar · Bocetos ronda 4 (datos ficticios)</title>
+<title>Nexus Lunar · Bocetos ronda 5 (datos ficticios)</title>
 <style>
 :root{--fondo:#0c0a1f;--panel:rgba(27,22,58,.82);--panel2:rgba(40,32,82,.7);--borde:rgba(148,120,255,.24);--texto:#ece9ff;--suave:#a49ecb;--violeta:#8b5cf6;--violeta2:#6d3fe0;--verde:#4ade80;--ambar:#f5c451;--azul:#5aa9ff;--cian:#3fd0c9;--coral:#ff8f70;--lila:#b794ff;--radio:14px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -475,6 +475,72 @@ ir(location.hash.slice(1) in vistas ? location.hash.slice(1) : 'inicio');
   const irAntes = window.ir;
   window.ir = (v) => { if (v !== actual) { forma = null; borrado = null; } irAntes(v); pintar(); ponerFotos(); };
   ir(actual);
+})();
+</script>
+<script>
+// ronda 5: Bibliotecas y Ajustes (datos ficticios)
+(() => {
+  let area = null, pieza = 'Alimentos', grupo = 'General';
+  const pest = (lista, actualP, fn) => `<div class="cab"><span class="seg">${lista.map((x) => `<button class="${x === actualP ? 'on' : ''}" onclick="${fn}('${x}')">${x}</button>`).join('')}</span></div>`;
+  const inter = (si = true) => `<button class="${si ? 'primario' : ''}" onclick="this.classList.toggle('primario');this.textContent=this.classList.contains('primario')?'Sí':'No'">${si ? 'Sí' : 'No'}</button>`;
+  const campo = (v, ancho = 220) => `<input value="${v}" style="background:var(--panel2);border:1px solid var(--borde);border-radius:9px;padding:5px 10px;width:${ancho}px;max-width:100%">`;
+  window.abrirArea = (a) => { area = a; ir('bibliotecas'); };
+  window.verPieza = (x) => { pieza = x; ir('bibliotecas'); };
+  window.verGrupo = (x) => { grupo = x; ir('ajustes'); };
+
+  const AREAS = [['Nutrición', 'Demo cocina', '42 alimentos · 18 recetas', C.comida], ['Ejercicio', 'Demo entrenamiento', '30 ejercicios · 4 rutinas', C.salud], ['Salud mental', 'Demo bienestar', '12 guías', C.lila], ['Aprendizaje', 'Demo inglés', '25 textos', C.aprender], ['Finanzas y fiscal', 'Sin biblioteca', 'Aquí llega la lista de deducibles', C.trabajo], ['Hogar', 'Sin biblioteca', 'Vacía', C.familia]];
+  const PIEZAS = {
+    Alimentos: [['Frijoles cocidos', '127 kcal · 9 g proteína por 100 g'], ['Tortilla de maíz', '218 kcal por 100 g'], ['Nopal', '16 kcal por 100 g']],
+    Recetas: [['Tacos de nopal', '3 tortillas · 20 min'], ['Atún a la mexicana', '10 min']],
+    Ejercicios: [['Sentadilla', 'pierna · sin equipo'], ['Press de pecho', 'con mancuernas']],
+    Rutinas: [['Fuerza A', '4 ejercicios · 45 min']],
+    Textos: [['Guía de sueño', 'fuente: ejemplo ficticio']],
+  };
+
+  vistas.bibliotecas = () => {
+    if (!area) return cabeza('Bibliotecas', 'Lo que Nexus sabe, por área. Una biblioteca se importa como archivo; la IA no agrega fichas.') +
+      `<div class="cab"><button class="primario">Importar biblioteca</button><button>Descargar plantilla</button><input placeholder="Buscar en todas las bibliotecas" style="flex:1;background:var(--panel2);border:1px solid var(--borde);border-radius:9px;padding:6px 10px"></div>
+      <div class="muro3">${AREAS.map(([n, b, d, c]) => `<div class="tarjeta esp" role="button" tabindex="0" style="--gc:${c};min-height:170px" onclick="abrirArea('${n}')" onkeydown="if(event.key==='Enter')abrirArea('${n}')"><h2>${n}</h2><div class="dato" style="font-size:20px">${b}</div><span class="s">${d}</span></div>`).join('')}</div>`;
+    const a = AREAS.find((x) => x[0] === area);
+    return `<button onclick="abrirArea(null)" style="margin-bottom:12px">← Bibliotecas</button>` + cabeza(a[0], `${a[1]} · ${a[2]}`) +
+      `<div class="g c2"><div class="g">${pest(Object.keys(PIEZAS), pieza, 'verPieza')}
+      <section class="p"><h2>${pieza}</h2><div class="cab"><input placeholder="Buscar" style="flex:1;background:var(--panel2);border:1px solid var(--borde);border-radius:9px;padding:6px 10px"><button class="primario">+ Agregar a mano</button></div>
+      ${PIEZAS[pieza].map(([n, d]) => fila('', `<b>${n}</b><br><small>${d}</small>`, `<button>Favorita</button> <button>Mejor evitar</button> <button>Editar</button> <button>Quitar</button>`)).join('')}</section></div>
+      <div class="g">${panel('Esta biblioteca' + HAY, fila('', 'Activa (Nexus la usa al armar)', inter()) + fila('', 'Etiqueta', 'ficticia') + fila('', 'Estado', 'por verificar'))}
+      ${panel('Archivo' + HAY, '<p class="s">Exportar guarda la biblioteca donde tú elijas. Borrar pide confirmación y ofrece exportar antes.</p><p style="margin-top:10px"><button>Exportar</button> <button>Reemplazar por un archivo</button> <button>Borrar biblioteca</button></p>')}</div></div>`;
+  };
+
+  const AJ = {
+    General: () => [
+      panel('Mi horario' + FALTA, `<p class="sub">La agenda muestra solo estas horas. Hoy Nexus guarda un solo horario de sueño.</p>${horarios()}`),
+      panel('Cuándo salen tus planes' + HAY, fila('', 'Semana y 7 días', 'sábado ' + campo('23:00', 80)) + fila('', 'Quincena', 'día 15 y último ' + campo('23:00', 80)) + fila('', 'Mes', 'último día ' + campo('23:00', 80))),
+      panel('Espacios que quieres ver' + HAY, ['Aprendizaje', 'Trabajo', 'Hogar', 'Vida y ocio', 'Familia', 'Finanzas y fiscal'].map((n) => fila('', n, inter())).join('')),
+      panel('Trabajo' + FALTA, fila('', 'Tipo que se usa si no dices otro', '<select><option>Ninguno</option><option>Empresa</option><option>Independiente</option><option>App</option></select>')),
+      panel('Apariencia' + FALTA, fila('', 'Fondo e imágenes de tarjetas', 'carpeta <code>data/imagenes</code> <button>Abrir</button>')),
+    ],
+    Inteligencia: () => [
+      panel('Modelo local (se queda hasta que Atrium funcione)' + HAY, fila('', 'Ollama', '<button class="primario">Encendido</button>') + fila('', 'Modelo', '<select><option>gemma4:12b</option></select>') + fila('', 'Voz: leer respuestas', inter(false))),
+      panel('Qué puede tocar la IA' + HAY, ['Salud', 'Finanzas', 'Agenda', 'Proyectos'].map((n) => fila('', n, '<select><option>Registrar cuando se lo pido</option><option>Solo leer</option></select>')).join('')),
+      panel('Trabajos cuando la compu está libre' + HAY, fila('', 'Pendientes en la cola', '0 <button>Ver</button>')),
+    ],
+    'Privacidad y salida': () => [
+      panel('Carpeta compartida con Gemini y Muse' + HAY, fila('', 'Publicar mis planes (sale todo)', inter()) + fila('', 'Carpeta', '~/AsistentePersonal <button>Cambiar</button>') + fila('', 'Última revisión', 'hace 4 min <button>Revisar ahora</button>') + fila('', 'Formato para Muse y Gemini', '<button>Ver y copiar</button>')),
+      panel('Esperan tu decisión' + HAY, fila('', 'Gasto de $25,000 (Muse)', '<button>Aplicar</button> <button>Descartar</button>')),
+      panel('Clima' + HAY, fila('', 'Consultar por internet', inter()) + fila('', 'Ciudad', campo('Guadalajara', 160)) + fila('', 'Último de Muse', 'sin datos')),
+    ],
+    Datos: () => [
+      panel('Respaldos' + HAY, '<p class="s">Nexus no guarda copias por su cuenta: tú eliges dónde.</p><p style="margin:10px 0"><button class="primario">Respaldar ahora</button> <button>Restaurar desde un archivo</button></p>' + fila('', 'Copia semanal a Drive al aprobar', inter()) + fila('', 'Última', '13 dic <button>Respaldar a Drive ahora</button>')),
+      panel('Bitácora' + HAY, fila('', 'Llegó de Muse: gasto de $84.50', '<button>Deshacer</button>') + fila('', 'Aprobaste la semana', '') + '<p style="margin-top:8px"><button>Ver todo</button></p>'),
+      panel('Borrar datos (solo tú, a mano)' + HAY, '<p class="s">Separado de todo lo demás, pide confirmación y ofrece respaldar antes.</p><p style="margin-top:10px"><button style="border-color:#ff6b6b">Borrar datos de prueba…</button></p>'),
+    ],
+    Conexiones: () => [
+      panel('Importar a mano' + HAY, fila('', 'Estado de cuenta del banco (CSV)', '<button>Elegir archivo</button>') + fila('', 'Actividad del reloj (Google Fit, ActivityWatch)', '<button>Elegir archivo</button>')),
+      panel('Werewolf Atrium' + HAY, fila('', 'Puerta local', 'abierta mientras Nexus está abierto')),
+      panel('Estado de Nexus' + HAY, fila('', 'Base de datos', 'bien') + fila('', 'Sincronización con Drive', 'bien') + '<p style="margin-top:8px"><button>Revisar todo</button></p>'),
+    ],
+  };
+  vistas.ajustes = () => cabeza('Ajustes', 'Todo en cinco grupos') + pest(Object.keys(AJ), grupo, 'verGrupo') + `<div class="g c2" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))">${AJ[grupo]().join('')}</div>`;
+  ir(location.hash.slice(1) in vistas ? location.hash.slice(1) : 'bibliotecas');
 })();
 </script>
 </body>
