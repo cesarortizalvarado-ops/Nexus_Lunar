@@ -3,10 +3,9 @@
 // - Encendido de fábrica; se apaga en Ajustes → Respaldos.
 // - Cada vez que se aprueba una semana nueva, Nexus arma el respaldo completo
 //   (.tar.gz: base de datos con todos los planes, historial y bitácora).
-// - Lo sube con `rclone moveto` directo a una carpeta de Drive que está FUERA de
-//   AsistentePersonal: así la sincronización no lo vuelve a bajar a la
-//   computadora, y borrar la copia local no lo borra de Drive. rclone borra la
-//   copia local solo cuando comprobó que la subida terminó bien.
+// - Lo sube con `rclone moveto` a AsistentePersonal/NexusLunar/Respaldos en Drive,
+//   una carpeta que la sincronización ignora: no baja a la computadora. rclone
+//   borra la copia local solo cuando comprobó que la subida terminó bien.
 // - Sin internet, el archivo espera en una sola carpeta conocida
 //   (<datos>/respaldo-pendiente/) y se vuelve a intentar cada 15 minutos.
 //   Nunca se acumulan: si llega uno nuevo, reemplaza al que esperaba.
@@ -16,9 +15,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
+import { FILTER_MISSING } from './drive-sync-guard.js';
 
 const MODULE_ID = 'ai_prepared';
-const DEFAULT_REMOTE = 'gdrive:NexusLunar-Respaldos';
+const DEFAULT_REMOTE = 'gdrive:AsistentePersonal/NexusLunar/Respaldos';
+// Destino de fábrica anterior (fuera de AsistentePersonal): quien lo tenga guardado pasa al nuevo
+const OLD_REMOTE = 'gdrive:NexusLunar-Respaldos';
+const inShared = (r) => /(^|[:/])AsistentePersonal(\/|$)/.test(r);
+const inDriveOnly = (r) => /(^|[:/])AsistentePersonal\/NexusLunar\/Respaldos(\/|$)/.test(r);
 const REMOTE_RE = /^[A-Za-z0-9_.-]+:[^\0]*$/;
 
 function defaultRunRclone(args) {
@@ -29,13 +33,14 @@ function defaultRunRclone(args) {
   });
 }
 
-export function createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir, runRclone = defaultRunRclone }) {
+export function createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir, syncReady, runRclone = defaultRunRclone }) {
   const pendingDir = path.join(dataDir, 'respaldo-pendiente');
   const conf = () => systemRepository.findModuleById(MODULE_ID)?.configuration?.drive_backup ?? {};
   function save(patch) {
     const mod = systemRepository.findModuleById(MODULE_ID);
     systemRepository.saveModule({ ...mod, configuration: { ...(mod.configuration ?? {}), drive_backup: { ...conf(), ...patch } } });
   }
+  const remoteOf = (c) => (c.remoto && c.remoto !== OLD_REMOTE ? c.remoto : DEFAULT_REMOTE);
   const pendingFiles = () => (fs.existsSync(pendingDir) ? fs.readdirSync(pendingDir).filter((f) => f.endsWith('.tar.gz')).sort() : []);
   const latestApprovedWeek = () => weekPlanRepository.listApproved()[0]?.week_start ?? null;
 
@@ -58,7 +63,11 @@ export function createDriveBackupService({ systemRepository, backupService, week
     const [name] = pendingFiles().slice(-1);
     if (!name) return { subido: false, motivo: 'No hay respaldo pendiente.' };
     const c = conf();
-    const remote = (c.remoto || DEFAULT_REMOTE).replace(/\/+$/, '');
+    const remote = remoteOf(c).replace(/\/+$/, '');
+    if (inShared(remote) && !syncReady()) {
+      save({ ultimo_error: { en: clock.nowIso(), detalle: FILTER_MISSING } });
+      return { subido: false, motivo: FILTER_MISSING };
+    }
     const local = path.join(pendingDir, name);
     const res = await runRclone(['moveto', local, `${remote}/${name}`]);
     if (res.ok && !fs.existsSync(local)) {
@@ -74,7 +83,7 @@ export function createDriveBackupService({ systemRepository, backupService, week
       const c = conf();
       return {
         activo: Boolean(c.activo),
-        remoto: c.remoto || DEFAULT_REMOTE,
+        remoto: remoteOf(c),
         ultima_semana_respaldada: c.ultima_semana ?? null,
         pendiente: pendingFiles().length ? { ...(c.pendiente ?? {}), archivo: pendingFiles().slice(-1)[0], carpeta: pendingDir } : null,
         ultimo_subido: c.ultimo_subido ?? null,
@@ -87,9 +96,9 @@ export function createDriveBackupService({ systemRepository, backupService, week
       if (activo !== undefined) patch.activo = Boolean(activo);
       if (remoto !== undefined) {
         const r = String(remoto).trim();
-        if (!REMOTE_RE.test(r)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El destino debe tener la forma remoto:carpeta, por ejemplo gdrive:NexusLunar-Respaldos.', { field: 'remoto' });
-        if (/(^|[:/])AsistentePersonal(\/|$)/.test(r)) {
-          throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El destino no puede estar dentro de AsistentePersonal: la sincronización volvería a bajar los respaldos a tu computadora.', { field: 'remoto' });
+        if (!REMOTE_RE.test(r)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'El destino debe tener la forma remoto:carpeta, por ejemplo gdrive:AsistentePersonal/NexusLunar/Respaldos.', { field: 'remoto' });
+        if (inShared(r) && !inDriveOnly(r)) {
+          throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Dentro de AsistentePersonal el respaldo solo puede ir en NexusLunar/Respaldos: las demás carpetas se sincronizan con tu computadora.', { field: 'remoto' });
         }
         patch.remoto = r;
       }

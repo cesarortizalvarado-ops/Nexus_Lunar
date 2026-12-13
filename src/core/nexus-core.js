@@ -1,5 +1,6 @@
 import { createDriveBackupService } from '../application/system/drive-backup-service.js';
 import { createPlanArchiveService } from '../application/system/plan-archive-service.js';
+import { syncIgnoresDriveOnlyFolders } from '../application/system/drive-sync-guard.js';
 import { createPiecePreferencesService } from '../application/personal/piece-preferences-service.js';
 import { createWeekAutoBuildService } from '../application/planning/week-auto-build-service.js';
 import { createConfig } from '../config.js';
@@ -126,7 +127,7 @@ const MODULE_DEFS = Object.freeze([
 ]);
 
 export function createNexusCore(configOverrides = {}) {
-  const { autoInit = true, nowFn, fetchFn = null, runRclone = undefined, ...rawConfig } = configOverrides;
+  const { autoInit = true, nowFn, fetchFn = null, runRclone = undefined, syncReady = syncIgnoresDriveOnlyFolders, ...rawConfig } = configOverrides;
   const cfg = createConfig(rawConfig);
   const clock = createClock({ timezone: cfg.timezone, nowFn });
 
@@ -620,7 +621,7 @@ export function createNexusCore(configOverrides = {}) {
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
   const activityImportService = createActivityImportService({ persistenceService, actionLogService, clock });
   // Respaldo semanal a Drive (decisión del 2026-12-11)
-  const driveBackupService = createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir: cfg.dataDir, runRclone });
+  const driveBackupService = createDriveBackupService({ systemRepository, backupService, weekPlanRepository, clock, dataDir: cfg.dataDir, syncReady, runRclone });
   const weatherService = createWeatherService({ systemRepository, exportPolicyService, nightSessionService, clock, fetchFn: fetchFn ?? globalThis.fetch });
   const publishedPlansRepository = createPublishedPlansRepository(persistenceService);
   const planPublicationService = createPlanPublicationService({
@@ -698,7 +699,7 @@ export function createNexusCore(configOverrides = {}) {
     });
     return out;
   }
-  const planArchiveService = createPlanArchiveService({ publishedPlansRepository, systemRepository, bridgeStatus: () => bridgeService.status(), clock, runRclone });
+  const planArchiveService = createPlanArchiveService({ publishedPlansRepository, systemRepository, bridgeStatus: () => bridgeService.status(), clock, syncReady, runRclone });
 
   const core = {
     config: cfg,

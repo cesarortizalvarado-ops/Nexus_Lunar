@@ -10,6 +10,7 @@ Nice=10
 IOSchedulingClass=idle
 ExecStart=/usr/bin/env rclone bisync gdrive:AsistentePersonal %h/AsistentePersonal \
   --create-empty-src-dirs \
+  --filters-file %h/.config/rclone/nexus-filtros.txt \
   --compare size,modtime \
   --resilient --recover --max-lock 2m \
   --conflict-resolve newer --conflict-loser num \

@@ -595,13 +595,13 @@ function renderDriveBackupCard(tz) {
         <div class="card-head">
           <div>
             <h3>☁️ Respaldo semanal a Drive</h3>
-            <small>Cada vez que apruebas una semana, Nexus arma el respaldo completo (con todos tus planes e historial) y lo sube con rclone a una carpeta de Drive <strong>fuera de AsistentePersonal</strong>. La copia de tu computadora se borra en cuanto Drive confirma la subida. Sin internet, espera <strong>uno solo</strong> y se vuelve a intentar cada 15 minutos.</small>
+            <small>Cada vez que apruebas una semana, Nexus arma el respaldo completo (con todos tus planes e historial) y lo sube con rclone a <strong>AsistentePersonal/NexusLunar/Respaldos</strong>, una carpeta que solo está en Drive. La copia de tu computadora se borra en cuanto Drive confirma la subida. Sin internet, espera <strong>uno solo</strong> y se vuelve a intentar cada 15 minutos.</small>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="drive-backup-run-btn" ${d.activo ? '' : 'disabled'}>Respaldar a Drive ahora</button>
         </div>
         <form id="drive-backup-form" class="field-row">
           <label class="field" style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" name="activo" ${d.activo ? 'checked' : ''}> <span>Activar el respaldo semanal a Drive</span></label>
-          <label class="field"><span>Destino en rclone (remoto:carpeta)</span><input type="text" name="remoto" value="${escapeHtml(d.remoto)}" placeholder="gdrive:NexusLunar-Respaldos"></label>
+          <label class="field"><span>Destino en rclone (remoto:carpeta)</span><input type="text" name="remoto" value="${escapeHtml(d.remoto)}" placeholder="gdrive:AsistentePersonal/NexusLunar/Respaldos"></label>
           <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
         </form>
         <ul style="margin:8px 0 0;color:var(--text-secondary);font-size:13px;">

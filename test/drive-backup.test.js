@@ -13,7 +13,7 @@ async function setup(t) {
   const dataDir = path.join(root, 'data');
   await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
   const drive = path.join(root, 'drive');
-  const state = { online: true, calls: [] };
+  const state = { online: true, ready: true, calls: [] };
   // Simula `rclone moveto <local> <remoto:carpeta/archivo>`: copia y borra la copia local
   const runRclone = async (args) => {
     state.calls.push(args);
@@ -25,7 +25,7 @@ async function setup(t) {
     fs.rmSync(local);
     return { ok: true, salida: '' };
   };
-  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-14T18:00:00Z'), runRclone });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-14T18:00:00Z'), runRclone, syncReady: () => state.ready });
   t.after(() => { core.close?.(); fs.rmSync(root, { recursive: true, force: true }); });
   return { core, drive, state, pendingDir: path.join(dataDir, 'respaldo-pendiente') };
 }
@@ -44,14 +44,14 @@ test('al activarlo sube la semana aprobada a Drive y no deja copia en la computa
   core.driveBackupService.configure({ activo: true });
   const r = await core.driveBackupService.tick();
   assert.equal(r.hecho, true, JSON.stringify(r));
-  const subidos = fs.readdirSync(path.join(drive, 'NexusLunar-Respaldos'));
+  const subidos = fs.readdirSync(path.join(drive, 'AsistentePersonal', 'NexusLunar', 'Respaldos'));
   assert.equal(subidos.length, 1);
   assert.match(subidos[0], /^nexus-lunar_semana-\d{4}-\d{2}-\d{2}_.*\.tar\.gz$/);
   assert.deepEqual(fs.readdirSync(pendingDir), [], 'la copia local se borró al confirmar la subida');
   // La misma semana no se vuelve a respaldar
   const otra = await core.driveBackupService.tick();
   assert.equal(otra.hecho, false);
-  assert.equal(fs.readdirSync(path.join(drive, 'NexusLunar-Respaldos')).length, 1);
+  assert.equal(fs.readdirSync(path.join(drive, 'AsistentePersonal', 'NexusLunar', 'Respaldos')).length, 1);
 });
 
 test('sin internet queda uno solo pendiente; el nuevo reemplaza al viejo y se sube al volver la conexión', async (t) => {
@@ -68,7 +68,7 @@ test('sin internet queda uno solo pendiente; el nuevo reemplaza al viejo y se su
   const r3 = await core.driveBackupService.tick();
   assert.equal(r3.hecho, true);
   assert.deepEqual(fs.readdirSync(pendingDir), []);
-  assert.equal(fs.readdirSync(path.join(drive, 'NexusLunar-Respaldos')).length, 1);
+  assert.equal(fs.readdirSync(path.join(drive, 'AsistentePersonal', 'NexusLunar', 'Respaldos')).length, 1);
   assert.equal(core.driveBackupService.status().ultimo_error, null);
 });
 

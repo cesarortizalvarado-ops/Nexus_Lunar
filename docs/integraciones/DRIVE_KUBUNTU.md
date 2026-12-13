@@ -104,19 +104,27 @@ Para que Gemini o Muse te entreguen el plan a una hora fija (por ejemplo, a las 
 
 Los planes del día de toda la semana ya están arriba desde el sábado por la noche.
 
+## Carpetas que solo están en Drive
+
+Dentro de `AsistentePersonal/NexusLunar/` hay dos carpetas que **no bajan a tu computadora** (las ignora `rclone/nexus-filtros.txt`). Si cambias los filtros, corre otra vez `instalar.sh`.
+
+- **`PlanesVencidos/`:** dos días después de terminar, Nexus mueve ahí cada plan (semanal y diarios el lunes, quincenal el 17 y el 2, mensual el 2), y también lo que se acumula en `diferencias/`, `acuses/` y `procesados/`. Sin internet se reintenta cada 15 minutos; si hay muchos atrasados salen por tandas, una por hora.
+- **`Respaldos/`:** la copia semanal de la base.
+
+Si Nexus no encuentra el filtro instalado, no mueve nada y lo dice.
+
 ## Respaldo semanal a Drive
 
-Es aparte de la carpeta `AsistentePersonal` y viene encendido; se apaga en **Ajustes → Respaldos → Respaldo semanal a Drive**.
+Viene encendido; se apaga en **Ajustes → Respaldos → Respaldo semanal a Drive**.
 
-- **No tienes que crear ninguna carpeta:** rclone crea `NexusLunar-Respaldos` en tu Drive la primera vez que sube algo.
-- **Debe quedar fuera de `AsistentePersonal`.** Esa carpeta se sincroniza en los dos sentidos: Drive bajaría los respaldos a tu computadora, y al borrar la copia local también se borraría de Drive. Nexus no acepta un destino dentro de `AsistentePersonal`.
+- **No tienes que crear ninguna carpeta:** rclone la crea la primera vez que sube algo.
 - **Cuándo:** cada vez que apruebas una semana. El servidor lo revisa cada 15 minutos.
 - **Qué incluye:** la base completa: planes mensual, quincenal, semanal y diarios, historial, bitácora y bibliotecas. No hace falta otro respaldo de los planes.
 - **Sin internet:** el archivo espera en `data/respaldo-pendiente/` (uno solo; el siguiente lo reemplaza) y se vuelve a intentar cada 15 minutos.
-- **Usa el mismo remoto `gdrive`** que configuraste en el paso 1. Si tu remoto tiene otro nombre, cámbialo en la tarjeta (por ejemplo `midrive:NexusLunar-Respaldos`).
+- **Usa el mismo remoto `gdrive`** que configuraste en el paso 1. Si tu remoto tiene otro nombre, cámbialo en la tarjeta (por ejemplo `midrive:AsistentePersonal/NexusLunar/Respaldos`).
 
 Para ver tus respaldos en Drive desde la terminal:
 
 ```bash
-rclone ls gdrive:NexusLunar-Respaldos
+rclone ls gdrive:AsistentePersonal/NexusLunar/Respaldos
 ```
