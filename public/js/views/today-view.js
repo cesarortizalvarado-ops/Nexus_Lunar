@@ -59,7 +59,7 @@ export async function renderTodayView(contentEl) {
   contentEl.innerHTML = `<section class="view-stack">
     <div class="today-head"><h2>${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}</h2></div>
     ${ayuda ? `<div class="alert-banner err" role="alert" style="flex-direction:column;align-items:flex-start;"><strong>Apoyo inmediato y líneas de ayuda</strong><div style="white-space:pre-line;">${escapeHtml(ayuda)}</div></div>` : ''}
-    ${pendiente ? `<div class="alert-banner warn" role="status"><span>La semana que empieza el ${corto(pendiente.inicio)} está en borrador. Si no la apruebas, se sella sola el sábado a las 23:00.</span><button type="button" class="btn btn-primary btn-sm" data-jump-view="plan">Revisar</button></div>` : ''}
+    ${pendiente ? `<div class="alert-banner warn" role="status"><span>La semana que empieza el ${corto(pendiente.inicio)} está en borrador. Si no la apruebas, se sella sola el sábado a las 23:00.</span><button type="button" class="btn btn-primary btn-sm" data-jump-view="plan" data-open-week="${pendiente.inicio}">Revisar</button></div>` : ''}
     ${renderWeatherNotice()}
     <div class="today-grid">
       <article class="card">

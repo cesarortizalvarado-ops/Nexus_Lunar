@@ -12,6 +12,8 @@ export const state = {
   weekEditItem: null,
   weekLayerDate: null,
   weekNightResult: null,
+  agendaLayer: 'aprobado',
+  closeDate: null,
   areasSubTab: 'finance',
   spaceTabs: {
     finance: 'progress',

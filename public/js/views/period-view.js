@@ -22,6 +22,7 @@ export async function renderPeriodSubMode() {
   const a = p.agenda;
   const tipos = Object.entries(a.por_tipo).sort((x, y) => y[1].planeados - x[1].planeados);
   return `
+    ${o && tipo === 'mes' ? renderMonthCalendar(p, o) : ''}
     ${o ? renderOutlook(o) : ''}
     <article class="card" style="margin-top:14px;">
       <div class="card-head">
@@ -31,7 +32,6 @@ export async function renderPeriodSubMode() {
         </div>
       </div>
       <form id="period-nav-form" class="field-row" style="align-items:flex-end;">
-        <label class="field"><span>Ver</span><select name="tipo"><option value="mes" ${tipo === 'mes' ? 'selected' : ''}>Mes</option><option value="quincena" ${tipo === 'quincena' ? 'selected' : ''}>Quincena</option></select></label>
         <label class="field"><span>Que incluya el día</span><input type="date" name="fecha" value="${escapeHtml(fecha)}"></label>
         <div><button type="submit" class="btn btn-secondary btn-sm">Mostrar</button></div>
       </form>
@@ -55,12 +55,28 @@ export async function renderPeriodSubMode() {
         <small>${p.semanas.map((s) => `${escapeHtml(s.semana)} (${s.estado === 'APPROVED' || s.estado === 'CLOSED' ? 'aprobada' : 'borrador'})`).join(' · ') || 'Ninguna'}</small>
       </div>
     </article>
-    <article class="card" style="margin-top:14px;">
+    ${tipo === 'mes' ? '' : `<article class="card" style="margin-top:14px;">
       <div class="card-head"><div><h3>💵 Días de pago</h3><small>Definen tus quincenas. Ahora: ${escapeHtml(PAYDAY_TEXT(pay.paydays))}</small></div></div>
       <form id="paydays-form" class="field-row" style="align-items:flex-end;">
         <label class="field"><span>Días (separados por coma; "ultimo" = último día del mes)</span><input type="text" name="paydays" value="${escapeHtml(pay.paydays.join(', '))}"></label>
         <div><button type="submit" class="btn btn-primary btn-sm">Guardar</button></div>
       </form>
+    </article>`}`;
+}
+
+// El mes como calendario, con lo que tiene fecha en cada día
+function renderMonthCalendar(p, o) {
+  const primero = new Date(`${p.desde}T12:00:00Z`);
+  const huecos = primero.getUTCDay();
+  const total = new Date(Date.UTC(primero.getUTCFullYear(), primero.getUTCMonth() + 1, 0)).getUTCDate();
+  const dia = (n) => `${p.desde.slice(0, 8)}${String(n).padStart(2, '0')}`;
+  return `
+    <article class="card">
+      <div class="ag-month">
+        ${['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((d) => `<strong>${d}</strong>`).join('')}
+        ${'<span></span>'.repeat(huecos)}
+        ${Array.from({ length: total }, (_, i) => `<div class="ag-month-day"><b>${i + 1}</b>${o.eventos.filter((e) => e.fecha === dia(i + 1)).map((e) => `<span title="${escapeHtml(e.titulo)}">${escapeHtml(e.titulo)}</span>`).join('')}</div>`).join('')}
+      </div>
     </article>`;
 }
 
@@ -104,7 +120,6 @@ function renderOutlook(o) {
 export async function handlePeriodSubmit(form, rerender) {
   if (form.id === 'period-nav-form') {
     const fd = new FormData(form);
-    state.periodTipo = fd.get('tipo');
     state.periodFecha = fd.get('fecha') || '';
     await rerender();
     return true;

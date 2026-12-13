@@ -36,7 +36,7 @@ const VIEW_META = {
   nutrition: { label: 'NUTRICIÓN', title: 'Nutrición, Recetas y Despensa' },
   mental: { label: 'SALUD MENTAL', title: 'Salud Mental, Sueño y Estrés' },
   growth: { label: 'METAS Y HÁBITOS', title: 'Metas, Objetivos y Hábitos' },
-  plan: { label: 'AGENDA SEMANAL', title: 'Agenda Semanal y Calendario' },
+  plan: { label: 'AGENDA', title: 'Agenda' },
   system: { label: 'AJUSTES', title: 'Sistema, Modelos IA y Respaldos' },
   libraries: { label: 'BIBLIOTECAS', title: 'Bibliotecas de conocimiento' },
   learning: { label: 'APRENDIZAJE', title: EXTENDED_SPACE_META.learning.title },
@@ -150,7 +150,7 @@ async function renderCurrentView() {
     else if (state.currentView === 'nutrition') await renderNutritionView(contentEl);
     else if (state.currentView === 'mental') await renderMentalView(contentEl);
     else if (state.currentView === 'growth') await renderGrowthView(contentEl);
-    else if (state.currentView === 'plan') await renderPlanView(contentEl);
+    else if (state.currentView === 'plan') await renderPlanView(contentEl, renderCurrentView);
     else if (state.currentView === 'system') await renderSystemView(contentEl);
     else if (state.currentView === 'libraries') await renderLibrariesView(contentEl);
     else if (EXTENDED_SPACE_META[state.currentView]) await renderExtendedSpaceView(state.currentView, contentEl);
@@ -233,6 +233,11 @@ contentEl.addEventListener('click', async (e) => {
           chatInput.value = jumpBtn.dataset.jumpPrompt;
           chatInput.focus();
         }
+      }
+      if (targetView === 'cierre') state.closeDate = jumpBtn.dataset.closeDate || null;
+      if (jumpBtn.dataset.openWeek) {
+        state.weekViewStart = jumpBtn.dataset.openWeek;
+        state.planSubMode = 'week';
       }
       switchView(targetView);
       return;

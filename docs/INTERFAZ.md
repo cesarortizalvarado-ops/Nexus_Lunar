@@ -181,7 +181,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/finance/summary` | `finance.summary` | areas, plan |
+| `GET` | `/api/finance/summary` | `finance.summary` | areas |
 | `GET` | `/api/finance/accounts` | `finance.accounts.list` | areas, spaces |
 | `POST` | `/api/finance/accounts` | `finance.accounts.create` | areas, spaces |
 | `GET` | `/api/finance/transactions` | `finance.transactions.list` | areas |
@@ -201,11 +201,11 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/goals` | `goals.list` | areas, plan |
-| `POST` | `/api/goals` | `goals.create` | areas, plan |
-| `PATCH` | `/api/goals/:id/status` | `goals.changeStatus` | areas, plan |
-| `PATCH` | `/api/goals/:id` | `goals.update` | areas, plan |
-| `DELETE` | `/api/goals/:id` | `goals.archive` | areas, plan |
+| `GET` | `/api/goals` | `goals.list` | areas |
+| `POST` | `/api/goals` | `goals.create` | areas |
+| `PATCH` | `/api/goals/:id/status` | `goals.changeStatus` | areas |
+| `PATCH` | `/api/goals/:id` | `goals.update` | areas |
+| `DELETE` | `/api/goals/:id` | `goals.archive` | areas |
 
 ### habits
 
@@ -293,7 +293,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/night/context` | `night.context` | close, today, week |
+| `GET` | `/api/night/context` | `night.context` | close, today |
 | `PATCH` | `/api/night/habit` | `night.markHabit` | (sin pantalla) |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
@@ -390,7 +390,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 |---|---|---|---|
 | `GET` | `/api/system/status` | `system.status` | (sin pantalla) |
 | `GET` | `/api/system/doctor` | `system.doctor` | system |
-| `GET` | `/api/system/readiness` | `system.readiness` | dashboard, finance, mental, plan, js/chat-panel |
+| `GET` | `/api/system/readiness` | `system.readiness` | dashboard, finance, mental, today, js/chat-panel |
 | `GET` | `/api/system/purge-preview` | `system.purgePreview` | system |
 | `GET` | `/api/system/production-mode` | `system.productionMode.get` | system |
 | `POST` | `/api/system/production-mode` | `system.productionMode.set` | system |

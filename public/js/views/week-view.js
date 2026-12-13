@@ -69,46 +69,6 @@ function renderWeekNav(weekStart) {
   `;
 }
 
-function renderBlock(b, draft) {
-  const editable = draft.estado === 'DRAFT' && !String(b.id).startsWith('anchor-') && b.kind !== 'day_note';
-  const editing = state.weekEditItem === b.id;
-  const fijo = b.details?.fijado_por_usuario ? '<span class="badge badge-accent" title="Lo fijaste tú">fijo</span>' : '';
-  return `
-    <li class="week-block kind-${escapeHtml(b.kind)}">
-      <div class="week-block-head">
-        <span class="week-block-time">${b.kind === 'day_note' ? 'Todo el día' : b.starts_at === b.ends_at ? `${escapeHtml(hhmm(b.starts_at))} · aviso` : `${escapeHtml(hhmm(b.starts_at))}–${escapeHtml(hhmm(b.ends_at))}`}</span>
-        <strong>${escapeHtml(b.title)}</strong> ${fijo}
-      </div>
-      <small class="week-block-why">${escapeHtml(KIND_LABELS[b.kind] ?? b.kind)}${b.explanation ? ` · ${escapeHtml(b.explanation)}` : ''}</small>
-      ${
-        editable
-          ? editing
-            ? `
-        <form class="week-edit-form" data-item-id="${escapeHtml(b.id)}">
-          <label class="field"><span>Día</span>
-            <select name="date">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
-              const d = addDays(draft.semana_inicio, i);
-              return `<option value="${d}" ${d === b.starts_at.slice(0, 10) ? 'selected' : ''}>${escapeHtml(dayLabel(d))}</option>`;
-            }).join('')}</select>
-          </label>
-          <label class="field"><span>Hora</span><input type="time" name="start" step="1800" value="${escapeHtml(hhmm(b.starts_at))}"></label>
-          ${b.starts_at === b.ends_at ? '<input type="hidden" name="minutes" value="0">' : `<label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000)}"></label>`}
-          <div class="week-edit-actions">
-            <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-week-cancel-edit>Cancelar</button>
-          </div>
-        </form>`
-            : `
-        <div class="week-block-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-week-edit="${escapeHtml(b.id)}" aria-label="Cambiar ${escapeHtml(b.title)}">Cambiar</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-week-remove="${escapeHtml(b.id)}" aria-label="Quitar ${escapeHtml(b.title)}">Quitar</button>
-        </div>`
-          : ''
-      }
-    </li>
-  `;
-}
-
 // L1: el sueño está en el plan; aquí se muestra en una línea corta, no como bloque largo
 function sleepLines(sleepBlocks) {
   const out = { wake: null, sleep: null };
@@ -121,28 +81,209 @@ function sleepLines(sleepBlocks) {
   return out;
 }
 
-function renderAgenda(draft) {
-  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(draft.semana_inicio, i));
-  const acciones = draft.entregables?.pagos_y_fechas ?? [];
+const PX = 56; // alto de una hora
+const minutos = (iso) => Number(String(iso).slice(11, 13)) * 60 + Number(String(iso).slice(14, 16));
+const reloj = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+const esEditable = (b, draft) => draft.estado === 'DRAFT' && !String(b.id).startsWith('anchor-') && b.kind !== 'day_note';
+const weekDays = (inicio) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(inicio, i));
+
+// El rango de horas sale del horario de sueño; se estira si algo cae fuera
+export function gridRange(bloques) {
+  const horas = [];
+  for (const b of bloques) {
+    const id = String(b.id);
+    if (id.startsWith('anchor-sleep-am-')) horas.push(minutos(b.ends_at));
+    else if (id.startsWith('anchor-sleep-pm-')) horas.push(minutos(b.starts_at));
+    else if (visible(b) && b.kind !== 'day_note') horas.push(minutos(b.starts_at), minutos(b.ends_at) || minutos(b.starts_at));
+  }
+  if (!horas.length) return [6, 23];
+  return [Math.floor(Math.min(...horas) / 60), Math.max(Math.ceil(Math.max(...horas) / 60), Math.floor(Math.min(...horas) / 60) + 1)];
+}
+
+// Bloques que se encima comparten el ancho de la columna
+function lanes(lista) {
+  const ordenados = [...lista].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
+  let grupo = [];
+  let fin = -1;
+  const cerrar = () => { const n = Math.max(1, ...grupo.map((x) => x.lane + 1)); grupo.forEach((x) => { x.lanes = n; }); grupo = []; };
+  for (const b of ordenados) {
+    const alto = Math.max(b.hasta, b.desde + 20);
+    if (b.desde >= fin) cerrar();
+    let lane = 0;
+    while (grupo.some((x) => x.lane === lane && Math.max(x.hasta, x.desde + 20) > b.desde)) lane += 1;
+    b.lane = lane;
+    grupo.push(b);
+    fin = Math.max(fin, alto);
+  }
+  cerrar();
+  return ordenados;
+}
+
+// Las tres capas de una semana aprobada, en el mismo formato
+function layerBlocks(layer, draft, layersByDay) {
+  if (layer === 'aprobado' || draft.estado === 'DRAFT') {
+    return draft.bloques.filter((b) => visible(b) && b.kind !== 'day_note').map((b) => ({
+      id: b.id, fecha: b.starts_at.slice(0, 10), desde: minutos(b.starts_at), hasta: minutos(b.ends_at), titulo: b.title, tipo: b.kind,
+      detalle: b.explanation ?? '', editable: esEditable(b, draft), fijo: Boolean(b.details?.fijado_por_usuario),
+    }));
+  }
+  return Object.entries(layersByDay).flatMap(([fecha, l]) => {
+    if (!l || l.sin_plan) return [];
+    const reales = new Map(l.real.filter((r) => r.bloque).map((r) => [r.bloque, r]));
+    return l.del_dia.filter((b) => b.tipo !== 'sleep' && !String(b.id).startsWith('fill-')).map((b) => {
+      const r = reales.get(b.id);
+      const estado = r ? (REALITY_OPTIONS.find(([v]) => v === r.estado)?.[1] ?? r.estado) : 'Sin registrar';
+      return {
+        id: b.id, fecha, desde: minutos(b.inicio), hasta: minutos(b.fin), titulo: b.titulo, tipo: b.tipo,
+        clase: layer === 'real' ? `real-${r ? String(r.estado).toLowerCase() : 'sin'}` : b.cancelado ? 'is-cancelled' : b.ajustes?.length || b.agregado ? 'is-changed' : '',
+        detalle: layer === 'real' ? `${estado}${r?.motivo ? ` — ${r.motivo}` : ''}` : (b.ajustes ?? []).map((a) => a.motivo).join(' · ') || (b.agregado ? 'Agregado' : ''),
+      };
+    });
+  });
+}
+
+function renderGrid(draft, days, bloques) {
+  const [lo, hi] = gridRange(draft.bloques);
+  const desdeMin = Math.min(lo * 60, ...bloques.map((b) => Math.floor(b.desde / 60) * 60));
+  const hastaMin = Math.max(hi * 60, ...bloques.map((b) => Math.ceil(Math.max(b.hasta, b.desde) / 60) * 60));
+  const alto = ((hastaMin - desdeMin) / 60) * PX;
+  const marcas = [
+    ...(draft.entregables?.pagos_y_fechas ?? []).filter((a) => a.tipo !== 'pago' && a.tipo !== 'ahorro').map((a) => ({ fecha: a.fecha, titulo: a.titulo })),
+    ...draft.bloques.filter((b) => b.kind === 'day_note').map((b) => ({ fecha: b.starts_at.slice(0, 10), titulo: b.title })),
+  ];
+  const hoy = today();
+  const bloque = (b) => {
+    const punto = b.hasta <= b.desde;
+    const top = ((b.desde - desdeMin) / 60) * PX;
+    const height = punto ? 16 : Math.max(18, ((b.hasta - b.desde) / 60) * PX - 2);
+    const estilo = `top:${top}px;height:${height}px;left:${(b.lane / b.lanes) * 100}%;width:${100 / b.lanes}%`;
+    const texto = `<span class="ag-title">${b.fijo ? '📌 ' : ''}${escapeHtml(b.titulo)}</span>${height >= 34 ? `<small>${reloj(b.desde)}–${reloj(b.hasta)}</small>` : ''}`;
+    const info = `${reloj(b.desde)}${punto ? ' · aviso' : `–${reloj(b.hasta)}`} ${b.titulo}${b.detalle ? ` · ${b.detalle}` : ''}`;
+    const clases = `ag-block kind-${b.tipo} ${punto ? 'ag-point' : ''} ${b.clase ?? ''}`;
+    return b.editable
+      ? `<button type="button" class="${clases} ${state.weekEditItem === b.id ? 'is-editing' : ''}" style="${estilo}" data-week-edit="${escapeHtml(b.id)}" data-drag data-date="${b.fecha}" data-desde="${b.desde}" data-hasta="${b.hasta}" title="${escapeHtml(info)}" aria-label="Cambiar ${escapeHtml(info)}">${texto}${punto ? '' : '<span class="ag-resize" aria-hidden="true"></span>'}</button>`
+      : `<div class="${clases}" style="${estilo}" title="${escapeHtml(info)}">${texto}</div>`;
+  };
   return `
-    <div class="week-grid">
-      ${days
-        .map((d) => {
-          const blocks = draft.bloques.filter((b) => b.starts_at.startsWith(d) && visible(b));
-          const marcas = acciones.filter((a) => a.fecha === d && a.tipo !== 'pago' && a.tipo !== 'ahorro');
-          const sueno = sleepLines(draft.bloques.filter((b) => b.kind === 'sleep' && b.starts_at.startsWith(d)));
-          return `
-          <section class="week-day" aria-label="${escapeHtml(dayLabel(d))}">
-            <h3>${escapeHtml(dayLabel(d))}</h3>
-            ${marcas.map((a) => `<div class="week-mark" title="${escapeHtml(a.explicacion ?? '')}">🔔 ${escapeHtml(a.titulo)}</div>`).join('')}
-            ${sueno.wake ? `<div class="week-sleep">☀️ ${escapeHtml(sueno.wake)}</div>` : ''}
-            <ul class="week-blocks">${blocks.map((b) => renderBlock(b, draft)).join('') || '<li class="muted">Sin bloques</li>'}</ul>
-            ${sueno.sleep ? `<div class="week-sleep">🌙 ${escapeHtml(sueno.sleep)}</div>` : ''}
-          </section>`;
-        })
-        .join('')}
-    </div>
-  `;
+    <div class="ag-wrap">
+      <div class="ag-grid" style="--ag-days:${days.length}" data-desde="${desdeMin}" data-hasta="${hastaMin}">
+        <div class="ag-corner"></div>
+        ${days.map((d) => `<div class="ag-head ${d === hoy ? 'is-today' : ''}"><button type="button" data-agenda-day="${d}" aria-label="Ver el día ${escapeHtml(dayLabel(d))}">${escapeHtml(dayLabel(d))}</button>
+          ${marcas.filter((m) => m.fecha === d).map((m) => `<span class="ag-mark" title="${escapeHtml(m.titulo)}">🔔 ${escapeHtml(m.titulo)}</span>`).join('')}</div>`).join('')}
+        <div class="ag-hours" style="height:${alto}px">${Array.from({ length: (hastaMin - desdeMin) / 60 }, (_, i) => `<span style="top:${i * PX}px">${reloj(desdeMin + i * 60)}</span>`).join('')}</div>
+        ${days.map((d) => `<div class="ag-col ${d === hoy ? 'is-today' : ''}" data-col="${d}" style="height:${alto}px" role="group" aria-label="${escapeHtml(dayLabel(d))}">${lanes(bloques.filter((b) => b.fecha === d)).map(bloque).join('')}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// Cambiar o quitar el bloque elegido (también sirve con teclado)
+function renderEditPanel(draft) {
+  const b = draft.estado === 'DRAFT' ? draft.bloques.find((x) => x.id === state.weekEditItem) : null;
+  if (!b) return '';
+  return `
+    <form class="week-edit-form card" data-item-id="${escapeHtml(b.id)}">
+      <h3>${escapeHtml(b.title)}</h3>
+      <p class="muted">${escapeHtml(KIND_LABELS[b.kind] ?? b.kind)}${b.explanation ? ` · ${escapeHtml(b.explanation)}` : ''}</p>
+      <div class="field-row">
+        <label class="field"><span>Día</span><select name="date">${weekDays(draft.semana_inicio).map((d) => `<option value="${d}" ${d === b.starts_at.slice(0, 10) ? 'selected' : ''}>${escapeHtml(dayLabel(d))}</option>`).join('')}</select></label>
+        <label class="field"><span>Hora</span><input type="time" name="start" step="900" value="${escapeHtml(hhmm(b.starts_at))}"></label>
+        ${b.starts_at === b.ends_at ? '<input type="hidden" name="minutes" value="0">' : `<label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000)}"></label>`}
+      </div>
+      <div class="week-edit-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-week-remove="${escapeHtml(b.id)}">Quitar</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-week-cancel-edit>Cerrar</button>
+      </div>
+    </form>`;
+}
+
+// La vista Día detalla todo el día: cada bloque con su porqué, menú, fechas y totales
+function renderDay(draft, date, layer, layersByDay, bloques) {
+  const delDia = bloques.filter((b) => b.fecha === date).sort((a, b) => a.desde - b.desde);
+  const sueno = sleepLines(draft.bloques.filter((b) => b.kind === 'sleep' && b.starts_at.startsWith(date)));
+  const e = draft.entregables ?? {};
+  const menu = (e.menu ?? []).find((m) => m.fecha === date)?.comidas ?? [];
+  const fechas = (e.pagos_y_fechas ?? []).filter((a) => a.fecha === date);
+  const l = layersByDay[date];
+  const totales = new Map();
+  for (const b of delDia) if (b.hasta > b.desde) totales.set(b.tipo, (totales.get(b.tipo) ?? 0) + b.hasta - b.desde);
+  const horas = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+  const extras = layer === 'real' && l && !l.sin_plan
+    ? [...l.real.filter((r) => !r.bloque && !r.comida).map((r) => `Fuera de plan: ${r.titulo ?? r.motivo ?? r.estado}`), ...(eatenText(l.comido) ? [eatenText(l.comido)] : [])]
+    : [];
+  return `
+    <div class="today-grid">
+      <article class="card">
+        ${sueno.wake ? `<div class="week-sleep">☀️ ${escapeHtml(sueno.wake)}</div>` : ''}
+        <div class="list-stack">
+          ${delDia.map((b) => {
+            const dentro = `<span><span class="mono">${reloj(b.desde)}</span> <strong>${escapeHtml(b.titulo)}</strong>${b.detalle ? `<br><small class="muted">${escapeHtml(b.detalle)}</small>` : ''}</span><small class="muted">${b.hasta > b.desde ? horas(b.hasta - b.desde) : 'aviso'}</small>`;
+            return b.editable
+              ? `<button type="button" class="list-row ag-row kind-${b.tipo}" data-week-edit="${escapeHtml(b.id)}">${dentro}</button>`
+              : `<div class="list-row ag-row kind-${b.tipo} ${b.clase ?? ''}">${dentro}</div>`;
+          }).join('') || '<p class="muted">Sin bloques este día.</p>'}
+        </div>
+        ${sueno.sleep ? `<div class="week-sleep">🌙 ${escapeHtml(sueno.sleep)}</div>` : ''}
+        ${extras.map((t) => `<p>${escapeHtml(t)}</p>`).join('')}
+        ${draft.estado !== 'DRAFT' && date <= today() ? `<p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre" data-close-date="${date}">Cerrar este día</button></p>` : ''}
+      </article>
+      <div class="view-stack">
+        <article class="card"><h3>Menú del día</h3>${menu.length ? `<div class="list-stack">${menu.map((c) => `<div class="list-row"><span><small>${escapeHtml(MOMENTO_LABELS[c.momento] ?? c.momento)}:</small> ${escapeHtml(c.nombre ?? c.receta)}${c.porcion && c.porcion !== 1 ? ` ×${escapeHtml(c.porcion)}` : ''}</span></div>`).join('')}</div>` : '<p class="muted">Sin menú este día.</p>'}</article>
+        ${fechas.length ? `<article class="card"><h3>Pagos y fechas</h3><div class="list-stack">${fechas.map((a) => `<div class="list-row"><span>${escapeHtml(a.titulo)}</span><small class="muted">${a.monto_centavos ? pesos(a.monto_centavos) : ''}</small></div>`).join('')}</div></article>` : ''}
+        ${totales.size ? `<article class="card"><h3>Totales del día</h3><div class="list-stack">${[...totales].sort((a, b) => b[1] - a[1]).map(([k, m]) => `<div class="list-row"><span>${escapeHtml(KIND_LABELS[k] ?? k)}</span><small>${horas(m)}</small></div>`).join('')}</div></article>` : ''}
+      </div>
+    </div>`;
+}
+
+// Arrastrar (mover) y estirar (duración): solo en el borrador
+export function bindAgendaDrag(root, rerender) {
+  const grid = root.querySelector('.ag-grid');
+  if (!grid) return;
+  grid.addEventListener('pointerdown', (ev) => {
+    const el = ev.target.closest('[data-drag]');
+    if (!el || ev.button !== 0) return;
+    const resize = ev.target.classList.contains('ag-resize');
+    const inicio = { x: ev.clientX, y: ev.clientY, height: el.offsetHeight };
+    const desde = Number(el.dataset.desde);
+    const hasta = Number(el.dataset.hasta);
+    let movido = false;
+    const mover = (m) => {
+      if (!movido && Math.abs(m.clientX - inicio.x) < 5 && Math.abs(m.clientY - inicio.y) < 5) return;
+      movido = true;
+      el.classList.add('is-dragging');
+      if (resize) el.style.height = `${Math.max(12, inicio.height + m.clientY - inicio.y)}px`;
+      else el.style.transform = `translate(${m.clientX - inicio.x}px, ${m.clientY - inicio.y}px)`;
+    };
+    const soltar = async (u) => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      if (!movido) return;
+      // Evita que el soltar cuente también como clic
+      window.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+      setTimeout(() => el.classList.remove('is-dragging'), 0);
+      const dMin = ((u.clientY - inicio.y) / PX) * 60;
+      try {
+        let d;
+        if (resize) {
+          const nuevos = Math.max(15, Math.round((hasta - desde + dMin) / 15) * 15);
+          if (nuevos === hasta - desde) return await rerender();
+          d = await patch('/api/week/draft/resize', { item_id: el.dataset.weekEdit, minutes: nuevos });
+        } else {
+          const col = [...grid.querySelectorAll('.ag-col')].find((c) => { const r = c.getBoundingClientRect(); return u.clientX >= r.left && u.clientX < r.right; });
+          const fecha = col?.dataset.col ?? el.dataset.date;
+          const start = Math.min(23 * 60 + 30, Math.max(0, Math.round((desde + dMin) / 30) * 30));
+          if (fecha === el.dataset.date && start === desde) return await rerender();
+          d = await patch('/api/week/draft/move', { item_id: el.dataset.weekEdit, date: fecha, start: reloj(start) });
+        }
+        showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+      } catch (err) {
+        showToast(err.message, { type: 'err', remediation: err.remediation });
+      }
+      await rerender();
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  });
 }
 
 function renderNotices(draft) {
@@ -240,28 +381,6 @@ function renderDraftTools(draft) {
       <div class="week-tools-foot">
         <button type="button" class="btn btn-secondary btn-sm" data-week-rebuild>Volver a armar</button>
       </div>
-    </div>
-  `;
-}
-
-function renderLayers(layers) {
-  if (!layers || layers.sin_plan) return '<p class="muted">Ese día no tiene plan aprobado.</p>';
-  const realByItem = new Map(layers.real.filter((r) => r.bloque).map((r) => [r.bloque, r]));
-  const fueraDePlan = layers.real.filter((r) => !r.bloque && !r.comida);
-  const col = (title, rows) => `<div class="layer-col"><h4>${title}</h4><ul>${rows.join('') || '<li class="muted">Nada</li>'}</ul></div>`;
-  return `
-    <div class="layers">
-      ${col('Plan aprobado', layers.aprobado.filter((b) => b.tipo !== 'sleep').map((b) => `<li><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</li>`))}
-      ${col('Plan del día', layers.del_dia.filter((b) => b.tipo !== 'sleep').map((b) => `<li class="${b.cancelado ? 'is-cancelled' : ''}"><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}${b.agregado ? ' <span class="badge badge-accent">agregado</span>' : ''}${b.ajustes.map((a) => `<br><small>↳ ${escapeHtml(a.motivo)} (${escapeHtml(a.estado === 'CONFIRMED' ? 'confirmado' : a.estado === 'DISCARDED' ? 'descartado' : 'por confirmar')})</small>`).join('')}</li>`))}
-      ${col('Lo que pasó', [
-        ...layers.del_dia.filter((b) => !['sleep', 'work', 'rest', 'leisure'].includes(b.tipo)).map((b) => {
-          const r = realByItem.get(b.id);
-          const label = r ? (REALITY_OPTIONS.find(([v]) => v === r.estado)?.[1] ?? r.estado) : 'Sin registrar';
-          return `<li><span class="week-block-time">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}: <strong>${escapeHtml(label)}</strong>${r?.motivo ? ` — ${escapeHtml(r.motivo)}` : ''}</li>`;
-        }),
-        ...fueraDePlan.map((r) => `<li>Fuera de plan: ${escapeHtml(r.titulo ?? r.motivo ?? r.estado)}</li>`),
-        ...renderEatenLine(layers.comido),
-      ])}
     </div>
   `;
 }
@@ -417,15 +536,22 @@ export function renderNightResult(res) {
   `;
 }
 
-export async function renderWeekSubMode() {
+// Semana (cuadrícula) o Día (detalle), sobre la misma semana
+export async function renderWeekSubMode(modo = 'week') {
   if (!state.weekViewStart) state.weekViewStart = sundayOf(today());
   const weekStart = state.weekViewStart;
+  const t = today();
+  if (!state.weekLayerDate || state.weekLayerDate < weekStart || state.weekLayerDate > addDays(weekStart, 6)) {
+    state.weekLayerDate = t >= weekStart && t <= addDays(weekStart, 6) ? t : weekStart;
+  }
+  const date = state.weekLayerDate;
+  const nav = modo === 'day' ? renderDayNav(date) : renderWeekNav(weekStart);
   const draft = await loadDraft(weekStart);
   state.weekDraft = draft;
 
   if (!draft) {
     return `
-      ${renderWeekNav(weekStart)}
+      ${nav}
       <div class="empty-state">
         <h3>Aún no hay borrador para esta semana</h3>
         <p>Nexus lo arma con reglas a partir de tu perfil, hábitos, metas, comida, ejercicio, pagos y lo aprendido. Después lo revisas y lo apruebas.</p>
@@ -434,57 +560,51 @@ export async function renderWeekSubMode() {
     `;
   }
 
-  if (draft.estado === 'DRAFT') {
-    state.weather = await apiFetch('/api/weather').catch(() => null);
-    return `
-      ${renderWeekNav(weekStart)}
-      <div class="card-head"><div><h2>Borrador — versión ${draft.version}</h2><small>Revisa, cambia lo que quieras y aprueba. Lo que muevas queda fijo.</small></div><span class="badge badge-warn">Borrador</span></div>
-      <div class="card week-approve" role="region" aria-label="Aprobar la semana">
-        <p><strong>Esta semana todavía no está aprobada.</strong> Al aprobar, la versión ${draft.version} queda sellada y ya no cambia; los cambios del día a día van al plan del día. Tus planes se guardan en tu carpeta en ese momento, una sola vez. Si no la apruebas, Nexus la sella sola el sábado a las 23:00.</p>
+  const borrador = draft.estado === 'DRAFT';
+  const layer = borrador ? 'aprobado' : (state.agendaLayer ?? 'aprobado');
+  const seal = borrador ? null : await apiFetch(`/api/week/seal?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
+  state.weather = await apiFetch('/api/weather').catch(() => null);
+  const days = modo === 'day' ? [date] : weekDays(weekStart);
+  const layersByDay = {};
+  if (layer !== 'aprobado') {
+    await Promise.all(days.map(async (d) => { layersByDay[d] = await apiFetch(`/api/day/layers?date=${encodeURIComponent(d)}`).catch(() => null); }));
+  }
+  const bloques = layerBlocks(layer, draft, layersByDay);
+  const capas = borrador
+    ? [['aprobado', 'Borrador', true], ['dia', 'Plan del día', false], ['real', 'Lo que pasó', false]]
+    : [['aprobado', 'Aprobado', true], ['dia', 'Plan del día', true], ['real', 'Lo que pasó', true]];
+
+  return `
+    ${borrador ? `
+      <div class="card week-approve ag-bar" role="region" aria-label="Aprobar la semana">
+        <p><strong>Esta semana está en borrador (versión ${draft.version}).</strong> Puedes arrastrar y estirar sus bloques. Al aprobar queda sellada y ya no cambia; si no la apruebas, se sella sola el sábado a las 23:00.</p>
         <label class="checkbox-inline"><input type="checkbox" id="week-approve-check"> Revisé la semana y la apruebo</label>
         <button type="button" class="btn btn-primary" id="week-approve-btn" disabled>Aprobar y sellar</button>
-      </div>
-      ${renderChanges(draft)}
-      ${renderNotices(draft)}
-      ${renderWeatherNotice()}
-      ${renderAgenda(draft)}
-      ${renderDeliverables(draft)}
-      ${renderDraftTools(draft)}
-    `;
-  }
-
-  // Semana sellada: 3 capas por día y cierre del día
-  const seal = await apiFetch(`/api/week/seal?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
-  const t = today();
-  const inWeek = t >= weekStart && t <= addDays(weekStart, 6);
-  if (!state.weekLayerDate || state.weekLayerDate < weekStart || state.weekLayerDate > addDays(weekStart, 6)) {
-    state.weekLayerDate = inWeek ? t : weekStart;
-  }
-  const date = state.weekLayerDate;
-  state.weather = await apiFetch('/api/weather').catch(() => null);
-  const [layers, nightCtx] = await Promise.all([
-    apiFetch(`/api/day/layers?date=${encodeURIComponent(date)}`).catch(() => null),
-    date <= t ? apiFetch(`/api/night/context?date=${encodeURIComponent(date)}`).catch(() => null) : Promise.resolve(null),
-  ]);
-  return `
-    ${renderWeekNav(weekStart)}
+      </div>` : `
+      <div class="card ag-bar">
+        <p><strong>Semana aprobada${draft.aprobacion === 'AUTO' ? ' automáticamente' : ''} — versión ${draft.version_aprobada}.</strong> <small>Sello ${escapeHtml(String(draft.sello ?? '').slice(0, 12))}…</small> ${seal?.ok ? '<span class="badge badge-ok">verificado</span>' : '<span class="badge badge-err">no coincide</span>'}</p>
+      </div>`}
+    <div class="ag-controls">
+      ${nav}
+      <div class="subtabs" role="group" aria-label="Qué se ve">${capas.map(([v, l, hay]) => `<button type="button" class="subtab ${layer === v ? 'active' : ''}" data-agenda-layer="${v}" aria-pressed="${layer === v}" ${hay ? '' : 'disabled title="Disponible cuando la semana esté aprobada"'}>${l}</button>`).join('')}</div>
+    </div>
     ${renderWeatherNotice()}
-    <div class="card-head">
-      <div><h2>Semana aprobada${draft.aprobacion === 'AUTO' ? ' automáticamente' : ''} — versión ${draft.version_aprobada}</h2>
-      <small>Sello ${escapeHtml(String(draft.sello ?? '').slice(0, 12))}… ${seal?.ok ? '<span class="badge badge-ok">verificado</span>' : '<span class="badge badge-err">no coincide</span>'}</small></div>
-      <span class="badge badge-accent">Sellada</span>
+    ${renderEditPanel(draft)}
+    ${borrador ? renderChanges(draft) : ''}
+    ${modo === 'day' ? renderDay(draft, date, layer, layersByDay, bloques) : renderGrid(draft, days, bloques)}
+    ${borrador ? renderNotices(draft) : ''}
+    ${modo === 'day' ? '' : `${renderDeliverables(draft)}${borrador ? renderDraftTools(draft) : ''}`}
+  `;
+}
+
+function renderDayNav(date) {
+  return `
+    <div class="week-nav" role="group" aria-label="Elegir día">
+      <button type="button" class="btn btn-secondary btn-sm" data-day-shift="-1" aria-label="Día anterior">←</button>
+      <strong>${escapeHtml(dayLabel(date))} · ${escapeHtml(date)}</strong>
+      <button type="button" class="btn btn-secondary btn-sm" data-day-shift="1" aria-label="Día siguiente">→</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-day-shift="today">Hoy</button>
     </div>
-    <div class="subtabs" role="tablist" aria-label="Días de la semana">
-      ${[0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const d = addDays(weekStart, i);
-        return `<button type="button" class="subtab ${d === date ? 'active' : ''}" data-week-day="${d}" aria-pressed="${d === date}">${escapeHtml(dayLabel(d))}${d === t ? ' · hoy' : ''}</button>`;
-      }).join('')}
-    </div>
-    ${renderLayers(layers)}
-    ${state.weekNightResult?.date === date ? renderNightResult(state.weekNightResult) : ''}
-    ${date <= t ? renderNightForm(nightCtx) : '<p class="muted">El cierre del día se hace esa misma noche.</p>'}
-    <details class="card"><summary><strong>Agenda completa aprobada</strong></summary>${renderAgenda(draft)}</details>
-    ${renderDeliverables(draft)}
   `;
 }
 
@@ -543,9 +663,25 @@ export async function handleWeekClick(e, rerender) {
     await rerender();
     return true;
   }
-  const day = e.target.closest('[data-week-day]');
-  if (day) {
-    state.weekLayerDate = day.dataset.weekDay;
+  const dayShift = e.target.closest('[data-day-shift]');
+  if (dayShift) {
+    const v = dayShift.dataset.dayShift;
+    state.weekLayerDate = v === 'today' ? today() : addDays(state.weekLayerDate, Number(v));
+    state.weekViewStart = sundayOf(state.weekLayerDate);
+    state.weekEditItem = null;
+    await rerender();
+    return true;
+  }
+  const layerBtn = e.target.closest('[data-agenda-layer]');
+  if (layerBtn) {
+    state.agendaLayer = layerBtn.dataset.agendaLayer;
+    await rerender();
+    return true;
+  }
+  const openDay = e.target.closest('[data-agenda-day]');
+  if (openDay) {
+    state.weekLayerDate = openDay.dataset.agendaDay;
+    state.planSubMode = 'day';
     await rerender();
     return true;
   }
