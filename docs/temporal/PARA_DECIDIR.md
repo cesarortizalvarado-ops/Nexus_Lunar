@@ -50,7 +50,7 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 | Apagadores | «deben desaparecer»; «que todo sale siempre» | Se quitan los 13 por dato. **Por confirmar:** los de destino (carpeta, clima, respaldo) se quedan. Falta programarlo |
 | Carpeta de Drive | «como está; Nexus debe funcionar totalmente sin IA» | La lee el motor. Sin cambios |
 | Cifrar respaldo | «no cifrar» | Sin cambios |
-| Aprobar la semana | «sí, pero debe existir la forma de checar el borrador y la aprobación automática […] por frase solo añade un proceso innecesario» | Se quita la frase. Ver y aprobar el borrador, y la aprobación del sábado 23:00, ya existen. **Por confirmar:** si la IA puede aprobar cuando se lo pidas |
+| Aprobar la semana | «sí, pero debe existir la forma de checar el borrador y la aprobación automática […] por frase solo añade un proceso innecesario» | Se quita la frase. Ver y aprobar el borrador, y la aprobación del sábado 23:00, ya existen. La IA local **sí** puede aprobar cuando se lo pidas, sin frase |
 | MCP | «solo era en local […] mediante el centro» | Solo modelos locales, por Werewolf Atrium |
 | Qué puede MCP | todo menos borrado definitivo, restaurar, purga, importar archivos y bibliotecas | **Por confirmar:** archivar sí. Fichas de biblioteca: no (respuesta 9). Respaldos y permisos siguen solo a mano (ronda 2) |
 | Clima | «el clima está bien así» o que lo dé Muse si es mejor | Recomendado: Muse. **Por confirmar** |
@@ -58,7 +58,6 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 ### Abiertas
 
-4b. **¿La IA local puede aprobar cuando se lo pidas, sin frase exacta, o no aprueba nunca** (botón o automático)? Recomendado: no aprueba.
 - **Clima:** ¿lo da Muse? Recomendado: sí.
 - **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
 

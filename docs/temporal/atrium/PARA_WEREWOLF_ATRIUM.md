@@ -66,7 +66,7 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 
 - Solo modelos locales, siempre a través de Atrium.
 - Por MCP la IA puede hacer todo lo de dentro de Nexus **menos**: borrado definitivo, restaurar, purga, importar archivos y bibliotecas. Tampoco agregar una sola ficha: `nexus_add_knowledge_entry` y la creación desde propuestas se quitan en Nexus.
-- La IA nunca arma el plan. **No habrá aprobación por frase** (2026-12-12): el usuario revisa el borrador y aprueba, o se aprueba solo el sábado a las 23:00. Por confirmar si la IA puede aprobar cuando se lo pidan; `nexus_week_approve` hoy exige la frase y va a cambiar en Nexus.
+- La IA nunca arma el plan. **No habrá aprobación por frase** (2026-12-12): el usuario revisa el borrador y aprueba, o se aprueba solo el sábado a las 23:00. La IA local puede aprobar cuando el usuario se lo pida, sin frase; `nexus_week_approve` hoy exige la frase y va a cambiar en Nexus.
 - Lo que el usuario pide se registra directo; lo inferido se marca como inferido.
 
 ## 7. «Funciona tal cual» quiere decir
@@ -74,7 +74,7 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 - [ ] Conversación del día, varias conversaciones, historial y «Cerrar día».
 - [ ] Comandos rápidos que responden sin el modelo (peso, tarea, bandeja, molestia).
 - [ ] «¿Qué tengo el jueves?» y «¿qué pagos vienen?» con horas y fechas exactas.
-- [ ] Ver el borrador de la semana.
+- [ ] Ver el borrador de la semana y aprobarlo cuando el usuario lo pida.
 - [ ] Propuestas: aceptar y rechazar. Deshacer lo hecho.
 - [ ] Dictado y lectura en voz alta.
 - [ ] Encender y apagar Ollama, elegir modelo, cargarlo y descargarlo. Sin modelo impuesto.
