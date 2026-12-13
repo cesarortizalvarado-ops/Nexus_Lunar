@@ -258,7 +258,8 @@ test('Phase 5 · 2 — P0-7 cifrado .tar.gz.enc, Búsqueda global, Router, Bóve
 // distingue esas causas externas: queda anotado como O-38 en el reporte.
 test('Phase 5 · 3 — Metas en PRINCIPAL', () => {
   const html = fs.readFileSync(path.resolve(process.cwd(), 'public/index.html'), 'utf8');
-  const principalSection = html.split('<div class="nav-section-label">ESPACIOS DE VIDA</div>')[0];
-  assert.ok(principalSection.includes('id="tab-growth"'), 'Metas y Hábitos debe vivir en PRINCIPAL');
+  // Menú nuevo (2026-12-13): Metas y Hábitos viven en «Transversales»
+  assert.ok(html.includes('id="tab-transversales"'), 'Transversales debe estar en el menú');
+  assert.match(fs.readFileSync(path.resolve(process.cwd(), 'public/js/views/hub-view.js'), 'utf8'), /'growth', 'Metas'/);
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/js/human-labels.js')), 'Debe existir human-labels.js');
 });

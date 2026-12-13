@@ -9,6 +9,7 @@ import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/vi
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
 import { renderGrowthView } from './js/views/growth-view.js';
+import { loadAppearance, renderSpacesHub, renderTransversalHub } from './js/views/hub-view.js';
 import {
   EXTENDED_SPACE_META,
   handleExtendedSpaceClick,
@@ -22,6 +23,8 @@ import { handlePlanChange, handlePlanClick, handlePlanSubmit, renderPlanView } f
 import { handleSystemChange, handleSystemClick, handleSystemSubmit, renderSystemView } from './js/views/system-view.js';
 
 const VIEW_META = {
+  espacios: { label: 'ESPACIOS', title: 'Espacios de vida' },
+  transversales: { label: 'TRANSVERSALES', title: 'Proyectos, Metas y Hábitos' },
   dashboard: { label: 'INICIO', title: 'Inicio y Hoy' },
   finance: { label: 'FINANZAS', title: 'Finanzas Personales' },
   health: { label: 'SALUD FÍSICA', title: 'Salud Física y Rendimiento' },
@@ -40,7 +43,12 @@ const VIEW_META = {
   fiscal: { label: 'FISCAL', title: EXTENDED_SPACE_META.fiscal.title },
 };
 
-const VIEW_ORDER = ['dashboard', 'growth', 'plan', 'finance', 'health', 'nutrition', 'mental', 'system'];
+const VIEW_ORDER = ['dashboard', 'plan', 'espacios', 'transversales', 'libraries', 'system'];
+// Pantallas que cuelgan de una entrada del menú
+const VIEW_PARENT = {
+  finance: 'espacios', health: 'espacios', nutrition: 'espacios', mental: 'espacios', learning: 'espacios', creative: 'espacios',
+  home_logistics: 'espacios', career: 'espacios', social: 'espacios', family_care: 'espacios', fiscal: 'espacios', growth: 'transversales',
+};
 const VIEW_ALIASES = { areas: 'growth', spaces: 'health' };
 
 const shellEl = document.getElementById('app-shell');
@@ -58,6 +66,7 @@ const ollamaLabelEl = document.getElementById('ollama-status-label');
 const ollamaToggleEl = document.getElementById('ollama-power-toggle');
 const sidebarEl = document.getElementById('sidebar');
 const toggleCopilotBtnEl = document.getElementById('toggle-copilot-btn');
+const backBtnEl = document.getElementById('back-btn');
 
 function renderOllamaControl() {
   if (!ollamaControlEl || !ollamaDotEl || !ollamaLabelEl || !ollamaToggleEl) return;
@@ -126,6 +135,8 @@ async function refreshGlobalStatus() {
 async function renderCurrentView() {
   try {
     if (state.currentView === 'dashboard') await renderDashboardView(contentEl);
+    else if (state.currentView === 'espacios') renderSpacesHub(contentEl);
+    else if (state.currentView === 'transversales') renderTransversalHub(contentEl);
     else if (state.currentView === 'finance') await renderFinanceView(contentEl);
     else if (state.currentView === 'health') await renderHealthView(contentEl);
     else if (state.currentView === 'nutrition') await renderNutritionView(contentEl);
@@ -135,21 +146,10 @@ async function renderCurrentView() {
     else if (state.currentView === 'system') await renderSystemView(contentEl);
     else if (state.currentView === 'libraries') await renderLibrariesView(contentEl);
     else if (EXTENDED_SPACE_META[state.currentView]) await renderExtendedSpaceView(state.currentView, contentEl);
-    syncSpacesNav();
     updatePlanSaturdayBadge();
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
-}
-
-function syncSpacesNav() {
-  const spacesNav = document.getElementById('spaces-nav');
-  if (!spacesNav) return;
-  const enabled = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
-  spacesNav.querySelectorAll('[data-optional-space="true"]').forEach((btn) => {
-    const show = enabled.has(btn.dataset.view);
-    btn.classList.toggle('hidden', !show);
-  });
 }
 
 function switchView(rawViewName) {
@@ -159,7 +159,11 @@ function switchView(rawViewName) {
   const meta = VIEW_META[viewName];
   sectionNameEl.textContent = meta.label;
   pageTitleEl.textContent = meta.title;
-  contentEl.setAttribute('aria-labelledby', `tab-${viewName}`);
+  const parent = VIEW_PARENT[viewName];
+  contentEl.setAttribute('aria-labelledby', `tab-${parent || viewName}`);
+  backBtnEl.classList.toggle('hidden', !parent);
+  backBtnEl.textContent = parent ? `← ${parent === 'espacios' ? 'Espacios' : 'Transversales'}` : '';
+  backBtnEl.dataset.target = parent || '';
 
   // Evitar corte horizontal en Agenda Semanal auto-colapsando la barra lateral
   const sidebarToggleBtn = document.getElementById('sidebar-toggle');
@@ -176,7 +180,7 @@ function switchView(rawViewName) {
   }
 
   document.querySelectorAll('.nav-tab').forEach((tab) => {
-    const active = tab.dataset.view === viewName;
+    const active = tab.dataset.view === (parent || viewName);
     tab.classList.toggle('active', active);
     tab.setAttribute('aria-selected', active ? 'true' : 'false');
     tab.setAttribute('tabindex', active ? '0' : '-1');
@@ -253,7 +257,6 @@ contentEl.addEventListener('click', async (e) => {
     if (state.currentView === 'system') {
       const handled = await handleSystemClick(e, renderCurrentView);
       if (handled) {
-        syncSpacesNav();
         await refreshGlobalStatus();
         chatController.render();
       }
@@ -326,7 +329,7 @@ sidebarEl?.addEventListener('keydown', (e) => {
   e.preventDefault();
   const visibleTabs = [...sidebarEl.querySelectorAll('.nav-tab:not(.hidden)')];
   if (!visibleTabs.length) return;
-  const idx = visibleTabs.findIndex((el) => el.dataset.view === state.currentView);
+  const idx = visibleTabs.findIndex((el) => el.dataset.view === (VIEW_PARENT[state.currentView] || state.currentView));
   const delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
   const nextEl = visibleTabs[(Math.max(0, idx) + delta + visibleTabs.length) % visibleTabs.length];
   if (nextEl?.dataset.view) {
@@ -522,6 +525,7 @@ if (window.innerWidth < 1180) {
   toggleCopilotPanel(false);
 }
 
-syncSpacesNav();
+backBtnEl.addEventListener('click', () => switchView(backBtnEl.dataset.target));
+await loadAppearance();
 await refreshGlobalStatus();
 await Promise.all([renderCurrentView(), chatController.init()]);

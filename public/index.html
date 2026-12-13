@@ -8,104 +8,48 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/views.css">
+  <link rel="stylesheet" href="/css/lunar.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-      <div class="sidebar-header">
-        <a class="brand" href="/">
-          <span class="brand-glyph" aria-hidden="true">◐</span>
-          <span class="brand-text">
-            <strong>NEXUS LUNAR</strong>
-            <small>LOCAL-FIRST CORE</small>
-          </span>
-        </a>
-        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-expanded="true" aria-controls="primary-nav spaces-nav system-nav" title="Colapsar barra lateral">☰</button>
-      </div>
+      <button type="button" class="brand" id="sidebar-toggle" aria-expanded="true" aria-controls="primary-nav" title="Encoger o ampliar el menú">
+        <span class="brand-glyph" aria-hidden="true">☾</span>
+        <span class="brand-text"><strong>NEXUS LUNAR</strong></span>
+      </button>
 
-      <div class="nav-section-label">PRINCIPAL</div>
       <nav class="nav-tabs" id="primary-nav" role="tablist" aria-label="Navegación principal">
-        <button type="button" class="nav-tab active" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-content" data-view="dashboard" tabindex="0">
-          <span class="nav-icon" aria-hidden="true">◐</span>
+        <button type="button" class="nav-tab active" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-content" data-view="dashboard" tabindex="0" title="Inicio">
+          <span class="nav-icon" aria-hidden="true">☾</span>
           <span class="nav-label">Inicio</span>
           <kbd class="nav-kbd">Alt+1</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-growth" aria-selected="false" aria-controls="view-content" data-view="growth" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🎯</span>
-          <span class="nav-label">Metas y Hábitos</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-plan" aria-selected="false" aria-controls="view-content" data-view="plan" tabindex="-1" title="Agenda">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span class="nav-label">Agenda</span>
+          <span class="nav-badge hidden" id="plan-sat-badge">SÁB</span>
           <kbd class="nav-kbd">Alt+2</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-plan" aria-selected="false" aria-controls="view-content" data-view="plan" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">📅</span>
-          <span class="nav-label">Agenda Semanal</span>
-          <span class="nav-badge hidden" id="plan-sat-badge">SÁB</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-espacios" aria-selected="false" aria-controls="view-content" data-view="espacios" tabindex="-1" title="Espacios">
+          <span class="nav-icon" aria-hidden="true">◇</span>
+          <span class="nav-label">Espacios</span>
           <kbd class="nav-kbd">Alt+3</kbd>
         </button>
-      </nav>
-
-      <div class="nav-section-label">ESPACIOS DE VIDA</div>
-      <nav class="nav-tabs" id="spaces-nav" role="tablist" aria-label="Espacios de vida de Nexus Lunar">
-        <button type="button" class="nav-tab" role="tab" id="tab-finance" aria-selected="false" aria-controls="view-content" data-view="finance" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">💳</span>
-          <span class="nav-label">Finanzas</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-transversales" aria-selected="false" aria-controls="view-content" data-view="transversales" tabindex="-1" title="Transversales">
+          <span class="nav-icon" aria-hidden="true">✦</span>
+          <span class="nav-label">Transversales</span>
           <kbd class="nav-kbd">Alt+4</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-health" aria-selected="false" aria-controls="view-content" data-view="health" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🫀</span>
-          <span class="nav-label">Salud Física</span>
+        <button type="button" class="nav-tab" role="tab" id="tab-libraries" aria-selected="false" aria-controls="view-content" data-view="libraries" tabindex="-1" title="Bibliotecas">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-label">Bibliotecas</span>
           <kbd class="nav-kbd">Alt+5</kbd>
         </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-nutrition" aria-selected="false" aria-controls="view-content" data-view="nutrition" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🥗</span>
-          <span class="nav-label">Nutrición</span>
-          <kbd class="nav-kbd">Alt+6</kbd>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-mental" aria-selected="false" aria-controls="view-content" data-view="mental" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🌙</span>
-          <span class="nav-label">Salud Mental</span>
-          <kbd class="nav-kbd">Alt+7</kbd>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-learning" aria-selected="false" aria-controls="view-content" data-view="learning" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">📚</span>
-          <span class="nav-label">Aprendizaje</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-creative" aria-selected="false" aria-controls="view-content" data-view="creative" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🎵</span>
-          <span class="nav-label">Creativo</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-home_logistics" aria-selected="false" aria-controls="view-content" data-view="home_logistics" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🏠</span>
-          <span class="nav-label">Hogar y Docs</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-career" aria-selected="false" aria-controls="view-content" data-view="career" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">💼</span>
-          <span class="nav-label">Trabajo</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-social" aria-selected="false" aria-controls="view-content" data-view="social" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🤝</span>
-          <span class="nav-label">Vida y Ocio</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-family_care" aria-selected="false" aria-controls="view-content" data-view="family_care" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">👪</span>
-          <span class="nav-label">Familia</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-fiscal" aria-selected="false" aria-controls="view-content" data-view="fiscal" data-optional-space="true" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">🧾</span>
-          <span class="nav-label">Fiscal</span>
-        </button>
-      </nav>
-
-      <div class="nav-section-label">SISTEMA</div>
-      <nav class="nav-tabs" id="system-nav" role="tablist" aria-label="Sistema y ajustes">
-        <button type="button" class="nav-tab" role="tab" id="tab-system" aria-selected="false" aria-controls="view-content" data-view="system" tabindex="-1">
+        <button type="button" class="nav-tab" role="tab" id="tab-system" aria-selected="false" aria-controls="view-content" data-view="system" tabindex="-1" title="Ajustes">
           <span class="nav-icon" aria-hidden="true">⚙</span>
           <span class="nav-label">Ajustes</span>
-          <kbd class="nav-kbd">Alt+8</kbd>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-libraries" aria-selected="false" aria-controls="view-content" data-view="libraries" tabindex="-1">
-          <span class="nav-icon" aria-hidden="true">📚</span>
-          <span class="nav-label">Bibliotecas</span>
+          <kbd class="nav-kbd">Alt+6</kbd>
         </button>
       </nav>
 
@@ -121,6 +65,7 @@
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-title-group">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="back-btn">← Volver</button>
           <div class="eyebrow">NEXUS LUNAR / <span id="section-name">PANEL VISUAL Y CALENDARIO MAESTRO</span></div>
           <h1 id="page-title">Panel Visual</h1>
         </div>
@@ -212,13 +157,11 @@
       </div>
       <div class="list-stack">
         <div class="list-row"><span>Inicio</span><kbd class="nav-kbd">Alt+1</kbd></div>
-        <div class="list-row"><span>Metas y Hábitos</span><kbd class="nav-kbd">Alt+2</kbd></div>
-        <div class="list-row"><span>Agenda Semanal</span><kbd class="nav-kbd">Alt+3</kbd></div>
-        <div class="list-row"><span>Finanzas</span><kbd class="nav-kbd">Alt+4</kbd></div>
-        <div class="list-row"><span>Salud Física</span><kbd class="nav-kbd">Alt+5</kbd></div>
-        <div class="list-row"><span>Nutrición</span><kbd class="nav-kbd">Alt+6</kbd></div>
-        <div class="list-row"><span>Salud Mental</span><kbd class="nav-kbd">Alt+7</kbd></div>
-        <div class="list-row"><span>Ajustes</span><kbd class="nav-kbd">Alt+8</kbd></div>
+        <div class="list-row"><span>Agenda</span><kbd class="nav-kbd">Alt+2</kbd></div>
+        <div class="list-row"><span>Espacios</span><kbd class="nav-kbd">Alt+3</kbd></div>
+        <div class="list-row"><span>Transversales</span><kbd class="nav-kbd">Alt+4</kbd></div>
+        <div class="list-row"><span>Bibliotecas</span><kbd class="nav-kbd">Alt+5</kbd></div>
+        <div class="list-row"><span>Ajustes</span><kbd class="nav-kbd">Alt+6</kbd></div>
         <div class="list-row"><span>Mostrar u ocultar Asistente</span><kbd class="nav-kbd">Alt+C</kbd></div>
         <div class="list-row"><span>Buscar en todo Nexus</span><kbd class="nav-kbd">/</kbd></div>
         <div class="list-row"><span>Abrir esta ayuda</span><kbd class="nav-kbd">? / F1</kbd></div>

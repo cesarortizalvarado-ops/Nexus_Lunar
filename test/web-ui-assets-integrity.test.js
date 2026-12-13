@@ -65,6 +65,7 @@ test('WEB UI ASSETS: HTML, CSS y módulos ES cumplen CSP estricta, sintaxis y en
       '/styles.css',
       '/css/layout.css',
       '/css/views.css',
+      '/css/lunar.css',
       ...jsAssets.map((a) => a.webPath),
     ];
 
@@ -136,6 +137,7 @@ test('WEB UI ASSETS: HTML, CSS y módulos ES cumplen CSP estricta, sintaxis y en
     // 5. Verificar que el frontend modular consume endpoints reales clave
     const combinedJs = jsAssets.map((a) => byRoute.get(a.webPath).text).join('\n');
     const requiredEndpoints = [
+      '/api/appearance/images',
       '/api/spaces/snapshot',
       '/api/spaces/catalog',
       '/api/week/draft',
@@ -154,6 +156,32 @@ test('WEB UI ASSETS: HTML, CSS y módulos ES cumplen CSP estricta, sintaxis y en
     // O-28: la interfaz ya no llama al motor anterior
     for (const old of ['/api/planning/saturday', '/api/planning/baselines']) {
       assert.equal(combinedJs.includes(old), false, `La interfaz no debe llamar a ${old}`);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    core.shutdown();
+    dirs.cleanup();
+  }
+});
+
+test('imágenes propias: se listan y se sirven solo desde data/imagenes', async () => {
+  const dirs = makeTempDirs();
+  const core = createNexusCore({ dataDir: dirs.dataDir, backupDir: dirs.backupDir, timezone: 'America/Mexico_City' });
+  const server = createCoreHttpServer(core);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const dir = path.join(dirs.dataDir, 'imagenes');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'fondo.webp'), 'ficticio');
+    fs.writeFileSync(path.join(dir, 'notas.txt'), 'no es imagen');
+    const lista = await (await fetch(`${base}/api/appearance/images`)).json();
+    assert.deepEqual(lista.data.archivos, ['fondo.webp']);
+    const ok = await fetch(`${base}/imagenes/fondo.webp`);
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/webp');
+    for (const ruta of ['/imagenes/notas.txt', '/imagenes/%2e%2e%2fdb%2fnexus-lunar.sqlite', '/imagenes/..%2Fx.png']) {
+      assert.notEqual((await fetch(`${base}${ruta}`)).status, 200, ruta);
     }
   } finally {
     await new Promise((resolve) => server.close(resolve));

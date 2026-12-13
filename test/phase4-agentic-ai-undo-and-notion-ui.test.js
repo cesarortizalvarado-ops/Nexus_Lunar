@@ -251,12 +251,11 @@ test('Phase 4 · 2 — Chat agéntico con Ollama + MCP ejecuta escrituras, GET /
   assert.equal(learnAfterUndo.json.data.some((r) => r.id === createdRec.id), false);
 });
 
-test('Phase 4 · 3 — UI Sidebar unificada en 3 bloques (sin sección separada ECOSISTEMA) y CSP estricta', () => {
+test('Phase 4 · 3 — menú de seis entradas (2026-12-13) sin sección ECOSISTEMA', () => {
   const html = fs.readFileSync(path.resolve(process.cwd(), 'public/index.html'), 'utf8');
-  assert.ok(html.includes('>PRINCIPAL<'), 'Debe existir bloque PRINCIPAL');
-  assert.ok(html.includes('>ESPACIOS DE VIDA<'), 'Debe existir bloque ESPACIOS DE VIDA');
-  assert.ok(html.includes('>SISTEMA<'), 'Debe existir bloque SISTEMA');
-  assert.equal(html.includes('>ECOSISTEMA<'), false, 'No debe existir una sección separada ECOSISTEMA en el sidebar');
-  assert.ok(html.includes('id="tab-learning"'), 'Aprendizaje debe estar dentro del bloque unificado');
-  assert.ok(html.includes('id="tab-system"'), 'Ajustes debe estar en SISTEMA');
+  const menu = [...html.matchAll(/data-view="([a-z_]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(menu, ['dashboard', 'plan', 'espacios', 'transversales', 'libraries', 'system']);
+  assert.equal(html.includes('>ECOSISTEMA<'), false);
+  const hub = fs.readFileSync(path.resolve(process.cwd(), 'public/js/views/hub-view.js'), 'utf8');
+  assert.match(hub, /'learning', 'Aprendizaje'/);
 });

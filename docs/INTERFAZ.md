@@ -12,6 +12,10 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 - **Bitácora y deshacer:** todo cambio hecho por la pantalla queda en la bitácora con origen "usuario" y se puede deshacer desde `/api/action-log`.
 - **Archivos:** respaldos y bibliotecas se descargan con `GET` (el archivo llega como descarga, la persona elige dónde guardarlo) y se suben como `application/octet-stream`. Restaurar pide la cabecera `x-nexus-confirm: RESTAURAR`.
 
+**Menú (2026-12-13):** Inicio, Agenda, Espacios, Transversales, Bibliotecas y Ajustes (`Alt+1` a `Alt+6`). Espacios y Transversales son tarjetas que abren cada pantalla (`public/js/views/hub-view.js`).
+
+**Imágenes propias:** van en `data/imagenes/` (`fondo`, `salud-fisica`, `nutricion`, `salud-mental`, `trabajo`, `finanzas`, `fiscal`, `creativo`, `aprendizaje`, `familia`, `hogar`, `vida-y-ocio`, `proyectos`, `metas`, `habitos`; en `.jpg`, `.webp` o `.png`). La pantalla las lista con `GET /api/appearance/images` y las pide en `GET /imagenes/<nombre>`.
+
 ## 2. Flujos principales
 
 | Flujo | Pasos |

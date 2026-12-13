@@ -24,7 +24,9 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 ---
 
-## Plan de la interfaz (propuesto el 2026-12-13, sin aprobar)
+## Plan de la interfaz (aprobado el 2026-12-13)
+
+Hecho: paso 0 (bocetos en `bocetos/index.html`, sin comentarios del usuario todavía) y paso 1 (menú, estilo B, fondo e imágenes). Sigue el paso 2.
 
 0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
 1. Base: menú, estilo B, fondo e imágenes de tarjetas.
@@ -35,7 +37,7 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 6. Bibliotecas y Ajustes (un solo modelo).
 7. Quitar las pantallas viejas, pruebas y revisión en la app real.
 
-Preguntas abiertas (con recomendación): chat y Ollama se quedan como hoy hasta que Atrium funcione; los 7
+Recomendaciones aceptadas: chat y Ollama se quedan como hoy hasta que Atrium funcione; los 7
 paneles «falta motor» de los bocetos no se muestran; agregar la foto del ticket por Drive; las imágenes de
 tarjetas van en una carpeta que ponga el usuario. Formato de Muse: hecho; falta confirmar la hora del clima.
 

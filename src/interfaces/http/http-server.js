@@ -1005,6 +1005,22 @@ function resolveSafeStaticFile(pathname) {
   return { targetPath, contentType };
 }
 
+// Imágenes propias de la persona (fondo y tarjetas): data/imagenes/
+const USER_IMAGE = /^[a-z0-9-]{1,60}\.(jpg|jpeg|png|webp)$/;
+const USER_IMAGE_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+
+async function serveUserImage(res, dir, name) {
+  if (!USER_IMAGE.test(name)) return false;
+  try {
+    const content = await readFile(path.join(dir, name));
+    res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': USER_IMAGE_MIME[name.split('.').pop()], 'cache-control': 'no-cache' });
+    res.end(content);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function servePublic(req, res, pathname, uiSessionToken = null) {
   if (req.method !== 'GET') return false;
   const entry = publicFiles[pathname];
@@ -1450,6 +1466,13 @@ export function createCoreHttpServer(core, options = {}) {
     try {
       // 1. Controles de seguridad locales y CSRF antes de leer cuerpos o despachar operaciones
       assertLocalHttpSecurity(req, { allowPublicBind: core.config?.allowPublicBind });
+      const userImages = path.join(core.config.dataDir, 'imagenes');
+      if (m === 'GET' && p.startsWith('/imagenes/') && await serveUserImage(res, userImages, p.slice(10))) return;
+      if (m === 'GET' && p === '/api/appearance/images') {
+        fs.mkdirSync(userImages, { recursive: true });
+        const archivos = fs.readdirSync(userImages).filter((f) => USER_IMAGE.test(f)).sort();
+        return sendJson(res, 200, { data: { carpeta: userImages, archivos } });
+      }
       if (await servePublic(req, res, p, uiSessionToken)) return;
 
       // 1b. Purga total aislada: requiere token de sesión UI por arranque y frase de confirmación
