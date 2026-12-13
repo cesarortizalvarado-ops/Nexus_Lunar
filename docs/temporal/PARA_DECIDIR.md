@@ -52,7 +52,7 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 | Cifrar respaldo | «no cifrar» | Sin cambios |
 | Aprobar la semana | «sí, pero debe existir la forma de checar el borrador y la aprobación automática […] por frase solo añade un proceso innecesario» | Se quita la frase. Ver y aprobar el borrador, y la aprobación del sábado 23:00, ya existen. **Por confirmar:** si la IA puede aprobar cuando se lo pidas |
 | MCP | «solo era en local […] mediante el centro» | Solo modelos locales, por Werewolf Atrium |
-| Qué puede MCP | todo menos borrado definitivo, restaurar, purga, importar archivos y bibliotecas | **Por confirmar:** archivar sí; «bibliotecas» ¿incluye agregar una ficha? Respaldos y permisos siguen solo a mano (ronda 2) |
+| Qué puede MCP | todo menos borrado definitivo, restaurar, purga, importar archivos y bibliotecas | **Por confirmar:** archivar sí. Fichas de biblioteca: no (respuesta 9). Respaldos y permisos siguen solo a mano (ronda 2) |
 | Clima | «el clima está bien así» o que lo dé Muse si es mejor | Recomendado: Muse. **Por confirmar** |
 | Imágenes | una por tarjeta, en JPG si se puede | JPG aceptado |
 
