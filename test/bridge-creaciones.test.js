@@ -28,13 +28,17 @@ test('puente — crea hábito, meta, evento, fecha, ingreso y elemento de espaci
       ['espacio', { area: 'home_logistics', clase: 'maintenance', titulo: 'Cambiar filtro', prioridad: 'alta' }],
       ['habito', { nombre: 'Sin días', frecuencia: 'dias' }],
       ['espacio', { area: 'home_logistics', clase: 'inexistente', titulo: 'X' }],
+      ['clima', { fecha: '2026-12-09', lluvia_pct: 80, min_c: -2, ciudad: 'Ciudad ficticia' }],
     ].map(([tipo, datos], i) => ({ event_id: `ficticio-${i}`, tipo, datos }));
     fs.mkdirSync(path.join(ap, 'AGemini', 'capturas'), { recursive: true });
     fs.writeFileSync(path.join(ap, 'AGemini', 'capturas', 'x.json'), JSON.stringify({ formato: 'nexus-puente/2', origen: 'gemini', eventos }));
     run('bridge.folder.set', { carpeta: ap });
     await core.executeOperationAsync({ operation_type: 'bridge.process', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
     const acuse = fs.readdirSync(path.join(ap, 'NexusLunar', 'acuses')).map((f) => fs.readFileSync(path.join(ap, 'NexusLunar', 'acuses', f), 'utf8')).join('\n');
-    assert.equal((acuse.match(/"aplicado"/g) ?? []).length, 6, acuse);
+    assert.equal((acuse.match(/"aplicado"/g) ?? []).length, 7, acuse);
+    const clima = core.weatherService.forecast({});
+    assert.equal(clima.activo, true);
+    assert.equal(clima.pronostico.find((d) => d.fecha === '2026-12-09').fuente, 'Gemini');
     assert.equal((acuse.match(/"rechazado"/g) ?? []).length, 2, acuse);
 
     assert.deepEqual(run('habits.list').find((h) => h.name === 'Leer').frequency.weekdays, [1, 3]);

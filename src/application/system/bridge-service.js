@@ -42,6 +42,7 @@ export function createBridgeService({
   calendarService = null,
   wellbeingService = null,
   structuredSpacesService = null,
+  weatherService = null,
   // R2: puente versión 2 (AsistentePersonal con AGemini/, AMuse/ y NexusLunar/)
   weekDraftService = null,
   projectService = null,
@@ -72,7 +73,7 @@ export function createBridgeService({
   // Versión 1 (entrada/ y salida/) sigue funcionando si esas carpetas existen
   const hasV1 = () => fs.existsSync(path.join(folder(), 'entrada'));
   const v2 = weekDraftService
-    ? createBridgeV2Service({ folder, externalEventsRepository, exportPolicyService, actionLogService, nightSessionService, weekDraftService, taskService, projectService, financialTransactionService, financialAccountService, activityImportService, specializedSpacesService, habitService, goalService, calendarService, wellbeingService, structuredSpacesService, planPublisher, ticketPurchaseService, captureInbox, clock, runAsAgent })
+    ? createBridgeV2Service({ folder, externalEventsRepository, exportPolicyService, actionLogService, nightSessionService, weekDraftService, taskService, projectService, financialTransactionService, financialAccountService, activityImportService, specializedSpacesService, habitService, goalService, calendarService, wellbeingService, structuredSpacesService, weatherService, planPublisher, ticketPurchaseService, captureInbox, clock, runAsAgent })
     : null;
 
   // ── Aplicar un evento válido ──────────────────────────────────────────────

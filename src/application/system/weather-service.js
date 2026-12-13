@@ -85,10 +85,19 @@ export function createWeatherService({ systemRepository, exportPolicyService, ni
       return store(loc);
     },
     refresh,
+    // El clima que manda un agente (Muse) por Drive; para ese día manda sobre Open-Meteo
+    receive({ fecha, lluvia_pct = null, max_c = null, min_c = null, ciudad = null }, fuente = 'Muse') {
+      const hoy = clock.todayDate();
+      const dias = Object.fromEntries(Object.entries(conf().del_agente ?? {}).filter(([f]) => f >= hoy));
+      dias[fecha] = { fecha, lluvia_pct, max_c, min_c, fuente };
+      save({ del_agente: dias, agente_en: clock.nowIso(), ...(ciudad ? { ciudad_agente: ciudad } : {}) });
+    },
     // Avisos para los próximos días según el plan del día (con sus ajustes)
     forecast({ dias = 7 } = {}) {
       const c = conf();
-      const pronostico = c.pronostico ?? [];
+      const porDia = new Map((c.pronostico ?? []).map((x) => [x.fecha, x]));
+      for (const x of Object.values(c.del_agente ?? {})) porDia.set(x.fecha, x);
+      const pronostico = [...porDia.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
       const hoy = clock.todayDate();
       const bloques = [];
       for (const p of pronostico.filter((x) => x.fecha >= hoy).slice(0, dias)) {
@@ -96,8 +105,8 @@ export function createWeatherService({ systemRepository, exportPolicyService, ni
       }
       return {
         ubicacion: c.ubicacion ? { ciudad: c.ubicacion.ciudad, origen: c.ubicacion.origen ?? 'manual' } : null,
-        activo: exportPolicyService.allows('clima', 'ubicacion.ciudad'),
-        actualizado_en: c.actualizado_en ?? null,
+        activo: exportPolicyService.allows('clima', 'ubicacion.ciudad') || Object.keys(c.del_agente ?? {}).some((f) => f >= hoy),
+        actualizado_en: [c.actualizado_en, c.agente_en].filter(Boolean).sort().at(-1) ?? null,
         ultimo_error: c.ultimo_error ?? null,
         pronostico: pronostico.filter((x) => x.fecha >= hoy).slice(0, dias),
         avisos: weatherSuggestions(pronostico, bloques),

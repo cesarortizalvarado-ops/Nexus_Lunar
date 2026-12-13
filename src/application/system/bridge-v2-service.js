@@ -67,6 +67,7 @@ export function createBridgeV2Service({
   calendarService = null,
   wellbeingService = null,
   structuredSpacesService = null,
+  weatherService = null,
   planPublisher,
   ticketPurchaseService = null,
   captureInbox,
@@ -204,6 +205,10 @@ export function createBridgeV2Service({
       const anotar = (resumen, entityType, entityId, compensationOp, compensationPayload) => actionLogService.recordToolAction({
         toolName: `puente.${tipo}`, summary: `Llegó de ${quien}: ${resumen}`, entityType, entityId, origin: 'EXTERNAL_AGENT', compensationOp, compensationPayload,
       })?.id ?? null;
+      if (tipo === 'clima') {
+        weatherService.receive(datos, quien);
+        return { id: datos.fecha };
+      }
       if (tipo === 'habito') {
         const frequency = datos.frecuencia === 'dias' ? { type: 'SPECIFIC_DAYS', weekdays: diasDeTexto(datos.dias) }
           : datos.frecuencia === 'veces_semana' ? { type: 'TIMES_PER_WEEK', times_per_week: datos.veces } : { type: 'DAILY' };

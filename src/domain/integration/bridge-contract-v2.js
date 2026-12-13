@@ -65,6 +65,7 @@ Object.assign(TIPOS_CREACION, {
   meta: { texto: 'Meta nueva', campos: { titulo: 'texto', descripcion: 'texto?', fecha_objetivo: 'fecha?' } },
   evento: { texto: 'Evento o fecha importante (con hora entra a la agenda)', campos: { titulo: 'texto', fecha: 'fecha', hora: 'hora?', minutos: 'entero?', categoria: 'lista:cumpleanos|aniversario|renovacion|vencimiento|otra?', notas: 'texto?' } },
   ingreso: { texto: 'Ingreso de dinero', campos: { fecha: 'fecha', total: 'numero', concepto: 'texto?', categoria: 'texto?', cuenta: 'texto?' } },
+  clima: { texto: 'Pronóstico del tiempo de un día', campos: { fecha: 'fecha', lluvia_pct: 'entero?', max_c: 'grados?', min_c: 'grados?', ciudad: 'texto?' } },
   espacio: { texto: 'Elemento de un espacio de vida', campos: { area: 'texto', clase: 'texto', titulo: 'texto', estado: 'texto?', prioridad: 'lista:baja|media|alta?', fecha_limite: 'fecha?', monto: 'numero?', notas: 'texto?' } },
 });
 export const BRIDGE_V2_TYPES = Object.freeze({ ...TIPOS_BASE, ...TIPOS_CREACION });
@@ -95,6 +96,7 @@ function checkField(tipoEv, campo, regla, v) {
   if (tipo === 'fecha') return isDate(v) ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una fecha AAAA-MM-DD.` };
   if (tipo === 'hora') return HOUR.test(String(v)) ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una hora HH:MM de 24 horas.` };
   if (tipo === 'numero') return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser un número mayor o igual a 0.` };
+  if (tipo === 'grados') return typeof v === 'number' && v >= -60 && v <= 60 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una temperatura en °C (-60 a 60).` };
   if (tipo === 'entero') return Number.isInteger(v) && v >= 0 && v <= 200000 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser un número entero mayor o igual a 0.` };
   if (tipo.startsWith('lista:')) {
     const ok = tipo.slice(6).split('|');
@@ -182,6 +184,10 @@ export function classifyEventV2(ev, { hoy }) {
   if (ev.tipo === 'habito') {
     if (datos.frecuencia === 'dias' && (!datos.dias || diasDeTexto(datos.dias).some((d) => d < 0))) return { estado: 'rechazado', motivo: 'habito: con "dias" escribe los días en "dias", por ejemplo "lunes, miércoles".' };
     if (datos.frecuencia === 'veces_semana' && !(datos.veces >= 1 && datos.veces <= 7)) return { estado: 'rechazado', motivo: 'habito: con "veces_semana" di en "veces" un número de 1 a 7.' };
+  }
+  if (ev.tipo === 'clima') {
+    if (datos.lluvia_pct === undefined && datos.max_c === undefined && datos.min_c === undefined) return { estado: 'rechazado', motivo: 'clima: trae al menos lluvia_pct, max_c o min_c.' };
+    if (datos.lluvia_pct > 100) return { estado: 'rechazado', motivo: 'clima: lluvia_pct va de 0 a 100.' };
   }
   if (ev.tipo === 'ingreso') {
     if (datos.total <= 0) return { estado: 'rechazado', motivo: 'ingreso: el total debe ser mayor a 0.' };
