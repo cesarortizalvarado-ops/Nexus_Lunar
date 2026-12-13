@@ -52,6 +52,17 @@ async function runDriveBackup() {
     console.error(`Respaldo a Drive: ${err.message}`);
   }
 }
+// Planes vencidos: salen de la computadora a una carpeta que solo está en Drive
+async function runPlanArchive() {
+  if (process.env.NEXUS_LUNAR_SIN_RED) return;
+  try {
+    const r = await core.planArchiveService.tick();
+    if (r.movidos.length) console.log(`Planes vencidos movidos a Drive: ${r.movidos.length} archivo(s).`);
+    else if (r.motivo?.startsWith('No se pudo')) console.error(r.motivo);
+  } catch (err) {
+    console.error(`Planes vencidos: ${err.message}`);
+  }
+}
 try {
   const activados = applyFactoryDefaults(core);
   if (activados.length) console.log(`Encendido de fábrica: ${activados.join(' y ')}.`);
@@ -60,11 +71,11 @@ try {
 }
 const planTimer = setInterval(() => { runPlans(); }, 60 * 1000);
 planTimer.unref();
-const autoBuildTimer = setInterval(() => { runWeather(); runDriveBackup(); }, 15 * 60 * 1000);
+const autoBuildTimer = setInterval(() => { runWeather(); runDriveBackup(); runPlanArchive(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
 server.listen(core.config.port, core.config.host, () => {
-  runPlans().finally(() => { runDriveBackup(); });
+  runPlans().finally(() => { runDriveBackup(); runPlanArchive(); });
   runWeather();
   const version = core.systemService.getVersion();
   console.log(`Nexus Lunar ${version.version} activo en http://${core.config.host}:${core.config.port}`);

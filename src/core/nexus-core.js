@@ -1,4 +1,5 @@
 import { createDriveBackupService } from '../application/system/drive-backup-service.js';
+import { createPlanArchiveService } from '../application/system/plan-archive-service.js';
 import { createPiecePreferencesService } from '../application/personal/piece-preferences-service.js';
 import { createWeekAutoBuildService } from '../application/planning/week-auto-build-service.js';
 import { createConfig } from '../config.js';
@@ -697,8 +698,12 @@ export function createNexusCore(configOverrides = {}) {
     });
     return out;
   }
+  const planArchiveService = createPlanArchiveService({ publishedPlansRepository, systemRepository, bridgeStatus: () => bridgeService.status(), clock, runRclone });
+
   const core = {
     config: cfg,
+    planArchiveService,
+    publishedPlansRepository,
     ticketPurchaseService,
     pendingExpiryService,
     planScheduleService: createPlanScheduleService({ systemRepository }),

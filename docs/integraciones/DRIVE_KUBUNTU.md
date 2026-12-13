@@ -104,6 +104,19 @@ Para que Gemini o Muse te entreguen el plan a una hora fija (por ejemplo, a las 
 
 Los planes del día de toda la semana ya están arriba desde el sábado por la noche.
 
+## Planes vencidos
+
+Un plan se queda en tu computadora y en Drive mientras está vigente y un día más. Después Nexus lo mueve a `NexusLunar-Historial/planes/`, una carpeta que solo está en Drive (rclone la crea sola):
+
+| Plan | Cuándo se mueve |
+|---|---|
+| Semanal y los 7 diarios de esa semana | El lunes siguiente |
+| Quincenal | El día 17 y el día 2 |
+| Mensual | El día 2 del mes siguiente |
+
+- Sin internet el archivo no se mueve; se reintenta cada 15 minutos.
+- Si hay muchos atrasados salen por tandas (una por hora), porque la sincronización se detiene si de golpe se borra la mitad de la carpeta.
+
 ## Respaldo semanal a Drive
 
 Es aparte de la carpeta `AsistentePersonal` y viene encendido; se apaga en **Ajustes → Respaldos → Respaldo semanal a Drive**.

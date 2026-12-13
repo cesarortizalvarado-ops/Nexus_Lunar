@@ -1,6 +1,6 @@
 # Plan del motor con las respuestas del 2026-12-12
 
-**Estado (2026-12-13):** pasos 1 a 7 hechos en la rama `bloque-e/respuestas` (sin unir ni subir). Paso 8 en espera de la decisión sobre planes y respaldos solo en Drive.
+**Estado (2026-12-13):** pasos 1 a 7 hechos en la rama `bloque-e/respuestas` (sin unir ni subir). Paso 8 en espera (respaldo dentro de AsistentePersonal). Aparte se hizo el archivo de planes vencidos a `NexusLunar-Historial`.
 
 | Paso | Qué cambia |
 |---|---|
