@@ -28,6 +28,8 @@ export const SPACE_AREA_CATALOG = Object.freeze({
       work_item: { label: 'Entregable / Minuta', statuses: ['pending', 'in_progress', 'completed', 'archived'], defaultStatus: 'pending' },
       opportunity: { label: 'Oportunidad / Cliente', statuses: ['contact', 'proposal', 'active', 'closed', 'archived'], defaultStatus: 'contact' },
       achievement: { label: 'Logro laboral', statuses: ['active', 'archived'], defaultStatus: 'active' },
+      // Conductor de app: horas y kilómetros en attrs, ganancia en amount; la gasolina va como gasto en Finanzas
+      shift: { label: 'Jornada de app (conducir o repartir)', statuses: ['active', 'archived'], defaultStatus: 'active' },
     },
     eventTypes: ['payment', 'achievement', 'session'],
     defaultSensitiveKinds: [],
@@ -163,6 +165,13 @@ export function validateSpaceItemInput(input = {}, { isUpdate = false } = {}) {
         });
       }
     }
+  }
+
+  if (kind === 'shift' && !isUpdate) {
+    const { horas, km } = input.attrs ?? {};
+    if (!(typeof horas === 'number' && horas > 0 && horas <= 24)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'En la jornada, "horas" va de 0 a 24.', { field: 'attrs.horas' });
+    if (km !== undefined && km !== null && !(typeof km === 'number' && km >= 0)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'En la jornada, "km" debe ser un número de 0 en adelante.', { field: 'attrs.km' });
+    if (!input.due_date) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'La jornada necesita su fecha (due_date).', { field: 'due_date' });
   }
 
   const priority = input.priority !== undefined ? Number(input.priority) : 3;

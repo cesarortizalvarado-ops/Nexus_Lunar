@@ -28,6 +28,7 @@ test('puente — crea hábito, meta, evento, fecha, ingreso y elemento de espaci
       ['espacio', { area: 'home_logistics', clase: 'maintenance', titulo: 'Cambiar filtro', prioridad: 'alta' }],
       ['habito', { nombre: 'Sin días', frecuencia: 'dias' }],
       ['espacio', { area: 'home_logistics', clase: 'inexistente', titulo: 'X' }],
+      ['jornada', { fecha: '2026-12-08', horas: 6, ganancia: 900, km: 120 }],
       ['clima', { fecha: '2026-12-09', lluvia_pct: 80, min_c: -2, ciudad: 'Ciudad ficticia' }],
     ].map(([tipo, datos], i) => ({ event_id: `ficticio-${i}`, tipo, datos }));
     fs.mkdirSync(path.join(ap, 'AGemini', 'capturas'), { recursive: true });
@@ -35,7 +36,9 @@ test('puente — crea hábito, meta, evento, fecha, ingreso y elemento de espaci
     run('bridge.folder.set', { carpeta: ap });
     await core.executeOperationAsync({ operation_type: 'bridge.process', payload: {}, source: { actor_type: 'SYSTEM', source_id: 'bridge-ticker' } });
     const acuse = fs.readdirSync(path.join(ap, 'NexusLunar', 'acuses')).map((f) => fs.readFileSync(path.join(ap, 'NexusLunar', 'acuses', f), 'utf8')).join('\n');
-    assert.equal((acuse.match(/"aplicado"/g) ?? []).length, 7, acuse);
+    assert.equal((acuse.match(/"aplicado"/g) ?? []).length, 8, acuse);
+    const jornada = core.structuredSpacesService.queryItems({ area: 'career' }).items.find((i) => i.kind === 'shift');
+    assert.deepEqual([jornada.amount, jornada.attrs.horas, jornada.attrs.km], [900, 6, 120]);
     const clima = core.weatherService.forecast({});
     assert.equal(clima.activo, true);
     assert.equal(clima.pronostico.find((d) => d.fecha === '2026-12-09').fuente, 'Gemini');
@@ -49,7 +52,7 @@ test('puente — crea hábito, meta, evento, fecha, ingreso y elemento de espaci
     assert.equal(core.structuredSpacesService.queryItems({ area: 'home_logistics' }).items.find((i) => i.title === 'Cambiar filtro').priority, 4);
 
     const log = core.actionLogService.list({ from: '2000-01-01', limit: 200 }).filter((e) => /Llegó de Gemini/.test(e.summary));
-    assert.equal(log.length, 6);
+    assert.equal(log.length, 7);
     assert.ok(log.every((e) => e.origin === 'EXTERNAL_AGENT' && e.undoable), JSON.stringify(log.map((e) => [e.summary, e.origin, e.undoable])));
     for (const e of log) {
       const r = await core.executeOperationAsync({ operation_type: 'actionlog.undo', payload: { id: e.id }, source: { actor_type: 'USER', source_id: 'USER_UI' } });

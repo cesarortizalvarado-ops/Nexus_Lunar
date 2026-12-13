@@ -65,6 +65,7 @@ Object.assign(TIPOS_CREACION, {
   meta: { texto: 'Meta nueva', campos: { titulo: 'texto', descripcion: 'texto?', fecha_objetivo: 'fecha?' } },
   evento: { texto: 'Evento o fecha importante (con hora entra a la agenda)', campos: { titulo: 'texto', fecha: 'fecha', hora: 'hora?', minutos: 'entero?', categoria: 'lista:cumpleanos|aniversario|renovacion|vencimiento|otra?', notas: 'texto?' } },
   ingreso: { texto: 'Ingreso de dinero', campos: { fecha: 'fecha', total: 'numero', concepto: 'texto?', categoria: 'texto?', cuenta: 'texto?' } },
+  jornada: { texto: 'Jornada de conductor de app (la gasolina va aparte, como gasto)', campos: { fecha: 'fecha', horas: 'numero', ganancia: 'numero', km: 'numero?', app: 'texto?' } },
   clima: { texto: 'Pronóstico del tiempo de un día', campos: { fecha: 'fecha', lluvia_pct: 'entero?', max_c: 'grados?', min_c: 'grados?', ciudad: 'texto?' } },
   espacio: { texto: 'Elemento de un espacio de vida', campos: { area: 'texto', clase: 'texto', titulo: 'texto', estado: 'texto?', prioridad: 'lista:baja|media|alta?', fecha_limite: 'fecha?', monto: 'numero?', notas: 'texto?' } },
 });
@@ -184,6 +185,11 @@ export function classifyEventV2(ev, { hoy }) {
   if (ev.tipo === 'habito') {
     if (datos.frecuencia === 'dias' && (!datos.dias || diasDeTexto(datos.dias).some((d) => d < 0))) return { estado: 'rechazado', motivo: 'habito: con "dias" escribe los días en "dias", por ejemplo "lunes, miércoles".' };
     if (datos.frecuencia === 'veces_semana' && !(datos.veces >= 1 && datos.veces <= 7)) return { estado: 'rechazado', motivo: 'habito: con "veces_semana" di en "veces" un número de 1 a 7.' };
+  }
+  if (ev.tipo === 'jornada') {
+    if (!(datos.horas > 0 && datos.horas <= 24)) return { estado: 'rechazado', motivo: 'jornada: "horas" va de 0 a 24.' };
+    if (datos.fecha > hoy) return { estado: 'cuarentena', motivo: `Dice que pasó el ${datos.fecha}, que todavía no llega.`, tipo: ev.tipo, datos };
+    if (datos.fecha < addDays(hoy, -BRIDGE_V2_LIMITS.diasAtras)) return { estado: 'cuarentena', motivo: `Es de hace más de ${BRIDGE_V2_LIMITS.diasAtras} días (${datos.fecha}).`, tipo: ev.tipo, datos };
   }
   if (ev.tipo === 'clima') {
     if (datos.lluvia_pct === undefined && datos.max_c === undefined && datos.min_c === undefined) return { estado: 'rechazado', motivo: 'clima: trae al menos lluvia_pct, max_c o min_c.' };

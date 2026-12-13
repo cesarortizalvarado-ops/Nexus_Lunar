@@ -209,6 +209,13 @@ export function createBridgeV2Service({
         weatherService.receive(datos, quien);
         return { id: datos.fecha };
       }
+      if (tipo === 'jornada') {
+        const item = structuredSpacesService.saveItem({
+          area: 'career', kind: 'shift', title: `Jornada ${datos.fecha}${datos.app ? ` · ${datos.app}` : ''}`,
+          due_date: datos.fecha, amount: datos.ganancia, attrs: { horas: datos.horas, km: datos.km ?? null }, origin: 'ai',
+        });
+        return { id: item.id, action_id: anotar(`jornada del ${datos.fecha}: ${datos.horas} h, $${datos.ganancia.toFixed(2)}`, `space_v2:${item.area}`, item.id, 'spacesV2.items.update', { id: item.id, is_deleted: true }) };
+      }
       if (tipo === 'habito') {
         const frequency = datos.frecuencia === 'dias' ? { type: 'SPECIFIC_DAYS', weekdays: diasDeTexto(datos.dias) }
           : datos.frecuencia === 'veces_semana' ? { type: 'TIMES_PER_WEEK', times_per_week: datos.veces } : { type: 'DAILY' };
