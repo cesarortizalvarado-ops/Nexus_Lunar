@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-12 (base de datos v41, 361 pruebas).
+Actualizado: 2026-12-13 (base de datos v41, 363 pruebas).
 
 ---
 
@@ -19,7 +19,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 |---|---|---|
 | **Sábado 21:00** | Nexus arma solo el borrador de la semana siguiente, si no existe | Automático (se revisa cada 15 min y al abrir la app) |
 | **Sábado noche** | Revisas el borrador: mover, alargar, quitar, agregar, "nada después de las 20:00". Cada cambio crea una versión nueva | Agenda Semanal → Semana, o conversando con el asistente |
-| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus publica tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o la frase "apruebo la semana" en el chat |
+| **Al aprobar** | La semana queda sellada con una huella SHA-256. Nada la puede cambiar, ni escribiendo directo en la base. En ese momento Nexus publica tus planes en la carpeta compartida; si no hay carpeta, te pide elegir una | Botón "Aprobar y sellar" (arriba del borrador) o pidiéndoselo a la IA local, sin frase exacta. Gemini y Muse no pueden |
 | **Sábado 23:00** | Si no aprobaste, la semana se sella sola (queda como automática y te lo avisa por la mañana). Se publica una sola vez la semana (resumen y un archivo por área) y sus 7 días | Automático; las horas se cambian en Ajustes → Permisos y Bitácora → Horario de tus planes. Si estaba apagada, al encender |
 | **Día 15 y último día, 23:00** | Se publica la quincena que sigue; el último día, también el mes siguiente | Automático |
 | **Cada mañana** | "Tu día": el plan ya ajustado, pagos, fechas, molestias, sueño corto, clima y lo pendiente de anoche | Inicio → Tu día |
@@ -119,7 +119,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido: detecta tu ciudad por internet con ipapi.co; si se equivoca, escribes solo el nombre) | Cambiar tu plan |
 
-Lo que sale de tu computadora se controla dato por dato en Ajustes → "Qué sale de tu computadora". **Todo viene encendido**, incluidos montos, peso, salud, ánimo y molestias; desmarca lo que no quieras. El clima solo recibe la ubicación de tu ciudad; para detectarla, ipapi.co ve tu dirección IP (se apaga en el dato "ubicación"). Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
+En los planes sale toda la información: no hay apagadores por dato, solo se enciende o apaga cada destino en Ajustes → "Qué sale de tu computadora". El clima solo recibe la ubicación de tu ciudad; para detectarla, ipapi.co ve tu dirección IP. También se puede recibir el pronóstico de Muse por Drive, y ese prevalece. Por Drive llegan además hábitos, metas, eventos, ingresos, elementos de los espacios y jornadas de conductor de app. La IA no agrega fichas a las bibliotecas. Guía: `docs/integraciones/GUIA_INTEGRACIONES.md`.
 
 **Tickets:** cada ticket con sus renglones (de Gemini, Muse o subido en Finanzas) registra el gasto una vez, entra al historial de compras, actualiza el precio de los alimentos que reconoce y los anota en la despensa con su caducidad. Deshacerlo en la bitácora quita el gasto y la compra en un solo paso. Si la imagen llega después del texto (mismo importe y día), no se cuenta dos veces: la imagen queda enlazada a ese gasto. Si un comprobante se guardó sin gasto, al registrarlo después entran también sus renglones.
 

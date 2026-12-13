@@ -6,7 +6,7 @@ Nexus sigue siendo el centro: guarda tus datos en tu computadora y arma la agend
 
 ## 1. Regla general: qué sale de tu computadora
 
-Se controla en **Ajustes → Permisos y Bitácora → "Qué sale de tu computadora"**.
+Se controla en **Ajustes → Permisos y Bitácora → "Qué sale de tu computadora"**. Desde el 2026-12-13 solo se enciende o apaga cada destino; no hay casillas por dato y en los planes sale todo.
 
 - Todo empieza **encendido** (decisión del usuario, 2026-12-12): horarios, títulos, menú, ejercicio, pendientes, salud, molestias, ánimo, peso, montos, cuentas y notas. Desmarca lo que no quieras.
 - Se elige **por destino** (carpeta de tus planes, clima) y **por dato**. El clima solo puede recibir la ubicación de tu ciudad.

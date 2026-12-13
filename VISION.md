@@ -110,7 +110,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 **Confirmados por mí:**
 
-- **Yo decido sobre el plan.** La agenda semanal se sella con mi aprobación. Ahí veo todo junto, incluido lo que Nexus infirió, y lo acepto o lo cambio. Si el sábado a las 23:00 no la he aprobado, Nexus la sella sola y queda marcada como automática.
+- **Yo decido sobre el plan.** La agenda semanal se sella con mi aprobación (en pantalla, o la IA local cuando se lo pido, sin frase). Ahí veo todo junto, incluido lo que Nexus infirió, y lo acepto o lo cambio. Si el sábado a las 23:00 no la he aprobado, Nexus la sella sola y queda marcada como automática.
 - **Lo que le pido, se hace.** Si le digo al asistente que registre o agregue algo, lo hace directo, sin pedirme aprobación otra vez. No tiene sentido confirmar mis propias peticiones.
 - **Lo que Nexus infiere, también se aplica, pero marcado.** Si Nexus deduce algo que no le dije, lo registra como **inferido** en la bitácora. En la revisión nocturna puedo filtrar lo inferido y dejarlo, cambiarlo o deshacerlo. Nexus aprende qué inferencias suelo conservar y cuáles corrijo.
 - **Cero fricción y todo reversible.** No hay confirmaciones en el uso diario. Todo queda en la bitácora con opción de deshacer; lo que se borra va a una papelera. Nexus nunca ejecuta pagos, inversiones ni publicaciones: solo me los recuerda en la agenda.
@@ -167,9 +167,9 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 
 **Decisiones del 2026-12-12:**
 
-- **Todo viene encendido (2026-12-12).** La IA local, el clima, el respaldo semanal a Drive y la entrega de planes funcionan de fábrica; apago lo que me estorbe. Si a algo le falta un dato (por ejemplo, mi ciudad para el clima), Nexus lo dice. En los planes compartidos sale toda la información, incluidos montos, peso, IMC, metas de calorías, salud, ánimo y molestias: confío en mi entorno de dispositivos y así Gemini puede ayudarme. Cada dato se puede desmarcar y el código permite volver a marcar áreas como privadas.
+- **Todo viene encendido (2026-12-12).** La IA local, el clima, el respaldo semanal a Drive y la entrega de planes funcionan de fábrica; apago lo que me estorbe. Si a algo le falta un dato (por ejemplo, mi ciudad para el clima), Nexus lo dice. En los planes compartidos sale toda la información, incluidos montos, peso, IMC, metas de calorías, salud, ánimo y molestias: confío en mi entorno de dispositivos y así Gemini puede ayudarme. Desde el 2026-12-13 no hay apagadores por dato; el código permite volver a marcar áreas como privadas.
 - **Mi etiqueta manda.** Lo que marco en una pieza de la biblioteca (favorita, mejor evitar, nunca) siempre gana; Nexus solo deduce gustos de lo que no he etiquetado, lo aplica marcado como inferido y lo puedo deshacer. No hay un ajuste aparte para decidir qué hacer con lo inferido.
-- **Nombres sin montos (H-74).** En los planes compartidos, el descanso, el ocio y los avisos de pago o ahorro salen con su nombre ("Ahorro CETES"), nunca con la cantidad. Lo de Salud, Fiscal y Familia sigue sin nombre.
+- **Todo sale en los planes (2026-12-13, reemplaza H-74).** Nombres y montos, también de Salud, Fiscal y Familia. No hay apagadores por dato.
 - **Modelo principal: Gemma 4 12B** (`gemma4:12b`) para el chat y el día a día; es también el modelo por defecto del código.
 - **Orden: un bloque corto de motor, luego la interfaz final y la limpieza del código al final.** La interfaz se piensa ya como la definitiva (aunque algunos espacios sigan genéricos) y debe detectar qué falta en el motor; la limpieza va al final para no limpiar dos veces.
 - **Nexus funciona sin IA y no lleva IA dentro (regla principal).** Todo se puede hacer a mano; la IA (Gemini, Muse o el futuro centro Werewolf_IA) solo entra desde fuera, por MCP o por las carpetas. Los tickets los leen Gemini o Muse; Nexus guarda la imagen como respaldo contable. Manda sobre lo que este documento dice del chat y del modelo dentro de Nexus; el código de IA se mudará a Werewolf_IA tal como está.

@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-12 (esquema v41, 361 pruebas).
+Actualizado: 2026-12-13 (esquema v41, 363 pruebas).
 
 ---
 
@@ -54,7 +54,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 3. **Acomodo** (`week-builder.js`, `week-grid.js`): primero lo fijo (sueño, trabajo, calendario y el ocio protegido del perfil), luego lo flexible por prioridad y puntaje de franja. Lo que no cabe queda en `sin_espacio`.
    - **Avisos puntuales:** pagos, pagos vencidos y ahorro (`demand-sources/dated-actions.js`, `datedActionPoints`) y la pausa de 10 min tras 6 h seguidas (`continuousWorkPauses`) son bloques con inicio igual a fin y `details.puntual`. No ocupan la cuadrícula, no chocan ni cuentan en la carga; las ediciones (`draft-edits.js`) los aceptan con 0 minutos. Umbrales en `agenda-rules.js` (`horaAvisos`, `pausaTrasHoras`).
 4. **Entregables:** menú y compras (`src/domain/knowledge/nutrition-plan.js`; usa la despensa con caducidad, `inventories.expires_on`, para meter al menú lo que vence en 2 días y descontar de la lista lo que ya tienes), rutina (`training-plan.js`), acciones con fecha (`src/domain/planning/dated-actions.js`).
-5. **Borrador y sello** (`week-draft-service.js`): versiones, ediciones (`draft-edits.js`), aprobación con frase o desde la pantalla, huella SHA-256 y un trigger de la base que impide cambiar lo sellado.
+5. **Borrador y sello** (`week-draft-service.js`): versiones, ediciones (`draft-edits.js`), aprobación desde la pantalla o por la IA local, huella SHA-256 y un trigger de la base que impide cambiar lo sellado.
 6. **Armado automático:** `week-auto-build-service.js` el sábado desde las 21:00. Las revisiones que no hacen nada no se anotan en la bitácora (opción `quietWhen` de la operación).
 
 **Reglas de ajuste:** carga y alivio (`load-factor.js`), aprendizaje (`learning.js`), reglas de la noche (`night-rules.js`). Sus umbrales viven en tablas de la biblioteca, no en el código.
@@ -71,7 +71,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 - **Política de inferencias:** `src/domain/actions/inference-policy.js` (aplicar, aplicar y destacar, solo mencionar), aprendida de lo que conservas o deshaces; no hay ajuste manual. Lo que marcaste en la biblioteca (favorita, evitar, nunca) nunca se infiere.
 - **Purga:** `purge-service.js`, solo desde la pantalla con confirmación del usuario.
 - **Chat y fechas (H-70 a H-72):** el modelo nunca calcula fechas. `src/domain/actions/chat-dates.js` resuelve el calendario de los próximos días, el día y franja que menciona el usuario y las molestias dichas en primera persona (se registran sin IA). `copilot-chat-service.js` arma con eso la agenda del día (`dayAgendaFn`) y los pagos con fecha (`datedActionsFn`); en esas consultas la IA solo redacta, sin herramientas, y `groundedReplyProblem` revisa que no quite horas ni fechas (si las quita, sale el texto de Nexus).
-- **Acciones sensibles** (aprobar la semana, purga) exigen la pantalla; el chat exige la frase real del usuario.
+- **Acciones sensibles:** la purga exige la pantalla. La semana la aprueban la pantalla o la IA local cuando el usuario lo pide (no los agentes de Drive ni lo inferido).
 
 ## 7. Bibliotecas
 
@@ -89,7 +89,7 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 - **Puente por carpetas:** `bridge-service.js`. Versión 2 (vigente): `bridge-v2-service.js` y `src/domain/integration/bridge-contract-v2.js` (`nexus-puente/2`, `nexus-real-diario/1`, `nexus-plan/1`, `nexus-acuse/1`) sobre `AsistentePersonal/` (`AGemini/`, `AMuse/`, `NexusLunar/`). La versión 1 (`entrada/`, `salida/`) sigue si existe la carpeta. Lo nuevo queda aplicado, en cuarentena, rechazado o repetido; lo del agente queda en la bitácora como "llegó de un agente".
 - **Publicación:** `plan-publication-service.js` + `domain/planning/plan-slots.js` (qué toca) y `domain/integration/plan-documents.js` (archivos). Cada plan se publica una sola vez y queda en `published_plans`; si el archivo falta o lo cambiaron, se reescribe desde lo guardado. El servidor corre `core.runScheduledTick` cada minuto: capturas → borrador del sábado → aprobación automática → vencimientos (`pending-expiry-service.js`) → publicación. Horas: `plan-schedule-service.js`. Los tickets entran por `inventory/ticket-purchase-service.js`. Encendido de fábrica: `core/factory-defaults.js`. Sincronización con Drive: `docs/integraciones/DRIVE_KUBUNTU.md` (rclone).
-- **Qué sale:** `export-policy-service.js`. Todo admitido y encendido por defecto; las áreas que salen solo como "privado" se listan en `PRIVATE_AREAS` (`bridge-contract.js`), hoy vacía.
+- **Qué sale:** `export-policy-service.js`. Sin apagadores por dato: la carpeta de planes lleva siempre todo y solo se enciende o apaga cada destino.
 - **Checks y cuestionarios:** `domain/personal/questionnaires.js` (textos y puntajes) y `application/personal/checks-service.js`.
 - **Despensa de tickets:** `ticket-purchase-service.js` (`syncPantry` recalcula lo consumido desde las comidas marcadas; se puede repetir sin duplicar).
 - **Clima:** `weather-service.js` (Open-Meteo; ciudad por IP con ipapi.co, una vez al día, salvo que la hayas escrito). **Banco y actividad:** `src/integration/importers/`.

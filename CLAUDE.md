@@ -42,7 +42,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
-- **Cómo correr pruebas:** `npm test` (361 pruebas, usan carpetas temporales). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
+- **Cómo correr pruebas:** `npm test` (363 pruebas, usan carpetas temporales; correrlas con `RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1` para que nada salga a Drive ni a internet). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
 - **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.
@@ -72,7 +72,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 - **Permisos de la IA dentro de Nexus:**
   - Lo que yo le pido se registra directo, sin confirmación, con bitácora y deshacer.
   - Lo que infiere sin que se lo pida también se aplica, pero **marcado como inferido** en la bitácora.
-  - El plan semanal se sella con mi aprobación o, si no apruebo, solo el sábado a las 23:00 (la IA nunca lo sella). El plan aprobado y los planes publicados nunca se modifican: los cambios van al plan del día y a la agenda real.
+  - El plan semanal se sella con mi aprobación (en pantalla, o la IA local cuando se lo pido, sin frase) o, si no apruebo, solo el sábado a las 23:00. La IA nunca lo sella por su cuenta; Gemini y Muse no pueden. El plan aprobado y los planes publicados nunca se modifican: los cambios van al plan del día y a la agenda real.
 - **La purga total** es un acceso exclusivo del usuario. No la conectes al modelo de IA, a la inteligencia determinista ni a APIs genéricas.
 
 ## 5. Estilo visual

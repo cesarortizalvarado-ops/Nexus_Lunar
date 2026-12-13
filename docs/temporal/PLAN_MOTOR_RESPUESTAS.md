@@ -1,4 +1,6 @@
-# Plan del motor con las respuestas del 2026-12-12 (pendiente de tu aprobación)
+# Plan del motor con las respuestas del 2026-12-12
+
+**Estado (2026-12-13):** pasos 1 a 7 hechos en la rama `bloque-e/respuestas` (sin unir ni subir). Paso 8 en espera de la decisión sobre planes y respaldos solo en Drive.
 
 | Paso | Qué cambia |
 |---|---|
