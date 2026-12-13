@@ -35,6 +35,8 @@ Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_L
 7. **Lo externo entra por contratos validados** (`src/domain/integration/bridge-contract.js`). Lo que sale lo decide la política de salida (`export-policy.js`): el usuario pidió que salga todo por defecto; las áreas privadas se ajustan en `PRIVATE_AREAS`.
 8. Un dato que se pierde en silencio es un error grave: si el motor no puede usar algo, debe avisarlo.
 
+Además (2026-12-13): se trabaja solo en `main`, sin ramas aparte. La conexión de Werewolf Atrium y las herramientas MCP con sus permisos están en `docs/integraciones/HERRAMIENTAS_MCP.md`.
+
 ## Forma de trabajo
 
 - Responde al dueño **en español y en lenguaje simple**.
