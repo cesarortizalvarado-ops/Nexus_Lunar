@@ -26,7 +26,7 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 ## Plan de la interfaz (aprobado el 2026-12-13)
 
-Hecho: paso 0 (bocetos en `bocetos/index.html`, sin comentarios del usuario todavía) y paso 1 (menú, estilo B, fondo e imágenes). Sigue el paso 2.
+Hecho: paso 0 (bocetos en `bocetos/index.html`, sin comentarios del usuario todavía) paso 1 (menú, estilo B, fondo e imágenes) y paso 2 (Inicio y Cierre del día; la vista vieja de Inicio quedó como «Panorama»). Sigue el paso 3 (Agenda). Faltan 3 a 7. El horario distinto en fin de semana (bocetos) es motor nuevo y no está en los pasos: preguntar. Las tarjetas Fiscal y Creativo del menú Espacios son provisionales: en el paso 4 Fiscal entra en Finanzas y Creativo en Trabajo.
 
 0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
 1. Base: menú, estilo B, fondo e imágenes de tarjetas.

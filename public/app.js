@@ -9,6 +9,9 @@ import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/vi
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
 import { renderGrowthView } from './js/views/growth-view.js';
+import { renderTodayView } from './js/views/today-view.js';
+import { renderCloseView } from './js/views/close-view.js';
+import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
 import { loadAppearance, renderSpacesHub, renderTransversalHub } from './js/views/hub-view.js';
 import {
   EXTENDED_SPACE_META,
@@ -25,7 +28,9 @@ import { handleSystemChange, handleSystemClick, handleSystemSubmit, renderSystem
 const VIEW_META = {
   espacios: { label: 'ESPACIOS', title: 'Espacios de vida' },
   transversales: { label: 'TRANSVERSALES', title: 'Proyectos, Metas y Hábitos' },
-  dashboard: { label: 'INICIO', title: 'Inicio y Hoy' },
+  dashboard: { label: 'INICIO', title: 'Inicio' },
+  panorama: { label: 'PANORAMA', title: 'Hábitos, proyectos y calendario' },
+  cierre: { label: 'CIERRE DEL DÍA', title: 'Cerrar el día' },
   finance: { label: 'FINANZAS', title: 'Finanzas Personales' },
   health: { label: 'SALUD FÍSICA', title: 'Salud Física y Rendimiento' },
   nutrition: { label: 'NUTRICIÓN', title: 'Nutrición, Recetas y Despensa' },
@@ -48,6 +53,7 @@ const VIEW_ORDER = ['dashboard', 'plan', 'espacios', 'transversales', 'libraries
 const VIEW_PARENT = {
   finance: 'espacios', health: 'espacios', nutrition: 'espacios', mental: 'espacios', learning: 'espacios', creative: 'espacios',
   home_logistics: 'espacios', career: 'espacios', social: 'espacios', family_care: 'espacios', fiscal: 'espacios', growth: 'transversales',
+  panorama: 'dashboard', cierre: 'dashboard',
 };
 const VIEW_ALIASES = { areas: 'growth', spaces: 'health' };
 
@@ -134,7 +140,9 @@ async function refreshGlobalStatus() {
 
 async function renderCurrentView() {
   try {
-    if (state.currentView === 'dashboard') await renderDashboardView(contentEl);
+    if (state.currentView === 'dashboard') await renderTodayView(contentEl);
+    else if (state.currentView === 'panorama') await renderDashboardView(contentEl);
+    else if (state.currentView === 'cierre') await renderCloseView(contentEl);
     else if (state.currentView === 'espacios') renderSpacesHub(contentEl);
     else if (state.currentView === 'transversales') renderTransversalHub(contentEl);
     else if (state.currentView === 'finance') await renderFinanceView(contentEl);
@@ -162,7 +170,7 @@ function switchView(rawViewName) {
   const parent = VIEW_PARENT[viewName];
   contentEl.setAttribute('aria-labelledby', `tab-${parent || viewName}`);
   backBtnEl.classList.toggle('hidden', !parent);
-  backBtnEl.textContent = parent ? `← ${parent === 'espacios' ? 'Espacios' : 'Transversales'}` : '';
+  backBtnEl.textContent = parent ? `← ${{ espacios: 'Espacios', transversales: 'Transversales', dashboard: 'Inicio' }[parent]}` : '';
   backBtnEl.dataset.target = parent || '';
 
   // Evitar corte horizontal en Agenda Semanal auto-colapsando la barra lateral
@@ -232,7 +240,8 @@ contentEl.addEventListener('click', async (e) => {
 
     if (await handleSpaceLibrariesClick(e, renderCurrentView)) return;
 
-    if (state.currentView === 'dashboard' && (await handleDashboardClick(e, renderCurrentView))) return;
+    if (state.currentView === 'panorama' && (await handleDashboardClick(e, renderCurrentView))) return;
+    if (state.currentView === 'cierre' && (await handleWeekClick(e, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleFinanceClick(e, renderCurrentView)) return;
       if (await handleAreasClick(e, renderCurrentView)) return;
@@ -269,7 +278,7 @@ contentEl.addEventListener('click', async (e) => {
 contentEl.addEventListener('change', async (e) => {
   try {
     if (await handleSpaceLibrariesChange(e, renderCurrentView)) return;
-    if (state.currentView === 'dashboard' && (await handleDashboardChange(e, renderCurrentView))) return;
+    if (state.currentView === 'panorama' && (await handleDashboardChange(e, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleAreasChange(e, renderCurrentView)) return;
       if (handleSpacesChange(e)) return;
@@ -290,7 +299,8 @@ contentEl.addEventListener('submit', async (e) => {
   try {
     if (await handleSpaceLibrariesSubmit(form, renderCurrentView)) return;
     if (await handleImportsSubmit(form, renderCurrentView, e)) return;
-    if (state.currentView === 'dashboard' && (await handleDashboardSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'panorama' && (await handleDashboardSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'cierre' && (await handleWeekSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'finance') {
       if (await handleFinanceSubmit(form, renderCurrentView)) return;
       if (await handleAreasSubmit(form, renderCurrentView)) return;
@@ -526,6 +536,8 @@ if (window.innerWidth < 1180) {
 }
 
 backBtnEl.addEventListener('click', () => switchView(backBtnEl.dataset.target));
+sectionNameEl.textContent = VIEW_META.dashboard.label;
+pageTitleEl.textContent = VIEW_META.dashboard.title;
 await loadAppearance();
 await refreshGlobalStatus();
 await Promise.all([renderCurrentView(), chatController.init()]);

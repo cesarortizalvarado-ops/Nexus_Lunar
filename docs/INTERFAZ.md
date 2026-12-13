@@ -12,9 +12,9 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 - **Bitácora y deshacer:** todo cambio hecho por la pantalla queda en la bitácora con origen "usuario" y se puede deshacer desde `/api/action-log`.
 - **Archivos:** respaldos y bibliotecas se descargan con `GET` (el archivo llega como descarga, la persona elige dónde guardarlo) y se suben como `application/octet-stream`. Restaurar pide la cabecera `x-nexus-confirm: RESTAURAR`.
 
-**Menú (2026-12-13):** Inicio, Agenda, Espacios, Transversales, Bibliotecas y Ajustes (`Alt+1` a `Alt+6`). Espacios y Transversales son tarjetas que abren cada pantalla (`public/js/views/hub-view.js`).
+**Menú (2026-12-13):** Inicio, Agenda, Espacios, Transversales, Bibliotecas y Ajustes (`Alt+1` a `Alt+6`). Espacios y Transversales son tarjetas que abren cada pantalla (`public/js/views/hub-view.js`). Inicio es `today-view.js` (hoy, avisos y 7 días), el Cierre del día `close-view.js`, y la vista anterior de Inicio quedó como «Panorama».
 
-**Imágenes propias:** van en `data/imagenes/` (`fondo`, `salud-fisica`, `nutricion`, `salud-mental`, `trabajo`, `finanzas`, `fiscal`, `creativo`, `aprendizaje`, `familia`, `hogar`, `vida-y-ocio`, `proyectos`, `metas`, `habitos`; en `.jpg`, `.webp` o `.png`). La pantalla las lista con `GET /api/appearance/images` y las pide en `GET /imagenes/<nombre>`.
+**Imágenes propias:** van en `data/imagenes/` (`fondo`, `salud-fisica`, `nutricion`, `salud-mental`, `trabajo`, `finanzas`, `aprendizaje`, `familia`, `hogar`, `vida-y-ocio`, `proyectos`, `metas`, `habitos`; en `.jpg`, `.webp` o `.png`). La pantalla las lista con `GET /api/appearance/images` y las pide en `GET /imagenes/<nombre>`.
 
 ## 2. Flujos principales
 
@@ -41,10 +41,6 @@ Hay **37 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
 ## 4. Todas las rutas (192), por área
-
-La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
-
-
 
 ### action-log
 
@@ -104,12 +100,12 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/bridge` | `bridge.status` | dashboard, system, js/dialogs |
+| `GET` | `/api/bridge` | `bridge.status` | dashboard, system, today, js/dialogs |
 | `PATCH` | `/api/bridge/folder` | `bridge.folder.set` | system, js/dialogs |
 | `POST` | `/api/bridge/process` | `bridge.process` | system |
 | `POST` | `/api/bridge/publish` | `bridge.publish` | system |
-| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | dashboard, system |
-| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | dashboard, system |
+| `GET` | `/api/bridge/quarantine` | `bridge.quarantine.list` | dashboard, system, today |
+| `PATCH` | `/api/bridge/quarantine` | `bridge.quarantine.resolve` | dashboard, system, today |
 
 ### calendar
 
@@ -149,7 +145,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 |---|---|---|---|
 | `GET` | `/api/dashboard/habits-mood` | `dashboard.habitsMood` | dashboard, mental |
 | `GET` | `/api/dashboard/projects-goals` | `dashboard.projectsGoals` | dashboard, growth |
-| `GET` | `/api/dashboard/calendar` | `dashboard.masterCalendar` | dashboard |
+| `GET` | `/api/dashboard/calendar` | `dashboard.masterCalendar` | dashboard, today |
 
 ### day
 
@@ -295,7 +291,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/night/context` | `night.context` | week |
+| `GET` | `/api/night/context` | `night.context` | close, today, week |
 | `PATCH` | `/api/night/habit` | `night.markHabit` | (sin pantalla) |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
@@ -433,7 +429,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/weather` | `weather.get` | imports-widget, system, week |
+| `GET` | `/api/weather` | `weather.get` | imports-widget, system, today, week |
 | `PATCH` | `/api/weather/location` | `weather.location.set` | imports-widget |
 | `POST` | `/api/weather/refresh` | `weather.refresh` | imports-widget |
 
@@ -441,9 +437,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/week/draft` | `week.draft.get` | week |
+| `GET` | `/api/week/draft` | `week.draft.get` | today, week |
 | `GET` | `/api/week/approved` | `week.approved.list` | plan |
-| `POST` | `/api/week/draft` | `week.draft.build` | week |
+| `POST` | `/api/week/draft` | `week.draft.build` | today, week |
 | `PATCH` | `/api/week/draft/move` | `week.draft.move` | week |
 | `PATCH` | `/api/week/draft/resize` | `week.draft.resize` | week |
 | `PATCH` | `/api/week/draft/remove` | `week.draft.remove` | week |

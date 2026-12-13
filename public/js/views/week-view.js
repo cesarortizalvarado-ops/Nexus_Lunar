@@ -279,7 +279,36 @@ function renderEatenLine(comido) {
   return t ? [`<li><strong>${escapeHtml(t)}</strong></li>`] : [];
 }
 
-function renderNightForm(ctx) {
+const HABIT_OPTIONS = [['COMPLETED', 'Sí'], ['PARTIAL', 'A medias'], ['MISSED', 'No']];
+const LINEA_DE_LA_VIDA = 'Línea de la Vida (México, 24 h): 800 911 2000, o emergencias 911.';
+
+// Hábitos, checks y cuestionarios: se marcan en el mismo cierre
+function renderDailyMarks(ctx) {
+  const habitos = ctx.habitos ?? [];
+  const checks = ctx.checks ?? [];
+  const cuestionarios = ctx.cuestionarios_pendientes ?? [];
+  const elegir = (opciones, actual) => `<option value="">— sin marcar —</option>${opciones.map(([v, l]) => `<option value="${escapeHtml(v)}" ${actual === v ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}`;
+  return `
+    ${habitos.length ? `<h4>Hábitos</h4><div class="list-stack">${habitos.map((h) => `
+      <label class="list-row"><span>${escapeHtml(h.nombre)}</span>
+        <select class="night-habit" data-habit-id="${escapeHtml(h.id)}" data-antes="${escapeHtml(h.estado ?? '')}">${elegir(HABIT_OPTIONS, h.estado)}</select></label>`).join('')}</div>` : ''}
+    ${checks.length ? `<h4>Checks</h4><div class="list-stack">${checks.map((c) => `
+      <label class="list-row"><span>${escapeHtml(c.nombre)}</span>
+        <select class="night-check" data-check-id="${escapeHtml(c.id)}" data-antes="${escapeHtml(c.respuesta ?? '')}">${elegir(c.opciones.map((o) => [o, o]), c.respuesta)}</select></label>`).join('')}</div>` : ''}
+    ${cuestionarios.map((q) => `
+      <details class="night-questionnaire" data-questionnaire="${escapeHtml(q.id)}">
+        <summary>${escapeHtml(q.nombre)} — pendiente (opcional)</summary>
+        <p class="muted">${escapeHtml(q.instrucciones)}</p>
+        ${q.preguntas.map((texto, i) => `
+          <label class="field"><span>${i + 1}. ${escapeHtml(texto)}</span>
+            <select class="night-answer">${elegir(q.opciones.map((o) => [String(o.valor), o.texto]), '')}</select></label>`).join('')}
+        ${q.dificultad ? `<label class="field"><span>${escapeHtml(q.dificultad.pregunta)}</span>
+          <select class="night-difficulty">${elegir(q.dificultad.opciones.map((o, i) => [String(i), o]), '')}</select></label>` : ''}
+        ${q.id === 'phq9' ? `<p class="muted">Si la pregunta 9 te pasa a ti, no esperes: ${LINEA_DE_LA_VIDA}</p>` : ''}
+      </details>`).join('')}`;
+}
+
+export function renderNightForm(ctx) {
   if (!ctx || ctx.sin_plan) return '';
   // H-22: sueño, trabajo, descansos y tiempo libre no hace falta registrarlos
   const bloques = ctx.bloques.filter((b) => !['sleep', 'work', 'rest', 'leisure'].includes(b.tipo) && !b.cancelado);
@@ -314,6 +343,7 @@ function renderNightForm(ctx) {
         <label class="field"><span>Energía (1–5)</span><input type="number" name="energy" min="1" max="5" value="${escapeHtml(reg.energy ?? '')}"></label>
         <label class="field"><span>Peso (kg)</span><input type="number" name="body_weight_kg" min="20" max="300" step="0.1" value="${escapeHtml(reg.body_weight_kg ?? '')}"></label>
       </div>
+      ${renderDailyMarks(ctx)}
       ${(ctx.molestias_por_confirmar ?? []).length ? `
         <h4>Molestias de días anteriores</h4>
         ${ctx.molestias_por_confirmar.map((mo) => `
@@ -377,7 +407,7 @@ function renderMentions(ctx) {
     </div>`;
 }
 
-function renderNightResult(res) {
+export function renderNightResult(res) {
   if (!res) return '';
   return `
     <div class="card week-notice ok" role="status">
@@ -589,7 +619,22 @@ export async function handleWeekSubmit(form, rerender) {
       const marcado = fs.querySelector('input[type="radio"]:checked');
       if (marcado) molestias_siguen[fs.dataset.zona] = marcado.value === 'si';
     });
-    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, molestias_siguen, comidas, resto_hecho: Boolean(fd.get('resto_hecho')) } }) });
+    const changed = (sel, map) => [...form.querySelectorAll(sel)].filter((x) => x.value && x.value !== x.dataset.antes).map(map);
+    const habitos = changed('.night-habit', (x) => ({ habit_id: x.dataset.habitId, status: x.value }));
+    const checks = changed('.night-check', (x) => ({ check_id: x.dataset.checkId, valor: x.value }));
+    const cuestionarios = [];
+    for (const q of form.querySelectorAll('.night-questionnaire')) {
+      const valores = [...q.querySelectorAll('.night-answer')].map((x) => x.value);
+      if (valores.every((v) => v === '')) continue;
+      if (valores.some((v) => v === '')) {
+        showToast('Un cuestionario quedó a medias: contéstalo completo o déjalo en blanco.', { type: 'err' });
+        return true;
+      }
+      const dificultad = q.querySelector('.night-difficulty')?.value;
+      cuestionarios.push({ cuestionario: q.dataset.questionnaire, respuestas: valores.map(Number), dificultad: dificultad ? Number(dificultad) : null });
+    }
+    const res = await apiFetch('/api/night/form', { method: 'POST', body: JSON.stringify({ date, form: { bloques, registro, ajustes, molestias, molestias_siguen, comidas, habitos, checks, cuestionarios, resto_hecho: Boolean(fd.get('resto_hecho')) } }) });
+    if (cuestionarios.some((c) => c.cuestionario === 'phq9' && c.respuestas[8] > 0)) res.para_decir = [LINEA_DE_LA_VIDA, ...(res.para_decir ?? [])];
     state.weekNightResult = { ...res, date };
     showToast('Día cerrado.', { type: 'ok' });
     await rerender();
