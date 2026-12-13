@@ -365,8 +365,8 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `POST` | `/api/spaces/profile` | `spaces.profile.save` | spaces |
 | `PATCH` | `/api/spaces/biometrics` | `spaces.biometrics.update` | spaces, js/chat-panel |
 | `POST` | `/api/spaces/clinical` | `spaces.clinical.record` | spaces |
-| `GET` | `/api/spaces/work-default` | `spaces.work.default.get` | extended-space, space-extras |
-| `PATCH` | `/api/spaces/work-default` | `spaces.work.default.set` | extended-space, space-extras |
+| `GET` | `/api/spaces/work-default` | `spaces.work.default.get` | extended-space, space-extras, system |
+| `PATCH` | `/api/spaces/work-default` | `spaces.work.default.set` | extended-space, space-extras, system |
 | `PUT` | `/api/spaces/employments` | `spaces.employments.update` | spaces |
 | `PUT` | `/api/spaces/commitments` | `spaces.commitments.update` | spaces, js/chat-panel |
 | `POST` | `/api/spaces/commitments/payments` | `spaces.commitments.pay` | spaces, js/chat-panel |

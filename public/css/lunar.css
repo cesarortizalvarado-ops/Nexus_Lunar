@@ -149,3 +149,7 @@ button.ag-row { cursor: pointer; }
 .habit-cell.hecho { background: rgba(61, 220, 132, 0.35); border-color: var(--emerald); }
 .habit-cell.parcial { background: rgba(245, 196, 81, 0.3); border-color: var(--amber); }
 .habit-cell.no { background: rgba(255, 107, 122, 0.25); }
+
+/* Bibliotecas: tarjetas por área */
+.lib-area { display: flex; flex-direction: column; gap: 6px; text-align: left; min-height: 130px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(139, 92, 246, 0.08); color: inherit; font: inherit; cursor: pointer; }
+.lib-area:hover, .lib-area:focus-visible { border-color: var(--accent); }

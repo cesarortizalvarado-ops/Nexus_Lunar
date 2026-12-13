@@ -60,7 +60,7 @@ export const state = {
     }
     return 1;
   })(),
-  systemTab: 'ai',
+  systemTab: 'general',
   purgePreview: null,
   lastCrisisAlert: null,
   inboxItems: [],

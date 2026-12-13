@@ -4,6 +4,7 @@ import { askTypedConfirm, pickFile } from '../dialogs.js';
 import { backupNow, offerBackupBefore, restoreFromFile, saveFromServer } from '../user-files.js';
 import { formatLocalDateTime, humanizeDomain, humanizeScheduleWindow } from '../human-labels.js';
 import { state } from '../state.js';
+import { handleExtrasChange, renderWorkDefaultCard } from './space-extras.js';
 
 
 function formatModelSize(bytes) {
@@ -130,6 +131,19 @@ function renderAiAndMcpCard() {
   `;
 }
 
+const GRUPOS = [['general', 'General'], ['ai', 'Inteligencia'], ['privacy', 'Privacidad y salida'], ['data', 'Datos'], ['links', 'Conexiones']];
+
+function renderWeekStartCard() {
+  return `
+    <article class="card">
+      <div class="card-head"><div><h3>📅 Primer día de la semana</h3><small>En tus calendarios: ${state.weekStartDay === 0 ? 'domingo' : 'lunes'}</small></div></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm ${state.weekStartDay === 1 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="1">Lunes</button>
+        <button type="button" class="btn btn-sm ${state.weekStartDay === 0 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="0">Domingo</button>
+      </div>
+    </article>`;
+}
+
 function renderPreferencesAndSyncCards() {
   const voice = state.voiceCapabilities;
   return `
@@ -153,18 +167,6 @@ function renderPreferencesAndSyncCards() {
           </button>
         </div>
         <div class="list-row">
-          <div>
-            <strong>Primer día de la semana (Agenda y Calendario)</strong>
-            <div style="font-size:12px;color:var(--text-secondary);">
-              Unifica cómo inician tus calendarios y vistas semanales (${state.weekStartDay === 0 ? 'Domingo' : 'Lunes'})
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-sm ${state.weekStartDay === 1 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="1">Lunes</button>
-            <button type="button" class="btn btn-sm ${state.weekStartDay === 0 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="0">Domingo</button>
-          </div>
-        </div>
-        <div class="list-row">
           <span>Reconocimiento de voz (Whisper local)</span>
           <span class="badge ${voice?.stt?.localWhisperAvailable ? 'badge-ok' : 'badge-warn'}">${voice?.stt?.localWhisperAvailable ? 'Disponible' : 'Usa dictado navegador / pendiente'}</span>
         </div>
@@ -173,7 +175,7 @@ function renderPreferencesAndSyncCards() {
           <span class="badge ${voice?.tts?.externalLocalTtsConfigured ? 'badge-ok' : 'badge-accent'}">${voice?.tts?.externalLocalTtsConfigured ? `Conectada (${escapeHtml(voice.tts.voiceModel)})` : 'Lista para conectar endpoint local'}</span>
         </div>
         <small style="color:var(--text-secondary);">
-          Cuando tengas tu herramienta de creación de voz clonada, conéctala en Avanzado para que Nexus Lunar hable con esa voz.
+          Cuando tengas tu herramienta de creación de voz clonada, conéctala en Conexiones para que Nexus Lunar hable con esa voz.
         </small>
       </div>
     </article>
@@ -432,12 +434,6 @@ function renderPermissionsAndAuditCards() {
         </form>
       </article>
 
-      ${renderPlanScheduleCard()}
-      ${renderExportPolicyCard()}
-      ${renderWeatherSettingsCard()}
-      ${renderBridgeCard()}
-
-      ${renderActionLogCard()}
     </div>
   `;
 }
@@ -458,7 +454,7 @@ function renderEcosystemSpacesCard() {
       <div class="card-head">
         <div>
           <h3>🧩 Espacios de Vida adicionales</h3>
-          <small>Activa o esconde áreas en la sección "Espacios de Vida" de tu barra lateral sin saturar tu vista</small>
+          <small>Activa o esconde áreas en el menú Espacios</small>
         </div>
         <span class="badge">${enabled.size}/${catalog.length} activos</span>
       </div>
@@ -481,107 +477,6 @@ function renderEcosystemSpacesCard() {
           .join('')}
       </div>
     </article>
-  `;
-}
-
-function renderPermissionsAndAiQueueCards() {
-  const perms = state.aiPermissions?.permissions || {};
-  const permEntries = [
-    ['inbox', 'Bandeja de Entrada'],
-    ['finance', 'Finanzas'],
-    ['health', 'Salud Física'],
-    ['nutrition', 'Nutrición'],
-    ['mental', 'Salud Mental'],
-    ['growth', 'Metas y Hábitos'],
-    ['learning', 'Aprendizaje (Owl)'],
-    ['creative', 'Creativo (Efecto Luna)'],
-    ['home_logistics', 'Hogar y Documentos'],
-  ];
-  const queue = Array.isArray(state.aiQueue) ? state.aiQueue : [];
-
-  return `
-    <div class="grid-2">
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>🛡️ Permisos de IA por Área</h3>
-            <small>Define dónde la IA siempre pide confirmación y dónde puede capturar rápido (con historial)</small>
-          </div>
-        </div>
-        <form id="ai-permissions-form" class="list-stack">
-          ${permEntries
-            .map(([key, label]) => {
-              const cur = perms[key] || 'confirm_writes';
-              return `
-              <div class="list-row">
-                <span>${escapeHtml(label)}</span>
-                <select name="perm_${escapeHtml(key)}" style="width:auto;min-width:190px;">
-                  <option value="confirm_writes" ${cur === 'confirm_writes' ? 'selected' : ''}>Confirmar escritura</option>
-                  <option value="auto_capture_with_undo" ${cur === 'auto_capture_with_undo' ? 'selected' : ''}>Auto-captura (trazable)</option>
-                  <option value="read_only" ${cur === 'read_only' ? 'selected' : ''}>Solo lectura</option>
-                </select>
-              </div>
-            `;
-            })
-            .join('')}
-          <div><button type="submit" class="btn btn-primary btn-sm">Guardar Permisos IA</button></div>
-        </form>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>🌙 Cola de IA en Tiempos Muertos</h3>
-            <small>Programa tareas complejas para modelos pesados (noche, trabajo o sábado) y descarga VRAM al terminar</small>
-          </div>
-          <span class="badge">${queue.length} tarea(s)</span>
-        </div>
-        <form id="ai-queue-form" class="list-stack" style="margin-bottom:12px;">
-          <div class="field-row">
-            <label class="field"><span>Título</span><input type="text" name="title" required placeholder="Ej. Análisis financiero para tinaco"></label>
-            <label class="field"><span>Franja horaria</span>
-              <select name="scheduleWindow">
-                <option value="night_22_06">Noche (22:00 – 06:00)</option>
-                <option value="work_08_16">Jornada laboral (08:00 – 16:00)</option>
-                <option value="saturday_early">Sábado temprano (pre-agenda)</option>
-              </select>
-            </label>
-          </div>
-          <label class="field"><span>Instrucción compleja *</span><textarea name="prompt" rows="2" required placeholder="Ej. Revisa mis metas y gastos para saber si puedo ahorrar $2,000 en 1 mes."></textarea></label>
-          <div><button type="submit" class="btn btn-primary btn-sm">Encolar Tarea Pesada</button></div>
-        </form>
-        <div class="list-stack">
-          ${
-            queue.length > 0
-              ? queue
-                  .slice(0, 6)
-                  .map(
-                    (job) => `
-                <div class="list-row" style="align-items:flex-start;">
-                  <div>
-                    <strong>${escapeHtml(job.title)}</strong>
-                    <div style="font-size:12px;color:var(--text-secondary);">
-                      ${escapeHtml(job.scheduleWindow)}${job.vramReleased ? ' · VRAM liberada' : ''}
-                    </div>
-                    ${job.resultText ? `<small>${escapeHtml(String(job.resultText).slice(0, 180))}</small>` : ''}
-                  </div>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    <span class="badge ${job.jobStatus === 'COMPLETED' ? 'badge-ok' : 'badge-accent'}">${escapeHtml(job.jobStatus)}</span>
-                    ${
-                      job.jobStatus !== 'COMPLETED'
-                        ? `<button type="button" class="btn btn-secondary btn-sm" data-run-ai-job="${escapeHtml(job.id)}">▶ Ejecutar ahora</button>`
-                        : ''
-                    }
-                  </div>
-                </div>
-              `
-                  )
-                  .join('')
-              : '<small style="color:var(--text-secondary);">Sin tareas pesadas en cola todavía.</small>'
-          }
-        </div>
-      </article>
-    </div>
   `;
 }
 
@@ -613,11 +508,11 @@ function renderDriveBackupCard(tz) {
 }
 
 export async function renderSystemView(contentEl) {
-  const activeSysTab = state.systemTab || 'ai';
+  const activeSysTab = GRUPOS.some(([id]) => id === state.systemTab) ? state.systemTab : 'general';
   const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, aiActionsLog, purgePreview, productionMode] = await Promise.all([
     apiFetch('/api/health/storage'),
     apiFetch('/api/modules'),
-    activeSysTab === 'backups' ? apiFetch('/api/backups/legacy').catch(() => []) : Promise.resolve([]),
+    activeSysTab === 'data' ? apiFetch('/api/backups/legacy').catch(() => []) : Promise.resolve([]),
     apiFetch('/api/ai/config').catch(() => null),
     apiFetch('/api/ai/ollama/models').catch(() => null),
     apiFetch('/api/ai/ollama/loaded').catch(() => ({ available: false, loadedModels: [] })),
@@ -627,14 +522,15 @@ export async function renderSystemView(contentEl) {
     apiFetch('/api/ai/permissions').catch(() => null),
     apiFetch('/api/ai/queue').catch(() => []),
     apiFetch('/api/ai/actions?limit=40').catch(() => []),
-    activeSysTab === 'backups' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
-    activeSysTab === 'backups' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
+    activeSysTab === 'data' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
+    activeSysTab === 'data' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.planSchedule = await apiFetch('/api/plan-schedule').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
   state.weather = await apiFetch('/api/weather').catch(() => null);
-  state.driveBackup = activeSysTab === 'backups' ? await apiFetch('/api/backups/drive').catch(() => null) : null;
+  const tipoTrabajo = activeSysTab === 'general' ? (await apiFetch('/api/spaces/work-default').catch(() => null))?.tipo ?? '' : '';
+  state.driveBackup = activeSysTab === 'data' ? await apiFetch('/api/backups/drive').catch(() => null) : null;
   state.bridgeQuarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
   await loadActionLog();
   state.purgePreview = purgePreview;
@@ -668,20 +564,34 @@ export async function renderSystemView(contentEl) {
   const tz = state.health?.timezone || 'America/Mexico_City';
 
   let sysBody = '';
-  if (activeSysTab === 'ai') {
+  if (activeSysTab === 'general') {
+    sysBody = `
+      <div class="grid-2">
+        ${renderPlanScheduleCard()}
+        ${renderWeekStartCard()}
+        ${renderWorkDefaultCard(tipoTrabajo)}
+        <article class="card">
+          <div class="card-head"><div><h3>🖼 Apariencia</h3><small>Fondo e imágenes de tarjetas: pon tus archivos en la carpeta <span class="mono">data/imagenes</span> de Nexus</small></div></div>
+        </article>
+      </div>
+      ${renderEcosystemSpacesCard()}
+    `;
+  } else if (activeSysTab === 'ai') {
     sysBody = `
       ${renderAiAndMcpCard()}
-      ${renderAiQueueCard()}
-      ${renderEcosystemSpacesCard()}
-    `;
-  } else if (activeSysTab === 'voice') {
-    sysBody = `
       ${renderPreferencesAndSyncCards()}
-      ${renderEcosystemSpacesCard()}
+      ${renderPermissionsAndAuditCards()}
+      ${renderAiQueueCard()}
     `;
-  } else if (activeSysTab === 'permissions') {
-    sysBody = renderPermissionsAndAuditCards();
-  } else if (activeSysTab === 'backups') {
+  } else if (activeSysTab === 'privacy') {
+    sysBody = `
+      <div class="grid-2">
+        ${renderBridgeCard()}
+        ${renderExportPolicyCard()}
+        ${renderWeatherSettingsCard()}
+      </div>
+    `;
+  } else if (activeSysTab === 'data') {
     const lastBackup = state.storageHealth?.last_backup ?? null;
     const legacy = state.legacyBackups || [];
     sysBody = `
@@ -791,10 +701,21 @@ export async function renderSystemView(contentEl) {
           <button type="submit" class="btn btn-danger btn-sm">Vaciar Datos de Prueba</button>
         </form>
       </article>
+      ${renderActionLogCard()}
     `;
   } else {
     sysBody = `
       <div class="grid-2">
+        <article class="card">
+          <div class="card-head"><div><h3>📥 Importar a mano</h3><small>Cada archivo se importa en su área, donde también ves lo que entendió Nexus</small></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="finance">Estado de cuenta del banco (Finanzas)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="health">Actividad del reloj (Salud física)</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>🐺 Werewolf Atrium</h3><small>La puerta local para Atrium queda abierta mientras Nexus está abierto</small></div></div>
+        </article>
         <article class="card">
           <div class="card-head">
             <div>
@@ -841,18 +762,14 @@ export async function renderSystemView(contentEl) {
         <div class="notion-hero-icon" aria-hidden="true">⚙</div>
         <div>
           <h2>Ajustes y Sistema</h2>
-          <p>Administra tus modelos de IA, permisos, voz, respaldos cifrados y espacios visibles.</p>
+          <p>Todo en cinco grupos.</p>
         </div>
       </div>
       <span class="badge ${storageOk ? 'badge-ok' : 'badge-err'}">${storageOk ? 'Almacenamiento Íntegro' : 'Revisar'}</span>
     </section>
 
     <div class="subtabs" role="tablist" aria-label="Secciones de Ajustes">
-      <button type="button" class="subtab ${activeSysTab === 'ai' ? 'active' : ''}" data-system-tab="ai">🤖 IA y Modelos</button>
-      <button type="button" class="subtab ${activeSysTab === 'voice' ? 'active' : ''}" data-system-tab="voice">🎙 Voz y Chat</button>
-      <button type="button" class="subtab ${activeSysTab === 'permissions' ? 'active' : ''}" data-system-tab="permissions">🛡️ Permisos y Bitácora</button>
-      <button type="button" class="subtab ${activeSysTab === 'backups' ? 'active' : ''}" data-system-tab="backups">💾 Respaldos</button>
-      <button type="button" class="subtab ${activeSysTab === 'advanced' ? 'active' : ''}" data-system-tab="advanced">🔧 Avanzado</button>
+      ${GRUPOS.map(([id, texto]) => `<button type="button" class="subtab ${activeSysTab === id ? 'active' : ''}" role="tab" aria-selected="${activeSysTab === id}" data-system-tab="${id}">${texto}</button>`).join('')}
     </div>
 
     ${sysBody}
@@ -861,6 +778,7 @@ export async function renderSystemView(contentEl) {
 
 // F-5: filtro de la bitácora
 export async function handleSystemChange(e, rerender) {
+  if (await handleExtrasChange(e)) return true;
   if (e.target.id !== 'action-log-filter') return false;
   state.actionLogFilter = e.target.value;
   await rerender();

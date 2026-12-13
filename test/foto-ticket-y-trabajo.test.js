@@ -36,6 +36,7 @@ test('gasto con foto: se conserva, queda enlazada al gasto y no sale de la bóve
     assert.match(resultados, /no se guardó/);
     assert.ok(!fs.existsSync(path.join(capturas, 'ticket-ficticio.png')), 'la foto pasa a procesados');
 
+    assert.deepEqual(core.storageHealthService.inspectStoredFilesIntegrity().orphan_files, [], 'la foto no cuenta como archivo suelto');
     const [ticket] = core.ecosystemHubService.listReceipts();
     assert.equal(ticket.total, 77);
     assert.equal(ticket.linkedToFinance, true);

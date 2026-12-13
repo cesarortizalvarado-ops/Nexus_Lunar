@@ -189,7 +189,6 @@ export function renderSpaceLibrariesSection(
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" data-lib-export="${escapeHtml(openedLib.id)}">⬇ Exportar</button>
             <button type="button" class="btn btn-danger btn-sm" data-lib-delete="${escapeHtml(openedLib.id)}">Borrar biblioteca</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-lib-ask-ai="${escapeHtml(openedLib.area ?? 'general')}">✦ Agregar con IA</button>
             <button type="button" class="btn btn-secondary btn-sm" id="space-lib-back-btn">← Volver a Bibliotecas</button>
           </div>
         </div>
@@ -211,23 +210,35 @@ export function renderSpaceLibrariesSection(
     if (!byArea.has(k)) byArea.set(k, []);
     byArea.get(k).push(lib);
   }
-  const ordered = (state.libraryAreas ?? []).filter((a) => byArea.has(a.codigo));
+  const areas = state.libraryAreas ?? [];
+  const area = areas.find((a) => a.codigo === state.libraryArea) ?? null;
+  const areaCard = (a) => {
+    const libs = byArea.get(a.codigo) ?? [];
+    return `<button type="button" class="hub-card lib-area" data-lib-area="${escapeHtml(a.codigo)}">
+      <strong>${escapeHtml(a.texto)}</strong>
+      <span class="hub-figure">${libs.length ? escapeHtml(libs.map((l) => l.name).join(', ')) : 'Sin biblioteca'}</span>
+      <small>${libs.length ? escapeHtml(libs.map(contentSummary).join(' · ')) : 'Vacía'}</small>
+    </button>`;
+  };
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>Bibliotecas</h3>
-          <small>Aquí se importan, crean, exportan y borran. Cada biblioteca pertenece a un área de vida y se ve, solo para consulta, en el espacio de esa área.</small>
+          <h3>${area ? escapeHtml(area.texto) : 'Bibliotecas'}</h3>
+          <small>Lo que Nexus sabe, por área. Aquí se importan, crean, exportan y borran.</small>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          ${area ? '<button type="button" class="btn btn-secondary btn-sm" data-lib-area="">← Todas las áreas</button>' : ''}
           <label class="field" style="min-width:220px;"><span>Área al importar</span><select id="lib-import-area">${areaOptions(state.libraryImportArea ?? '', { empty: 'La que diga su ficha' })}</select></label>
           <button type="button" class="btn btn-primary btn-sm" data-lib-import="all">⬆ Importar biblioteca</button>
         </div>
       </div>
       ${spaceLibs.length === 0 ? '<div class="alert-banner warn" style="margin-bottom:14px;"><span>Todavía no hay bibliotecas. Importa una o crea la primera abajo.</span></div>' : ''}
-      ${ordered.map((a) => `
-        <div class="eyebrow" style="margin:10px 0 6px;">${escapeHtml(a.texto)} (${byArea.get(a.codigo).length})</div>
-        <div class="grid-2" style="margin-bottom:8px;">${byArea.get(a.codigo).map(libraryCard).join('')}</div>`).join('')}
+      ${area
+        ? ((byArea.get(area.codigo) ?? []).length
+          ? `<div class="grid-2" style="margin-bottom:8px;">${byArea.get(area.codigo).map(libraryCard).join('')}</div>`
+          : '<p class="muted">Esta área todavía no tiene biblioteca.</p>')
+        : `<div class="grid-3" style="margin-bottom:12px;">${areas.map(areaCard).join('')}</div>`}
       <details class="collapsible">
         <summary>＋ Crear biblioteca</summary>
         <form id="space-lib-create-form" class="list-stack" style="margin-top:10px;">
@@ -739,15 +750,11 @@ export async function handleSpaceLibrariesClick(e, rerender) {
     return true;
   }
 
-  const aiBtn = e.target.closest('[data-space-lib-ask-ai]');
-  if (aiBtn) {
-    const spaceId = aiBtn.dataset.spaceLibAskAi || 'general';
-    const chatInput = document.getElementById('chat-input');
-    if (chatInput) {
-      chatInput.value = `Quiero agregar una entrada o guía a las bibliotecas de ${spaceId}. ¿Qué información necesitas?`;
-      chatInput.focus();
-      showToast('Prompt listo en el Copiloto. Envíalo o usa voz.', { type: 'info' });
-    }
+  const areaBtn = e.target.closest('[data-lib-area]');
+  if (areaBtn) {
+    state.libraryArea = areaBtn.dataset.libArea || null;
+    if (state.libraryArea) state.libraryImportArea = state.libraryArea;
+    await rerender();
     return true;
   }
 

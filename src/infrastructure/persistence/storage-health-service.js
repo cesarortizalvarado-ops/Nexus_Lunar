@@ -54,7 +54,8 @@ export function createStorageHealthService({ config, persistenceService, migrati
       const diskFiles = listFilesRecursiveRelative(config.filesDir);
       const orphanFiles = diskFiles
         .map(f => f.relativePath)
-        .filter(rel => !trackedSet.has(rel));
+        // Las fotos de tickets las lleva su bóveda (y entran en el respaldo): no son archivos sueltos
+        .filter(rel => !trackedSet.has(rel) && !rel.startsWith(`vault/receipts/`));
 
       return {
         ok: missing.length === 0 && hashMismatches.length === 0 && orphanFiles.length === 0,

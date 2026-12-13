@@ -38,7 +38,7 @@ const VIEW_META = {
   mental: { label: 'SALUD MENTAL', title: 'Salud Mental, Sueño y Estrés' },
   growth: { label: 'METAS Y HÁBITOS', title: 'Metas, Objetivos y Hábitos' },
   plan: { label: 'AGENDA', title: 'Agenda' },
-  system: { label: 'AJUSTES', title: 'Sistema, Modelos IA y Respaldos' },
+  system: { label: 'AJUSTES', title: 'Ajustes' },
   libraries: { label: 'BIBLIOTECAS', title: 'Bibliotecas de conocimiento' },
   learning: { label: 'APRENDIZAJE', title: EXTENDED_SPACE_META.learning.title },
   creative: { label: 'CREATIVO Y CONTENIDO', title: EXTENDED_SPACE_META.creative.title },

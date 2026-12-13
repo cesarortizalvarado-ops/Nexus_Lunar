@@ -32,6 +32,11 @@ export function renderShiftCards(items, tipo) {
       </form>
       <div class="list-stack">${jornadas.map((j) => `<div class="list-row"><span><span class="mono">${escapeHtml(j.due_date ?? '')}</span> ${escapeHtml(j.title)}</span><small>${escapeHtml(j.attrs?.horas ?? '—')} h · $${escapeHtml(j.amount ?? 0)}${j.attrs?.km ? ` · ${escapeHtml(j.attrs.km)} km` : ''}</small></div>`).join('') || '<small class="muted">Sin jornadas anotadas.</small>'}</div>
     </article>
+    ${renderWorkDefaultCard(tipo)}`;
+}
+
+export function renderWorkDefaultCard(tipo) {
+  return `
     <article class="card">
       <label class="field"><span>Tipo de trabajo que se usa si no dices otro (opcional)</span>
         <select id="work-default-select"><option value="">Ninguno</option>${Object.entries(TIPOS).map(([v, l]) => `<option value="${v}" ${tipo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
