@@ -8,8 +8,8 @@ Nexus sigue siendo el centro: guarda tus datos en tu computadora y arma la agend
 
 Se controla en **Ajustes → Permisos y Bitácora → "Qué sale de tu computadora"**. Desde el 2026-12-13 solo se enciende o apaga cada destino; no hay casillas por dato y en los planes sale todo.
 
-- Todo empieza **encendido** (decisión del usuario, 2026-12-12): horarios, títulos, menú, ejercicio, pendientes, salud, molestias, ánimo, peso, montos, cuentas y notas. Desmarca lo que no quieras.
-- Se elige **por destino** (carpeta de tus planes, clima) y **por dato**. El clima solo puede recibir la ubicación de tu ciudad.
+- Todo empieza **encendido**: en tus planes salen horarios, títulos, menú, ejercicio, pendientes, salud, molestias, ánimo, peso, montos, cuentas y notas.
+- Se elige **por destino** (carpeta de tus planes, clima), ya no por dato. El clima solo puede recibir la ubicación de tu ciudad.
 - Ten presente que la carpeta se sincroniza con Google Drive: Gemini y Muse pueden leer lo que sale, incluidos datos de familiares.
 - Para que un área salga solo como "privado" (sin título), se agrega a `PRIVATE_AREAS` en `src/domain/integration/bridge-contract.js`.
 
