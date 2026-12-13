@@ -9,6 +9,7 @@
 | 5. Clima | Recibir el clima de Muse por Drive. El clima actual sigue hasta probar Muse |
 | 6. Conductor de app | Guardar horas, ganancia y kilómetros por jornada |
 | 7. Fallo | La prioridad al guardar en un espacio por MCP |
+| 8. Respaldos | El respaldo semanal va a `AsistentePersonal/Respaldos` en Drive. En este orden: excluir esa carpeta de `rclone bisync` (y reiniciar la sincronización una vez), mover ahí `NexusLunar-Respaldos`, y permitir ese destino en Nexus (hoy lo rechaza) |
 
 Cada paso: pruebas antes y después, y su commit. Las pruebas corren sin acceso a tu Drive (`RCLONE_CONFIG=/dev/null`) y solo con datos ficticios.
 
@@ -20,3 +21,6 @@ Cada paso: pruebas antes y después, y su commit. Las pruebas corren sin acceso 
 ## Dos supuestos que puedes corregir
 - Al quitar la frase, Nexus confía en que la IA solo aprueba cuando se lo pides. Una semana aprobada no se puede cambiar.
 - Los interruptores de la carpeta compartida y del respaldo a Drive se quedan.
+
+El paso 8 toca tu Drive y la sincronización reales: se hace solo con tu visto bueno, sin borrar ningún respaldo.
+El respaldo que Muse dejó en `AMuse/` se ignora; lo borras tú cuando quieras.
