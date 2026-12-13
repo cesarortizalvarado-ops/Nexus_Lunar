@@ -52,7 +52,7 @@ Cada archivo importa otras cosas (reloj, errores, enumeraciones): revisar sus `i
 
 | # | Cambio | Sin esto |
 |---|---|---|
-| N1 | Una llave propia para Atrium en `/api/mcp`, que el usuario pueda quitar | Atrium no puede escribir nada (403) |
+| N1 | Una llave propia para Atrium en `/api/mcp`, que el usuario pueda quitar | Atrium no puede usar MCP en absoluto, ni para leer (403) |
 | N2 | Que la puerta reciba el mensaje del usuario, la conversación, el origen y el modelo | No funciona aprobar la semana con tu frase ni se sabe qué hizo la IA |
 | N3 | Deshacer desde Atrium | El botón «Deshacer» del chat no funciona |
 | N4 | Herramientas de lectura para agenda de un día, pagos con fecha y semana actual | El chat no contesta «¿qué tengo el jueves?» con horas exactas |
@@ -83,6 +83,8 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 
 ## 8. Cómo probar sin riesgo
 
+**Peligro:** una Nexus recién arrancada enciende sola el respaldo a Drive, y los sábados desde las 23:00 aprueba la semana al arrancar. Sin protección, una prueba puede subir su base al Drive real del usuario, junto a sus respaldos. Por eso `rclone` se deja sin configuración (`RCLONE_CONFIG=/dev/null`) al probar.
+
 Solo con Demo 40, en otra carpeta y puerto:
 
 ```bash
@@ -90,10 +92,11 @@ cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && npm run seed:demo40
 ```
 
 ```bash
-cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && NEXUS_LUNAR_PORT=4399 npm run start:demo40
+cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1 NEXUS_LUNAR_PORT=4399 npm run start:demo40
 ```
 
-- Antes de aprobar una semana en la prueba, apagar **Ajustes → Respaldos → respaldo a Drive** (viene encendido y subiría la base de prueba).
+- No arrancar nunca la prueba sin `RCLONE_CONFIG=/dev/null`.
+- En la prueba, no poner `~/AsistentePersonal` como carpeta del puente.
 - No leer ni copiar `data/`, no tocar `~/AsistentePersonal` ni la carpeta de modelos `/home/dante/PROYECTOS/ollama/models`.
 - Cambiar el servicio de Ollama pide contraseña de administrador: eso lo hace el usuario.
 
