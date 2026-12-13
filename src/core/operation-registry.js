@@ -449,7 +449,7 @@ export function createOperationRegistry(core) {
   m('week.draft.add', 'planning', 'UPDATE', req => core.weekDraftService.addItem(req.payload.weekStart, req.payload));
   m('week.draft.constraint', 'planning', 'UPDATE', req => core.weekDraftService.setConstraint(req.payload.weekStart, req.payload));
   m('week.draft.approve', 'planning', 'APPROVE', req => {
-    const res = core.weekDraftService.approve(req.payload.weekStart, { frase: req.payload.frase ?? null });
+    const res = core.weekDraftService.approve(req.payload.weekStart);
     // H-68: entrega inmediata de los planes y, si está activo, respaldo a Drive
     const entrega = core.bridgeService?.deliverPlans?.() ?? null;
     if (core.driveBackupService?.status?.().activo) setTimeout(() => { core.driveBackupService.tick().catch(() => {}); }, 0).unref?.();

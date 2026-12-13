@@ -143,10 +143,3 @@ export function sealSnapshot({ weekStart, version, items, deliverables }) {
   const json = JSON.stringify(snapshot);
   return { json, hash: createHash('sha256').update(json).digest('hex') };
 }
-
-// Frase de aprobación explícita del usuario (S-4)
-export function isApprovalPhrase(text) {
-  const t = String(text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (/\b(no|todavia no|aun no|espera)\b/.test(t)) return false;
-  return /\b(apruebo|aprobado|lo apruebo|apruebalo|sellalo|sella(r)? (el|la) (plan|semana)|si,? sella)\b/.test(t);
-}

@@ -538,7 +538,7 @@ export function createCopilotChatService({
       '1. Responde en español, claro, humano y conciso.',
       '2. Nunca inventes cifras, fechas, pagos ni estados: consúltalos con herramientas cuando los necesites.',
       '3. Cuando el usuario pida crear o marcar tareas, hábitos, gastos/ingresos, estado emocional, peso, fechas importantes, registros en espacios, Inbox o fichas en bibliotecas, INVOCA la herramienta de escritura correspondiente directamente (todas quedan auditadas con opción de Deshacer para el usuario).',
-      '4. Acciones destructivas (borrar registros permanentemente o sellar la agenda semanal) siguen requiriendo confirmación explícita humana.',
+      '4. Borrar registros permanentemente requiere confirmación explícita humana. La semana la apruebas con nexus_week_approve solo cuando el usuario te lo pida (ya no hace falta una frase exacta); nunca por tu cuenta, porque el plan aprobado no se puede cambiar.',
       '5. Fechas: usa SIEMPRE contextSummary.fechas para saber qué día es hoy y qué fecha tiene cada día de la semana. Nunca calcules un día ni una fecha por tu cuenta.',
       '6. Si deterministicSynthesis ya contesta la pregunta (agenda de un día, pagos y ahorro, semana), contéstala con esos datos tal cual, sin cambiar horas, fechas ni cifras, y sin llamar herramientas. Si trae una lista, repítela COMPLETA, renglón por renglón, sin quitar ninguno (Nexus ya filtró el horario que pidió el usuario).',
       '7. Molestias físicas: si el usuario dice que le duele o le molesta algo, usa nexus_night_add_molestia con la zona y la intensidad (baja, media o alta) de su propia frase. No le preguntes lo que ya dijo.',
@@ -598,7 +598,7 @@ export function createCopilotChatService({
             try {
               const toolResult = await mcpServer.callTool(toolName, parsedArgs, {
                 conversationId,
-                // S-4: la frase de aprobación se busca en el mensaje real del usuario
+                // El mensaje real del usuario acompaña a cada herramienta
                 userMessage: message,
                 origin: 'ollama',
                 model: cfg.model || null,

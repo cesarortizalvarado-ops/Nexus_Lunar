@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { seedDemo40Database } from '../../scripts/seed-demo-40.js';
 import { createNexusCore } from '../../src/core/nexus-core.js';
 import { createNexusMcpServer } from '../../src/integration/mcp/nexus-mcp-server.js';
-import { addItem, isApprovalPhrase, moveItem, sealSnapshot } from '../../src/domain/planning/draft-edits.js';
+import { addItem, moveItem, sealSnapshot } from '../../src/domain/planning/draft-edits.js';
 
 const WEEK = '2026-12-06';
 const TUE = '2026-12-08';
@@ -61,11 +61,6 @@ test('reglas puras: mover pisa solo el relleno, frase de aprobación y sello est
   assert.equal(choque.ok, false);
   assert.match(choque.motivo, /Pierna 1/);
   assert.equal(addItem(items, { id: 'n', title: 'Cine', date: TUE, start: '18:00', minutes: 60 }).ok, false);
-
-  assert.equal(isApprovalPhrase('Sí, apruebo la semana'), true);
-  assert.equal(isApprovalPhrase('séllalo'), true);
-  assert.equal(isApprovalPhrase('todavía no apruebo, mueve la lectura'), false);
-  assert.equal(isApprovalPhrase('mueve la lectura del martes a las 21:00'), false);
 
   const s1 = sealSnapshot({ weekStart: WEEK, version: 2, items, deliverables: { b: 1, a: 2 } });
   const s2 = sealSnapshot({ weekStart: WEEK, version: 2, items: [...items].reverse(), deliverables: { a: 2, b: 1 } });
@@ -129,7 +124,7 @@ test('F1.12: "mueve la lectura del martes a las 21:00" crea la versión 2 y una 
   });
 });
 
-test('solo el usuario aprueba: el asistente necesita la frase real; luego el sello no se altera (S-4, S-5)', async () => {
+test('aprueba la IA local cuando se lo piden, sin frase; los agentes de Drive no; el sello no se altera (S-5)', async () => {
   await withDemoDraft(async (core) => {
     const mcp = createNexusMcpServer({ core });
     const built = (await mcp.callTool('nexus_week_draft', { weekStart: WEEK, build: true })).result;
@@ -137,15 +132,13 @@ test('solo el usuario aprueba: el asistente necesita la frase real; luego el sel
     const edited = (await mcp.callTool('nexus_week_draft_edit', { weekStart: WEEK, action: 'move', item_id: lect.id, start: '21:00' })).result;
     assert.equal(edited.version, 2);
 
-    // Sin frase del usuario: rechazado
-    await assert.rejects(
-      mcp.callTool('nexus_week_approve', { weekStart: WEEK }, { userMessage: 'mueve la lectura del martes a las 21:00' }),
-      /Solo tú apruebas/
-    );
+    // Lo que no viene del usuario ni de la IA local, rechazado
+    const agente = await core.executeOperationAsync({ operation_type: 'week.draft.approve', payload: { weekStart: WEEK }, source: { actor_type: 'EXTERNAL_AGENT', actor_id: 'agente:gemini' } });
+    assert.equal(agente.success, false);
     assert.equal((await ok(core, 'week.draft.get')).estado, 'DRAFT');
 
-    // Con la frase real: sella la versión 2
-    const approved = (await mcp.callTool('nexus_week_approve', { weekStart: WEEK }, { userMessage: 'Se ve bien, apruebo la semana' })).result;
+    // La IA local, sin frase exacta: sella la versión 2
+    const approved = (await mcp.callTool('nexus_week_approve', { weekStart: WEEK }, { userMessage: 'va, déjala así' })).result;
     assert.equal(approved.version, 2);
     assert.match(approved.sello, /^[0-9a-f]{64}$/);
     const check = await ok(core, 'week.seal.verify');

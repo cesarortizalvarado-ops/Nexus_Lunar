@@ -1,13 +1,13 @@
 // Borrador semanal: armar desde la base, editar por versiones, restricciones,
 // aprobar y sellar (paso 11a, F1.12; R-01 a R-04, R-11; decisiones S-1 a S-7).
 // La agenda la arma la inteligencia determinista (buildWeekDraft); la IA solo
-// pide cambios con herramientas y nunca aprueba sin una frase del usuario.
+// pide cambios con herramientas y solo aprueba cuando el usuario se lo pide.
 
 import { randomUUID } from 'node:crypto';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { buildWeekDraft } from './week-builder.js';
 import { isLegacySnapshot, verifyLegacySeal } from '../../domain/planning/legacy-seal.js';
-import { addItem, diffVersions, isApprovalPhrase, moveItem, removeItem, resizeItem, sealSnapshot } from '../../domain/planning/draft-edits.js';
+import { addItem, diffVersions, moveItem, removeItem, resizeItem, sealSnapshot } from '../../domain/planning/draft-edits.js';
 
 const fromBuilder = (it) => ({
   id: it.id,
@@ -237,20 +237,21 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
       return rebuild(weekStart, { summary: `Restricción: ${date} ${c.reason}`, origin: actionLogService.resolveOrigin({}) });
     },
 
-    // S-4: solo el usuario aprueba; por chat, con su frase explícita
-    approve(weekStart, { frase = null } = {}) {
+    // Aprueban el usuario (pantalla) o la IA local cuando él se lo pide; sin
+    // frase (decisión del 2026-12-13). Los agentes de Drive y lo inferido, no.
+    approve(weekStart) {
       assertWeekStart(weekStart);
       const plan = draftOrFail(weekStart);
       const origin = actionLogService.resolveOrigin({});
-      if (origin !== 'USER_DIRECT' && !isApprovalPhrase(frase)) {
-        throw new NexusError(ERROR_CODES.PERMISSION_DENIED, 'Solo tú apruebas la semana: hace falta tu frase de aprobación (por ejemplo, "apruebo la semana").', { entity: 'WeekPlan' });
+      if (origin !== 'USER_DIRECT' && origin !== 'USER_REQUEST') {
+        throw new NexusError(ERROR_CODES.PERMISSION_DENIED, 'La semana la apruebas tú o la IA local cuando se lo pidas.', { entity: 'WeekPlan' });
       }
       const version = plan.current_version;
       const items = repo.listItems(plan.id, version);
       const meta = repo.getVersion(plan.id, version);
       const { json, hash } = sealSnapshot({ weekStart, version, items, deliverables: meta?.deliverables ?? {} });
       repo.approve(plan.id, { version, hash, snapshotJson: json, at: nowIso() });
-      return { semana_inicio: weekStart, version, sello: hash, aprobado_por: origin, frase: frase ?? null };
+      return { semana_inicio: weekStart, version, sello: hash, aprobado_por: origin };
     },
 
     // Bloque C: si el usuario no la aprobó, se sella sola a la hora programada.
