@@ -105,7 +105,7 @@ Reglas:
 | `evento` | **titulo**, **fecha**, hora, minutos, categoria (`cumpleanos`, `aniversario`, `renovacion`, `vencimiento`, `otra`), notas | Con hora, evento de calendario que la agenda respeta; sin hora, fecha importante |
 | `ingreso` | **fecha**, **total**, concepto, categoria, cuenta | Ingreso en Finanzas |
 | `espacio` | **area**, **clase**, **titulo**, estado, prioridad (`baja`, `media`, `alta`), fecha_limite, monto, notas | Elemento en un espacio de vida. Las áreas y clases válidas están en `NexusLunar/LEEME_FORMATO.md` |
-| `clima` | **fecha**, lluvia_pct (0 a 100), max_c, min_c, ciudad. Un evento por día; trae al menos un dato | Pronóstico para los avisos de actividades al aire libre |
+| `clima` | **fecha**, lluvia_pct (0 a 100), max_c, min_c, ciudad. Un evento por día; trae al menos un dato. **Excepción:** su `event_id` cambia en cada envío; si se repite, el pronóstico nuevo se ignora | Pronóstico para los avisos de actividades al aire libre |
 | `jornada` | **fecha**, **horas**, **ganancia**, km, app, cuenta | Jornada de conductor de app en el espacio de Trabajo. La ganancia se registra sola como ingreso: no mandes además un `ingreso`. La gasolina va aparte como `gasto` |
 
 Qué pide cada acción de `cambio_borrador`:

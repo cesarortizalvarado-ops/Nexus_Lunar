@@ -24,6 +24,23 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 ---
 
+## Plan de la interfaz (propuesto el 2026-12-13, sin aprobar)
+
+0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
+1. Base: menú, estilo B, fondo e imágenes de tarjetas.
+2. Inicio y Cierre del día (hábitos, checks, cuestionarios; aviso de semana sin aprobar).
+3. Agenda Día, Semana, Quincena y Mes, con aprobar arriba.
+4. Espacios con pantalla propia (captura de jornada, tipo de trabajo predeterminado, visor de tickets).
+5. Proyectos, Metas y Hábitos (incluye «de un momento»).
+6. Bibliotecas y Ajustes (un solo modelo).
+7. Quitar las pantallas viejas, pruebas y revisión en la app real.
+
+Preguntas abiertas (con recomendación): chat y Ollama se quedan como hoy hasta que Atrium funcione; los 7
+paneles «falta motor» de los bocetos no se muestran; agregar la foto del ticket por Drive; las imágenes de
+tarjetas van en una carpeta que ponga el usuario. Formato de Muse: hecho; falta confirmar la hora del clima.
+
+---
+
 ## 0. Hecho en este bloque (R0 a R6, 11 de diciembre)
 
 | Paso | Qué quedó |
