@@ -3,7 +3,7 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-13 (esquema v41, 368 pruebas).
+Actualizado: 2026-12-13 (esquema v41, 375 pruebas).
 
 ---
 
@@ -89,6 +89,8 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 - **Puente por carpetas:** `bridge-service.js`. Versión 2 (vigente): `bridge-v2-service.js` y `src/domain/integration/bridge-contract-v2.js` (`nexus-puente/2`, `nexus-real-diario/1`, `nexus-plan/1`, `nexus-acuse/1`) sobre `AsistentePersonal/` (`AGemini/`, `AMuse/`, `NexusLunar/`). La versión 1 (`entrada/`, `salida/`) sigue si existe la carpeta. Lo nuevo queda aplicado, en cuarentena, rechazado o repetido; lo del agente queda en la bitácora como "llegó de un agente".
 - **Publicación:** `plan-publication-service.js` + `domain/planning/plan-slots.js` (qué toca) y `domain/integration/plan-documents.js` (archivos). Cada plan se publica una sola vez y queda en `published_plans`; si el archivo falta o lo cambiaron, se reescribe desde lo guardado. El servidor corre `core.runScheduledTick` cada minuto: capturas → borrador del sábado → aprobación automática → vencimientos (`pending-expiry-service.js`) → publicación. Horas: `plan-schedule-service.js`. Los tickets entran por `inventory/ticket-purchase-service.js`. Encendido de fábrica: `core/factory-defaults.js`. Sincronización con Drive: `docs/integraciones/DRIVE_KUBUNTU.md` (rclone).
+- **Carpetas solo de Drive:** `plan-archive-service.js` (vencidos) y `drive-backup-service.js` (copia semanal); `drive-sync-guard.js` no deja enviar nada si la sincronización instalada no las ignora.
+- **Puerta de Atrium:** `src/interfaces/mcp/atrium-socket.js` (socket local). Herramientas y permisos en `docs/integraciones/HERRAMIENTAS_MCP.md`.
 - **Qué sale:** `export-policy-service.js`. Sin apagadores por dato: la carpeta de planes lleva siempre todo y solo se enciende o apaga cada destino.
 - **Checks y cuestionarios:** `domain/personal/questionnaires.js` (textos y puntajes) y `application/personal/checks-service.js`.
 - **Despensa de tickets:** `ticket-purchase-service.js` (`syncPantry` recalcula lo consumido desde las comidas marcadas; se puede repetir sin duplicar).

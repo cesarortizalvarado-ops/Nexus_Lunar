@@ -63,8 +63,8 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 - (Decidido 2026-12-13) La copia semanal va dentro de `AsistentePersonal`, en carpeta propia y solo en Drive. Nada de Nexus queda regado en otras carpetas del Drive.
 - (Decidido 2026-12-13) Atrium: sin llave; lo que corre en tu equipo es de confianza.
 - (Decidido) La ganancia de una jornada cuenta como ingreso (hecho). Los tipos de trabajo son opcionales y habrá uno predeterminado (va con la interfaz).
-- **Sin contestar:** ¿`diferencias/`, `acuses/` y `procesados/` también se van al vencer?
-- **Sin contestar:** ¿hace falta poder esconderle un área a la IA? Hoy los tres niveles permiten leer.
+- (Decidido 2026-12-13, con el plan) `diferencias/`, `acuses/` y `procesados/` también se van a los dos días. No se puede esconder un área a la IA: puede leer todo.
+- (2026-12-13) Los datos actuales son ficticios; se trabaja y prueba solo en `main`.
 
 ### Contestadas después (2026-12-12)
 

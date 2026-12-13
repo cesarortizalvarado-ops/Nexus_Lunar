@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-13 (base de datos v41, 368 pruebas).
+Actualizado: 2026-12-13 (base de datos v41, 375 pruebas).
 
 ---
 
@@ -106,7 +106,8 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 - Todo vive en tu computadora: `data/db/nexus-lunar.sqlite`.
 - **Nexus nunca guarda respaldos en tu computadora.** Ajustes → Respaldos → "Respaldar ahora" te pregunta dónde guardar el archivo `.tar.gz`. Restaurar desde archivo pregunta antes si quieres respaldar lo actual.
-- **Respaldo semanal a Drive (encendido de fábrica):** al aprobar cada semana, Nexus sube el respaldo completo con rclone a `NexusLunar-Respaldos` en tu Drive (fuera de AsistentePersonal) y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Se apaga en Ajustes → Respaldos. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
+- **Respaldo semanal a Drive (encendido de fábrica):** al aprobar cada semana, Nexus sube el respaldo completo a `AsistentePersonal/NexusLunar/Respaldos`, una carpeta que solo está en Drive, y borra la copia local en cuanto Drive confirma. Sin internet espera uno solo. Se apaga en Ajustes → Respaldos.
+- **Planes vencidos:** dos días después de terminar pasan solos a `AsistentePersonal/NexusLunar/PlanesVencidos` (solo en Drive), igual que las diferencias, acuses y archivos procesados viejos. Pasos en `docs/integraciones/DRIVE_KUBUNTU.md`.
 - Antes de borrar o reemplazar datos, Nexus pregunta si quieres respaldar y dónde.
 - **La purga total** solo la puedes hacer tú desde Ajustes. Ni la IA ni otros programas tienen acceso.
 

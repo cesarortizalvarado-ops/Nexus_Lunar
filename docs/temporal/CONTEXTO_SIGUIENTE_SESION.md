@@ -178,12 +178,9 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ### Motor con las respuestas (2026-12-13)
 
-- Rama `bloque-e/respuestas` (368 pruebas) unida a `main`, **sin subir**. Pasos 1 a 7 de `PLAN_MOTOR_RESPUESTAS.md` hechos.
-- Planes vencidos: `plan-archive-service.js` existe pero está **apagado** hasta decidir qué se mueve (los diarios se quedan).
-- La ganancia de la jornada ya cuenta como ingreso. Plan de la conexión de Atrium: `atrium/PARA_WEREWOLF_ATRIUM.md` §10, sin hacer.
-- Paso 8 en espera: meter el respaldo semanal dentro de AsistentePersonal (hoy ya queda solo en Drive, fuera de ella).
-- Parcial: la jornada de app llega por Drive; la pantalla todavía no la captura.
-- Werewolf Atrium (carpeta `../Werewolf_Atrium`, `PLAN.md` «Aclaraciones confirmadas el 2026-12-13»): Nexus queda también sin IA para el resumen de la mañana y los tickets. Falta en Nexus, con N1–N7.
+- Todo en `main` (375 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
+- Hecho: planes y archivos vencidos a `NexusLunar/PlanesVencidos` y copia semanal a `NexusLunar/Respaldos` (solo en Drive, probado en real); sincronización con filtro instalada; puerta local de Atrium (`docs/integraciones/HERRAMIENTAS_MCP.md`); la jornada de app cuenta como ingreso.
+- Falta: interfaz nueva (con captura de jornada y tipo de trabajo predeterminado), N6 y N7 de Atrium, clima de Muse, instrucciones de Gemini y Muse.
 
 ## 5. Limpieza del código (al final)
 

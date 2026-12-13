@@ -188,6 +188,8 @@ Cada plan va en dos archivos: `.json` (`nexus-plan/1`, para el agente) y `.md` (
 | **Quincenal** | El día 15 y el último día del mes a las 23:00 | Día de cobro, qué apartar y para qué pago, ahorro y fechas importantes, con montos |
 | **Mensual** | El último día del mes a las 23:00 | Pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día, con montos |
 
+**Lo vencido no se queda en `planes/`:** dos días después de terminar, cada plan (y los archivos viejos de `diferencias/`, `acuses/` y `procesados/`) pasa a `NexusLunar/PlanesVencidos/` en Drive.
+
 **Cada plan se publica una sola vez y no cambia.** Es el plan base, una guía: los borradores no se publican, y lo que de verdad pasa (ajustes, lo hecho, gastos, ánimo, molestias) está en `NexusLunar/diferencias/`. Sale toda la información; el usuario solo puede apagar la carpeta completa en Ajustes → "Qué sale de tu computadora".
 
 ## 5.1 Planes quincenal y mensual (los escribe Nexus)

@@ -42,7 +42,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - Solo servidor: `npm start` → abrir `http://127.0.0.1:4318`.
   - Datos: `data/db/nexus-lunar.sqlite`. Nexus no guarda respaldos por su cuenta: se respalda desde Ajustes → Respaldos y el archivo lo guardas tú donde quieras.
   - Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_LUNAR_BACKUP_DIR=/ruta/temporal/backups NEXUS_LUNAR_PORT=4399 npm start`
-- **Cómo correr pruebas:** `npm test` (368 pruebas, usan carpetas temporales; correrlas con `RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1` para que nada salga a Drive ni a internet). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
+- **Cómo correr pruebas:** `npm test` (375 pruebas, usan carpetas temporales; correrlas con `RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1` para que nada salga a Drive ni a internet). Semana de prueba completa: `npm run prueba:f114` y `npm run check` (revisa sintaxis).
 - **Respaldos por terminal:** `npm run db:backup -- <carpeta>`, `npm run db:verify -- <archivo>`, `npm run db:restore -- <archivo> --confirm-restore`, `npm run db:list` (respaldos antiguos dentro de Nexus).
 - **Estructura de carpetas:**
   - `src/domain/` reglas puras (cálculos, validaciones), sin base de datos.
@@ -66,6 +66,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
 - Al reportar, distingue siempre: **implementado / parcial / pendiente**.
 - Ejecuta las pruebas antes y después de cambiar código.
 - Haz commit al terminar cada cambio que funcione, con un mensaje claro en español. Si el cambio cumple un requisito del plan técnico, cítalo (por ejemplo, `R-09`).
+- **Trabaja solo en `main`** (sin ramas aparte) y, tras las pruebas automáticas, comprueba el proceso en la app real: hoy `data/`, la carpeta compartida y Drive solo tienen datos ficticios (2026-12-13).
 - **Trabaja y prueba solo con datos ficticios.** No uses mis datos personales reales en pruebas ni en ejemplos.
 - **Nunca borres ni modifiques datos personales** sin mi autorización. Antes de borrar o reemplazar datos, Nexus pregunta si quiero respaldar y dónde guardar el archivo; nunca respalda en automático ni guarda copias internas.
 - **La agenda la arma la inteligencia determinista** (código con reglas, sin IA). El modelo de IA conversa, interpreta, registra y traduce a lenguaje humano; nunca arma el plan por su cuenta.

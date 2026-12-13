@@ -106,18 +106,12 @@ cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RCLONE_CONFIG=/dev/null NEXUS_LUNAR
 - Nexus tiene que estar abierto para que Atrium funcione.
 - Peticiones remotas por Drive, conexiones con otras aplicaciones y automatizaciones están en `PLAN.md`: **después** de que el chat funcione.
 
-## 10. Conexión pedida por Atrium (2026-12-13): plan, sin hacer
+## 10. Conexión lista (2026-12-13)
 
-Es posible. Reemplaza a N1: no hay llave ni token.
+**Hecha en Nexus.** Contrato, herramientas y permisos: `docs/integraciones/HERRAMIENTAS_MCP.md`.
 
-1. **Puerta local:** el motor abierto de Nexus escucha además en un socket de Linux (`$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`, solo para tu usuario). No usa la red, no abre otro motor ni otra base.
-2. **Contexto por llamada:** aplicación, conversación, origen y texto de la petición. Sin ellos, las escrituras se rechazan.
-3. **Permisos:** vale lo más estricto entre Nexus (por área, en Ajustes) y lo que declare Atrium. Hoy Nexus solo limita las escrituras: hay que limitar también las lecturas por área.
-4. **Bitácora y deshacer:** guardar ese contexto y ofrecer deshacer desde Atrium (N3).
-5. **Lo prohibido:** lista cerrada de herramientas y una prueba que falle si aparece borrado definitivo, restaurar, purga, importar archivos o bibliotecas, o agregar fichas. `nexus_propose_operation` hoy solo admite cuatro tipos de propuesta y requiere que el usuario acepte: se mantiene así.
-6. **Inventario auditable:** `docs/integraciones/HERRAMIENTAS_MCP.md` generado desde el código, antes de conectar.
-7. Después: N4 y N5. El chat y la IA de Nexus se conservan (N7 se revisa cuando Atrium funcione y el usuario lo apruebe).
+- Socket `$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`, `POST /mcp`, JSON-RPC del MCP; cada llamada con `params._meta.nexus`.
+- Ya están N2, N3, N4 y N5. N1 (llave) no aplica. Faltan N6 (ampliar lo que la IA puede hacer) y N7 (quitar el chat de Nexus).
+- Probada en la app real: leer la agenda, guardar un recuerdo y deshacerlo.
 
-Además: Atrium dice en cada llamada si es **pedido** o **inferido**, y solo lo pedido puede aprobar la semana. Si Nexus está cerrado, Atrium avisa con un error claro y nunca usa `npm run mcp`.
-
-Límite: cualquier programa de tu mismo usuario podría decir que es Atrium. Sin token no hay forma de impedirlo.
+El usuario acepta (2026-12-13) que lo que corre en su equipo es de confianza.
