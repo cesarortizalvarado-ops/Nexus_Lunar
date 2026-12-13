@@ -65,7 +65,7 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 ## 6. Reglas del usuario (2026-12-12)
 
 - Solo modelos locales, siempre a través de Atrium.
-- Por MCP la IA puede hacer todo lo de dentro de Nexus **menos**: borrado definitivo, restaurar, purga, importar archivos y bibliotecas. (Por confirmar: si «bibliotecas» incluye agregar una sola ficha, que hoy `nexus_add_knowledge_entry` sí permite.)
+- Por MCP la IA puede hacer todo lo de dentro de Nexus **menos**: borrado definitivo, restaurar, purga, importar archivos y bibliotecas. Tampoco agregar una sola ficha: `nexus_add_knowledge_entry` y la creación desde propuestas se quitan en Nexus.
 - La IA nunca arma el plan. **No habrá aprobación por frase** (2026-12-12): el usuario revisa el borrador y aprueba, o se aprueba solo el sábado a las 23:00. Por confirmar si la IA puede aprobar cuando se lo pidan; `nexus_week_approve` hoy exige la frase y va a cambiar en Nexus.
 - Lo que el usuario pide se registra directo; lo inferido se marca como inferido.
 

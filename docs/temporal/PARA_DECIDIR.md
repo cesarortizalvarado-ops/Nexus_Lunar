@@ -59,13 +59,18 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 ### Abiertas
 
 4b. **¿La IA local puede aprobar cuando se lo pidas, sin frase exacta, o no aprueba nunca** (botón o automático)? Recomendado: no aprueba.
-5. **¿Gemini o Muse pueden aprobar la semana con un archivo en Drive?** Hoy no. Recomendado: no.
-6. **Qué más debe poder llegar por Drive.** Recomendado: hábitos, metas, eventos, ingresos y espacios.
-7. **Investigación de expertos** (`expertos/SINTESIS.md`): ¿sirve de guía? Recomendado: sí.
-8. **Conductor de app:** ¿horas, ganancia y kilómetros, con gasolina como gasto? Recomendado: sí.
-9. **¿La IA local puede agregar una ficha a una biblioteca?**
 - **Clima:** ¿lo da Muse? Recomendado: sí.
 - **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
+
+### Contestadas después (2026-12-12)
+
+| # | Respuesta | Falta programar |
+|---|---|---|
+| 5 | Gemini y Muse **no** pueden aprobar la semana | Nada: hoy no pueden |
+| 6 | **Sí** a todo: hábitos, metas, eventos, ingresos y espacios por Drive | Tipos nuevos en el puente e instrucciones de Gemini y Muse |
+| 7 | **Sí**: vale `expertos/SINTESIS.md`, con lo que ahí se decidió integrar y lo que no | Se aplica al construir cada espacio |
+| 8 | **Sí**: horas, ganancia y kilómetros; gasolina como gasto | Jornada de app |
+| 9 | La IA **no** agrega fichas a bibliotecas | Quitar `nexus_add_knowledge_entry` y la creación de bibliotecas y fichas desde las propuestas del chat |
 
 ## C. Por revisar en los bocetos
 
