@@ -42,6 +42,8 @@ Hay **37 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 
 ## 4. Todas las rutas (192), por área
 
+La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
+
 ### action-log
 
 | Método | Ruta | Operación | Pantalla que la usa |
