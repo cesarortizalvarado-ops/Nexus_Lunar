@@ -174,6 +174,7 @@ propia, un solo ajuste de modelo, plan más legible.
 - La carpeta `~/AsistentePersonal` ya se sincroniza con `rclone bisync` cada hora; se explicó al usuario.
 - El centro de IA se llama **Werewolf Atrium**; documento de arranque en `atrium/PARA_WEREWOLF_ATRIUM.md`. Lo construye otra conversación; en Nexus faltan N1–N7 (motor, sin aprobar).
 - Imágenes de tarjetas: valen en JPG.
+- Luego contestó: todo sale siempre; Drive como está (Nexus totalmente sin IA); respaldo sin cifrar; sin aprobación por frase. Pendiente de motor: quitar los 13 apagadores y la frase.
 
 ## 5. Limpieza del código (al final)
 

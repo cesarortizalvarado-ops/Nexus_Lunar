@@ -53,7 +53,7 @@ Cada archivo importa otras cosas (reloj, errores, enumeraciones): revisar sus `i
 | # | Cambio | Sin esto |
 |---|---|---|
 | N1 | Una llave propia para Atrium en `/api/mcp`, que el usuario pueda quitar | Atrium no puede usar MCP en absoluto, ni para leer (403) |
-| N2 | Que la puerta reciba el mensaje del usuario, la conversación, el origen y el modelo | No funciona aprobar la semana con tu frase ni se sabe qué hizo la IA |
+| N2 | Que la puerta reciba el mensaje del usuario, la conversación, el origen y el modelo | No se sabe qué pidió el usuario ni qué hizo la IA |
 | N3 | Deshacer desde Atrium | El botón «Deshacer» del chat no funciona |
 | N4 | Herramientas de lectura para agenda de un día, pagos con fecha y semana actual | El chat no contesta «¿qué tengo el jueves?» con horas exactas |
 | N5 | Herramientas para lo que hoy el chat hace por dentro: metas, memoria, biometría, pagos de compromisos | Aceptar esas propuestas falla |
@@ -66,7 +66,7 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 
 - Solo modelos locales, siempre a través de Atrium.
 - Por MCP la IA puede hacer todo lo de dentro de Nexus **menos**: borrado definitivo, restaurar, purga, importar archivos y bibliotecas. (Por confirmar: si «bibliotecas» incluye agregar una sola ficha, que hoy `nexus_add_knowledge_entry` sí permite.)
-- La IA nunca arma el plan; la semana solo se aprueba con la frase del usuario.
+- La IA nunca arma el plan. **No habrá aprobación por frase** (2026-12-12): el usuario revisa el borrador y aprueba, o se aprueba solo el sábado a las 23:00. Por confirmar si la IA puede aprobar cuando se lo pidan; `nexus_week_approve` hoy exige la frase y va a cambiar en Nexus.
 - Lo que el usuario pide se registra directo; lo inferido se marca como inferido.
 
 ## 7. «Funciona tal cual» quiere decir
@@ -74,7 +74,7 @@ Sobre N2: el mensaje lo manda Atrium, así que Nexus confía en que es lo que de
 - [ ] Conversación del día, varias conversaciones, historial y «Cerrar día».
 - [ ] Comandos rápidos que responden sin el modelo (peso, tarea, bandeja, molestia).
 - [ ] «¿Qué tengo el jueves?» y «¿qué pagos vienen?» con horas y fechas exactas.
-- [ ] Ver el borrador de la semana y aprobarlo con la frase.
+- [ ] Ver el borrador de la semana.
 - [ ] Propuestas: aceptar y rechazar. Deshacer lo hecho.
 - [ ] Dictado y lectura en voz alta.
 - [ ] Encender y apagar Ollama, elegir modelo, cargarlo y descargarlo. Sin modelo impuesto.

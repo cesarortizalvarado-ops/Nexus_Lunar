@@ -47,7 +47,10 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 | Tema | Lo que dijiste | Cómo lo entendí |
 |---|---|---|
-| Apagadores | «deben desaparecer» | **Por confirmar:** todo sale siempre a la carpeta compartida, incluidos datos clínicos y cuentas |
+| Apagadores | «deben desaparecer»; «que todo sale siempre» | Se quitan los 13 por dato. **Por confirmar:** los de destino (carpeta, clima, respaldo) se quedan. Falta programarlo |
+| Carpeta de Drive | «como está; Nexus debe funcionar totalmente sin IA» | La lee el motor. Sin cambios |
+| Cifrar respaldo | «no cifrar» | Sin cambios |
+| Aprobar la semana | «sí, pero debe existir la forma de checar el borrador y la aprobación automática […] por frase solo añade un proceso innecesario» | Se quita la frase. Ver y aprobar el borrador, y la aprobación del sábado 23:00, ya existen. **Por confirmar:** si la IA puede aprobar cuando se lo pidas |
 | MCP | «solo era en local […] mediante el centro» | Solo modelos locales, por Werewolf Atrium |
 | Qué puede MCP | todo menos borrado definitivo, restaurar, purga, importar archivos y bibliotecas | **Por confirmar:** archivar sí; «bibliotecas» ¿incluye agregar una ficha? Respaldos y permisos siguen solo a mano (ronda 2) |
 | Clima | «el clima está bien así» o que lo dé Muse si es mejor | Recomendado: Muse. **Por confirmar** |
@@ -55,14 +58,14 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 ### Abiertas
 
-1. **Respaldo a Drive:** ¿cifrado con una frase tuya? (Si la olvidas, ese respaldo no sirve.) Recomendado: sí.
-2. **Quién lee la carpeta de Drive:** hoy el motor, sin IA. ¿Se queda así o la debe meter la IA por MCP? Recomendado: el motor.
-3. **Aprobar la semana diciéndole tu frase a la IA local:** ¿se conserva? Recomendado: sí.
-4. **¿Gemini o Muse pueden aprobar la semana con un archivo en Drive?** Hoy no. Recomendado: no.
-5. **Qué más debe poder llegar por Drive** (desde el teléfono). Recomendado: hábitos, metas, eventos, ingresos y espacios.
-6. **Investigación de expertos** (`expertos/SINTESIS.md`): ¿sirve de guía para lo que muestra cada espacio? Recomendado: sí.
-7. **Conductor de app:** ¿horas, ganancia y kilómetros bastan, con gasolina como gasto? Recomendado: sí.
-8. **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
+4b. **¿La IA local puede aprobar cuando se lo pidas, sin frase exacta, o no aprueba nunca** (botón o automático)? Recomendado: no aprueba.
+5. **¿Gemini o Muse pueden aprobar la semana con un archivo en Drive?** Hoy no. Recomendado: no.
+6. **Qué más debe poder llegar por Drive.** Recomendado: hábitos, metas, eventos, ingresos y espacios.
+7. **Investigación de expertos** (`expertos/SINTESIS.md`): ¿sirve de guía? Recomendado: sí.
+8. **Conductor de app:** ¿horas, ganancia y kilómetros, con gasolina como gasto? Recomendado: sí.
+9. **¿La IA local puede agregar una ficha a una biblioteca?**
+- **Clima:** ¿lo da Muse? Recomendado: sí.
+- **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
 
 ## C. Por revisar en los bocetos
 
