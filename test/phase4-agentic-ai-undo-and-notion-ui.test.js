@@ -83,17 +83,8 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
   assert.equal(spaceAct.executed, true);
   assert.equal(spaceAct.result.status, 'ACTIVE');
 
-  // 3. Agregar ficha a Biblioteca
-  const libAct = await mcpServer.callTool('nexus_add_knowledge_entry', {
-    libraryName: 'Alimentos MX',
-    libraryKind: 'catalog_large',
-    category: 'nutrition',
-    title: 'Huevo entero (1 pza)',
-    content: '6.3 g proteína, 5.3 g grasa, vitamina B12 y colina.',
-    structuredData: { weightGrams: 50, kcal: 72, proteinG: 6.3 },
-  });
-  assert.equal(libAct.executed, true);
-  assert.equal(libAct.result.title, 'Huevo entero (1 pza)');
+  // 3. La IA no agrega fichas a las bibliotecas (decisión del 2026-12-13)
+  await assert.rejects(mcpServer.callTool('nexus_add_knowledge_entry', { libraryName: 'Alimentos MX', title: 'Huevo' }), /no registrada/);
 
   // 4. Capturar en Inbox
   const inboxAct = await mcpServer.callTool('nexus_capture_inbox', {

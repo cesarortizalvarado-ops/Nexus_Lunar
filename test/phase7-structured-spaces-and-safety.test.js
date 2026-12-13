@@ -324,3 +324,17 @@ test('Phase 7 · 2 — Aislamiento is_sensitive ante MCP, Bitácora Undo v2, Seg
   assert.equal(visionTagged.total, 420);
   assert.match(visionTagged.recordedTx?.description || '', /\[Leído por IA\]/);
 });
+
+test('MCP space_save: la prioridad con palabras se guarda como número', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-prio-'));
+  const core = createNexusCore({ dataDir: dir, backupDir: path.join(dir, 'b'), timezone: 'America/Mexico_City' });
+  try {
+    const mcp = createNexusMcpServer({ core });
+    core.ecosystemHubService.updateAiPermissions({ creative: 'auto_capture_with_undo' });
+    const r = await mcp.callTool('nexus_space_save', { area: 'creative', kind: 'idea', title: 'Pista ficticia', priority: 'high' });
+    assert.equal(r.result.priority, 4);
+  } finally {
+    core.shutdown();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

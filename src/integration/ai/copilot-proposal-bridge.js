@@ -4,7 +4,6 @@ export const ALLOWED_PROPOSAL_TYPES = Object.freeze([
   'update_weight',
   'add_commitment',
   'propose_goal_adjustment',
-  'add_knowledge_entry',
 ]);
 
 export const FORBIDDEN_SENSITIVE_ACTIONS = Object.freeze([
@@ -96,23 +95,6 @@ export function validateAiProposal(rawProposal) {
     const hasAdjustment = adjustmentKeys.some((k) => payload[k] !== undefined && payload[k] !== null && payload[k] !== '');
     if (!hasGoalRef || !hasAdjustment) {
       return { valid: false, reason: 'INVALID_GOAL_ADJUSTMENT_PAYLOAD', proposal: null };
-    }
-  } else if (type === 'add_knowledge_entry') {
-    const validKinds = new Set(['catalog_large', 'guide_short']);
-    const kind = payload.libraryKind ?? 'guide_short';
-    if (
-      typeof payload.libraryName !== 'string' ||
-      !payload.libraryName.trim() ||
-      typeof payload.title !== 'string' ||
-      !payload.title.trim() ||
-      !validKinds.has(kind)
-    ) {
-      return { valid: false, reason: 'INVALID_KNOWLEDGE_ENTRY_PAYLOAD', proposal: null };
-    }
-    const hasContent = typeof payload.content === 'string' && payload.content.trim().length > 0;
-    const hasStructured = payload.structuredData && typeof payload.structuredData === 'object' && !Array.isArray(payload.structuredData);
-    if (!hasContent && !hasStructured) {
-      return { valid: false, reason: 'MISSING_KNOWLEDGE_ENTRY_CONTENT', proposal: null };
     }
   }
 

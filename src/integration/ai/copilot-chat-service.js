@@ -29,7 +29,6 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_record_finance_transaction',
   'nexus_log_mood',
   'nexus_update_weight',
-  'nexus_add_knowledge_entry',
   'nexus_capture_inbox',
   'nexus_add_space_record',
   'nexus_toggle_space_record',
@@ -56,12 +55,12 @@ const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[
 
 const TOOLS_BY_VIEW = Object.freeze({
   finance: ['nexus_get_finance_summary', 'nexus_get_unpaid_commitments', 'nexus_record_finance_transaction', 'nexus_create_goal', 'nexus_capture_inbox'],
-  health: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_get_readiness_and_alerts', 'nexus_update_weight', 'nexus_log_habit', 'nexus_create_task', 'nexus_add_knowledge_entry', 'nexus_space_query', 'nexus_space_save'],
-  nutrition: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_list_inventory_stock', 'nexus_search_knowledge', 'nexus_add_knowledge_entry', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
-  mental: ['nexus_get_dashboard_habits_mood', 'nexus_log_mood', 'nexus_log_habit', 'nexus_add_knowledge_entry', 'nexus_capture_inbox'],
+  health: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_get_readiness_and_alerts', 'nexus_update_weight', 'nexus_log_habit', 'nexus_create_task', 'nexus_space_query', 'nexus_space_save'],
+  nutrition: ['nexus_search_libraries', 'nexus_get_spaces_snapshot', 'nexus_list_inventory_stock', 'nexus_search_knowledge', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
+  mental: ['nexus_get_dashboard_habits_mood', 'nexus_log_mood', 'nexus_log_habit', 'nexus_capture_inbox'],
   growth: ['nexus_get_dashboard_projects_goals', 'nexus_list_tasks', 'nexus_list_habits', 'nexus_create_task', 'nexus_toggle_task_status', 'nexus_create_goal', 'nexus_log_habit'],
   plan: ['nexus_get_master_calendar', 'nexus_get_spaces_snapshot', 'nexus_list_tasks', 'nexus_create_task', 'nexus_toggle_task_status', 'nexus_add_important_date'],
-  learning: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_add_space_record', 'nexus_search_libraries', 'nexus_search_knowledge', 'nexus_add_knowledge_entry'],
+  learning: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_add_space_record', 'nexus_search_libraries', 'nexus_search_knowledge'],
   creative: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_space_link', 'nexus_list_tasks', 'nexus_create_task', 'nexus_capture_inbox'],
   home_logistics: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_master_calendar', 'nexus_add_important_date', 'nexus_record_finance_transaction'],
   career: ['nexus_space_query', 'nexus_space_summary', 'nexus_space_save', 'nexus_space_log_event', 'nexus_get_dashboard_projects_goals', 'nexus_create_task'],
@@ -537,12 +536,12 @@ export function createCopilotChatService({
       'Reglas estrictas:',
       '1. Responde en español, claro, humano y conciso.',
       '2. Nunca inventes cifras, fechas, pagos ni estados: consúltalos con herramientas cuando los necesites.',
-      '3. Cuando el usuario pida crear o marcar tareas, hábitos, gastos/ingresos, estado emocional, peso, fechas importantes, registros en espacios, Inbox o fichas en bibliotecas, INVOCA la herramienta de escritura correspondiente directamente (todas quedan auditadas con opción de Deshacer para el usuario).',
+      '3. Cuando el usuario pida crear o marcar tareas, hábitos, gastos/ingresos, estado emocional, peso, fechas importantes, registros en espacios o Inbox, INVOCA la herramienta de escritura correspondiente directamente (todas quedan auditadas con opción de Deshacer para el usuario).',
       '4. Borrar registros permanentemente requiere confirmación explícita humana. La semana la apruebas con nexus_week_approve solo cuando el usuario te lo pida (ya no hace falta una frase exacta); nunca por tu cuenta, porque el plan aprobado no se puede cambiar.',
       '5. Fechas: usa SIEMPRE contextSummary.fechas para saber qué día es hoy y qué fecha tiene cada día de la semana. Nunca calcules un día ni una fecha por tu cuenta.',
       '6. Si deterministicSynthesis ya contesta la pregunta (agenda de un día, pagos y ahorro, semana), contéstala con esos datos tal cual, sin cambiar horas, fechas ni cifras, y sin llamar herramientas. Si trae una lista, repítela COMPLETA, renglón por renglón, sin quitar ninguno (Nexus ya filtró el horario que pidió el usuario).',
       '7. Molestias físicas: si el usuario dice que le duele o le molesta algo, usa nexus_night_add_molestia con la zona y la intensidad (baja, media o alta) de su propia frase. No le preguntes lo que ya dijo.',
-      '8. Bibliotecas de Conocimiento: distingue Catálogos Grandes (libraryKind: "catalog_large" para alimentos, recetas o ejercicios) y Guías Cortas (libraryKind: "guide_short" para reglas y recomendaciones) mediante nexus_add_knowledge_entry.',
+      '8. Bibliotecas de Conocimiento: solo las consultas. Agregar o cambiar fichas lo hace el usuario en la pantalla de Bibliotecas; si te lo pide, dile eso.',
     ].join('\n');
 
     const baseMessages = [
@@ -905,38 +904,6 @@ export function createCopilotChatService({
         }
 
         executionResult = await runDispatch('goals.update', patch);
-      } else if (type === 'add_knowledge_entry') {
-        const libs = await runDispatch('knowledge.libraries.list', {});
-        const targetName = payload.libraryName.trim();
-        let lib = (libs || []).find((l) => l.name.trim().toLowerCase() === targetName.toLowerCase());
-        const libKind = payload.libraryKind === 'catalog_large' ? 'catalog_large' : 'guide_short';
-        const libCategory = typeof payload.category === 'string' && payload.category.trim() ? payload.category.trim() : 'general';
-        if (!lib) {
-          lib = await runDispatch('knowledge.libraries.create', {
-            name: targetName,
-            category: `${libKind}:${libCategory}`,
-            description:
-              libKind === 'catalog_large'
-                ? `Catálogo estructurado (${libCategory}) creado vía Copiloto`
-                : `Biblioteca corta de guías (${libCategory}) creada vía Copiloto`,
-          });
-        }
-        const docContent =
-          typeof payload.content === 'string' && payload.content.trim()
-            ? payload.content.trim()
-            : JSON.stringify(payload.structuredData || {}, null, 2);
-        executionResult = await runDispatch('knowledge.documents.create', {
-          library_id: lib.id,
-          title: payload.title.trim(),
-          description: payload.rationale || `${libKind} (${libCategory})`,
-          document_type: payload.structuredData ? 'JSON' : 'MARKDOWN',
-          content: docContent,
-          metadata: {
-            libraryKind: libKind,
-            category: libCategory,
-            structuredData: payload.structuredData ?? null,
-          },
-        });
       } else {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Tipo de propuesta no soportado: ${type}`);
       }

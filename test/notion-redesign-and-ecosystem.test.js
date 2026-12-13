@@ -45,7 +45,7 @@ async function apiJson(baseUrl, reqPath, { method = 'GET', body = null } = {}) {
   };
 }
 
-test('Knowledge & AI bridge: add_knowledge_entry via MCP + importación directa MARKDOWN', async (t) => {
+test('Bibliotecas: la IA no agrega fichas; importación directa MARKDOWN', async (t) => {
   const dirs = makeTempDirs();
   const core = createNexusCore({
     dataDir: dirs.dataDir,
@@ -70,47 +70,18 @@ test('Knowledge & AI bridge: add_knowledge_entry via MCP + importación directa 
     assert.ok(formatsList.includes(fmt), `Falta formato esperado: ${fmt}`);
   }
 
-  // 2. Propuesta IA add_knowledge_entry vía MCP + aplicación humana
-  const propResult = await mcpServer.callTool('nexus_propose_operation', {
-    type: 'add_knowledge_entry',
-    rationale: 'Agregar alimento base de nutrición solicitado por el usuario',
-    payload: {
-      libraryName: 'Alimentos Base',
-      libraryKind: 'catalog_large',
-      category: 'foods',
-      title: 'Pechuga de pollo',
-      summary: 'Proteína magra estándar por 100g',
-      content: 'Peso promedio: 100g | 165 kcal | Proteína 31g | Potasio 256mg.',
-      structuredData: {
-        averageWeightGrams: 100,
-        calories: 165,
-        mineralsAndNutrients: 'Potasio 256mg, Fósforo 228mg',
-      },
-    },
-  });
+  // 2. La IA no puede ni proponer fichas (decisión del 2026-12-13)
+  await assert.rejects(
+    mcpServer.callTool('nexus_propose_operation', { type: 'add_knowledge_entry', payload: { libraryName: 'Alimentos Base', title: 'Pollo', content: 'x' } })
+  );
 
-  assert.ok(propResult?.proposal?.id);
-  const applyRes = await apiJson(baseUrl, `/api/copilot/proposals/${propResult.proposal.id}/apply`, {
-    method: 'POST',
-    body: { approved: true },
-  });
-  assert.equal(applyRes.status, 200);
-
-  const libsRes = await apiJson(baseUrl, '/api/libraries');
-  assert.equal(libsRes.status, 200);
-  const libs = libsRes.json.data;
-  const foodsLib = libs.find((l) => l.name === 'Alimentos Base');
-  assert.ok(foodsLib, 'Debe haberse creado la biblioteca Alimentos Base');
-
-  const docsRes = await apiJson(baseUrl, `/api/knowledge/documents?library_id=${encodeURIComponent(foodsLib.id)}`);
-  assert.equal(docsRes.status, 200);
-  assert.ok(docsRes.json.data.some((d) => d.title === 'Pechuga de pollo'));
-
-  // 3. Importación directa MARKDOWN en biblioteca
+  // 3. Importación directa MARKDOWN en una biblioteca creada a mano
+  const creada = await core.executeOperationAsync({ operation_type: 'knowledge.libraries.create', payload: { name: 'Alimentos Base', category: 'foods' }, source: { actor_type: 'USER' } });
+  assert.equal(creada.success, true, JSON.stringify(creada.errors));
   const importRes = await apiJson(baseUrl, '/api/knowledge/import-content', {
     method: 'POST',
     body: {
-      library_id: foodsLib.id,
+      library_id: creada.result.id,
       source_format: 'MARKDOWN',
       filename: 'guia.md',
       content: '# Guía Nutricional\nBajar 0.5 kg por semana de forma sostenible.\n',

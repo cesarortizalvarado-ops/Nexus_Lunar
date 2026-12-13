@@ -451,24 +451,6 @@ function buildToolDefinitions() {
       },
     },
     {
-      name: 'nexus_add_knowledge_entry',
-      description: 'Agrega una ficha, alimento, receta o guía a las Bibliotecas de Conocimiento (crea la biblioteca si no existe).',
-      mode: 'AGENTIC_WRITE',
-      area: 'learning',
-      inputSchema: {
-        type: 'object',
-        required: ['libraryName', 'title'],
-        properties: {
-          libraryName: { type: 'string', description: 'Nombre de la biblioteca.' },
-          libraryKind: { type: 'string', enum: ['catalog_large', 'guide_short'], description: 'catalog_large o guide_short.' },
-          category: { type: 'string', description: 'Área o tema (nutrition, health, finance, learning, etc.).' },
-          title: { type: 'string', description: 'Título del documento o ficha.' },
-          content: { type: 'string', description: 'Contenido en Markdown o texto.' },
-          structuredData: { type: 'object', description: 'Datos estructurados opcionales (nutrientes, macros, ingredientes).' },
-        },
-      },
-    },
-    {
       name: 'nexus_capture_inbox',
       description: 'Captura rápidamente una idea, pendiente o nota en la Bandeja de Entrada (Inbox).',
       mode: 'AGENTIC_WRITE',
@@ -1139,43 +1121,6 @@ export function createNexusMcpServer({ core }) {
         undoOp = 'spaces.biometrics.update';
         undoPayload = { currentWeightKg: prevWeight };
       }
-    } else if (name === 'nexus_add_knowledge_entry') {
-      const libs = await execOp('knowledge.libraries.list', {});
-      const targetName = String(safeArgs.libraryName || 'General').trim();
-      const libKind = safeArgs.libraryKind === 'catalog_large' ? 'catalog_large' : 'guide_short';
-      const libCategory = typeof safeArgs.category === 'string' && safeArgs.category.trim() ? safeArgs.category.trim() : 'general';
-      let lib = (libs || []).find((l) => l.name.trim().toLowerCase() === targetName.toLowerCase());
-      if (!lib) {
-        lib = await execOp('knowledge.libraries.create', {
-          name: targetName,
-          category: `${libKind}:${libCategory}`,
-          description:
-            libKind === 'catalog_large'
-              ? `Catálogo estructurado (${libCategory}) creado por Nexus IA`
-              : `Guía de conocimiento (${libCategory}) creada por Nexus IA`,
-        });
-      }
-      const docContent =
-        typeof safeArgs.content === 'string' && safeArgs.content.trim()
-          ? safeArgs.content.trim()
-          : JSON.stringify(safeArgs.structuredData || {}, null, 2);
-      result = await execOp('knowledge.documents.create', {
-        library_id: lib.id,
-        title: String(safeArgs.title || '').trim(),
-        description: `${libKind} (${libCategory})`,
-        document_type: safeArgs.structuredData ? 'JSON' : 'MARKDOWN',
-        content: docContent,
-        metadata: {
-          libraryKind: libKind,
-          category: libCategory,
-          structuredData: safeArgs.structuredData ?? null,
-        },
-      });
-      entityType = 'knowledge_document';
-      entityId = result.id;
-      summary = `Agregado a biblioteca "${lib.name}": ${result.title}`;
-      undoOp = 'knowledge.documents.update';
-      undoPayload = { id: result.id, status: 'ARCHIVED' };
     } else if (name === 'nexus_capture_inbox') {
       result = await execOp('inbox.capture', {
         content: safeArgs.content,
@@ -1234,8 +1179,11 @@ export function createNexusMcpServer({ core }) {
           existing = null;
         }
       }
+      // La herramienta habla con palabras; el motor guarda 1 a 5 (5 = más urgente)
+      const prioridad = { low: 2, medium: 3, high: 4, critical: 5 }[safeArgs.priority] ?? safeArgs.priority;
       result = await execOp(existing ? 'spacesV2.items.update' : 'spacesV2.items.save', {
         ...safeArgs,
+        ...(prioridad === undefined ? {} : { priority: prioridad }),
         origin: 'ai',
       });
       entityType = `space_v2:${result.area}`;
