@@ -202,11 +202,18 @@ export function renderFinanceTab() {
   `;
 }
 
-export function renderProjectsTab() {
-  const activeProjects = state.projects.filter((p) => p.status !== 'ARCHIVED');
+// El avance se mide por etapas terminadas, no por horas
+function renderStages(p) {
+  let etapas = [];
+  try { etapas = JSON.parse(p.stages_json ?? '[]'); } catch { etapas = []; }
+  if (!etapas.length) return '';
+  const actual = Number.isInteger(p.current_stage) ? Math.min(p.current_stage, etapas.length - 1) : 0;
+  return `<ol class="stages" aria-label="Etapas de ${escapeHtml(p.name)}">${etapas.map((e, i) => `<li class="${i < actual ? 'hecha' : i === actual ? 'actual' : ''}" ${i === actual ? 'aria-current="step"' : ''}>${escapeHtml(e)}</li>`).join('')}</ol>
+    <small class="muted">${Math.round((actual / etapas.length) * 100)} % · etapa ${actual + 1} de ${etapas.length}${p.hours_per_week ? ` · ${escapeHtml(p.hours_per_week)} h por semana` : ''}</small>`;
+}
 
+export function renderGoalsCard() {
   return `
-    <div class="grid-3">
       <article class="card">
         <div class="card-head"><h3>Metas (${state.goals.length})</h3></div>
         <form id="area-goal-form" class="list-stack" style="margin-bottom:12px;">
@@ -257,7 +264,11 @@ export function renderProjectsTab() {
             .join('') || '<small>Sin metas.</small>'}
         </div>
       </article>
+  `;
+}
 
+export function renderProjectsCard() {
+  return `
       <article class="card">
         <div class="card-head"><h3>Proyectos (${state.projects.length})</h3></div>
         <form id="area-project-form" class="list-stack" style="margin-bottom:12px;">
@@ -282,6 +293,7 @@ export function renderProjectsTab() {
                   ${p.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-proj-del-btn" data-id="${escapeHtml(p.id)}">Archivar</button>` : ''}
                 </div>
               </div>
+              ${renderStages(p)}
               ${
                 state.editingProjectId === p.id
                   ? `
@@ -311,7 +323,12 @@ export function renderProjectsTab() {
             .join('') || '<small>Sin proyectos.</small>'}
         </div>
       </article>
+  `;
+}
 
+export function renderTasksCard() {
+  const activeProjects = state.projects.filter((p) => p.status !== 'ARCHIVED');
+  return `
       <article class="card">
         <div class="card-head"><h3>Tareas (${state.tasks.length})</h3></div>
         <form id="area-task-form" class="list-stack" style="margin-bottom:12px;">
@@ -365,8 +382,11 @@ export function renderProjectsTab() {
             .join('') || '<small>Sin tareas.</small>'}
         </div>
       </article>
-    </div>
   `;
+}
+
+export function renderProjectsTab() {
+  return `<div class="grid-3">${renderGoalsCard()}${renderProjectsCard()}${renderTasksCard()}</div>`;
 }
 
 export function renderHabitsTab() {
@@ -394,6 +414,7 @@ export function renderHabitsTab() {
               </label>
             `).join('')}
           </div>
+          <label class="checkbox-inline"><input type="checkbox" name="momentary"><span>Es de un momento (agua, vitamina): no aparta hueco en la agenda</span></label>
           <button type="submit" class="btn btn-primary btn-sm">Crear Hábito</button>
         </form>
         <div class="list-stack">
@@ -802,6 +823,7 @@ export async function handleAreasSubmit(form, rerender) {
     await apiFetch('/api/habits', {
       method: 'POST',
       body: JSON.stringify({
+        momentary: fd.get('momentary') === 'on',
         name: fd.get('name'),
         category: fd.get('category') || 'health',
         frequency,

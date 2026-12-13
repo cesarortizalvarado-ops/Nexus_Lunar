@@ -9,7 +9,7 @@ const GRUPOS = [
   ['aprender', 'Aprendizaje', [['learning', 'Aprendizaje', 'Cursos, repasos y notas', 'aprendizaje']]],
   ['casa', 'Casa y personas', [['family_care', 'Familia', 'Cuidados, mascotas y citas', 'familia'], ['home_logistics', 'Hogar', 'Documentos, vehículos y mantenimiento', 'hogar'], ['social', 'Vida y ocio', 'Personas, viajes y ocio', 'vida-y-ocio']]],
 ];
-const TRANSVERSALES = [['growth', 'Proyectos', 'Cruzan varias áreas y avanzan por etapas', 'proyectos'], ['growth', 'Metas', 'A dónde vas', 'metas'], ['growth', 'Hábitos', 'Lo que haces cada día', 'habitos']];
+const TRANSVERSALES = [['growth', 'Proyectos', 'Cruzan varias áreas y avanzan por etapas', 'proyectos', 'projects'], ['growth', 'Metas', 'A dónde vas', 'metas', 'goals'], ['growth', 'Hábitos', 'Lo que haces cada día', 'habitos', 'habits']];
 // Estos se pueden esconder en Ajustes
 const OPCIONALES = new Set(['learning', 'creative', 'home_logistics', 'career', 'social', 'family_care', 'fiscal']);
 
@@ -25,9 +25,9 @@ export async function loadAppearance() {
 
 const AREAS = ['learning', 'home_logistics', 'career', 'social', 'family_care'];
 
-function tarjeta([vista, nombre, detalle, imagen], grupo, resumen) {
+function tarjeta([vista, nombre, detalle, imagen, seccion], grupo, resumen) {
   const url = imagenes.get(imagen);
-  return `<button type="button" class="hub-card grupo-${grupo}${url ? ' con-imagen' : ''}" data-jump-view="${vista}"${url ? ` style="--imagen:url('${escapeHtml(url)}')"` : ''}>
+  return `<button type="button" class="hub-card grupo-${grupo}${url ? ' con-imagen' : ''}" data-jump-view="${vista}"${seccion ? ` data-growth-section="${seccion}"` : ''}${url ? ` style="--imagen:url('${escapeHtml(url)}')"` : ''}>
     <span class="hub-name">${escapeHtml(nombre)}</span>
     ${resumen ? `<span class="hub-figure">${escapeHtml(resumen[0])}</span><span class="hub-detail">${escapeHtml(resumen[1])}</span>` : `<span class="hub-detail">${escapeHtml(detalle)}</span>`}
   </button>`;

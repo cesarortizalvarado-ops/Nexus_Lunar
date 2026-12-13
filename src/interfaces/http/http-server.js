@@ -450,6 +450,7 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'PATCH', path: '/api/checks/answer', status: 200, operation_type: 'checks.answer', readBody: true },
   { method: 'PATCH', path: '/api/checks/questionnaire', status: 200, operation_type: 'questionnaires.answer', readBody: true },
   { method: 'PATCH', path: '/api/night/habit', status: 200, operation_type: 'night.markHabit', readBody: true },
+  { method: 'PATCH', path: '/api/night/habit/momentary', status: 200, operation_type: 'night.setHabitMomentary', readBody: true },
   { method: 'POST', path: '/api/night/form', status: 201, operation_type: 'night.form', readBody: true },
   { method: 'GET', path: '/api/night/mentions', status: 200, operation_type: 'night.mentions' },
   // F-5 (C-7): bitácora nueva y papelera

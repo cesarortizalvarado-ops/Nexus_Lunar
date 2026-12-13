@@ -8,7 +8,7 @@ import { handleFinanceClick, handleFinanceSubmit, renderFinanceView } from './js
 import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/views/health-view.js';
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
-import { renderGrowthView } from './js/views/growth-view.js';
+import { handleGrowthClick, renderGrowthView } from './js/views/growth-view.js';
 import { renderTodayView } from './js/views/today-view.js';
 import { renderCloseView } from './js/views/close-view.js';
 import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
@@ -161,11 +161,13 @@ async function renderCurrentView() {
   }
 }
 
+const GROWTH_META = { projects: { label: 'PROYECTOS', title: 'Proyectos' }, goals: { label: 'METAS', title: 'Metas' }, habits: { label: 'HÁBITOS', title: 'Hábitos' } };
+
 function switchView(rawViewName) {
   const viewName = VIEW_ALIASES[rawViewName] || rawViewName;
   if (!VIEW_META[viewName]) return;
   state.currentView = viewName;
-  const meta = VIEW_META[viewName];
+  const meta = viewName === 'growth' ? GROWTH_META[state.growthSection] : VIEW_META[viewName];
   sectionNameEl.textContent = meta.label;
   pageTitleEl.textContent = meta.title;
   const parent = VIEW_PARENT[viewName];
@@ -235,6 +237,7 @@ contentEl.addEventListener('click', async (e) => {
           chatInput.focus();
         }
       }
+      if (jumpBtn.dataset.growthSection) state.growthSection = jumpBtn.dataset.growthSection;
       if (targetView === 'cierre') state.closeDate = jumpBtn.dataset.closeDate || null;
       if (jumpBtn.dataset.openWeek) {
         state.weekViewStart = jumpBtn.dataset.openWeek;
@@ -263,7 +266,7 @@ contentEl.addEventListener('click', async (e) => {
       if (await handleAreasClick(e, renderCurrentView)) return;
     }
     if (state.currentView === 'mental' && (await handleMentalClick(e, renderCurrentView))) return;
-    if (state.currentView === 'growth' && (await handleAreasClick(e, renderCurrentView))) return;
+    if (state.currentView === 'growth' && ((await handleGrowthClick(e, renderCurrentView)) || (await handleAreasClick(e, renderCurrentView)))) return;
     if (['career', 'family_care'].includes(state.currentView) && (await handleSpacesClick(e, renderCurrentView))) return;
     if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceClick(e, renderCurrentView))) return;
     if (state.currentView === 'plan') {

@@ -1,182 +1,77 @@
-import { apiFetch, escapeHtml, todayLocalIso } from '../api.js';
-import { humanizeDomain, humanizeStatus } from '../human-labels.js';
+// Transversales: Proyectos, Metas y Hábitos, cada uno en su pantalla
+import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
-import { loadAreasData, renderHabitsTab, renderProjectsTab } from './areas-view.js';
-import {
-  filterLibrariesForSpace,
-  loadSpaceLibraries,
-  renderSpaceLibrariesSection,
-  renderSpaceSubTabs,
-} from './space-libraries-widget.js';
+import { loadAreasData, renderGoalsCard, renderHabitsTab, renderProjectsCard, renderTasksCard } from './areas-view.js';
+
+const ESTADOS = { COMPLETED: ['✓', 'hecho', 'hecho'], PARTIAL: ['½', 'a medias', 'parcial'], MISSED: ['✗', 'no', 'no'] };
+const SIGUIENTE = { '': 'COMPLETED', COMPLETED: 'PARTIAL', PARTIAL: 'MISSED', MISSED: 'COMPLETED' };
+const sumar = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+// Semana de domingo a sábado; se marcan los días hasta hoy
+async function renderHabitWeek(hoy) {
+  const domingo = sumar(hoy, -new Date(`${hoy}T12:00:00Z`).getUTCDay());
+  const dias = [0, 1, 2, 3, 4, 5, 6].map((i) => sumar(domingo, i));
+  const contextos = await Promise.all(dias.filter((d) => d <= hoy).map((d) => apiFetch(`/api/night/context?date=${d}`).catch(() => null)));
+  const filas = new Map();
+  contextos.forEach((ctx, i) => {
+    for (const h of ctx?.habitos ?? []) {
+      if (!filas.has(h.id)) filas.set(h.id, { nombre: h.nombre, momento: h.de_un_momento, dias: {} });
+      filas.get(h.id).dias[dias[i]] = h.estado ?? '';
+    }
+  });
+  if (!filas.size) return '';
+  return `
+    <article class="card">
+      <div class="card-head"><div><h3>Esta semana</h3><small>Ningún hábito avisa. Se marcan aquí o en el cierre del día.</small></div></div>
+      <div class="habit-week">
+        <span></span>${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((d) => `<strong>${d}</strong>`).join('')}<span></span>
+        ${[...filas].map(([id, f]) => `<span class="habit-name">${escapeHtml(f.nombre)}</span>${dias.map((d) => {
+          const e = f.dias[d];
+          if (e === undefined) return '<span class="habit-cell vacia"></span>';
+          const [marca, texto, clase] = ESTADOS[e] ?? ['', 'sin marcar', ''];
+          return `<button type="button" class="habit-cell ${clase}" data-habit-mark="${escapeHtml(id)}" data-date="${d}" data-estado="${escapeHtml(e)}" aria-label="${escapeHtml(`${f.nombre}, ${d}: ${texto}`)}">${marca}</button>`;
+        }).join('')}<button type="button" class="btn btn-secondary btn-sm" data-habit-momentary="${escapeHtml(id)}" data-momentary="${f.momento ? '1' : ''}" title="Los de un momento no apartan hueco en la agenda">${f.momento ? 'De un momento ✓' : 'Aparta hueco'}</button>`).join('')}
+      </div>
+    </article>`;
+}
 
 export async function renderGrowthView(contentEl) {
-  const refDate = todayLocalIso(state.health?.timezone);
-  const [_, projectsGoals, spaceLibs] = await Promise.all([
+  const hoy = todayLocalIso(state.health?.timezone);
+  const seccion = state.growthSection ?? 'projects';
+  const [_, panorama] = await Promise.all([
     loadAreasData(),
-    apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(refDate)}`),
-    loadSpaceLibraries('growth'),
+    apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(hoy)}`).catch(() => null),
   ]);
-  state.dashProjectsGoals = projectsGoals;
+  state.dashProjectsGoals = panorama;
+  const choques = panorama?.feasibility?.feasible === false ? panorama.feasibility.conflicts ?? [] : [];
 
-  const activeTab = state.spaceTabs?.growth || 'progress';
-  const pgSum = projectsGoals?.summary || {};
-  const feasibility = projectsGoals?.feasibility;
-  const isPlanFeasible = feasibility ? feasibility.feasible !== false : null;
-  const conflicts = Array.isArray(feasibility?.conflicts) ? feasibility.conflicts : [];
-
-  let bodyHtml = '';
-  if (activeTab === 'progress') {
-    bodyHtml = `
-      <div class="stats-grid">
-        <div class="stat-box"><span>METAS ACTIVAS</span><strong>${pgSum.activeGoals ?? 0}</strong><small>${feasibility ? (isPlanFeasible ? 'Sin colisiones de recursos' : `${conflicts.length} colisión(es) detectadas`) : 'Configura impacto y perfil'}</small></div>
-        <div class="stat-box"><span>PROYECTOS / TAREAS</span><strong>${pgSum.activeProjects ?? 0} / ${pgSum.pendingTasks ?? 0} pend.</strong><small>${pgSum.completedTasks ?? 0} completadas</small></div>
-        <div class="stat-box"><span>HÁBITOS Y RUTINAS</span><strong>${state.habits.length} / ${state.routines.length}</strong><small>Seguimiento por ocurrencia</small></div>
-      </div>
-
-      ${
-        feasibility && !isPlanFeasible
-          ? `
-        <div class="alert-banner err" style="flex-direction:column;align-items:flex-start;">
-          <strong>Colisión de recursos en tus metas (${conflicts.length})</strong>
-          <div class="list-stack" style="width:100%;margin-top:6px;">
-            ${conflicts
-              .map(
-                (c) => `
-              <div class="list-row">
-                <span>${escapeHtml(c.message || c.detail || c.type)}</span>
-                <small style="color:var(--text-secondary);">Sugerencia: ajusta monto periódico, extiende fecha o pausa una meta</small>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-          <div style="display:flex;gap:8px;margin-top:6px;">
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="growth" data-space-tab="configure">⚙️ Ajustar metas</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Revisar Agenda Semanal</button>
-          </div>
-        </div>
-      `
-          : ''
-      }
-
-
-      <div class="grid-2">
-        <article class="card">
-          <div class="card-head">
-            <h3>Metas y Proyectos en Curso</h3>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="growth" data-space-tab="configure">⚙️ Modificar metas / proyectos</button>
-          </div>
-          <div class="list-stack">
-            ${
-              state.goals
-                .slice(0, 6)
-                .map(
-                  (g) => `
-                <div class="list-row">
-                  <span><strong>${escapeHtml(g.name || g.title || 'Meta')}</strong> <small>(${escapeHtml(g.area ? humanizeDomain(g.area) : 'Personal')})</small></span>
-                  <span class="badge">${escapeHtml(humanizeStatus(g.status || 'ACTIVE'))}</span>
-                </div>
-              `
-                )
-                .join('') || '<small style="color:var(--text-secondary);">Sin metas registradas aún. Crea tu primera meta en Modificar.</small>'
-            }
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h3>Checkboxes de Hábitos y Tareas</h3>
-            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="growth" data-space-tab="update">✏️ Registrar detalle</button>
-          </div>
-          <div class="list-stack">
-            ${
-              state.habits
-                .slice(0, 5)
-                .map(
-                  (h) => `
-                <div class="notion-check-row">
-                  <button type="button" class="notion-checkbox area-habit-occ-btn" data-id="${escapeHtml(h.id)}" data-status="COMPLETED" title="Marcar hábito hecho hoy"></button>
-                  <div class="notion-check-body">
-                    <strong>${escapeHtml(h.name)}</strong>
-                    <small>${escapeHtml(h.target_frequency || h.frequency || 'DAILY')}</small>
-                  </div>
-                </div>
-              `
-                )
-                .join('') || '<small style="color:var(--text-secondary);">Sin hábitos activos aún.</small>'
-            }
-            ${
-              state.tasks
-                .filter((t) => t.status !== 'COMPLETED' && t.status !== 'CANCELLED' && t.status !== 'ARCHIVED')
-                .slice(0, 6)
-                .map((t) => {
-                  const isEditing = state.editingTaskId === t.id;
-                  return `
-                <div class="notion-check-row-wrap">
-                  <div class="notion-check-row">
-                    <button type="button" class="notion-checkbox area-task-done-btn" data-id="${escapeHtml(t.id)}" title="Completar tarea"></button>
-                    <div class="notion-check-body">
-                      <strong>${escapeHtml(t.title)}</strong>
-                      <small>Tarea pendiente${t.due_date ? ` · ${escapeHtml(t.due_date)}` : ''}</small>
-                    </div>
-                    <button type="button" class="btn btn-secondary btn-sm area-task-edit-toggle" data-id="${escapeHtml(t.id)}" title="Editar tarea en línea">✎</button>
-                  </div>
-                  ${
-                    isEditing
-                      ? `
-                    <form class="notion-inline-edit area-task-edit-form" data-id="${escapeHtml(t.id)}">
-                      <div class="field-row">
-                        <label class="field"><span>Título</span><input type="text" name="title" required value="${escapeHtml(t.title)}"></label>
-                        <label class="field"><span>Estado</span>
-                          <select name="status">
-                            <option value="PENDING" ${t.status === 'PENDING' ? 'selected' : ''}>PENDING</option>
-                            <option value="IN_PROGRESS" ${t.status === 'IN_PROGRESS' ? 'selected' : ''}>IN_PROGRESS</option>
-                            <option value="COMPLETED" ${t.status === 'COMPLETED' ? 'selected' : ''}>COMPLETED</option>
-                          </select>
-                        </label>
-                        <label class="field"><span>Fecha</span><input type="date" name="due_date" value="${escapeHtml(t.due_date || '')}"></label>
-                      </div>
-                      <input type="hidden" name="urgency" value="${escapeHtml(t.urgency ?? 2)}">
-                      <div style="display:flex;gap:8px;">
-                        <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
-                        <button type="button" class="btn btn-secondary btn-sm area-edit-cancel-btn">Cancelar</button>
-                      </div>
-                    </form>
-                  `
-                      : ''
-                  }
-                </div>
-              `;
-                })
-                .join('')
-            }
-          </div>
-        </article>
-      </div>
-    `;
-  } else if (activeTab === 'update') {
-    bodyHtml = renderHabitsTab();
-  } else if (activeTab === 'configure') {
-    bodyHtml = renderProjectsTab();
+  let cuerpo;
+  if (seccion === 'goals') {
+    cuerpo = `
+      ${choques.length ? `<div class="alert-banner err" style="flex-direction:column;align-items:flex-start;"><strong>Tus metas chocan entre sí (${choques.length})</strong>${choques.map((c) => `<div>${escapeHtml(c.message || c.detail || c.type)}</div>`).join('')}<small>Ajusta el monto, extiende la fecha o pausa una meta.</small></div>` : ''}
+      ${renderGoalsCard()}`;
+  } else if (seccion === 'habits') {
+    cuerpo = `${await renderHabitWeek(hoy)}${renderHabitsTab()}`;
   } else {
-    bodyHtml = renderSpaceLibrariesSection('growth', { spaceTitle: 'Metas, Proyectos y Aprendizaje' });
+    cuerpo = `<div class="grid-2">${renderProjectsCard()}${renderTasksCard()}</div>`;
   }
+  contentEl.innerHTML = `<section class="view-stack">${cuerpo}</section>`;
+}
 
-  const libCount = filterLibrariesForSpace('growth', state.libraries).length || spaceLibs.length;
-
-  contentEl.innerHTML = `
-    <section class="notion-page-hero">
-      <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">🎯</div>
-        <div>
-          <h2>Metas, Proyectos y Hábitos</h2>
-          <p>Tus objetivos, avance real de proyectos, hábitos diarios, aprendizaje de productividad y bibliotecas del espacio.</p>
-        </div>
-      </div>
-      <span class="badge ${isPlanFeasible === false ? 'badge-err' : isPlanFeasible === true ? 'badge-ok' : 'badge-accent'}">${feasibility ? (isPlanFeasible ? 'Metas viables' : 'Colisión de recursos') : 'Sin evaluar'}</span>
-    </section>
-
-    ${renderSpaceSubTabs('growth', activeTab, { libraries: libCount })}
-    ${bodyHtml}
-  `;
+export async function handleGrowthClick(e, rerender) {
+  const marca = e.target.closest('[data-habit-mark]');
+  if (marca) {
+    await apiFetch('/api/night/habit', { method: 'PATCH', body: JSON.stringify({ date: marca.dataset.date, habit_id: marca.dataset.habitMark, status: SIGUIENTE[marca.dataset.estado] ?? 'COMPLETED' }) });
+    await rerender();
+    return true;
+  }
+  const momento = e.target.closest('[data-habit-momentary]');
+  if (momento) {
+    const momentary = !momento.dataset.momentary;
+    await apiFetch('/api/night/habit/momentary', { method: 'PATCH', body: JSON.stringify({ id: momento.dataset.habitMomentary, momentary }) });
+    showToast(momentary ? 'Ya no aparta hueco.' : 'Vuelve a apartar hueco.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  return false;
 }

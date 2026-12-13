@@ -36,11 +36,11 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 
 ## 3. Rutas sin pantalla todavía
 
-Hay **37 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
+Hay **36 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (194), por área
+## 4. Todas las rutas (195), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
 
@@ -293,8 +293,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/night/context` | `night.context` | close, hub, mental, today |
-| `PATCH` | `/api/night/habit` | `night.markHabit` | (sin pantalla) |
+| `GET` | `/api/night/context` | `night.context` | close, growth, hub, mental, today |
+| `PATCH` | `/api/night/habit` | `night.markHabit` | growth |
+| `PATCH` | `/api/night/habit/momentary` | `night.setHabitMomentary` | growth |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
 | `GET` | `/api/night/meals` | `night.meals` | (sin pantalla) |
