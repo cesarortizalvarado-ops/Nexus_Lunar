@@ -41,20 +41,28 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 - Ollama: solo en tu computadora; una dirección externa está bloqueada.
 - MCP: quien se conecte puede leer tus datos. Si es un modelo de la nube, lo leído sale a su nube.
 
-## B. Decisiones pendientes
+## B. Decisiones
 
-| # | Decisión | Mi recomendación |
+### Contestadas el 2026-12-12 (las interpretaciones marcadas están por confirmar)
+
+| Tema | Lo que dijiste | Cómo lo entendí |
 |---|---|---|
-| 1 | ¿Cambiar «qué sale» es permiso o solo a mano? | Solo a mano |
-| 2 | ¿El respaldo semanal a Drive sigue encendido y sin cifrar? | Cifrado con una frase tuya; la frase se pone una vez |
-| 3 | ¿La semana se aprueba por MCP diciendo tu frase? Hoy ya existe así | Dejarlo |
-| 4 | «Borrar solo a mano»: ¿incluye archivar y la papelera, o solo el borrado definitivo? | Solo el definitivo; archivar se puede deshacer |
-| 5 | ¿MCP solo para la IA local, nunca un modelo de la nube? | Solo local |
-| 6 | ¿Drive debe poder aprobar la semana? Hoy no puede | Que siga sin poder |
-| 7 | De lo que hoy no llega por Drive o MCP, ¿qué se abre primero? | Lo diario: hábitos, metas, eventos, ingresos y elementos de espacios |
-| 8 | ¿Sigue vigente la investigación de expertos (`expertos/SINTESIS.md`) para lo que muestra cada espacio? | Sí, como guía |
-| 9 | Imágenes: ¿las creas tú con las medidas de `bocetos/imagenes/LEEME.md`? | Empezar con una para probar |
-| 10 | Vehículo de trabajo (app): ¿horas, ganancia y kilómetros bastan? | Sí, y gasolina como gasto |
+| Apagadores | «deben desaparecer» | **Por confirmar:** todo sale siempre a la carpeta compartida, incluidos datos clínicos y cuentas |
+| MCP | «solo era en local […] mediante el centro» | Solo modelos locales, por Werewolf Atrium |
+| Qué puede MCP | todo menos borrado definitivo, restaurar, purga, importar archivos y bibliotecas | **Por confirmar:** archivar sí; «bibliotecas» ¿incluye agregar una ficha? Respaldos y permisos siguen solo a mano (ronda 2) |
+| Clima | «el clima está bien así» o que lo dé Muse si es mejor | Recomendado: Muse. **Por confirmar** |
+| Imágenes | una por tarjeta, en JPG si se puede | JPG aceptado |
+
+### Abiertas
+
+1. **Respaldo a Drive:** ¿cifrado con una frase tuya? (Si la olvidas, ese respaldo no sirve.) Recomendado: sí.
+2. **Quién lee la carpeta de Drive:** hoy el motor, sin IA. ¿Se queda así o la debe meter la IA por MCP? Recomendado: el motor.
+3. **Aprobar la semana diciéndole tu frase a la IA local:** ¿se conserva? Recomendado: sí.
+4. **¿Gemini o Muse pueden aprobar la semana con un archivo en Drive?** Hoy no. Recomendado: no.
+5. **Qué más debe poder llegar por Drive** (desde el teléfono). Recomendado: hábitos, metas, eventos, ingresos y espacios.
+6. **Investigación de expertos** (`expertos/SINTESIS.md`): ¿sirve de guía para lo que muestra cada espacio? Recomendado: sí.
+7. **Conductor de app:** ¿horas, ganancia y kilómetros bastan, con gasolina como gasto? Recomendado: sí.
+8. **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
 
 ## C. Por revisar en los bocetos
 
@@ -64,11 +72,11 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 ## D. Fallos vistos al analizar (sin tocar)
 
 - La herramienta MCP para guardar en un espacio pide la prioridad como palabra y el motor la exige como número: si la IA la manda, falla.
-- **La IA local ya puede archivar:** cambiar una tarea a archivada, o un elemento de un espacio a archivado o retirado. En los espacios, además, no se filtra la marca de «borrado» si la manda (se puede recuperar). Ninguna herramienta borra definitivamente, restaura ni purga. Importa para la decisión 4.
+- **La IA local ya puede archivar:** cambiar una tarea a archivada, o un elemento de un espacio a archivado o retirado. En los espacios, además, no se filtra la marca de «borrado» si la manda (se puede recuperar). Ninguna herramienta borra definitivamente, restaura ni purga. 
 - **Sale aunque apagues la carpeta de planes:** si Gemini o Muse mandan el registro de un día, Nexus escribe `diferencias/` con las horas del plan, si se hizo cada bloque, el origen y la causa externa. Los títulos salen como «Privado».
 
 ## E. Para el final
 
 - Instrucciones de memoria de Gemini y Muse, y pruebas de formato.
-- Crear Werewolf_IA y mover la IA que aún está en Nexus.
+- Werewolf Atrium: documento de arranque en `atrium/PARA_WEREWOLF_ATRIUM.md` (incluye los cambios N1–N7 que faltan en Nexus).
 - Limpieza, documentos y subir a GitHub.

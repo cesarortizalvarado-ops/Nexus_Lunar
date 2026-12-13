@@ -168,6 +168,13 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ---
 
+### Respuestas tras la ronda 4 (2026-12-12)
+
+- Estado de decisiones contestadas y abiertas: `PARA_DECIDIR.md` §B (no dar por hechas las marcadas «por confirmar»).
+- La carpeta `~/AsistentePersonal` ya se sincroniza con `rclone bisync` cada hora; se explicó al usuario.
+- El centro de IA se llama **Werewolf Atrium**; documento de arranque en `atrium/PARA_WEREWOLF_ATRIUM.md`. Lo construye otra conversación; en Nexus faltan N1–N7 (motor, sin aprobar).
+- Imágenes de tarjetas: valen en JPG.
+
 ## 5. Limpieza del código (al final)
 
 - **O-52:** retirar módulos anteriores al armado actual sin pantalla: disponibilidad (`availability_*`) y adaptación (`adaptation.*`), revisando antes sus tablas y la purga.

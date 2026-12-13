@@ -54,7 +54,7 @@ Ninguna por ahora (los planes viejos de la carpeta compartida ya se borraron).
 - ✅ **Ticket contado dos veces:** corregido (mismo importe y día: no se registra solo, decide el usuario). Desde D6 la imagen queda enlazada a ese gasto.
 - **La imagen del ticket se conserva** (`data/files/vault/receipts/`, entra en los respaldos). Lo habitual es que Gemini o Muse manden solo texto; Nexus también debe leer la imagen si se la pasan.
 - **Para la interfaz nueva:** ver la imagen; marcar la información como útil, pasarla a histórico o borrarla. Falta decidir si al borrar la información se conserva la imagen.
-- **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`.
+- **Werewolf_IA (centro de IA):** decidido separarlo; plan en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`. Ahora se llama Werewolf Atrium (confirmar); arranque en `docs/temporal/atrium/PARA_WEREWOLF_ATRIUM.md`, con los cambios N1–N7 pendientes en Nexus.
 
 ## 2. A medias
 

@@ -1,6 +1,6 @@
 # Imágenes de las tarjetas
 
-Formato `.webp` (o `.png`), sin texto ni logotipos, escena oscura y con lo importante arriba o a la derecha (abajo se oscurece para leer los datos).
+Formato `.jpg`, `.webp` o `.png` (cambia la extensión de los nombres de abajo según lo que uses), sin texto ni logotipos, escena oscura y con lo importante arriba o a la derecha (abajo se oscurece para leer los datos).
 
 | Archivo | Tamaño | Dónde va |
 |---|---|---|
