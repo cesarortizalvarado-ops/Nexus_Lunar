@@ -176,6 +176,13 @@ propia, un solo ajuste de modelo, plan más legible.
 - Imágenes de tarjetas: valen en JPG.
 - Luego contestó: todo sale siempre; Drive como está (Nexus totalmente sin IA); respaldo sin cifrar; sin aprobación por frase. Pendiente de motor: quitar los 13 apagadores y la frase.
 
+### Motor con las respuestas (2026-12-13)
+
+- Rama `bloque-e/respuestas` (363 pruebas), **sin unir a main ni subir**. Pasos 1 a 7 de `PLAN_MOTOR_RESPUESTAS.md` hechos.
+- Paso 8 en espera: respaldos y planes solo en Drive (AGemini y AMuse en los dos lados). Ojo: Nexus vuelve a escribir un plan publicado si falta el archivo local, así que hay que cambiar el motor antes de moverlos con rclone.
+- Parcial: la jornada de app llega por Drive; la pantalla todavía no la captura.
+- Werewolf Atrium (carpeta `../Werewolf_Atrium`, `PLAN.md` «Aclaraciones confirmadas el 2026-12-13»): Nexus queda también sin IA para el resumen de la mañana y los tickets. Falta en Nexus, con N1–N7.
+
 ## 5. Limpieza del código (al final)
 
 - **O-52:** retirar módulos anteriores al armado actual sin pantalla: disponibilidad (`availability_*`) y adaptación (`adaptation.*`), revisando antes sus tablas y la purga.

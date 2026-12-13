@@ -58,7 +58,9 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 ### Abiertas
 
-- **Werewolf Atrium:** ¿es Werewolf_IA renombrado y en qué carpeta va?
+- Werewolf Atrium: contestado en su conversación (es Werewolf_IA renombrado, en `/home/dante/PROYECTOS/Apps/Werewolf_Atrium/`; ver su `PLAN.md`).
+- **Planes solo en Drive:** ¿qué pasa con `NexusLunar/diferencias`, `acuses`, `procesados`, `noche.json` y `LEEME_FORMATO.md`?
+- ¿La ganancia de una jornada de app entra también a Finanzas como ingreso? Hoy no.
 
 ### Contestadas después (2026-12-12)
 
@@ -77,7 +79,7 @@ Se escriben ahí: `planes/`, `noche.json` (qué falta marcar hoy), `diferencias/
 
 ## D. Fallos vistos al analizar (sin tocar)
 
-- La herramienta MCP para guardar en un espacio pide la prioridad como palabra y el motor la exige como número: si la IA la manda, falla.
+- (Corregido el 2026-12-13) La herramienta MCP para guardar en un espacio pedía la prioridad como palabra y el motor la exige como número.
 - **La IA local ya puede archivar:** cambiar una tarea a archivada, o un elemento de un espacio a archivado o retirado. En los espacios, además, no se filtra la marca de «borrado» si la manda (se puede recuperar). Ninguna herramienta borra definitivamente, restaura ni purga. 
 - **Sale aunque apagues la carpeta de planes:** si Gemini o Muse mandan el registro de un día, Nexus escribe `diferencias/` con las horas del plan, si se hizo cada bloque, el origen y la causa externa. Los títulos salen como «Privado».
 

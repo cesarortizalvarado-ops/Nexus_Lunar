@@ -4,7 +4,7 @@ Instrucciones para cualquier agente de programación que trabaje en este reposit
 
 ## Qué es
 
-Asistente personal local para Kubuntu. Cada semana arma un borrador de agenda de domingo a sábado con todas las áreas de la vida del usuario; el usuario lo revisa y lo aprueba (si el sábado a las 23:00 no lo hizo, Nexus lo sella solo) y queda sellado. Cada mañana da el plan del día y cada noche registra lo que pasó.
+Asistente personal local para Kubuntu. Cada semana arma un borrador de agenda de domingo a sábado con todas las áreas de la vida del usuario; el usuario lo revisa y lo aprueba, en pantalla o pidiéndoselo a la IA local (si el sábado a las 23:00 no lo hizo, Nexus lo sella solo) y queda sellado. Cada mañana da el plan del día y cada noche registra lo que pasó.
 
 - Hacia dónde va: `VISION.md`.
 - Qué hace hoy: `docs/NEXUS.md`.
@@ -27,7 +27,7 @@ Para probar sin tocar datos reales: `NEXUS_LUNAR_DATA_DIR=/ruta/temporal NEXUS_L
 ## Reglas que no se rompen
 
 1. **La agenda la arma el código con reglas** (`src/domain/`, `src/application/planning/`). La IA conversa, registra y traduce; nunca arma ni cambia el plan.
-2. **El plan aprobado y los planes publicados nunca se modifican.** Los cambios van al plan del día y a la agenda real. La IA nunca sella una semana.
+2. **El plan aprobado y los planes publicados nunca se modifican.** Los cambios van al plan del día y a la agenda real. La IA local sella una semana solo cuando el usuario se lo pide (sin frase fija), nunca por su cuenta; Gemini y Muse no pueden.
 3. **Todo cambio pasa por el registro de operaciones** y queda en la bitácora con su origen y con deshacer. Lo inferido se marca como inferido.
 4. **La purga total es solo del usuario.** No la conectes a la IA, al motor ni a APIs genéricas.
 5. **Nunca respaldar en automático ni guardar copias internas.** El usuario elige dónde guardar cada respaldo.
