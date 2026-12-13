@@ -18,14 +18,18 @@ test('política de salida — en los planes sale todo por defecto (2026-12-12); 
     for (const campo of ['finanzas.montos', 'cuerpo.peso', 'salud.clinica', 'agenda.titulos']) assert.equal(s.allows('clima', campo), false, `al clima nunca va ${campo}`);
     assert.throws(() => s.set({ destinos: { clima: { activo: true, campos: ['finanzas.montos'] } } }), /no se envía a este destino/);
 
-    s.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
-    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), true);
-    assert.equal(s.allows('bandeja_salida', 'ejercicio.sesiones'), false, 'el usuario puede apagar un dato');
+    // Sin apagadores por dato: aunque se guarde una lista corta, sale todo
+    s.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios'] } } });
+    assert.equal(s.allows('bandeja_salida', 'ejercicio.sesiones'), true);
+    assert.equal(s.allows('bandeja_salida', 'finanzas.montos'), true);
+    s.set({ destinos: { bandeja_salida: { activo: false, campos: [] } } });
+    assert.equal(s.allows('bandeja_salida', 'agenda.horarios'), false, 'el destino completo sí se apaga');
+    s.set({ destinos: { bandeja_salida: { activo: true, campos: [] } } });
     assert.throws(() => s.set({ destinos: { otro: { activo: true, campos: [] } } }), /Destino desconocido/);
 
-    const { datos, omitidos } = s.filter('bandeja_salida', { 'agenda.horarios': [1], 'finanzas.montos': 500, 'ejercicio.sesiones': [] });
-    assert.deepEqual(Object.keys(datos), ['agenda.horarios']);
-    assert.deepEqual(omitidos.sort(), ['ejercicio.sesiones', 'finanzas.montos']);
+    const { datos, omitidos } = s.filter('clima', { 'ubicacion.ciudad': 'x', 'finanzas.montos': 500 });
+    assert.deepEqual(Object.keys(datos), ['ubicacion.ciudad']);
+    assert.deepEqual(omitidos, ['finanzas.montos']);
   } finally {
     core.shutdown();
     fs.rmSync(dir, { recursive: true, force: true });

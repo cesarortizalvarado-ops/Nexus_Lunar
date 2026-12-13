@@ -87,7 +87,7 @@ test('Demo 40: mes y quincena desde la base, y publicación en el puente según 
       assert.equal(q.apartados.length, 1);
       assert.equal(q.apartados[0].para, 'Internet');
 
-      // Publicación: respeta los permisos del momento
+      // Publicación: sale todo, aunque se guarde una lista corta
       const ap = path.join(root, 'AsistentePersonal');
       fs.mkdirSync(ap);
       core.bridgeService.setFolder(ap);
@@ -99,8 +99,7 @@ test('Demo 40: mes y quincena desde la base, y publicación en el puente según 
       assert.ok(!r.escritos.some((x) => x.includes('quincena_2026-12-16')), 'la siguiente sale el 15 a las 23:00, no antes');
       const qj = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar', 'planes', 'quincenal', 'quincena_2026-12-01.json'), 'utf8'));
       assert.equal(qj.alcance, 'quincenal');
-      assert.equal(qj.cobro.monto, undefined, 'sin finanzas.montos no salen cantidades');
-      assert.ok(!JSON.stringify(qj).includes('$'));
+      assert.equal(typeof qj.cobro.monto, 'number', 'los montos salen siempre');
       // Se publica una sola vez, aunque cambien los permisos
       core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos', 'finanzas.montos'] } } });
       assert.deepEqual(core.bridgeService.publishPlans().escritos, []);

@@ -1,8 +1,8 @@
 // Fase B: qué puede salir de la computadora, por destino y por campo.
 //
-// Decisión del 2026-12-12 (bloque C): en los planes puede salir TODO (montos,
-// peso, IMC, calorías, salud, ánimo, molestias), encendido de fábrica; el
-// usuario apaga lo que le moleste. Eso vale solo para la carpeta de planes: el
+// Decisión del 2026-12-13: en los planes sale TODO (montos, peso, IMC,
+// calorías, salud, ánimo, molestias) y ya no hay apagadores por dato; solo se
+// enciende o apaga el destino. Eso vale solo para la carpeta de planes: el
 // servicio de clima, que es de un tercero, recibe únicamente la ubicación.
 
 export const EXPORT_FIELDS = Object.freeze({

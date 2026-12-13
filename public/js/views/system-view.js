@@ -363,7 +363,7 @@ function renderPlanScheduleCard() {
       </article>`;
 }
 
-// Fase B: qué puede salir de la computadora, por destino y por dato
+// Fase B: qué puede salir de la computadora. Solo se enciende o apaga cada destino.
 function renderExportPolicyCard() {
   const p = state.exportPolicy;
   if (!p?.destinos) return '';
@@ -372,22 +372,12 @@ function renderExportPolicyCard() {
         <div class="card-head">
           <div>
             <h3>🔒 Qué sale de tu computadora</h3>
-            <small>Todo viene encendido. Desmarca lo que no quieras que vaya en tus planes. El clima solo recibe la ubicación de tu ciudad</small>
+            <small>En tus planes sale todo. El clima solo recibe la ubicación de tu ciudad</small>
           </div>
         </div>
         <form id="export-policy-form" class="list-stack">
-          ${Object.entries(p.destinos).map(([dest, info]) => {
-            const conf = p.politica.destinos[dest] ?? { activo: false, campos: [] };
-            return `
-            <fieldset class="list-stack" style="border:1px solid var(--border);border-radius:10px;padding:10px;">
-              <legend><label><input type="checkbox" name="activo_${escapeHtml(dest)}" ${conf.activo ? 'checked' : ''}> <strong>${escapeHtml(info.texto)}</strong></label></legend>
-              ${info.admite.map((campo) => `
-                <label style="display:flex;gap:8px;align-items:flex-start;">
-                  <input type="checkbox" name="campo_${escapeHtml(dest)}" value="${escapeHtml(campo)}" ${conf.campos.includes(campo) ? 'checked' : ''}>
-                  <span>${escapeHtml(p.campos[campo].texto)}</span>
-                </label>`).join('')}
-            </fieldset>`;
-          }).join('')}
+          ${Object.entries(p.destinos).map(([dest, info]) => `
+            <label><input type="checkbox" name="activo_${escapeHtml(dest)}" ${p.politica.destinos[dest]?.activo ? 'checked' : ''}> <strong>${escapeHtml(info.texto)}</strong></label>`).join('')}
           <div><button type="submit" class="btn btn-primary btn-sm">Guardar qué sale</button></div>
         </form>
       </article>`;
@@ -1221,7 +1211,7 @@ export async function handleSystemSubmit(form, rerender) {
     const fd = new FormData(form);
     const destinos = {};
     for (const dest of Object.keys(state.exportPolicy?.destinos ?? {})) {
-      destinos[dest] = { activo: fd.get(`activo_${dest}`) === 'on', campos: fd.getAll(`campo_${dest}`) };
+      destinos[dest] = { activo: fd.get(`activo_${dest}`) === 'on', campos: state.exportPolicy.destinos[dest].admite };
     }
     await apiFetch('/api/export-policy', { method: 'PATCH', body: JSON.stringify({ destinos }) });
     showToast('Guardado: qué sale de tu computadora.', { type: 'ok' });

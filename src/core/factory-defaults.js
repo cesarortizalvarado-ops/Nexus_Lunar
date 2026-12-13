@@ -11,9 +11,6 @@ export function applyFactoryDefaults(core) {
     core.ollamaRuntimeService.updateConfig({ endpoint: DEFAULT_OLLAMA_ENDPOINT, enabled: true });
     activados.push('la IA local (Ollama)');
   }
-  const nuevos = core.exportPolicyService.offerNewFields();
-  if (nuevos.includes('ubicacion.ip')) activados.push('la ubicación por internet para el clima');
-  if (nuevos.includes('bienestar.cuestionarios')) activados.push('los cuestionarios y checks en tus planes');
   if (core.driveBackupService.applyDefault()) activados.push('el respaldo semanal a Drive');
   return activados;
 }

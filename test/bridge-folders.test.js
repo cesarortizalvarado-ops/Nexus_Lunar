@@ -79,7 +79,7 @@ test('puente — entrada, cuarentena, repetidos, bitácora "llegó de un agente"
     assert.equal(b.resolveQuarantine(q[0].event_id, 'descartar').estado, 'descartado');
     assert.equal(b.listQuarantine().length, 0);
 
-    // Salida: encendida por defecto (2026-12-12); si el usuario la apaga, no sale; con permiso, solo lo permitido
+    // Salida: encendida por defecto; si el usuario apaga el destino, no sale nada; encendido, sale todo
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: false, campos: [] } } });
     assert.throws(() => b.exportPlan(), /apagada/);
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'menu.comidas'] } } });
@@ -89,9 +89,7 @@ test('puente — entrada, cuarentena, repetidos, bitácora "llegó de un agente"
     const bloques = plan.dias.flatMap((d) => d.bloques);
     assert.ok(bloques.length > 0);
     assert.ok(bloques.filter((x) => x.tipo === 'meal').every((x) => x.titulo), 'comidas con nombre');
-    assert.ok(bloques.filter((x) => x.tipo === 'exercise').every((x) => !x.titulo), 'ejercicio sin nombre (no se permitió)');
-    const texto = JSON.stringify(plan);
-    assert.ok(!/\$|renta|ahorro|cetes/i.test(texto), 'nada de finanzas sale');
+    assert.ok(bloques.filter((x) => x.tipo === 'exercise').every((x) => x.titulo), 'ejercicio con nombre: ya no hay apagadores por dato');
   } finally {
     core.shutdown();
     fs.rmSync(root, { recursive: true, force: true });

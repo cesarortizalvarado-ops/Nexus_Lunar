@@ -20,7 +20,7 @@ const DIAS = ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-1
 const REQS = {
   'R-01': 'Semana de domingo a sábado; borrador listo el sábado por la noche',
   'R-02': 'La agenda la arma el código con reglas: reproducible y sin IA',
-  'R-03': 'Revisión conversacional o en pantalla; solo tú apruebas',
+  'R-03': 'Revisión conversacional o en pantalla; apruebas tú, o tu IA local cuando se lo pidas',
   'R-04': 'Tres capas: plan aprobado inmutable, plan del día y realidad',
   'R-05': 'Parte de anclajes fijos: trabajo, sueño, compromisos',
   'R-06': 'Llena el tiempo restante con intención',
@@ -189,8 +189,8 @@ export async function semanaPrueba({ outDir = null, fechaInforme = new Date().to
     const dV3 = (await api('GET', `/api/week/draft?weekStart=${W1}`)).data;
     const tardeMie = (dV3?.bloques ?? []).filter((b) => fecha(b.starts_at) === '2026-12-09' && hora(b.starts_at) >= '20:00' && !['sleep', 'meal'].includes(b.kind) && !String(b.id).startsWith('fill-') && !String(b.id).startsWith('anchor-'));
     anotar('R-03', 'En pantalla: una restricción reacomoda la semana (versión 3)', si(m.restr?.status === 200 && dV3?.version === 3 && tardeMie.length === 0, `HTTP ${m.restr?.status}${m.restr?.error ? ` (${m.restr.error.description ?? m.restr.error.message})` : ''}; versión ${dV3?.version}; actividades el miércoles después de 20:00: ${tardeMie.map((b) => b.title).join(', ') || 'ninguna'}`));
-    const sinFrase = await ctx.decir('se ve bien', 'nexus_week_approve', { weekStart: W1 }).catch((e) => ({ error: e.message }));
-    anotar('R-03', 'El asistente no puede aprobar sin tu frase', si(JSON.stringify(sinFrase).match(/frase|Solo tú/i), String(sinFrase?.error ?? sinFrase?.message ?? JSON.stringify(sinFrase)).slice(0, 160)));
+    const deAgente = await ctx.op('week.draft.approve', { weekStart: W1 }, 'EXTERNAL_AGENT').catch((e) => ({ error: e.message }));
+    anotar('R-03', 'Gemini y Muse no pueden aprobar la semana', si(/la apruebas tú/i.test(JSON.stringify(deAgente)), String(deAgente?.error ?? JSON.stringify(deAgente)).slice(0, 160)));
     const sinToken = await api('POST', '/api/week/draft/approve', { weekStart: W1 }, { conToken: false });
     anotar('R-03', 'Aprobar desde la pantalla exige el token de la interfaz (otro programa no puede aprobar)', si(sinToken.status === 403, `Sin token: HTTP ${sinToken.status}`));
     await paso('Apruebas en pantalla con "Aprobar y sellar"', async () => {

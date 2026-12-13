@@ -54,7 +54,7 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     b.setFolder(ap);
     assert.ok(!fs.existsSync(path.join(ap, 'entrada')), 'la versión 2 no crea carpetas de la versión 1');
 
-    // Planes: encendido de fábrica (2026-12-12); apagado por el usuario no publica; con permiso, diario y semanal
+    // Planes: encendido de fábrica (2026-12-12); apagado el destino no publica; encendido, diario y semanal con todo
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: false, campos: [] } } });
     assert.equal(b.publishPlans().publicado, false);
     core.exportPolicyService.set({ destinos: { bandeja_salida: { activo: true, campos: ['agenda.horarios', 'agenda.titulos', 'menu.comidas'] } } });
@@ -63,7 +63,6 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     const diario = JSON.parse(fs.readFileSync(path.join(ap, 'NexusLunar/planes/diario', `${hoy}.json`), 'utf8'));
     assert.equal(diario.formato, 'nexus-plan/1');
     assert.ok(diario.bloques.length > 0 && diario.bloques.every((x) => x.bloque_id));
-    assert.ok(!/\$\s?\d/.test(JSON.stringify(diario)), 'sin permiso de montos no salen cantidades');
     assert.ok(fs.existsSync(path.join(ap, 'NexusLunar/planes/semanal/semana_2026-11-22.json')));
     assert.deepEqual(b.publishPlans().escritos, [], 'cada plan se publica una sola vez');
 
@@ -127,7 +126,7 @@ test('puente v2 — capturas, real del día, diferencias, planes y cambios al bo
     assert.match(dif, /Junta imprevista/);
     assert.match(dif, /Llamada ficticia/);
     assert.match(dif, /Causa externa: Lluvia/);
-    assert.ok(!/ánimo|animo|rodilla/i.test(dif), 'ni ánimo ni molestias salen en las diferencias');
+    assert.match(dif, /rodilla/i, 'las molestias salen: ya no hay apagadores por dato');
     // Mismo archivo otra vez: repetido
     fs.writeFileSync(path.join(ap, 'AMuse/real-diario', `${hoy}.json`), JSON.stringify(real));
     assert.equal(b.processInbox().informe[0].estado, 'repetido');
