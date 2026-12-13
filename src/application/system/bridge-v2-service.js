@@ -12,6 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NexusError, ERROR_CODES } from '../../shared/errors.js';
 import { sha256, stableJson } from '../../domain/integration/external-events.js';
+import { localDateTimeToUtcIso } from '../../shared/clock.js';
+import { SPACE_AREA_CATALOG } from '../../domain/spaces/space-catalog.js';
 import { blockForExport } from '../../domain/integration/bridge-contract.js';
 import {
   ACK_FORMAT,
@@ -25,6 +27,7 @@ import {
   REAL_HABIT_STATES,
   classifyEventV2,
   differencesMarkdown,
+  diasDeTexto,
   mealInput,
   painLevel,
   redactHealth,
@@ -59,6 +62,11 @@ export function createBridgeV2Service({
   activityImportService,
   // C5: historial clínico (medicion)
   specializedSpacesService = null,
+  habitService = null,
+  goalService = null,
+  calendarService = null,
+  wellbeingService = null,
+  structuredSpacesService = null,
   planPublisher,
   ticketPurchaseService = null,
   captureInbox,
@@ -191,6 +199,53 @@ export function createBridgeV2Service({
           compensationPayload: { transaction_id: tx.id, account_id: cuenta.id, amount: datos.total, description: `Reversión de ${descripcion}`, purchase_id: nueva?.purchase_id ?? null },
         });
         return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos, compra };
+      }
+      // Creaciones desde el teléfono: quedan en la bitácora y se pueden deshacer
+      const anotar = (resumen, entityType, entityId, compensationOp, compensationPayload) => actionLogService.recordToolAction({
+        toolName: `puente.${tipo}`, summary: `Llegó de ${quien}: ${resumen}`, entityType, entityId, origin: 'EXTERNAL_AGENT', compensationOp, compensationPayload,
+      })?.id ?? null;
+      if (tipo === 'habito') {
+        const frequency = datos.frecuencia === 'dias' ? { type: 'SPECIFIC_DAYS', weekdays: diasDeTexto(datos.dias) }
+          : datos.frecuencia === 'veces_semana' ? { type: 'TIMES_PER_WEEK', times_per_week: datos.veces } : { type: 'DAILY' };
+        const r = actionLogService.record({ operation_type: 'bridge.habit', entity_type: 'habit', summary: `Llegó de ${quien}: hábito "${datos.nombre}"`, origin: 'EXTERNAL_AGENT' }, () => ({
+          entity_id: habitService.createHabit({ name: datos.nombre, description: datos.descripcion ?? '', frequency }).id,
+        }));
+        return { id: r.entity_id, action_id: r.action_id };
+      }
+      if (tipo === 'meta') {
+        const g = goalService.createGoal({ name: datos.titulo, description: datos.descripcion ?? '', target_date: datos.fecha_objetivo ?? null });
+        return { id: g.id, action_id: anotar(`meta "${datos.titulo}"`, 'goal', g.id, 'goals.update', { id: g.id, status: 'ARCHIVED' }) };
+      }
+      if (tipo === 'evento') {
+        if (datos.hora) {
+          const inicio = localDateTimeToUtcIso(datos.fecha, `${datos.hora}:00`, clock.timezone);
+          const fin = new Date(Date.parse(inicio) + (datos.minutos || 60) * 60000).toISOString();
+          const { event } = calendarService.createEvent({ title: datos.titulo, description: datos.notas ?? '', start_at: inicio, end_at: fin, status: 'CONFIRMED' });
+          return { id: event.id, action_id: anotar(`evento "${datos.titulo}" (${datos.fecha} ${datos.hora})`, 'calendar_event', event.id, 'calendar.cancelEvent', { id: event.id }) };
+        }
+        const category = { cumpleanos: 'birthday', aniversario: 'anniversary', renovacion: 'renewal', vencimiento: 'deadline' }[datos.categoria] ?? 'custom';
+        const [year, month, day] = datos.fecha.split('-').map(Number);
+        const anual = category === 'birthday' || category === 'anniversary';
+        const f = wellbeingService.createImportantDate({ title: datos.titulo, category, month, day, year: anual ? null : year, recurrence: anual ? 'ANNUAL' : 'ONCE', notes: datos.notas ?? '' });
+        return { id: f.id, action_id: anotar(`fecha "${datos.titulo}" (${datos.fecha})`, 'important_date', f.id, 'wellbeing.dates.archive', { id: f.id }) };
+      }
+      if (tipo === 'ingreso') {
+        const cuenta = findAccount(datos.cuenta);
+        const descripcion = datos.concepto ?? 'Ingreso';
+        const tx = financialTransactionService.recordIncome({ account_id: cuenta.id, amount: datos.total, occurred_at: `${datos.fecha}T12:00:00.000Z`, category: datos.categoria ?? 'ingreso', description: descripcion });
+        return { id: tx.id, cuenta: cuenta.id, action_id: anotar(`ingreso de $${datos.total.toFixed(2)} (${descripcion})`, 'financial_transaction', tx.id, 'finance.recordAdjustment', { account_id: cuenta.id, amount: -datos.total, category: 'reversion_ia', description: `Reversión de ${descripcion}`, reason: `Deshiciste un ingreso que llegó de ${quien}` }) };
+      }
+      if (tipo === 'espacio') {
+        const item = structuredSpacesService.saveItem({
+          area: datos.area.trim().toLowerCase(), kind: datos.clase.trim().toLowerCase(), title: datos.titulo,
+          ...(datos.estado ? { status: datos.estado } : {}),
+          ...(datos.prioridad ? { priority: { baja: 2, media: 3, alta: 4 }[datos.prioridad] } : {}),
+          ...(datos.fecha_limite ? { due_date: datos.fecha_limite } : {}),
+          ...(datos.monto !== undefined ? { amount: datos.monto } : {}),
+          ...(datos.notas ? { attrs: { notes: datos.notas } } : {}),
+          origin: 'ai',
+        });
+        return { id: item.id, action_id: anotar(`"${item.title}" en ${item.area}`, `space_v2:${item.area}`, item.id, 'spacesV2.items.update', { id: item.id, is_deleted: true }) };
       }
       if (tipo === 'peso') {
         const r = nightSessionService.recordCheckin(datos.fecha, { body_weight_kg: datos.kg }, { origin: 'EXTERNAL_AGENT' });
@@ -427,6 +482,9 @@ export function createBridgeV2Service({
       '- Un campo que no esté aquí hace que el evento se rechace. En **negrita**, los obligatorios.',
       '- En `gasto.conceptos[].precio` va lo que se pagó por ese renglón (no el precio unitario).',
       '- Los borradores no se publican; una semana aprobada nunca se modifica. La aprueba el usuario y, si no lo hace, Nexus la sella el sábado a las 23:00. Ningún agente aprueba.',
+      '',
+      'En `espacio`, "area" y "clase" deben ser una de estas:',
+      ...Object.values(SPACE_AREA_CATALOG).map((a) => `- \`${a.area}\`: ${Object.keys(a.kinds).join(', ')}`),
       '',
       '| tipo | Qué es | datos |',
       '|---|---|---|',

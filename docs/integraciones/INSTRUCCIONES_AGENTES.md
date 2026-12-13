@@ -98,6 +98,11 @@ Reglas:
 | `cambio_borrador` | **semana** (domingo de inicio), **accion** (`mover`, `duracion`, `quitar`, `agregar`, `restriccion`), bloque_id, fecha, hora, minutos, titulo, despues_de, antes_de, motivo | Cambia el **borrador** como si lo editaras en pantalla y crea una versión nueva. Una semana aprobada **nunca** cambia: el cambio se rechaza. Los borradores ya no se publican en la carpeta |
 | `medicion` | **fecha**, **tipo** (`presion`, `glucosa`, `trigliceridos`, `colesterol_total`, `ldl`, `hdl`), **valor**, valor2 (solo presión: la diastólica), unidad (`mg/dL` o `mmHg`), notas | Se guarda en tu historial clínico. Si la última medición está fuera del rango de referencia, el borrador lo avisa. **Nexus no diagnostica** |
 | `avance_proyecto` | **proyecto** (nombre exacto en Nexus), etapa (nombre o número de etapa), estado (`en_curso`, `pausado`, `terminado`), notas. Trae etapa o estado | Cambia la etapa o el estado del proyecto; queda en la bitácora y se puede deshacer |
+| `habito` | **nombre**, **frecuencia** (`diario`, `dias`, `veces_semana`), dias ("lunes, miércoles"), veces (1 a 7), descripcion | Crea el hábito |
+| `meta` | **titulo**, descripcion, fecha_objetivo | Crea la meta |
+| `evento` | **titulo**, **fecha**, hora, minutos, categoria (`cumpleanos`, `aniversario`, `renovacion`, `vencimiento`, `otra`), notas | Con hora, evento de calendario que la agenda respeta; sin hora, fecha importante |
+| `ingreso` | **fecha**, **total**, concepto, categoria, cuenta | Ingreso en Finanzas |
+| `espacio` | **area**, **clase**, **titulo**, estado, prioridad (`baja`, `media`, `alta`), fecha_limite, monto, notas | Elemento en un espacio de vida. Las áreas y clases válidas están en `NexusLunar/LEEME_FORMATO.md` |
 
 Qué pide cada acción de `cambio_borrador`:
 

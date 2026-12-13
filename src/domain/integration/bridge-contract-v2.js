@@ -22,7 +22,8 @@ const HOUR = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ORIGENES = Object.values(AGENT_FOLDERS);
 
 // Campos: 'texto' | 'fecha' | 'hora' | 'numero' | 'entero' | 'lista:<a|b>' | 'conceptos'; '?' = opcional
-export const BRIDGE_V2_TYPES = Object.freeze({
+const TIPOS_CREACION = {};
+const TIPOS_BASE = {
   nota: { texto: 'Nota para tu Bandeja de Entrada', campos: { texto: 'texto', area: 'texto?' } },
   tarea: { texto: 'Tarea nueva', campos: { titulo: 'texto', fecha_limite: 'fecha?', minutos_estimados: 'entero?', proyecto: 'texto?', notas: 'texto?' } },
   idea: { texto: 'Idea (proyecto en planeación)', campos: { titulo: 'texto', descripcion: 'texto?', app_destino: 'lista:music|animacion|motion|escuela?', area: 'texto?' } },
@@ -55,7 +56,20 @@ export const BRIDGE_V2_TYPES = Object.freeze({
     texto: 'Avance de un proyecto (etapa nueva, pausa o terminado)',
     campos: { proyecto: 'texto', etapa: 'texto?', estado: 'lista:en_curso|pausado|terminado?', notas: 'texto?' },
   },
+};
+
+// Lo que se crea desde el teléfono (2026-12-13): hábitos, metas, eventos,
+// ingresos y elementos de los espacios de vida
+Object.assign(TIPOS_CREACION, {
+  habito: { texto: 'Hábito nuevo', campos: { nombre: 'texto', frecuencia: 'lista:diario|dias|veces_semana', dias: 'texto?', veces: 'entero?', descripcion: 'texto?' } },
+  meta: { texto: 'Meta nueva', campos: { titulo: 'texto', descripcion: 'texto?', fecha_objetivo: 'fecha?' } },
+  evento: { texto: 'Evento o fecha importante (con hora entra a la agenda)', campos: { titulo: 'texto', fecha: 'fecha', hora: 'hora?', minutos: 'entero?', categoria: 'lista:cumpleanos|aniversario|renovacion|vencimiento|otra?', notas: 'texto?' } },
+  ingreso: { texto: 'Ingreso de dinero', campos: { fecha: 'fecha', total: 'numero', concepto: 'texto?', categoria: 'texto?', cuenta: 'texto?' } },
+  espacio: { texto: 'Elemento de un espacio de vida', campos: { area: 'texto', clase: 'texto', titulo: 'texto', estado: 'texto?', prioridad: 'lista:baja|media|alta?', fecha_limite: 'fecha?', monto: 'numero?', notas: 'texto?' } },
 });
+export const BRIDGE_V2_TYPES = Object.freeze({ ...TIPOS_BASE, ...TIPOS_CREACION });
+export const DIAS_SEMANA = Object.freeze(['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']);
+export const diasDeTexto = (texto) => String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[,; ]+/).filter((x) => x && x !== 'y').map((x) => DIAS_SEMANA.indexOf(x));
 
 // Reservados: se documentan pero aún no se aceptan
 export const BRIDGE_V2_RESERVED = Object.freeze({});
@@ -163,6 +177,16 @@ export function classifyEventV2(ev, { hoy }) {
     if (faltan.length) return { estado: 'rechazado', motivo: `cambio_borrador (${datos.accion}): falta ${faltan.map((k) => `"${k}"`).join(', ')}.` };
     if (datos.accion === 'restriccion' && !datos.despues_de && !datos.antes_de) return { estado: 'rechazado', motivo: 'cambio_borrador (restriccion): di "despues_de" o "antes_de".' };
     if (new Date(`${datos.semana}T12:00:00Z`).getUTCDay() !== 0) return { estado: 'rechazado', motivo: `cambio_borrador: "semana" debe ser el domingo de inicio (${datos.semana} no es domingo).` };
+  }
+
+  if (ev.tipo === 'habito') {
+    if (datos.frecuencia === 'dias' && (!datos.dias || diasDeTexto(datos.dias).some((d) => d < 0))) return { estado: 'rechazado', motivo: 'habito: con "dias" escribe los días en "dias", por ejemplo "lunes, miércoles".' };
+    if (datos.frecuencia === 'veces_semana' && !(datos.veces >= 1 && datos.veces <= 7)) return { estado: 'rechazado', motivo: 'habito: con "veces_semana" di en "veces" un número de 1 a 7.' };
+  }
+  if (ev.tipo === 'ingreso') {
+    if (datos.total <= 0) return { estado: 'rechazado', motivo: 'ingreso: el total debe ser mayor a 0.' };
+    if (datos.fecha > hoy) return { estado: 'cuarentena', motivo: `Dice que pasó el ${datos.fecha}, que todavía no llega.`, tipo: ev.tipo, datos };
+    if (datos.fecha < addDays(hoy, -BRIDGE_V2_LIMITS.diasAtras)) return { estado: 'cuarentena', motivo: `Es de hace más de ${BRIDGE_V2_LIMITS.diasAtras} días (${datos.fecha}).`, tipo: ev.tipo, datos };
   }
 
   const fecha = datos.fecha;

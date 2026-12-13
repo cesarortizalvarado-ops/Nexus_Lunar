@@ -649,6 +649,11 @@ export function createNexusCore(configOverrides = {}) {
     financialAccountService,
     activityImportService,
     specializedSpacesService,
+    habitService,
+    goalService,
+    calendarService,
+    wellbeingService,
+    structuredSpacesService,
     // Bloque C: cada plan se publica una sola vez
     planPublisher: planPublicationService,
     ticketPurchaseService,
