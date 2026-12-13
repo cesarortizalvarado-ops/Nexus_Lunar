@@ -547,6 +547,52 @@ function buildToolDefinitions() {
       inputSchema: { type: 'object', required: ['weekStart'], properties: { weekStart: { type: 'string' } } },
     },
     {
+      name: 'nexus_day_agenda',
+      description: 'Agenda de un día ya resuelta: plan aprobado con sus ajustes o, si no hay, el borrador.',
+      mode: 'READ_ONLY',
+      inputSchema: { type: 'object', required: ['date'], properties: { date: { type: 'string', description: 'AAAA-MM-DD' } } },
+    },
+    {
+      name: 'nexus_dated_payments',
+      description: 'Pagos, apartados de ahorro y avisos con fecha entre dos días.',
+      mode: 'READ_ONLY',
+      inputSchema: { type: 'object', required: ['from', 'to'], properties: { from: { type: 'string', description: 'AAAA-MM-DD' }, to: { type: 'string', description: 'AAAA-MM-DD' } } },
+    },
+    {
+      name: 'nexus_current_week',
+      description: 'La semana en curso: inicio, estado y versión aprobada.',
+      mode: 'READ_ONLY',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_add_commitment',
+      description: 'Agrega un pago recurrente (nombre, monto, día del mes).',
+      mode: 'AGENTIC_WRITE',
+      area: 'finance',
+      inputSchema: { type: 'object', required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' }, frequency: { type: 'string' }, dueDayOfMonth: { type: 'integer' }, dueMonth: { type: 'integer' } } },
+    },
+    {
+      name: 'nexus_record_commitment_payment',
+      description: 'Marca pagado un pago recurrente; con account_id registra además el gasto.',
+      mode: 'AGENTIC_WRITE',
+      area: 'finance',
+      inputSchema: { type: 'object', required: ['commitmentName', 'amount'], properties: { commitmentName: { type: 'string' }, amount: { type: 'number' }, account_id: { type: 'string' }, notes: { type: 'string' } } },
+    },
+    {
+      name: 'nexus_adjust_goal',
+      description: 'Cambia la fecha objetivo, la descripción o la prioridad de una meta.',
+      mode: 'AGENTIC_WRITE',
+      area: 'growth',
+      inputSchema: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, target_date: { type: 'string' }, description: { type: 'string' }, priority_id: { type: 'string' } } },
+    },
+    {
+      name: 'nexus_save_memory',
+      description: 'Guarda algo que el usuario pidió recordar.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', required: ['content'], properties: { content: { type: 'string' }, type: { type: 'string', enum: ['FACT', 'USER_STATEMENT', 'PREFERENCE', 'DECISION'] } } },
+    },
+    {
       name: 'nexus_night_context',
       description: 'Sesión nocturna: plan del día (con ajustes), bloques sin registrar, ajustes por confirmar e inferencias sin revisar. Úsala al empezar la sesión de la noche.',
       mode: 'READ_ONLY',
@@ -836,13 +882,14 @@ export function createNexusMcpServer({ core }) {
   function listTools({ mode = null } = {}) {
     return TOOL_DEFINITIONS
       .filter((t) => !mode || t.mode === mode)
-      .map(({ name, description, mode: toolMode, inputSchema }) => ({
+      .map(({ name, description, mode: toolMode, area, inputSchema }) => ({
         name,
         description,
         inputSchema,
         annotations: {
           readOnlyHint: toolMode === 'READ_ONLY',
           nexusMode: toolMode,
+          ...(area ? { nexusArea: area } : {}),
         },
       }));
   }
@@ -947,7 +994,7 @@ export function createNexusMcpServer({ core }) {
       areaPerm === 'auto_capture_with_undo'
         ? { approved: true, authorized_by: 'user-agentic-policy', scope: op }
         : null;
-    const execOp = (op, payload = {}) => dispatchCoreOp(op, payload, actor, agentAuth(op));
+    const execOp = (op, payload = {}) => dispatchCoreOp(op, payload, actor, agentAuth(op), { conversationId: context.conversationId ?? null, model: context.model ?? null });
 
     let result = null;
     let summary = '';
@@ -1263,6 +1310,48 @@ export function createNexusMcpServer({ core }) {
       summary = result?.mencionado
         ? `Solo mencionado (${safeArgs.inference_type}): ${safeArgs.evidence}`
         : `Inferido (${safeArgs.inference_type}): ${safeArgs.evidence}`;
+    } else if (name === 'nexus_add_commitment') {
+      const snapshot = await execOp('spaces.snapshot', {});
+      if (!snapshot?.profile) throw new NexusError(ERROR_CODES.CONFLICT, 'Falta el perfil personal en Nexus.');
+      const commitment = {
+        name: String(safeArgs.name ?? '').trim(),
+        amount: Number(safeArgs.amount),
+        frequency: safeArgs.frequency ?? 'monthly',
+        ...(Number.isInteger(safeArgs.dueDayOfMonth) ? { dueDayOfMonth: safeArgs.dueDayOfMonth } : {}),
+        ...(Number.isInteger(safeArgs.dueMonth) ? { dueMonth: safeArgs.dueMonth } : {}),
+      };
+      result = await execOp('spaces.commitments.update', { recurringCommitments: [...(snapshot.profile.recurringCommitments ?? []), commitment] });
+      entityType = 'commitment';
+      entityId = commitment.name;
+      summary = `Pago recurrente agregado: "${commitment.name}" ($${commitment.amount})`;
+      undoOp = 'spaces.commitments.remove';
+      undoPayload = { name: commitment.name };
+    } else if (name === 'nexus_record_commitment_payment') {
+      result = await execOp('spaces.commitments.pay', safeArgs);
+      entityType = 'commitment_payment';
+      entityId = result.id;
+      summary = `Pago registrado: "${safeArgs.commitmentName}" ($${safeArgs.amount})`;
+      undoOp = 'spaces.commitments.unpay';
+      undoPayload = { id: result.id, account_id: safeArgs.account_id ?? null, amount: safeArgs.amount };
+    } else if (name === 'nexus_adjust_goal') {
+      const goals = await execOp('goals.list', {});
+      const goal = goals.find((g) => g.id === safeArgs.id || (safeArgs.title && g.name.trim().toLowerCase() === String(safeArgs.title).trim().toLowerCase()));
+      if (!goal) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré la meta "${safeArgs.id ?? safeArgs.title}".`);
+      const keys = ['target_date', 'description', 'priority_id'].filter((k) => safeArgs[k] !== undefined);
+      if (!keys.length) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Di qué cambiar: target_date, description o priority_id.');
+      result = await execOp('goals.update', { id: goal.id, ...Object.fromEntries(keys.map((k) => [k, safeArgs[k]])) });
+      entityType = 'goal';
+      entityId = goal.id;
+      summary = `Meta ajustada: "${goal.name}"`;
+      undoOp = 'goals.update';
+      undoPayload = { id: goal.id, ...Object.fromEntries(keys.map((k) => [k, goal[k]])) };
+    } else if (name === 'nexus_save_memory') {
+      result = await execOp('memory.create', { information_type: safeArgs.type ?? 'USER_STATEMENT', content: safeArgs.content });
+      entityType = 'memory_record';
+      entityId = result.id;
+      summary = `Recordado: ${String(safeArgs.content).slice(0, 80)}`;
+      undoOp = 'memory.archive';
+      undoPayload = { id: result.id };
     } else if (name === 'nexus_week_draft') {
       result = safeArgs.build === true
         ? await execOp('week.draft.build', { weekStart: safeArgs.weekStart })
@@ -1333,6 +1422,7 @@ export function createNexusMcpServer({ core }) {
           conversationId: context.conversationId || safeArgs.conversationId || null,
           since: actionSince,
           model: context.model || null,
+          note: context.note || null,
         })
       : { id: null, undoSupported: false };
 
@@ -1357,6 +1447,10 @@ export function createNexusMcpServer({ core }) {
     if (def.mode === 'AGENTIC_WRITE') {
       return runAgenticWriteTool(def, safeArgs, context);
     }
+
+    if (name === 'nexus_day_agenda') return core.agendaViews.dayAgenda(safeArgs.date);
+    if (name === 'nexus_dated_payments') return { pagos: core.agendaViews.datedActions(safeArgs.from, safeArgs.to) };
+    if (name === 'nexus_current_week') return { semana: core.agendaViews.currentWeek() };
 
     if (name === 'nexus_list_operations') {
       return core.operations.listOperations({
@@ -1453,7 +1547,7 @@ export function createNexusMcpServer({ core }) {
     };
   }
 
-  async function handleJsonRpc(message) {
+  async function handleJsonRpc(message, context = {}) {
     if (!message || typeof message !== 'object' || Array.isArray(message)) {
       return {
         jsonrpc: '2.0',
@@ -1515,7 +1609,7 @@ export function createNexusMcpServer({ core }) {
       if (method === 'tools/call') {
         const toolName = params.name;
         const toolArgs = params.arguments ?? {};
-        const output = await callTool(toolName, toolArgs);
+        const output = await callTool(toolName, toolArgs, context);
         return {
           jsonrpc: '2.0',
           id,

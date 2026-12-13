@@ -1,5 +1,6 @@
 import { createNexusCore } from './core/nexus-core.js';
 import { createCoreHttpServer } from './interfaces/http/http-server.js';
+import { atriumSocketPath, startAtriumSocket } from './interfaces/mcp/atrium-socket.js';
 import { applyFactoryDefaults } from './core/factory-defaults.js';
 
 const runtimeTimezone =
@@ -74,7 +75,14 @@ planTimer.unref();
 const autoBuildTimer = setInterval(() => { runWeather(); runDriveBackup(); runPlanArchive(); }, 15 * 60 * 1000);
 autoBuildTimer.unref();
 
+let atrium = null;
 server.listen(core.config.port, core.config.host, () => {
+  const socket = atriumSocketPath();
+  if (socket) {
+    startAtriumSocket(core, socket)
+      .then((s) => { atrium = s; console.log(s ? `Puerta local para Atrium: ${socket}` : 'La puerta de Atrium la atiende otra Nexus abierta.'); })
+      .catch((err) => console.error(`Puerta de Atrium: ${err.message}`));
+  }
   runPlans().finally(() => { runDriveBackup(); runPlanArchive(); });
   runWeather();
   const version = core.systemService.getVersion();
@@ -91,6 +99,7 @@ server.listen(core.config.port, core.config.host, () => {
 function shutdown() {
   clearInterval(autoBuildTimer);
   clearInterval(planTimer);
+  atrium?.close();
   server.close(() => {
     core.shutdown();
     process.exit(0);

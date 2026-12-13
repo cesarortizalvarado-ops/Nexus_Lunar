@@ -309,7 +309,9 @@ export function createActionLogService({
     // acción. Si el despachador ya anotó el cambio sobre esa entidad, se une a
     // esa misma línea; si no, se crea una. `compensation_op` es la operación
     // que lo deshace cuando no se puede reponer la fila (un gasto, un enlace).
-    recordToolAction({ toolName, summary, entityType = 'record', entityId = null, since = null, compensationOp = null, compensationPayload = null, origin = null, conversationId = null, model = null } = {}) {
+    recordToolAction({ toolName, summary, entityType = 'record', entityId = null, since = null, compensationOp = null, compensationPayload = null, origin = null, conversationId = null, model = null, note = null } = {}) {
+      // La nota dice qué aplicación lo pidió y con qué palabras
+      const noted = (id) => { if (note) repo.annotate(id, note); return repo.find(id); };
       if (typeof toolName !== 'string' || !toolName.trim()) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'toolName es obligatorio.', { field: 'toolName' });
       }
@@ -318,7 +320,7 @@ export function createActionLogService({
       if (existing) {
         if (compensationOp && !existing.undoable) repo.setCompensation(existing.id, { op: compensationOp, payload: compensationPayload, toolName, summary: text });
         else repo.setToolName(existing.id, toolName);
-        return repo.find(existing.id);
+        return noted(existing.id);
       }
       const ctx = currentOperationContext();
       const fields = originFields(ctx, { origin: origin ?? undefined, conversation_id: conversationId ?? undefined, model: model ?? undefined });
@@ -334,7 +336,7 @@ export function createActionLogService({
       });
       if (compensationOp) repo.setCompensation(id, { op: compensationOp, payload: compensationPayload, toolName });
       else repo.setToolName(id, toolName);
-      return repo.find(id);
+      return noted(id);
     },
 
     // Deshacer que también sabe ejecutar la operación inversa (asíncrono porque

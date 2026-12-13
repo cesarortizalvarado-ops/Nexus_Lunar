@@ -559,6 +559,20 @@ export function createOperationRegistry(core) {
     }
     return payment;
   }, { sensitivity: 'SENSITIVE' });
+  // Deshacer de Atrium: quitar el pago recurrente o la marca de pagado que acaba de poner
+  m('spaces.commitments.remove', 'finance', 'UPDATE', req => {
+    const list = core.specializedSpacesService.getSnapshot().profile?.recurringCommitments ?? [];
+    const i = list.map((c) => c.name).lastIndexOf(req.payload?.name);
+    if (i < 0) return { quitado: false };
+    core.specializedSpacesService.updateRecurringCommitmentsSpace(list.filter((_, j) => j !== i), { recordedAt: core.clock.nowIso() });
+    return { quitado: true };
+  }, { sensitivity: 'SENSITIVE' });
+  m('spaces.commitments.unpay', 'finance', 'UPDATE', req => {
+    const { id, account_id: account, amount } = req.payload ?? {};
+    const removed = core.specializedSpacesService.removeCommitmentPayment(id);
+    if (removed && account) core.financialTransactionService.recordAdjustment({ account_id: account, amount: Number(amount), category: 'reversion_ia', description: `Reversión de pago: ${removed.commitmentName}`, reason: 'Deshiciste el pago de un compromiso' });
+    return { quitado: Boolean(removed) };
+  }, { sensitivity: 'SENSITIVE' });
   m('copilot.proposals.draft', 'ai_prepared', 'EXECUTE', async req =>
     core.copilotBridge.draftProposalsFromText({
       text: req.payload?.text ?? '',

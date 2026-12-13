@@ -1,0 +1,34 @@
+// Genera docs/integraciones/HERRAMIENTAS_MCP.md desde el código, para revisar qué puede hacer la IA.
+// Uso: node scripts/herramientas-mcp.js
+import fs from 'node:fs';
+import { createNexusMcpServer } from '../src/integration/mcp/nexus-mcp-server.js';
+
+const MODOS = { READ_ONLY: 'Lee', AGENTIC_WRITE: 'Escribe (bitácora y deshacer)', PROPOSAL_ONLY: 'Propone; tú aceptas', SIGNAL_INGESTION: 'Recibe avisos de otra app' };
+const tools = createNexusMcpServer({ core: { executeOperationAsync() {} } }).listTools();
+const fila = (t) => `| \`${t.name}\` | ${MODOS[t.annotations.nexusMode] ?? t.annotations.nexusMode} | ${t.annotations.nexusMode === 'AGENTIC_WRITE' ? t.annotations.nexusArea ?? 'general' : '—'} | ${t.description.split(/(?<=\.)\s/)[0].replace(/\|/g, '/')} |`;
+
+fs.writeFileSync('docs/integraciones/HERRAMIENTAS_MCP.md', `# Herramientas MCP de Nexus y sus permisos
+
+Generado con \`node scripts/herramientas-mcp.js\` (${tools.length} herramientas). No editar a mano.
+
+## Conexión de Werewolf Atrium
+
+- Socket de Linux \`$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock\` (solo tu usuario; sin red, URL ni token). Existe mientras Nexus está abierto.
+- \`POST /mcp\` con JSON-RPC del MCP. Si Nexus está cerrado, Atrium avisa con un error: no usar \`npm run mcp\`, que abre otro motor.
+- Cada \`tools/call\` lleva \`params._meta.nexus\`: \`{app: "werewolf-atrium", conversacion, origen: "pedido" | "inferido", peticion, modelo?, permiso?: "lectura" | "escritura"}\`.
+- \`inferido\` solo puede escribir con \`nexus_infer\`. Aprobar la semana exige \`pedido\`.
+- \`nexus/actions\` lista lo que hizo Atrium y \`nexus/undo {actionId}\` lo deshace (solo lo suyo).
+
+## Cómo auditar
+
+- **Permisos:** Ajustes → Permisos y Bitácora. Por área: solo lectura, con confirmación, o automático con deshacer. Los tres niveles permiten leer. Vale lo más estricto entre eso y el \`permiso\` que declare Atrium.
+- **Lo que hizo la IA:** la Bitácora; lo de Atrium dice "Atrium · pediste: «…»".
+- **No existe herramienta** para borrar definitivamente, restaurar, purgar, respaldar, importar archivos o bibliotecas, agregar fichas ni cambiar permisos. Una prueba lo vigila.
+
+## Herramientas
+
+| Herramienta | Qué hace | Área del permiso | Para qué |
+|---|---|---|---|
+${tools.map(fila).join('\n')}
+`);
+console.log(`${tools.length} herramientas`);

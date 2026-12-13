@@ -205,6 +205,16 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     return payment;
   }
 
+  function removeCommitmentPayment(id) {
+    const state = repository.loadState();
+    const i = state.commitmentPayments.findIndex((x) => x.id === id);
+    if (i < 0) return null;
+    const [removed] = state.commitmentPayments.splice(i, 1);
+    state.updatedAt = new Date().toISOString();
+    repository.saveState(state);
+    return removed;
+  }
+
   function detectUnpaidCommitments(referenceDate) {
     const state = repository.loadState();
     const commitments = state.profile?.recurringCommitments || [];
@@ -271,6 +281,7 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     updateEmploymentsSpace,
     updateRecurringCommitmentsSpace,
     recordCommitmentPayment,
+    removeCommitmentPayment,
     detectUnpaidCommitments,
     checkBiometricFreshness,
   };

@@ -592,6 +592,7 @@ export function createEcosystemHubService({
     since = null,
     origin = null,
     model = null,
+    note = null,
   } = {}) {
     const entry = requireActionLog().recordToolAction({
       toolName,
@@ -606,6 +607,7 @@ export function createEcosystemHubService({
       origin: ACTION_ORIGINS.includes(origin) ? origin : null,
       conversationId,
       model,
+      note,
     });
     return serializeAiActionRow(entry);
   }

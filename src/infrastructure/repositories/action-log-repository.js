@@ -151,6 +151,10 @@ export function createActionLogRepository(persistenceService) {
         .run(op ?? null, payload === undefined || payload === null ? null : JSON.stringify(payload), toolName, summary, op ?? null, op ?? null, id);
     },
 
+    annotate(id, note) {
+      db().prepare("UPDATE action_log SET summary = summary || ' · ' || ? WHERE id = ?").run(note, id);
+    },
+
     setToolName(id, toolName) {
       db().prepare('UPDATE action_log SET tool_name = ? WHERE id = ?').run(toolName, id);
     },
