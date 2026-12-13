@@ -12,6 +12,7 @@ import { renderGrowthView } from './js/views/growth-view.js';
 import { renderTodayView } from './js/views/today-view.js';
 import { renderCloseView } from './js/views/close-view.js';
 import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
+import { handleExtrasChange, handleExtrasSubmit } from './js/views/space-extras.js';
 import { loadAppearance, renderSpacesHub, renderTransversalHub } from './js/views/hub-view.js';
 import {
   EXTENDED_SPACE_META,
@@ -143,7 +144,7 @@ async function renderCurrentView() {
     if (state.currentView === 'dashboard') await renderTodayView(contentEl);
     else if (state.currentView === 'panorama') await renderDashboardView(contentEl);
     else if (state.currentView === 'cierre') await renderCloseView(contentEl);
-    else if (state.currentView === 'espacios') renderSpacesHub(contentEl);
+    else if (state.currentView === 'espacios') await renderSpacesHub(contentEl);
     else if (state.currentView === 'transversales') renderTransversalHub(contentEl);
     else if (state.currentView === 'finance') await renderFinanceView(contentEl);
     else if (state.currentView === 'health') await renderHealthView(contentEl);
@@ -263,9 +264,9 @@ contentEl.addEventListener('click', async (e) => {
     }
     if (state.currentView === 'mental' && (await handleMentalClick(e, renderCurrentView))) return;
     if (state.currentView === 'growth' && (await handleAreasClick(e, renderCurrentView))) return;
+    if (['career', 'family_care'].includes(state.currentView) && (await handleSpacesClick(e, renderCurrentView))) return;
     if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceClick(e, renderCurrentView))) return;
     if (state.currentView === 'plan') {
-      if (await handleSpacesClick(e, renderCurrentView)) return;
       if (await handlePlanClick(e, renderCurrentView)) return;
     }
     if (state.currentView === 'system') {
@@ -291,6 +292,7 @@ contentEl.addEventListener('change', async (e) => {
     if (state.currentView === 'health' && handleSpacesChange(e)) return;
     if (state.currentView === 'mental' && (await handleMentalChange(e, renderCurrentView))) return;
     if (state.currentView === 'growth' && (await handleAreasChange(e, renderCurrentView))) return;
+    if (state.currentView === 'career' && ((await handleExtrasChange(e)) || handleSpacesChange(e))) return;
     if (state.currentView === 'plan') await handlePlanChange(e, renderCurrentView);
     if (state.currentView === 'system' && (await handleSystemChange(e, renderCurrentView))) return;
   } catch (err) {
@@ -322,10 +324,11 @@ contentEl.addEventListener('submit', async (e) => {
     }
     if (state.currentView === 'mental' && (await handleMentalSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'growth' && (await handleAreasSubmit(form, renderCurrentView))) return;
+    if (state.currentView === 'career' && (await handleExtrasSubmit(form, renderCurrentView))) return;
+    if (['career', 'family_care'].includes(state.currentView) && (await handleSpacesSubmit(form, renderCurrentView))) return;
     if (EXTENDED_SPACE_META[state.currentView] && (await handleExtendedSpaceSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'system' && (await handleSystemSubmit(form, renderCurrentView))) return;
     if (state.currentView === 'plan') {
-      if (await handleSpacesSubmit(form, renderCurrentView)) return;
       await handlePlanSubmit(form, renderCurrentView);
     }
   } catch (err) {

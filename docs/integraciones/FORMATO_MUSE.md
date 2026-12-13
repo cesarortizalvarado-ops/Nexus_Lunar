@@ -171,6 +171,7 @@ Archivo `AMuse/real-diario/2026-12-14.json`. Si se vuelve a mandar el mismo día
 - `cuenta` es el nombre exacto en Nexus. Con una sola cuenta se puede omitir.
 - La ganancia de la `jornada` se registra sola como ingreso: no mandes además un `ingreso`. La gasolina va como `gasto`.
 - En `conceptos[].precio` va lo que se pagó por el renglón.
+- Si tienes la foto del ticket, súbela a la misma carpeta `capturas/` **antes** del JSON y agrega `"foto": "nombre.jpg"` en `datos`. Nexus solo la guarda enlazada al gasto.
 - `medicion.tipo`: `presion`, `glucosa`, `trigliceridos`, `colesterol_total`, `ldl`, `hdl`.
 
 ## 5. Pendientes, ideas, hábitos, metas, fechas y espacios

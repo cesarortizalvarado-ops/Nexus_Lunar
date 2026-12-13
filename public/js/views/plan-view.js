@@ -1,22 +1,16 @@
 // Agenda: Día, Semana, Quincena y Mes
-import { apiFetch } from '../api.js';
 import { state } from '../state.js';
-import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
 import { bindAgendaDrag, handleWeekChange, handleWeekClick, handleWeekSubmit, renderWeekSubMode } from './week-view.js';
 import { handlePeriodSubmit, renderPeriodSubMode } from './period-view.js';
 
-const MODOS = [['day', 'Día'], ['week', 'Semana'], ['fortnight', 'Quincena'], ['month', 'Mes'], ['extra', 'Horarios de trabajo y fechas']];
+const MODOS = [['day', 'Día'], ['week', 'Semana'], ['fortnight', 'Quincena'], ['month', 'Mes']];
 
 export async function renderPlanView(contentEl, rerender) {
   if (!MODOS.some(([m]) => m === state.planSubMode)) state.planSubMode = 'week';
   const modo = state.planSubMode;
   let cuerpo;
   if (modo === 'day' || modo === 'week') cuerpo = await renderWeekSubMode(modo);
-  else if (modo === 'extra') {
-    await loadSpacesData().catch(() => null);
-    state.approvedWeeks = await apiFetch('/api/week/approved').catch(() => []);
-    cuerpo = `${renderEmploymentsCard(state.snapshot)}${renderImportantDatesCard()}`;
-  } else {
+  else {
     state.periodTipo = modo === 'month' ? 'mes' : 'quincena';
     cuerpo = await renderPeriodSubMode();
   }

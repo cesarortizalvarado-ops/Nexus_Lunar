@@ -49,6 +49,7 @@ function addDays(date, n) {
 }
 
 export function createBridgeV2Service({
+  attachTicketPhoto = null,
   folder,
   externalEventsRepository,
   exportPolicyService,
@@ -133,6 +134,20 @@ export function createBridgeV2Service({
     throw new NexusError(ERROR_CODES.VALIDATION_ERROR, activas.length === 0 ? 'No hay cuentas activas en Finanzas.' : 'Hay varias cuentas: di en "cuenta" a cuál va el gasto.', { field: 'cuenta' });
   }
 
+  // La foto del ticket llega junto al archivo, en capturas/. Si no está, el gasto
+  // se registra igual y el acuse lo dice.
+  function attachPhoto(datos, origen, transactionId) {
+    const carpeta = Object.keys(AGENT_FOLDERS).find((k) => AGENT_FOLDERS[k] === origen);
+    const nombre = String(datos.foto);
+    if (!carpeta || !attachTicketPhoto || !/^[\w.-]{1,100}\.(jpg|jpeg|png|webp|pdf)$/i.test(nombre)) return 'no se guardó: el nombre debe ser de un jpg, png, webp o pdf de la misma carpeta';
+    const file = p(carpeta, 'capturas', nombre);
+    if (!fs.existsSync(file) || !fs.lstatSync(file).isFile()) return 'no llegó el archivo de la foto';
+    if (fs.statSync(file).size > 12 * 1024 * 1024) return 'no se guardó: la foto pesa más de 12 MB';
+    attachTicketPhoto({ filePath: file, transactionId, merchant: datos.comercio ?? '', total: datos.total, date: datos.fecha });
+    moveProcessed(file, origen);
+    return 'guardada';
+  }
+
   function applyCapture(tipo, datos, origen) {
     const quien = origen === 'gemini' ? 'Gemini' : 'Muse';
     return runAsAgent(origen, () => {
@@ -199,7 +214,8 @@ export function createBridgeV2Service({
           compensationOp: 'tickets.undoExpense',
           compensationPayload: { transaction_id: tx.id, account_id: cuenta.id, amount: datos.total, description: `Reversión de ${descripcion}`, purchase_id: nueva?.purchase_id ?? null },
         });
-        return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos, compra };
+        const foto = datos.foto ? attachPhoto(datos, origen, tx.id) : undefined;
+        return { id: tx.id, action_id: e?.id ?? null, cuenta: cuenta.id, conceptos, compra, ...(foto ? { foto } : {}) };
       }
       // Creaciones desde el teléfono: quedan en la bitácora y se pueden deshacer
       const anotar = (resumen, entityType, entityId, compensationOp, compensationPayload) => actionLogService.recordToolAction({
@@ -345,7 +361,7 @@ export function createBridgeV2Service({
       try {
         const result = applyCapture(c.tipo, c.datos, origen);
         recordEvent(id, origen, c.tipo, c.datos, 'APPLIED', { result, occurred_at: occurred });
-        resultados.push({ indice: i, event_id: ev.event_id, estado: 'aplicado' });
+        resultados.push({ indice: i, event_id: ev.event_id, estado: 'aplicado', ...(result?.foto ? { foto: result.foto } : {}) });
       } catch (err) {
         resultados.push({ indice: i, event_id: ev.event_id, estado: 'rechazado', motivo: err.message });
       }

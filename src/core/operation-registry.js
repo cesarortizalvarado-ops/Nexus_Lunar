@@ -369,6 +369,8 @@ export function createOperationRegistry(core) {
   q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
   q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });
   m('period.paydays.set', 'finance', 'UPDATE', req => core.periodViewService.setPaydays(req.payload?.paydays), { atomic: false, bypassModuleCheck: true });
+  q('spaces.work.default.get', 'personal', () => core.workDefaultService.get(), { bypassModuleCheck: true });
+  m('spaces.work.default.set', 'personal', 'UPDATE', req => core.workDefaultService.set(req.payload?.tipo ?? null), { atomic: false, bypassModuleCheck: true });
   // Fase C: puente por carpetas con agentes externos
   q('bridge.status', 'system', () => core.bridgeService.status(), { bypassModuleCheck: true, description: 'Carpeta del puente, pendientes y formato.' });
   m('bridge.folder.set', 'system', 'UPDATE', req => {

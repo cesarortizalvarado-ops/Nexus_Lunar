@@ -393,6 +393,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'POST', path: '/api/spaces/profile', status: 201, operation_type: 'spaces.profile.save', readBody: true },
   { method: 'PATCH', path: '/api/spaces/biometrics', status: 200, operation_type: 'spaces.biometrics.update', readBody: true },
   { method: 'POST', path: '/api/spaces/clinical', status: 201, operation_type: 'spaces.clinical.record', readBody: true },
+  { method: 'GET', path: '/api/spaces/work-default', status: 200, operation_type: 'spaces.work.default.get' },
+  { method: 'PATCH', path: '/api/spaces/work-default', status: 200, operation_type: 'spaces.work.default.set', readBody: true },
   { method: 'PUT', path: '/api/spaces/employments', status: 200, operation_type: 'spaces.employments.update', readBody: true },
   { method: 'PUT', path: '/api/spaces/commitments', status: 200, operation_type: 'spaces.commitments.update', readBody: true },
   { method: 'POST', path: '/api/spaces/commitments/payments', status: 201, operation_type: 'spaces.commitments.pay', readBody: true },
@@ -1009,6 +1011,20 @@ function resolveSafeStaticFile(pathname) {
 const USER_IMAGE = /^[a-z0-9-]{1,60}\.(jpg|jpeg|png|webp)$/;
 const USER_IMAGE_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
+// La foto o PDF de un comprobante guardado, por su identificador
+async function serveReceipt(res, file) {
+  const mime = file && (file.toLowerCase().endsWith('.pdf') ? 'application/pdf' : USER_IMAGE_MIME[file.split('.').pop().toLowerCase()]);
+  if (!mime) return false;
+  try {
+    const content = await readFile(file);
+    res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': mime, 'cache-control': 'no-store' });
+    res.end(content);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function serveUserImage(res, dir, name) {
   if (!USER_IMAGE.test(name)) return false;
   try {
@@ -1468,6 +1484,7 @@ export function createCoreHttpServer(core, options = {}) {
       assertLocalHttpSecurity(req, { allowPublicBind: core.config?.allowPublicBind });
       const userImages = path.join(core.config.dataDir, 'imagenes');
       if (m === 'GET' && p.startsWith('/imagenes/') && await serveUserImage(res, userImages, p.slice(10))) return;
+      if (m === 'GET' && p.startsWith('/comprobantes/') && await serveReceipt(res, core.ecosystemHubService.receiptFile(p.slice(14)))) return;
       if (m === 'GET' && p === '/api/appearance/images') {
         fs.mkdirSync(userImages, { recursive: true });
         const archivos = fs.readdirSync(userImages).filter((f) => USER_IMAGE.test(f)).sort();

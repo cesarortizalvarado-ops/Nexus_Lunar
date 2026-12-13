@@ -74,7 +74,7 @@ export async function renderHealthView(contentEl) {
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="libraries">🏋 Ver ejercicios estándar (${exercises.length})</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver horarios en Agenda</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button>
           </div>
         </article>
       </div>
@@ -150,7 +150,7 @@ export async function renderHealthView(contentEl) {
     bodyHtml = `${renderBiometricsAndClinicalCards(snap)}${renderActivityImportCard()}`;
   } else if (activeTab === 'configure') {
     bodyHtml = `
-      ${!profile ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales se movieron a Agenda Semanal para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver horarios en Agenda</button></div></article>'}
+      ${!profile ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales están en Trabajo para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button></div></article>'}
     `;
   } else {
     bodyHtml = `

@@ -94,7 +94,7 @@ Reglas:
 | `nota` | **texto**, area | Bandeja de entrada para revisar |
 | `tarea` | **titulo**, fecha_limite, minutos_estimados, proyecto, notas | Crea la tarea; entra al próximo borrador |
 | `idea` | **titulo**, descripcion, app_destino (`music`, `animacion`, `motion`, `escuela`), area | Crea un proyecto en estado "idea" |
-| `gasto` | **fecha**, **total**, comercio, categoria, cuenta, conceptos: [{**descripcion**, cantidad, unidad, precio}], notas | Movimiento en Finanzas; los precios alimentan la lista de compras |
+| `gasto` | **fecha**, **total**, comercio, categoria, cuenta, conceptos: [{**descripcion**, cantidad, unidad, precio}], notas, foto | Movimiento en Finanzas; los precios alimentan la lista de compras |
 | `peso` | **fecha**, **kg** | Registro de peso del día |
 | `actividad` | **fecha**, pasos, minutos_activos, kcal | Actividad del día |
 | `cambio_borrador` | **semana** (domingo de inicio), **accion** (`mover`, `duracion`, `quitar`, `agregar`, `restriccion`), bloque_id, fecha, hora, minutos, titulo, despues_de, antes_de, motivo | Cambia el **borrador** como si lo editaras en pantalla y crea una versión nueva. Una semana aprobada **nunca** cambia: el cambio se rechaza. Los borradores ya no se publican en la carpeta |
@@ -119,6 +119,7 @@ Qué pide cada acción de `cambio_borrador`:
 | `restriccion` | fecha y `despues_de` o `antes_de` (por ejemplo, "el miércoles nada después de las 20:00") |
 
 Detalles:
+- `gasto.foto` es opcional: el nombre de la imagen o PDF del ticket (`jpg`, `png`, `webp` o `pdf`, hasta 12 MB) puesta en la **misma carpeta** `capturas/`. Sube primero la foto y después el archivo JSON. Nexus no la lee: la guarda enlazada al gasto.
 - En `gasto.conceptos[].precio` va **lo que se pagó por ese renglón**, no el precio unitario. Si los conceptos no suman el total (con 5 % de margen), el gasto va a cuarentena.
 - `gasto.cuenta` es el nombre exacto de la cuenta en Nexus. Si el usuario tiene una sola cuenta, se puede omitir.
 - `tarea.proyecto` se liga a un proyecto con ese nombre exacto; si no existe, queda anotado en la descripción.

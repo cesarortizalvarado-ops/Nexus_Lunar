@@ -6,6 +6,8 @@ import {
   renderSpaceLibrariesSection,
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
+import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
+import { renderFamilyCalendar, renderShiftCards, renderSiblingTabs } from './space-extras.js';
 
 export const EXTENDED_SPACE_META = {
   learning: {
@@ -35,7 +37,7 @@ export const EXTENDED_SPACE_META = {
   creative: {
     id: 'creative',
     icon: '🎵',
-    title: 'Creativo y Contenido',
+    title: 'Creador de contenido',
     subtitle: 'Tablero Kanban de piezas creativas, banco de ideas asistido por IA, canales y proyectos.',
     badge: 'Contenido y Negocio',
     defaultKind: 'piece',
@@ -361,8 +363,9 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
     apiFetch(`/api/spaces/v2/summary?area=${encodeURIComponent(spaceId)}`).catch(() => ({ kpis: [], needsAttention: [] })),
     apiFetch(`/api/spaces/v2/catalog?area=${encodeURIComponent(spaceId)}`).catch(() => ({ areaCatalog: { kinds: {} } })),
     loadSpaceLibraries(spaceId),
-    spaceId === 'career' ? apiFetch('/api/spaces/snapshot').catch(() => null) : Promise.resolve(null),
+    ['career', 'family_care'].includes(spaceId) ? loadSpacesData().catch(() => null) : Promise.resolve(null),
   ]);
+  const tipoTrabajo = spaceId === 'career' ? (await apiFetch('/api/spaces/work-default').catch(() => null))?.tipo : null;
 
   const items = Array.isArray(v2ItemsRes?.items) ? v2ItemsRes.items : [];
   const catalogKinds = v2CatalogRes?.areaCatalog?.kinds || {};
@@ -370,35 +373,6 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
 
   let bodyHtml = '';
   if (activeTab === 'progress') {
-    const careerCard =
-      spaceId === 'career'
-        ? `
-      <article class="card" style="margin-bottom:14px;">
-        <div class="card-head">
-          <div>
-            <h3>💼 Empleos y Horarios Fijos Vinculados</h3>
-            <small>Conectado con Agenda Semanal y Finanzas · Puedes pausar este espacio desde Ajustes cuando lo necesites</small>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">Editar en Agenda Semanal</button>
-        </div>
-        <div class="list-stack">
-          ${
-            (snap?.profile?.employments || [])
-              .map(
-                (emp) => `
-              <div class="list-row">
-                <span><strong>${escapeHtml(emp.title || 'Empleo')}</strong> <small>(${emp.type === 'fixed' ? 'Empleo fijo' : escapeHtml(emp.type)})</small></span>
-                <span class="mono">${(emp.workingHoursWindows || []).length} bloque(s) horario(s)</span>
-              </div>
-            `
-              )
-              .join('') || '<small style="color:var(--text-secondary);">Sin empleo fijo configurado todavía. Agrégalo en Agenda Semanal → Horarios Fijos.</small>'
-          }
-        </div>
-      </article>
-    `
-        : '';
-
     const mainSpaceBlock =
       spaceId === 'creative'
         ? renderCreativeProgress(items, catalogKinds, meta)
@@ -406,15 +380,15 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
       <article class="card notion-page">
         <div class="card-head">
           <div>
-            <h3>${escapeHtml(meta.icon)} ${escapeHtml(meta.title)} (${items.length})</h3>
+            <h3>${escapeHtml(meta.icon)} ${escapeHtml(meta.title)} (${items.filter((i) => i.kind !== 'shift').length})</h3>
             <small>Acciones rápidas, progreso vivo y edición en línea con ✎</small>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="${escapeHtml(spaceId)}" data-space-tab="update">+ Agregar elemento</button>
         </div>
         <div class="list-stack">
           ${
-            items.length > 0
-              ? items.map((item) => renderV2ItemRow(item, spaceId, catalogKinds)).join('')
+            items.some((i) => i.kind !== 'shift')
+              ? items.filter((i) => i.kind !== 'shift').map((item) => renderV2ItemRow(item, spaceId, catalogKinds)).join('')
               : `
             <div class="empty-state" style="padding:18px;">
               <strong>Aún no tienes elementos en ${escapeHtml(meta.title)}</strong>
@@ -429,10 +403,16 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
     `;
 
 
+    const empleos = spaceId === 'career' ? renderEmploymentsCard(snap ?? state.snapshot) : '';
+    const jornada = spaceId === 'career' ? renderShiftCards(items, tipoTrabajo) : '';
+    const familia = spaceId === 'family_care' ? renderFamilyCalendar(items, state.importantDates) : '';
     bodyHtml = `
       ${renderSummaryHeader(v2Summary)}
-      ${careerCard}
+      ${familia}
+      ${tipoTrabajo === 'app' ? `${jornada}${empleos}` : empleos}
       ${mainSpaceBlock}
+      ${tipoTrabajo === 'app' ? '' : jornada}
+      ${spaceId === 'family_care' ? renderImportantDatesCard() : ''}
     `;
   } else if (activeTab === 'update') {
     const kindEntries = Object.entries(catalogKinds);
@@ -520,8 +500,8 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
         </div>
         <div class="list-stack">
           ${
-            items.length > 0
-              ? items.map((item) => renderV2ItemRow(item, spaceId, catalogKinds)).join('')
+            items.some((i) => i.kind !== 'shift')
+              ? items.filter((i) => i.kind !== 'shift').map((item) => renderV2ItemRow(item, spaceId, catalogKinds)).join('')
               : '<small style="color:var(--text-secondary);">Sin registros todavía en este espacio.</small>'
           }
         </div>
@@ -545,6 +525,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
       <span class="badge badge-accent">${escapeHtml(meta.badge)}</span>
     </section>
 
+    ${renderSiblingTabs(spaceId)}
     ${renderSpaceSubTabs(spaceId, activeTab, { libraries: libCount })}
     ${bodyHtml}
   `;

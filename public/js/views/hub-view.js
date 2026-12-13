@@ -1,11 +1,11 @@
 // Menú nuevo: «Espacios» y «Transversales» son tarjetas que abren cada pantalla.
 // Las imágenes son de la persona (data/imagenes/); sin ellas, la tarjeta va lisa.
-import { apiFetch, escapeHtml } from '../api.js';
+import { apiFetch, escapeHtml, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 
 const GRUPOS = [
   ['salud', 'Salud', [['health', 'Salud física', 'Ejercicio, citas y molestias', 'salud-fisica'], ['nutrition', 'Nutrición', 'Menú, recetas y despensa', 'nutricion'], ['mental', 'Salud mental', 'Ánimo, sueño y estrés', 'salud-mental']]],
-  ['dinero', 'Trabajo y dinero', [['career', 'Trabajo', 'Entregables, clientes y jornadas', 'trabajo'], ['finance', 'Finanzas', 'Cuentas, pagos y ahorro', 'finanzas'], ['fiscal', 'Fiscal', 'Declaraciones y deducibles', 'fiscal'], ['creative', 'Creativo', 'Piezas, ideas y canales', 'creativo']]],
+  ['dinero', 'Trabajo y dinero', [['career', 'Trabajo', 'Entregables, clientes y jornadas', 'trabajo'], ['finance', 'Finanzas', 'Cuentas, pagos, ahorro y fiscal', 'finanzas']]],
   ['aprender', 'Aprendizaje', [['learning', 'Aprendizaje', 'Cursos, repasos y notas', 'aprendizaje']]],
   ['casa', 'Casa y personas', [['family_care', 'Familia', 'Cuidados, mascotas y citas', 'familia'], ['home_logistics', 'Hogar', 'Documentos, vehículos y mantenimiento', 'hogar'], ['social', 'Vida y ocio', 'Personas, viajes y ocio', 'vida-y-ocio']]],
 ];
@@ -23,22 +23,50 @@ export async function loadAppearance() {
   if (fondo) document.body.style.setProperty('--fondo-imagen', `url("${fondo}")`);
 }
 
-function tarjeta([vista, nombre, detalle, imagen], grupo) {
+const AREAS = ['learning', 'home_logistics', 'career', 'social', 'family_care'];
+
+function tarjeta([vista, nombre, detalle, imagen], grupo, resumen) {
   const url = imagenes.get(imagen);
   return `<button type="button" class="hub-card grupo-${grupo}${url ? ' con-imagen' : ''}" data-jump-view="${vista}"${url ? ` style="--imagen:url('${escapeHtml(url)}')"` : ''}>
     <span class="hub-name">${escapeHtml(nombre)}</span>
-    <span class="hub-detail">${escapeHtml(detalle)}</span>
+    ${resumen ? `<span class="hub-figure">${escapeHtml(resumen[0])}</span><span class="hub-detail">${escapeHtml(resumen[1])}</span>` : `<span class="hub-detail">${escapeHtml(detalle)}</span>`}
   </button>`;
 }
 
-export function renderSpacesHub(contentEl) {
+// Cada tarjeta muestra un dato propio, tomado de lo que Nexus ya sabe
+async function resumenes() {
+  const hoy = todayLocalIso(state.health?.timezone);
+  const [snap, panorama, finanzas, noche, ...areas] = await Promise.all([
+    apiFetch('/api/spaces/snapshot').catch(() => null),
+    apiFetch(`/api/dashboard/habits-mood?from=${hoy}&to=${hoy}`).catch(() => null),
+    apiFetch('/api/finance/summary').catch(() => null),
+    apiFetch(`/api/night/context?date=${hoy}`).catch(() => null),
+    ...AREAS.map((a) => apiFetch(`/api/spaces/v2/summary?area=${a}`).catch(() => null)),
+  ]);
+  const out = {};
+  const peso = snap?.profile?.biometrics?.currentWeightKg;
+  if (peso) out.health = [`${peso} kg`, 'último peso'];
+  if (noche?.comidas?.length) out.nutrition = [`${noche.comidas.length}`, 'comidas en el menú de hoy'];
+  const animo = panorama?.dailyMatrix?.at(-1)?.mood?.mood_score;
+  if (animo) out.mental = [`${animo} de 5`, 'ánimo de hoy'];
+  const dinero = Object.values(finanzas?.currencies ?? {})[0];
+  if (dinero) out.finance = [new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(Number(dinero.available_money)), 'disponible'];
+  AREAS.forEach((a, i) => {
+    const k = areas[i]?.kpis?.[0];
+    if (k) out[a] = [String(k.value), k.label.toLowerCase()];
+  });
+  return out;
+}
+
+export async function renderSpacesHub(contentEl) {
   const activos = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
+  const datos = await resumenes();
   contentEl.innerHTML = GRUPOS.map(([id, titulo, lista]) => {
     const visibles = lista.filter(([v]) => !OPCIONALES.has(v) || activos.has(v));
-    return visibles.length ? `<section class="hub-group grupo-${id}"><h2>${escapeHtml(titulo)}</h2><div class="hub-grid">${visibles.map((t) => tarjeta(t, id)).join('')}</div></section>` : '';
+    return visibles.length ? `<section class="hub-group grupo-${id}"><h2>${escapeHtml(titulo)}</h2><div class="hub-grid">${visibles.map((t) => tarjeta(t, id, datos[t[0]])).join('')}</div></section>` : '';
   }).join('');
 }
 
 export function renderTransversalHub(contentEl) {
-  contentEl.innerHTML = `<div class="hub-grid alto">${TRANSVERSALES.map((t) => tarjeta(t, 'transversal')).join('')}</div>`;
+  contentEl.innerHTML = `<div class="hub-grid alto">${TRANSVERSALES.map((t) => tarjeta(t, 'transversal', null)).join('')}</div>`;
 }

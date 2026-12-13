@@ -1,5 +1,5 @@
 import { apiFetch, DAY_NAMES, escapeHtml, loadSleepLog, showToast, todayLocalIso } from '../api.js';
-import { renderHabitsMoodHeatmap, renderMoodEnergySparkline } from '../charts-svg.js';
+import { renderMoodEnergySparkline } from '../charts-svg.js';
 import { state } from '../state.js';
 import {
   filterLibrariesForSpace,
@@ -26,15 +26,27 @@ function subtractDaysIso(dateStr, days) {
   return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10);
 }
 
+const TONOS_ANIMO = ['#ff6b6b', '#ff9f5a', '#f5c451', '#8fd46a', '#4ade80'];
+
+function renderDayGrid(matrix, estilo, texto, elegido) {
+  const huecos = matrix.length ? new Date(`${matrix[0].date}T12:00:00Z`).getUTCDay() : 0;
+  return `<div class="day-grid">${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((x) => `<small class="muted">${x}</small>`).join('')}${'<span></span>'.repeat(huecos)}${matrix.map((d) => `<button type="button" class="day-cell ${d.date === elegido ? 'is-selected' : ''}" data-heatmap-date="${escapeHtml(d.date)}" style="${estilo(d)}" title="${escapeHtml(`${d.date}: ${texto(d)}`)}" aria-label="${escapeHtml(`${d.date}: ${texto(d)}`)}">${Number(d.date.slice(8))}</button>`).join('')}</div>`;
+}
+
 export async function renderMentalView(contentEl) {
   const refDate = todayLocalIso(state.health?.timezone);
   const fromDate = subtractDaysIso(refDate, Math.max(1, state.habitsMoodDays - 1));
-  const [habitsMood, readiness, sleepLogs, spaceLibs] = await Promise.all([
+  const [habitsMood, readiness, sleepLogs, spaceLibs, noche] = await Promise.all([
     apiFetch(`/api/dashboard/habits-mood?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(refDate)}`),
     apiFetch(`/api/system/readiness?referenceDate=${encodeURIComponent(refDate)}`).catch(() => null),
     loadSleepLog(refDate),
     loadSpaceLibraries('mental'),
+    apiFetch(`/api/night/context?date=${refDate}`).catch(() => null),
   ]);
+  const pendientes = [
+    ...(noche?.cuestionarios_pendientes ?? []).map((q) => q.nombre),
+    ...(noche?.habitos ?? []).filter((h) => !h.estado).map((h) => h.nombre),
+  ];
   state.dashHabitsMood = habitsMood;
   state.readiness = readiness;
 
@@ -97,12 +109,14 @@ export async function renderMentalView(contentEl) {
         </div>
         <div class="grid-2">
           <div>
-            <div class="eyebrow" style="margin-bottom:8px;">Mapa de Calor Emocional y Hábitos</div>
-            ${renderHabitsMoodHeatmap(matrix, { selectedDate: state.selectedHeatmapDate })}
+            <div class="eyebrow" style="margin-bottom:8px;">Hábitos cumplidos (todos juntos)</div>
+            ${renderDayGrid(matrix, (d) => (d.habits?.completionRate ? `background:rgba(139,92,246,${(0.25 + 0.75 * d.habits.completionRate).toFixed(2)})` : ''), (d) => (d.habits?.completionRate === null || d.habits?.completionRate === undefined ? 'sin hábitos marcados' : `${Math.round(d.habits.completionRate * 100)} % de hábitos`), state.selectedHeatmapDate)}
+            <small class="muted">Más color: más hábitos cumplidos. Sin color: ninguno.</small>
           </div>
           <div>
-            <div class="eyebrow" style="margin-bottom:8px;">Tendencia Ánimo vs Energía</div>
-            ${renderMoodEnergySparkline(matrix)}
+            <div class="eyebrow" style="margin-bottom:8px;">Ánimo por día</div>
+            ${renderDayGrid(matrix, (d) => (d.mood ? `background:${TONOS_ANIMO[d.mood.mood_score - 1]};color:#14102b` : ''), (d) => (d.mood ? `ánimo ${d.mood.mood_score} de 5` : 'sin ánimo anotado'), state.selectedHeatmapDate)}
+            <small class="muted">Rojo: muy mal · amarillo: regular · verde: muy bien.</small>
           </div>
         </div>
         ${
@@ -111,6 +125,8 @@ export async function renderMentalView(contentEl) {
             : ''
         }
       </article>
+
+      ${pendientes.length ? `<article class="card"><div class="card-head"><h3>Pendientes de hoy</h3><button type="button" class="btn btn-primary btn-sm" data-jump-view="cierre">Cerrar el día</button></div><div class="list-stack">${pendientes.map((t) => `<div class="list-row"><span>${escapeHtml(t)}</span></div>`).join('')}</div></article>` : ''}
 
       <article class="card">
         <div class="card-head">

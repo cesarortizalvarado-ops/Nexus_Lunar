@@ -178,10 +178,10 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ### Motor con las respuestas (2026-12-13)
 
-- Todo en `main` (378 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
+- Todo en `main` (380 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
 - Hecho: planes y archivos vencidos a `NexusLunar/PlanesVencidos` y copia semanal a `NexusLunar/Respaldos` (solo en Drive, probado en real); sincronización con filtro instalada; puerta local de Atrium (`docs/integraciones/HERRAMIENTAS_MCP.md`); la jornada de app cuenta como ingreso.
 - Falta: interfaz nueva (con captura de jornada y tipo de trabajo predeterminado), N6 y N7 de Atrium, clima de Muse, instrucciones de Gemini y Muse.
-- El formato para Muse ya está en `docs/integraciones/FORMATO_MUSE.md`. El plan de la interfaz está en `PENDIENTES.md`, **aprobado**; hechos los pasos 1 a 3; bocetos de Bibliotecas y Ajustes aprobados («sigue con todo»).
+- El formato para Muse ya está en `docs/integraciones/FORMATO_MUSE.md`. El plan de la interfaz está en `PENDIENTES.md`, **aprobado**; hechos los pasos 1 a 4; bocetos de Bibliotecas y Ajustes aprobados («sigue con todo»).
 
 ## 5. Limpieza del código (al final)
 

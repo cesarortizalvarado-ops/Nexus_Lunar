@@ -493,5 +493,40 @@ export function createReceiptVaultService({
     }
   }
 
-  return { listReceipts, saveReceipt, recordExpenseFromReceipt, unlinkReceipts };
+  // Foto de un ticket que llegó por la carpeta compartida: se conserva y se
+  // enlaza a su gasto. Nexus no la lee.
+  function attachImage({ filePath, transactionId = null, merchant = '', total = null, date = null }) {
+    if (!filesDir) return null;
+    const buf = fs.readFileSync(filePath);
+    const receiptId = randomUUID();
+    const cleanName = path.basename(filePath).replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);
+    const day = date || todayDate();
+    const relPath = path.join('vault', 'receipts', day.slice(0, 7), `${receiptId.slice(0, 8)}-${cleanName}`);
+    const full = path.join(filesDir, relPath);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, buf);
+    const ext = path.extname(cleanName).slice(1).toLowerCase();
+    return memoryService.createMemory({
+      information_type: 'FACT',
+      summary: `Comprobante: ${merchant || cleanName}${total !== null ? ` ($${total})` : ''}`,
+      content: cleanName,
+      sensitivity: 'PERSONAL',
+      context: {
+        origin: 'VAULT_RECEIPT', filename: cleanName, ext, relativePath: relPath, sizeBytes: buf.length,
+        sha256: createHash('sha256').update(buf).digest('hex'), mimeType: ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`,
+        merchant: merchant || cleanName, total, category: 'compras', date: day, notes: '', recordedTxId: transactionId,
+      },
+    }).id;
+  }
+
+  // Ruta en disco de un comprobante guardado (solo dentro de la bóveda)
+  function receiptFile(id) {
+    const item = listReceipts({ limit: 200 }).find((r) => r.id === id);
+    if (!item || !filesDir) return null;
+    const root = path.resolve(filesDir, 'vault', 'receipts');
+    const full = path.resolve(filesDir, item.relativePath);
+    return full.startsWith(`${root}${path.sep}`) ? full : null;
+  }
+
+  return { listReceipts, saveReceipt, recordExpenseFromReceipt, unlinkReceipts, attachImage, receiptFile };
 }

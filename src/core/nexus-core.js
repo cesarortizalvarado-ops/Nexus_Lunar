@@ -67,6 +67,7 @@ import { createStructuredSpacesService } from '../application/spaces/structured-
 import { createHabitService } from '../application/habits/habit-service.js';
 import { createRoutineService } from '../application/routines/routine-service.js';
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
+import { createWorkDefaultService } from '../application/spaces/work-default.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
 import { createDashboardAggregatorService } from '../application/dashboard/dashboard-aggregator-service.js';
 import { createAdaptiveAnalysisService, createProactivityService } from '../application/adaptation/adaptation-services.js';
@@ -619,6 +620,7 @@ export function createNexusCore(configOverrides = {}) {
     inventoryRepository: inventoryRepo, productService, purchaseService, inventoryService,
     foodPriceService, pantryRepository: createFoodProductLinksRepository(persistenceService), knowledgeLibraryService, actionLogService, transactionService,
   });
+  const workDefaultService = createWorkDefaultService({ systemRepository });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
@@ -632,6 +634,7 @@ export function createNexusCore(configOverrides = {}) {
     weekPlanRepository,
     nightSessionService,
     periodViewService,
+    workDefaultService,
     exportPolicyService,
     knowledgeLibraryService,
     persistenceService,
@@ -640,6 +643,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   // Fase C: puente por carpetas con agentes externos
   const bridgeService = createBridgeService({
+    attachTicketPhoto: (args) => ecosystemHubService.attachReceiptImage(args),
     systemRepository,
     externalEventsRepository,
     exportPolicyService,
@@ -788,6 +792,7 @@ export function createNexusCore(configOverrides = {}) {
     exportPolicyService,
     bridgeService,
     periodViewService,
+    workDefaultService,
     bankImportService,
     activityImportService,
     weatherService,

@@ -40,7 +40,7 @@ Hay **37 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (192), por área
+## 4. Todas las rutas (194), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
 
@@ -145,7 +145,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/dashboard/habits-mood` | `dashboard.habitsMood` | dashboard, mental |
+| `GET` | `/api/dashboard/habits-mood` | `dashboard.habitsMood` | dashboard, hub, mental |
 | `GET` | `/api/dashboard/projects-goals` | `dashboard.projectsGoals` | dashboard, growth |
 | `GET` | `/api/dashboard/calendar` | `dashboard.masterCalendar` | dashboard, today |
 
@@ -181,7 +181,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/finance/summary` | `finance.summary` | areas |
+| `GET` | `/api/finance/summary` | `finance.summary` | areas, hub |
 | `GET` | `/api/finance/accounts` | `finance.accounts.list` | areas, spaces |
 | `POST` | `/api/finance/accounts` | `finance.accounts.create` | areas, spaces |
 | `GET` | `/api/finance/transactions` | `finance.transactions.list` | areas |
@@ -293,7 +293,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/night/context` | `night.context` | close, today |
+| `GET` | `/api/night/context` | `night.context` | close, hub, mental, today |
 | `PATCH` | `/api/night/habit` | `night.markHabit` | (sin pantalla) |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
@@ -360,22 +360,24 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/spaces/catalog` | `spaces.catalog` | (sin pantalla) |
-| `GET` | `/api/spaces/snapshot` | `spaces.snapshot` | extended-space, spaces |
+| `GET` | `/api/spaces/snapshot` | `spaces.snapshot` | hub, spaces |
 | `POST` | `/api/spaces/profile` | `spaces.profile.save` | spaces |
 | `PATCH` | `/api/spaces/biometrics` | `spaces.biometrics.update` | spaces, js/chat-panel |
 | `POST` | `/api/spaces/clinical` | `spaces.clinical.record` | spaces |
+| `GET` | `/api/spaces/work-default` | `spaces.work.default.get` | extended-space, space-extras |
+| `PATCH` | `/api/spaces/work-default` | `spaces.work.default.set` | extended-space, space-extras |
 | `PUT` | `/api/spaces/employments` | `spaces.employments.update` | spaces |
 | `PUT` | `/api/spaces/commitments` | `spaces.commitments.update` | spaces, js/chat-panel |
 | `POST` | `/api/spaces/commitments/payments` | `spaces.commitments.pay` | spaces, js/chat-panel |
 | `GET` | `/api/spaces/commitments/unpaid` | `spaces.commitments.unpaid` | (sin pantalla) |
 | `GET` | `/api/spaces/v2/catalog` | `spacesV2.catalog` | extended-space |
-| `GET` | `/api/spaces/v2/items` | `spacesV2.items.query` | extended-space, health |
-| `GET` | `/api/spaces/v2/items/:id` | `spacesV2.items.get` | extended-space, health |
-| `POST` | `/api/spaces/v2/items` | `spacesV2.items.save` | extended-space, health |
-| `PATCH` | `/api/spaces/v2/items/:id` | `spacesV2.items.update` | extended-space, health |
+| `GET` | `/api/spaces/v2/items` | `spacesV2.items.query` | extended-space, health, space-extras |
+| `GET` | `/api/spaces/v2/items/:id` | `spacesV2.items.get` | extended-space, health, space-extras |
+| `POST` | `/api/spaces/v2/items` | `spacesV2.items.save` | extended-space, health, space-extras |
+| `PATCH` | `/api/spaces/v2/items/:id` | `spacesV2.items.update` | extended-space, health, space-extras |
 | `POST` | `/api/spaces/v2/events` | `spacesV2.events.log` | extended-space, health |
 | `POST` | `/api/spaces/v2/links` | `spacesV2.links.create` | (sin pantalla) |
-| `GET` | `/api/spaces/v2/summary` | `spacesV2.summary` | extended-space, health |
+| `GET` | `/api/spaces/v2/summary` | `spacesV2.summary` | extended-space, health, hub |
 
 ### sync
 
@@ -440,7 +442,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/week/draft` | `week.draft.get` | today, week |
-| `GET` | `/api/week/approved` | `week.approved.list` | plan |
+| `GET` | `/api/week/approved` | `week.approved.list` | period |
 | `POST` | `/api/week/draft` | `week.draft.build` | today, week |
 | `PATCH` | `/api/week/draft/move` | `week.draft.move` | week |
 | `PATCH` | `/api/week/draft/resize` | `week.draft.resize` | week |

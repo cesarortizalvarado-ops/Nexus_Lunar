@@ -126,3 +126,13 @@ button.ag-row { cursor: pointer; }
 .ag-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .ag-month-day { border: 1px solid var(--border); border-radius: 8px; min-height: 76px; padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; min-width: 0; }
 .ag-month-day span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-secondary); }
+
+/* Espacios */
+.hub-figure { font-size: 1.5rem; font-weight: 300; }
+.sibling-tabs { margin-bottom: 8px; }
+.ag-month-day.is-today { border-color: var(--accent); }
+.day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+.day-cell { aspect-ratio: 1.4; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.day-cell.is-selected { outline: 2px solid var(--accent); }
+.ticket-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; }
+.ticket-view[open] .ticket-thumb { width: min(420px, 100%); height: auto; cursor: zoom-out; }

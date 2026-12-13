@@ -890,6 +890,8 @@ export function createEcosystemHubService({
     resolveMorningReview,
     globalSearch,
     listReceipts: receiptVault.listReceipts,
+    attachReceiptImage: receiptVault.attachImage,
+    receiptFile: receiptVault.receiptFile,
     saveReceipt: receiptVault.saveReceipt,
     recordExpenseFromReceipt: receiptVault.recordExpenseFromReceipt,
     unlinkReceipts: receiptVault.unlinkReceipts,

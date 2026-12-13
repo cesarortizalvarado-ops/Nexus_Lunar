@@ -13,10 +13,11 @@ export async function renderPeriodSubMode() {
   const tipo = state.periodTipo ?? 'mes';
   const fecha = state.periodFecha ?? '';
   const q = `tipo=${tipo}${fecha ? `&fecha=${encodeURIComponent(fecha)}` : ''}`;
-  const [p, pay, o] = await Promise.all([
+  const [p, pay, o, selladas] = await Promise.all([
     apiFetch(`/api/periods?${q}`).catch((err) => ({ error: err.message })),
     apiFetch('/api/periods/paydays').catch(() => ({ paydays: [15, 'ultimo'] })),
     apiFetch(`/api/periods/outlook?${q}`).catch(() => null),
+    tipo === 'mes' ? apiFetch('/api/week/approved').catch(() => []) : [],
   ]);
   if (p.error) return `<article class="card"><p>No se pudo calcular: ${escapeHtml(p.error)}</p></article>`;
   const a = p.agenda;
@@ -55,6 +56,7 @@ export async function renderPeriodSubMode() {
         <small>${p.semanas.map((s) => `${escapeHtml(s.semana)} (${s.estado === 'APPROVED' || s.estado === 'CLOSED' ? 'aprobada' : 'borrador'})`).join(' · ') || 'Ninguna'}</small>
       </div>
     </article>
+    ${selladas?.length ? `<article class="card" style="margin-top:14px;"><div class="card-head"><h3>Semanas aprobadas</h3></div><div class="list-stack">${selladas.slice(0, 12).map((s) => `<button type="button" class="list-row ag-row" data-jump-view="plan" data-open-week="${escapeHtml(s.week_start)}"><span>Semana del ${escapeHtml(s.week_start)}</span><small class="muted">versión ${escapeHtml(s.approved_version)}</small></button>`).join('')}</div></article>` : ''}
     ${tipo === 'mes' ? '' : `<article class="card" style="margin-top:14px;">
       <div class="card-head"><div><h3>💵 Días de pago</h3><small>Definen tus quincenas. Ahora: ${escapeHtml(PAYDAY_TEXT(pay.paydays))}</small></div></div>
       <form id="paydays-form" class="field-row" style="align-items:flex-end;">

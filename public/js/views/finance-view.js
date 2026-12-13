@@ -1,4 +1,5 @@
 import { renderBankImportCard } from './imports-widget.js';
+import { renderSiblingTabs } from './space-extras.js';
 import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeStatus, isEnoughData } from '../human-labels.js';
 import { renderProgressBarSvg } from '../charts-svg.js';
@@ -158,7 +159,7 @@ export async function renderFinanceView(contentEl) {
               <h3>Ingresos Esperados por Empleo</h3>
               <small>Fuente única desde tus horarios laborales; confirma aquí tu cobro sin duplicar captura</small>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">Editar empleos</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">Editar empleos</button>
           </div>
           <div class="list-stack">
             ${employments
@@ -202,7 +203,10 @@ export async function renderFinanceView(contentEl) {
               .map(
                 (r) => `
               <div class="list-row" style="flex-wrap:wrap;gap:8px;">
-                <div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  ${/\.pdf$/i.test(r.filename)
+                    ? `<a class="btn btn-secondary btn-sm" href="/comprobantes/${escapeHtml(r.id)}" download="${escapeHtml(r.filename)}">PDF</a>`
+                    : `<details class="ticket-view"><summary aria-label="Ver ticket de ${escapeHtml(r.merchant)}"><img class="ticket-thumb" src="/comprobantes/${escapeHtml(r.id)}" alt="Ticket de ${escapeHtml(r.merchant)}" loading="lazy"></summary></details>`}
                   <strong>${escapeHtml(r.merchant)}</strong>
                   <small> (${escapeHtml(r.date)} · ${escapeHtml(r.category)}${r.pdfTextExtracted ? ' · PDF' : ''})</small>
                 </div>
@@ -275,6 +279,7 @@ export async function renderFinanceView(contentEl) {
       <span class="badge ${commitmentsCount === 0 ? 'badge-accent' : unpaidCount > 0 ? 'badge-warn' : 'badge-ok'}">${commitmentsCount === 0 ? 'Sin pagos fijos' : unpaidCount > 0 ? `${unpaidCount} pago(s) pendiente(s)` : 'Pagos al día'}</span>
     </section>
 
+    ${renderSiblingTabs('finance')}
     ${renderSpaceSubTabs('finance', activeTab, { libraries: libCount })}
     ${bodyHtml}
   `;
