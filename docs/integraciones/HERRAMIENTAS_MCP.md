@@ -104,8 +104,8 @@ Generado con `node scripts/herramientas-mcp.js` (91 herramientas). No editar a m
 | `nexus_record_clinical_panel` | Escribe (bitácora y deshacer) | health | Guarda los resultados de un análisis clínico (panel). |
 | `nexus_set_weather_city` | Escribe (bitácora y deshacer) | home_logistics | Cambia la ciudad del clima. |
 | `nexus_set_periods_publish_time` | Escribe (bitácora y deshacer) | home_logistics | Hora (HH:MM) en que se publican los planes de quincena y mes el último día del periodo. |
-| `nexus_check_drive` | Escribe (bitácora y deshacer) | inbox | Revisa ahora la carpeta compartida (Drive) y registra lo que haya llegado. |
-| `nexus_publish_plans` | Escribe (bitácora y deshacer) | inbox | Publica en la carpeta compartida los planes que ya toca publicar. |
+| `nexus_check_drive` | Escribe (bitácora y deshacer) | inbox | Solo cuando el usuario lo pida. |
+| `nexus_publish_plans` | Escribe (bitácora y deshacer) | inbox | Solo cuando el usuario lo pida. |
 | `nexus_undo_action` | Escribe (bitácora y deshacer) | inbox | Deshace una acción de la bitácora (id de nexus_list_actions). |
 | `nexus_review_action` | Escribe (bitácora y deshacer) | inbox | Marca una acción como revisada: KEPT (la dejo) o MODIFIED (la cambié). |
 | `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |

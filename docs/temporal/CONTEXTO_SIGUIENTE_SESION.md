@@ -10,7 +10,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 387 pruebas. No se ha subido a GitHub.
+**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 388 pruebas. No se ha subido a GitHub.
 Sigue: que el usuario la use y diga qué cambiar. El horario de fin de semana ya está. Las herramientas MCP de pantalla ya están (`src/integration/mcp/nexus-mcp-admin-tools.js`); lo que quedó fuera está en `PENDIENTES.md`.
 Lo que quedó fuera está en `PENDIENTES.md`. Lo de abajo en esta sección es historia del 2026-12-12.
 
@@ -182,7 +182,7 @@ propia, un solo ajuste de modelo, plan más legible.
 
 ### Motor con las respuestas (2026-12-13)
 
-- Todo en `main` (380 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
+- Todo en `main` (388 pruebas), **sin subir**. Se trabaja solo en `main`; las demás ramas se borraron.
 - Hecho: planes y archivos vencidos a `NexusLunar/PlanesVencidos` y copia semanal a `NexusLunar/Respaldos` (solo en Drive, probado en real); sincronización con filtro instalada; puerta local de Atrium (`docs/integraciones/HERRAMIENTAS_MCP.md`); la jornada de app cuenta como ingreso.
 - Falta: interfaz nueva (con captura de jornada y tipo de trabajo predeterminado), N6 y N7 de Atrium, clima de Muse, instrucciones de Gemini y Muse.
 - El formato para Muse ya está en `docs/integraciones/FORMATO_MUSE.md`. El plan de la interfaz está en `PENDIENTES.md`, **aprobado**; hechos todos los pasos; bocetos de Bibliotecas y Ajustes aprobados («sigue con todo»).

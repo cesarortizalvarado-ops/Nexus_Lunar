@@ -41,6 +41,23 @@ Quedó fuera, por no tener motor detrás (preguntar antes de construir):
 - Fuera por decisión previa: importar archivos y bibliotecas, borrar definitivo, restaurar respaldos y purga.
 - El chat con la IA local recibe como mucho 12 herramientas por mensaje, elegidas por las palabras que uses; falta probarlo con el modelo de verdad.
 
+De la pantalla vieja «Panorama» (retirada): la bandeja de entrada, el resumen del día y lo que falta para la agenda están en Inicio; los análisis de la noche por revisar, en Ajustes → Inteligencia.
+
+0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
+1. Base: menú, estilo B, fondo e imágenes de tarjetas.
+2. Inicio y Cierre del día (hábitos, checks, cuestionarios; aviso de semana sin aprobar).
+3. Agenda Día, Semana, Quincena y Mes, con aprobar arriba.
+4. Espacios con pantalla propia (captura de jornada, tipo de trabajo predeterminado, visor de tickets).
+5. Proyectos, Metas y Hábitos (incluye «de un momento»).
+6. Bibliotecas y Ajustes (un solo modelo).
+7. Quitar las pantallas viejas, pruebas y revisión en la app real.
+
+Recomendaciones aceptadas: chat y Ollama se quedan como hoy hasta que Atrium funcione; los 7
+paneles «falta motor» de los bocetos no se muestran; agregar la foto del ticket por Drive; las imágenes de
+tarjetas van en una carpeta que ponga el usuario. Formato de Muse: hecho; falta confirmar la hora del clima.
+
+---
+
 ## 0. Hecho en este bloque (R0 a R6, 11 de diciembre)
 
 | Paso | Qué quedó |

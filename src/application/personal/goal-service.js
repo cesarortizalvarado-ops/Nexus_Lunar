@@ -48,7 +48,7 @@ export function createGoalService({ personalRepository, auditService = null, clo
       return personalRepository.listGoals(filters);
     },
 
-    updateGoal(id, patch) {
+    updateGoal(id, patch, { reason = null } = {}) {
       const current = personalRepository.findGoalById(id);
       if (!current) throw new NexusError(ERROR_CODES.NOT_FOUND, `Objetivo no encontrado: ${id}`, { entity: 'Goal' });
       validateGoalInput(patch, true);
@@ -73,14 +73,13 @@ export function createGoalService({ personalRepository, auditService = null, clo
         archived_at: (patch.status ?? current.status) === 'ARCHIVED' ? (current.archived_at ?? now) : current.archived_at,
       };
       personalRepository.updateGoal(updated);
-      auditService?.recordChange({ entity_type: 'goal', entity_id: id, operation_type: 'goal.update', previous_state: current, new_state: updated });
+      auditService?.recordChange({ entity_type: 'goal', entity_id: id, operation_type: 'goal.update', previous_state: current, new_state: updated, ...(reason ? { reason } : {}) });
       return updated;
     },
 
     changeGoalStatus(id, status, { reason = null } = {}) {
-      const res = this.updateGoal(id, { status });
-      if (reason) auditService?.recordChange({ entity_type: 'goal', entity_id: id, operation_type: 'goal.status_change', new_state: { status }, reason });
-      return res;
+      // Una sola línea en la bitácora, con la foto de antes: así deshacer la repone
+      return this.updateGoal(id, { status }, { reason });
     },
 
     relateProject(goalId, projectId) {

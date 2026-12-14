@@ -109,3 +109,13 @@ test('revisar Drive y publicar no fallan sin carpeta compartida', async (t) => {
     assert.ok(r.executed || /carpeta/i.test(r.message), `${name}: ${r.message}`);
   }
 });
+
+test('deshacer el archivado de una meta la recupera como estaba, no la borra', async (t) => {
+  const { core } = await setup(t);
+  const meta = core.goalService.listGoals({}).find((g) => g.status === 'ACTIVE');
+  const r = await core.executeOperationAsync({ operation_type: 'goals.archive', payload: { id: meta.id }, source: { actor_type: 'USER', actor_id: 'prueba' } });
+  assert.equal(r.success, true, JSON.stringify(r.errors));
+  const ultima = core.actionLogService.list({ limit: 50 }).find((e) => e.entity_id === meta.id);
+  core.actionLogService.undo(ultima.id);
+  assert.equal(core.goalService.getGoal(meta.id).status, 'ACTIVE');
+});

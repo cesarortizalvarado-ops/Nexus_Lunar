@@ -265,7 +265,7 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
     name: 'nexus_check_drive',
     area: 'inbox',
     operationType: 'bridge.process',
-    description: 'Revisa ahora la carpeta compartida (Drive) y registra lo que haya llegado. No se puede deshacer en bloque: cada registro queda en la bitácora.',
+    description: 'Solo cuando el usuario lo pida. Revisa ahora la carpeta compartida (Drive) y registra lo que haya llegado. No se puede deshacer en bloque: cada registro queda en la bitácora.',
     inputSchema: obj({}),
     async run({ execOp }) {
       const result = await execOp('bridge.process', {});
@@ -276,7 +276,7 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
     name: 'nexus_publish_plans',
     area: 'inbox',
     operationType: 'bridge.publish',
-    description: 'Publica en la carpeta compartida los planes que ya toca publicar. Lo publicado no se modifica.',
+    description: 'Solo cuando el usuario lo pida. Publica en la carpeta compartida los planes que ya toca publicar. Lo publicado no se modifica.',
     inputSchema: obj({}),
     async run({ execOp }) {
       const result = await execOp('bridge.publish', {});
@@ -334,7 +334,6 @@ export const LOG_WRITE_TOOLS = Object.freeze([
 export const ADMIN_READ_TOOLS = Object.freeze([
   {
     name: 'nexus_list_actions',
-    operationType: 'actionlog.undo',
     description: 'Últimas acciones de la bitácora, con su id y si se pueden deshacer.',
     inputSchema: obj({ limit: num }),
     run: ({ args, core }) => ({
@@ -345,7 +344,7 @@ export const ADMIN_READ_TOOLS = Object.freeze([
   },
   {
     name: 'nexus_list_trash',
-    operationType: 'trash.restore',
+    operationType: 'trash.list',
     description: 'Lo que está en la papelera y se puede recuperar.',
     inputSchema: obj({}),
     run: ({ core }) => ({ papelera: core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t) }),
