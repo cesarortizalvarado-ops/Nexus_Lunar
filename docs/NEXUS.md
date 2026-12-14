@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-13 (base de datos v41, 388 pruebas).
+Actualizado: 2026-12-13 (base de datos v41, 393 pruebas).
 
 ---
 
@@ -30,6 +30,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
 ## 3. Lo que trae el borrador
 
 - **Lo fijo:** trabajo, sueño, eventos del calendario, compromisos con hora, citas de los espacios y tu **ocio protegido** (las franjas que guardaste en tu perfil para descansar; nada se agenda encima).
+- **La charla de actualización:** cada día a las 22:00 por 15 minutos (configurable en Ajustes), para dejar claro qué pasó de verdad.
 - **Lo flexible:** hábitos (respetando sus días; los de un momento, como tomar agua o una vitamina, no apartan hueco y solo se marcan en la noche; ninguno da avisos), metas, proyectos y tareas, lo que piden los espacios de vida (horas de curso, mantenimiento del hogar, contactos, trámites), descanso.
 - **Entregables:**
   - menú de 5 comidas por día, calculado con tu meta corporal, tu peso real y tus gustos;
@@ -41,8 +42,7 @@ La agenda la arma **código con reglas** (la "inteligencia determinista"), nunca
   - **semana de alivio** si dormiste mal, tu ánimo bajó o tu cumplimiento cayó (carga al 70 %), con sus razones;
   - **aprendizaje:** cuánto tardas de verdad, qué franjas te funcionan, sugerencias ("¿lectura solo en fin de semana?");
   - las ausencias por algo externo no cuentan como falla;
-  - una **pausa de 10 minutos** (aviso) tras 6 horas seguidas de trabajo o estudio.
-- **Avisos:** lo que no cupo ("sin espacio"), los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
+- **Avisos:** lo que no cupo ("sin espacio", en tarjetas: en el borrador eliges día, hora y minutos), sugerencias de hábitos con botón para aplicarlas, los datos que faltan y con qué peso se calculó la comida. Una revisión de inventario al final del armado garantiza que ningún pendiente activo desaparezca sin motivo.
 - **Eventos reales:** una cita, clase, reunión o guardia gana sobre tu sueño o trabajo habitual; ese día se recorta y se avisa en "Ajustes a tu horario de siempre". Un evento de todo el día sale como nota y no ocupa horas.
 - **Menú y energía:** si ni con las porciones al máximo un día llega a tu meta de energía, Nexus cambia una receta por otra con más energía sin perder la proteína, y lo explica en los ajustes.
 - **Proyectos:** con "Horas por semana" entran a la agenda; si sus tareas no caben en esas horas, salen en "sin espacio" con el motivo. Las tareas pueden depender de otra (no se agendan antes) y los proyectos tener etapas.
@@ -60,12 +60,12 @@ El menú tiene seis entradas. Hábitos, proyectos y metas cuelgan de **Transvers
 
 | Pantalla | Qué tiene hoy |
 |---|---|
-| **Inicio** | Lo de hoy y lo que toca ahora, avisos (pagos, molestias, lo que falta para la agenda, cosas de Gemini o Muse), próximos 7 días, resumen del día, bandeja de entrada y **Cerrar el día** |
-| **Agenda** | Día, Semana (cuadrícula; en el borrador se arrastra y se estira), Quincena y Mes (con las semanas aprobadas). Aprobar está arriba |
+| **Inicio** | Lo de hoy y lo que toca ahora, hábitos de hoy con casillas, «extras del día» (pagos, ahorro y fechas, sin hora), la charla de actualización, avisos, próximos 7 días, bandeja de entrada y **Cerrar el día** |
+| **Agenda** | Día, Semana (cuadrícula; en el borrador se arrastra y se estira), Quincena (solo dinero) y Mes (fechas importantes y semanas aprobadas). Los extras del día van arriba de cada día. Aprobar está arriba |
 | **Espacios → Finanzas** (con Fiscal) | Cuentas, movimientos, presupuestos, pagos, tickets con su foto, importar estado de cuenta (CSV), trámites fiscales |
-| **Espacios → Salud física** | Registros, entrenamiento, importar pasos (Google Fit / Health Connect / ActivityWatch) |
-| **Espacios → Nutrición** | Alimentos, recetas, despensa, menú |
-| **Espacios → Salud mental** | Sueño, ánimo, estrés; hábitos cumplidos y ánimo por día |
+| **Espacios → Salud física** | Tablero: peso, entrenos de la semana y del mes con casillas y ejercicios, sueño. En otras pestañas: registros e importar pasos (Google Fit / Health Connect / ActivityWatch) |
+| **Espacios → Nutrición** | Tablero: las comidas de la semana para marcar con un clic y la energía por día. En otras pestañas: despensa, menú y registro |
+| **Espacios → Salud mental** | Tablero: ánimo, sueño, estrés y energía con un clic, calendario de ánimo y noches. Debajo, el detalle |
 | **Espacios → Trabajo** (con Creador de contenido) | Empleos y horarios, jornada de app, tipo de trabajo predeterminado |
 | **Espacios → Familia** | Calendario de 4 semanas, fechas importantes, personas y mascotas |
 | **Espacios → Aprendizaje, Hogar, Vida y ocio** | Elementos del espacio que alimentan la agenda |
@@ -73,7 +73,7 @@ El menú tiene seis entradas. Hábitos, proyectos y metas cuelgan de **Transvers
 | **Bibliotecas** | Una tarjeta por área de vida: importar, crear, exportar, borrar y cambiar el área |
 | **Ajustes** | General (con tu horario de sueño: entre semana y, si quieres, otro para sábado y domingo), Inteligencia, Privacidad y salida, Datos (respaldos, bitácora, purga) y Conexiones |
 
-Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema. Las imágenes de fondo y de las tarjetas las pones tú en `data/imagenes/`.
+Las bibliotecas solo están en su sección del menú (las áreas sin biblioteca no se muestran; hay plantillas para descargar). Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema. Las imágenes de fondo y de las tarjetas las pones tú en `data/imagenes/`.
 
 ## 5. Asistente de IA
 
@@ -91,7 +91,7 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de 
 Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, tablas de reglas y fórmulas, cada uno con su fuente.
 
 - **Una biblioteca, un área de vida**, elegida de una lista cerrada (General, Agenda, Metas, Finanzas, Salud física, Nutrición, Salud mental, Aprendizaje, Creativo, Hogar, Trabajo, Vida y relaciones).
-- Se administran en el menú **📚 Bibliotecas**: crear, editar, importar (`.nexuslib` o `.json`), exportar, borrar y cambiar el área. Cada espacio muestra solo las de su área, para consultar sus datos, textos, imágenes y videos.
+- Se administran en el menú **📚 Bibliotecas**: crear, editar, importar (`.nexuslib` o `.json`), exportar, borrar, cambiar el área y descargar plantillas.
 - **Tus preferencias por pieza:** junto a cada alimento, receta, ejercicio y rutina eliges Favorita, Neutral, Mejor evitar o Nunca. Son tuyas, no de la biblioteca, y quedan en la bitácora con deshacer.
   - **Favorita:** gana siempre que haya que cambiar una comida. No hay tope de repeticiones: tu semana tipo se respeta aunque repita la misma comida los 7 días; una comida solo cambia por una preferencia o por una meta (proteína, presupuesto).
   - **Mejor evitar:** solo se usa si no hay otra opción o si hace falta para llegar a la proteína; Nexus lo avisa.
@@ -106,7 +106,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 - **Mes:** vista lejana de lo que viene: pagos y suscripciones, ahorro, cumpleaños y fechas importantes, cada uno en su día.
 - **Quincena:** presupuesto entre un día de pago y el siguiente: cuánto entra, cuánto apartar y para qué ("el 15 aparta $450 porque el 20 se paga Internet"), los pagos anuales prorrateados, el ahorro, la comida y lo que queda libre. Si no hay ingreso en tu perfil, dice "sin dato".
 - La semana usa los mismos pagos y fechas, así que mes, quincena y semana nunca se contradicen.
-- Abajo sigue el resumen de cómo va el periodo, que se archiva cuando termina.
+- El resumen de cómo va cada periodo se sigue calculando y archivando, pero ya no se muestra en estas vistas.
 
 ## 7. Datos, respaldos y purga
 

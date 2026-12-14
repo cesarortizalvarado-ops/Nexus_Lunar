@@ -24,23 +24,26 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 | **Mañana** | `GET /api/morning/brief` (vista previa) o `POST /api/morning/brief` (lo genera y lo guarda) |
 | **Noche** | `GET /api/night/context?date=` → `POST /api/night/form` con lo que salió distinto. Molestias: `PATCH /api/night/molestia`. Menciones del chat: `PATCH /api/night/mention/confirm` o `dismiss` |
 | **Día en 3 capas** | `GET /api/day/layers?date=`: plan aprobado, plan del día y lo que pasó |
+| **Charla de actualización** | `GET`/`PATCH /api/night-talk` (hora y minutos; se configura en Ajustes → General) |
+| **Sin espacio y sugerencias** | `PATCH /api/week/draft/add` con `demand_id` coloca algo que no cupo; `PATCH /api/habits/:id/adjust` aplica una sugerencia (días u hora) |
+| **Tableros de Salud** | Leen `night/context`, `night/checkins`, `night/real-week`; marcan con `PATCH night/checkin`, `meals` y `reality` (estado `NONE` quita la marca deshaciendo en la bitácora) |
 | **Hábitos en la noche** | `GET /api/night/context?date=` trae `habitos`; `PATCH /api/night/habit` marca uno (o dentro de `POST /api/night/form`) |
 | **Checks y cuestionarios** | `GET /api/checks/day?date=`, `PUT /api/checks` (crear o editar), `PATCH /api/checks/answer`, `PATCH /api/checks/questionnaire`, `GET /api/checks/history`. El contexto de la noche dice cuáles tocan; si la pregunta 9 del PHQ-9 sale positiva, la respuesta trae la ayuda inmediata |
 | **Comida real** | `GET /api/night/meals?date=`, `PATCH /api/night/meals`, `GET /api/night/real-day`, `GET /api/night/real-week` |
 | **Horario de planes** | `GET`/`PATCH /api/plan-schedule` (hora de la semana y de quincena y mes); la publicación la hace el servidor sola |
 | **Tickets** | `POST /api/vault/receipts` (por defecto lee el ticket y registra gasto, compra, precios y despensa; si el gasto ya había llegado en texto, enlaza la imagen). Deshacer el gasto quita también la compra |
 | **Mes y quincena** | `GET /api/periods`, `GET /api/periods/outlook`, `GET`/`PATCH /api/periods/paydays` |
-| **Bibliotecas** | listar, importar, exportar, crear y borrar desde Ajustes → Bibliotecas; preferencias por pieza en `/api/preferences` |
+| **Bibliotecas** | listar, importar, exportar, crear y borrar desde el menú Bibliotecas; plantillas en `GET /plantillas/<archivo>.json`; preferencias por pieza en `/api/preferences` |
 | **Respaldos** | descargar, verificar y restaurar desde `/api/backups` |
 | **Puente con Gemini y Muse** | `GET /api/bridge`, `PATCH /api/bridge/folder`, `POST /api/bridge/process`, `POST /api/bridge/publish`, cuarentena en `/api/bridge/quarantine` |
 
 ## 3. Rutas sin pantalla todavía
 
-Hay **35 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
+Hay **32 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (197), por área
+## 4. Todas las rutas (201), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
 
@@ -211,9 +214,11 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/habits` | `habits.list` | areas |
-| `POST` | `/api/habits` | `habits.create` | areas |
-| `POST` | `/api/habits/:id/occurrences` | `habits.recordOccurrence` | areas |
+| `GET` | `/api/habits` | `habits.list` | areas, growth, week |
+| `POST` | `/api/habits` | `habits.create` | areas, growth, week |
+| `POST` | `/api/habits/:id/occurrences` | `habits.recordOccurrence` | areas, growth, week |
+| `PATCH` | `/api/habits/:id/archive` | `habits.archive` | areas, growth, week |
+| `PATCH` | `/api/habits/:id/adjust` | `habits.adjust` | areas, growth, week |
 
 ### health
 
@@ -293,28 +298,35 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/night/context` | `night.context` | close, growth, hub, mental, today |
-| `PATCH` | `/api/night/habit` | `night.markHabit` | growth |
+| `GET` | `/api/night/context` | `night.context` | close, growth, health-board, hub, mental, today |
+| `PATCH` | `/api/night/habit` | `night.markHabit` | growth, today |
 | `PATCH` | `/api/night/habit/momentary` | `night.setHabitMomentary` | growth |
 | `POST` | `/api/night/form` | `night.form` | week |
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
-| `GET` | `/api/night/meals` | `night.meals` | (sin pantalla) |
-| `PATCH` | `/api/night/meals` | `night.recordMeals` | (sin pantalla) |
-| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | mental, js/api |
-| `PATCH` | `/api/night/reality` | `night.recordReality` | nutrition |
-| `GET` | `/api/night/checkins` | `night.checkins` | mental, js/api |
+| `GET` | `/api/night/meals` | `night.meals` | health-board |
+| `PATCH` | `/api/night/meals` | `night.recordMeals` | health-board |
+| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | health-board, mental, js/api |
+| `PATCH` | `/api/night/reality` | `night.recordReality` | health-board, nutrition |
+| `GET` | `/api/night/checkins` | `night.checkins` | health-board, mental, js/api |
 | `GET` | `/api/night/food-log` | `night.foodLog` | nutrition |
 | `PATCH` | `/api/night/molestia` | `night.answerMolestia` | (sin pantalla) |
 | `GET` | `/api/night/real-day` | `night.realDay` | (sin pantalla) |
-| `GET` | `/api/night/real-week` | `night.realWeek` | (sin pantalla) |
+| `GET` | `/api/night/real-week` | `night.realWeek` | health-board |
 | `PATCH` | `/api/night/mention/confirm` | `night.mention.confirm` | (sin pantalla) |
 | `PATCH` | `/api/night/mention/dismiss` | `night.mention.dismiss` | (sin pantalla) |
+
+### night-talk
+
+| Método | Ruta | Operación | Pantalla que la usa |
+|---|---|---|---|
+| `GET` | `/api/night-talk` | `nighttalk.get` | system, today |
+| `PATCH` | `/api/night-talk` | `nighttalk.set` | system, today |
 
 ### periods
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/periods` | `period.get` | period |
+| `GET` | `/api/periods` | `period.get` | health-board, period |
 | `GET` | `/api/periods/outlook` | `period.outlook` | period |
 | `GET` | `/api/periods/paydays` | `period.paydays.get` | period |
 | `PATCH` | `/api/periods/paydays` | `period.paydays.set` | period |
@@ -368,7 +380,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/spaces/catalog` | `spaces.catalog` | (sin pantalla) |
-| `GET` | `/api/spaces/snapshot` | `spaces.snapshot` | hub, spaces |
+| `GET` | `/api/spaces/snapshot` | `spaces.snapshot` | health-board, hub, spaces |
 | `POST` | `/api/spaces/profile` | `spaces.profile.save` | spaces |
 | `PATCH` | `/api/spaces/biometrics` | `spaces.biometrics.update` | spaces, js/chat-panel |
 | `POST` | `/api/spaces/clinical` | `spaces.clinical.record` | spaces |
@@ -449,9 +461,9 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
-| `GET` | `/api/week/draft` | `week.draft.get` | today, week |
+| `GET` | `/api/week/draft` | `week.draft.get` | health-board, today, week |
 | `GET` | `/api/week/approved` | `week.approved.list` | period |
-| `POST` | `/api/week/draft` | `week.draft.build` | today, week |
+| `POST` | `/api/week/draft` | `week.draft.build` | health-board, today, week |
 | `PATCH` | `/api/week/draft/move` | `week.draft.move` | week |
 | `PATCH` | `/api/week/draft/resize` | `week.draft.resize` | week |
 | `PATCH` | `/api/week/draft/remove` | `week.draft.remove` | week |

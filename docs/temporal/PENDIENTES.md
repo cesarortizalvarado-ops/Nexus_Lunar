@@ -3,34 +3,26 @@
 Lista viva: solo lo que falta hoy. Actualizado: 2026-12-13. Lo ya hecho está en el historial de Git.
 Se borra con `docs/temporal/` al terminar Nexus.
 
-## Sigue ahora: revisión de la interfaz (observaciones del usuario, 2026-12-13)
+## Sigue ahora: que el usuario pruebe la interfaz nueva (2026-12-13)
 
-Plan por bloques **propuesto, falta que el usuario lo apruebe**. Lo aprobado y sellado no cambia: se verá desde
-el borrador siguiente.
+Aprobado y hecho: hábitos con casillas y extras del día en Inicio; pagos en ventanilla con 30 min; charla de
+actualización configurable; sin pausas; rutinas con el día real; una línea por hábito; «sin espacio» como
+tarjetas; sugerencias con botón; tableros de Salud física, Nutrición y Salud mental; tarjetas grandes;
+bibliotecas solo en su sección, con plantillas; Quincena solo dinero y Mes de fechas.
 
-**Bloque 1 · Inicio y agenda**
-- Hábitos en una lista con casillas junto a avisos, próximos 7 días y bandeja; solo ocupan hora los que piden
-  tiempo (leer sí, tomar agua no).
-- Cumpleaños, pagos y ahorro como «extras del día», sin hora; si piden traslado (banco, OXXO) llevan 30 min.
-  Las citas conservan su hora.
-- «Sin espacio» como tarjetas: clic para elegir día, hora y minutos, sin perder el enlace con la tarea.
-- Sugerencias con botón para aplicarlas.
-- Pausas de 10 min a elección del usuario.
-- Charla de actualización del día, con hora y duración en Ajustes.
-- Rutinas con el día real; un hábito marcado, una sola línea en la bitácora.
+Falta de ese plan:
 
-**Bloque 2 · Quincena y mes**
-- Quincena solo de dinero (ahorro, suscripciones, compras), con cantidad estimada o confirmada.
-- Mes: vista general de fechas importantes, sin detalle.
-- Cada plan queda fijo al crearse: cambiar una semana o quincena no cambia la quincena o el mes ya creados.
+- **Cada plan queda fijo al crearse** (hoy la quincena y el mes se recalculan hasta que terminan): requiere motor.
+- **Cantidad estimada o confirmada** en pagos, suscripciones y compras de la quincena: requiere motor.
+- **Tableros de las demás áreas** (Finanzas, Trabajo, Aprendizaje, Familia, Hogar, Vida y ocio, Transversales),
+  después de que el usuario revise los de Salud.
 
-**Bloque 3 · Espacios y bibliotecas**
-- Tarjetas grandes, con la forma de las imágenes (1280×800), agrupadas por color.
-- Quitar las bibliotecas de cada área (quedan en Bibliotecas, con su área); no mostrar las vacías.
-- Botón para descargar las plantillas (importar y exportar ya existen).
+Detalles vistos al construir:
 
-**Bloque 4 · Tableros visuales por área, de una en una**
-- Avances en gráficas, cuadrículas y casillas para actualizar con clics, poco texto.
+- El menú avisa «No hay ningún peso registrado» si no hay peso en los últimos 14 días, aunque haya anteriores.
+- Archivar un hábito todavía no tiene herramienta MCP.
+- «Tengo que ir a pagarlo» solo se marca en el editor de compromisos.
+- Las sugerencias con botón son solo para hábitos.
 
 **Después:** limpieza del código (ver abajo).
 
