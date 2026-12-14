@@ -496,7 +496,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
             <h3>Gestión y Privacidad (${items.length} registros)</h3>
             <small>Edita estados, privacidad o visibilidad del espacio en Ajustes</small>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Permisos y visibilidad</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="system" data-system-group="general">Permisos y visibilidad</button>
         </div>
         <div class="list-stack">
           ${

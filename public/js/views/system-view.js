@@ -133,17 +133,6 @@ function renderAiAndMcpCard() {
 
 const GRUPOS = [['general', 'General'], ['ai', 'Inteligencia'], ['privacy', 'Privacidad y salida'], ['data', 'Datos'], ['links', 'Conexiones']];
 
-function renderWeekStartCard() {
-  return `
-    <article class="card">
-      <div class="card-head"><div><h3>📅 Primer día de la semana</h3><small>En tus calendarios: ${state.weekStartDay === 0 ? 'domingo' : 'lunes'}</small></div></div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn btn-sm ${state.weekStartDay === 1 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="1">Lunes</button>
-        <button type="button" class="btn btn-sm ${state.weekStartDay === 0 ? 'btn-primary' : 'btn-secondary'}" data-set-week-start="0">Domingo</button>
-      </div>
-    </article>`;
-}
-
 function renderPreferencesAndSyncCards() {
   const voice = state.voiceCapabilities;
   return `
@@ -580,7 +569,6 @@ export async function renderSystemView(contentEl) {
     sysBody = `
       <div class="grid-2">
         ${renderPlanScheduleCard()}
-        ${renderWeekStartCard()}
         ${renderWorkDefaultCard(tipoTrabajo)}
         <article class="card">
           <div class="card-head"><div><h3>🖼 Apariencia</h3><small>Fondo e imágenes de tarjetas: pon tus archivos en la carpeta <span class="mono">data/imagenes</span> de Nexus</small></div></div>
@@ -891,19 +879,6 @@ export async function handleSystemClick(e, rerender) {
         : 'Chat: ahora Enter hace salto de línea (envía con el botón o Ctrl+Enter).',
       { type: 'info' }
     );
-    await rerender();
-    return true;
-  }
-
-  const weekStartBtn = e.target.closest('[data-set-week-start]');
-  if (weekStartBtn) {
-    state.weekStartDay = Number(weekStartBtn.dataset.setWeekStart) === 0 ? 0 : 1;
-    try {
-      localStorage.setItem('nexus_week_start_day', String(state.weekStartDay));
-    } catch {
-      // Ignorar si localStorage no está disponible
-    }
-    showToast(`Inicio de semana cambiado a ${state.weekStartDay === 0 ? 'Domingo' : 'Lunes'}.`, { type: 'info' });
     await rerender();
     return true;
   }

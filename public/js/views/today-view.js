@@ -108,9 +108,9 @@ export async function renderTodayView(contentEl) {
   const d = fechaDe(hoy);
   const avisos = [
     ...fechas.filter((i) => i.fecha === hoy).map((i) => `<div class="list-row"><span>Hoy: ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`),
-    ...(state.quarantineCount ? [`<div class="list-row"><span>${state.quarantineCount} cosa(s) de Gemini o Muse esperan que las revises</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>`] : []),
+    ...(state.quarantineCount ? [`<div class="list-row"><span>${state.quarantineCount} cosa(s) de Gemini o Muse esperan que las revises</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system" data-system-group="privacy">Revisar</button></div>`] : []),
     ...(ctx?.molestias_por_confirmar ?? []).map((m) => `<div class="list-row"><span>Molestia: ${escapeHtml(m.zona)}</span><small class="muted">desde ${escapeHtml(m.desde)}</small></div>`),
-    ...(analisis?.length ? [`<div class="list-row"><span>${analisis.length} análisis de la noche por revisar</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system">Revisar</button></div>`] : []),
+    ...(analisis?.length ? [`<div class="list-row"><span>${analisis.length} análisis de la noche por revisar</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system" data-system-group="ai">Revisar</button></div>`] : []),
     ...faltantes(listo),
   ];
   const pendientes = Array.isArray(bandeja) ? bandeja : [];

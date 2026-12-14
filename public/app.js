@@ -235,6 +235,7 @@ contentEl.addEventListener('click', async (e) => {
         }
       }
       if (jumpBtn.dataset.growthSection) state.growthSection = jumpBtn.dataset.growthSection;
+      if (jumpBtn.dataset.systemGroup) state.systemTab = jumpBtn.dataset.systemGroup;
       if (targetView === 'cierre') state.closeDate = jumpBtn.dataset.closeDate || null;
       if (jumpBtn.dataset.openWeek) {
         state.weekViewStart = jumpBtn.dataset.openWeek;

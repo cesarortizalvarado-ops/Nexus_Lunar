@@ -32,7 +32,8 @@ Quedó fuera, por no tener motor detrás (preguntar antes de construir):
 
 - Horario distinto en fin de semana (bocetos de Agenda y «Mi horario» en Ajustes).
 - Los demás paneles marcados «falta motor» en los bocetos (entre ellos deducibles sugeridos, lista por régimen y «descargar todo» para el contador): no se muestran.
-- En Bibliotecas: buscar en todas y descargar plantilla desde esa pantalla.
+- En Bibliotecas: descargar la plantilla desde esa pantalla (no hay ruta para eso). Buscar en todas ya está.
+- El «tipo de trabajo que se usa si no dices otro» solo se cambia en pantalla: no encontré herramienta MCP ni formato de Drive (pedido: todo también por MCP y Drive).
 
 De la pantalla vieja «Panorama» (retirada): la bandeja de entrada, el resumen del día y lo que falta para la agenda están en Inicio; los análisis de la noche por revisar, en Ajustes → Inteligencia.
 
@@ -242,7 +243,7 @@ Pendiente para después del rediseño: el aviso en Inicio de "semana sin aprobar
 - ~~H-71~~: "me duele/me dolió…" se registra directo, sin IA, con zona, intensidad y día de la frase (herramienta nueva `nexus_night_add_molestia`, origen "pedido", con deshacer).
 - ~~H-72~~: el chat recibe los días con su fecha ya resueltos (`src/domain/actions/chat-dates.js`) y, si preguntas por un día y franja, Nexus trae esa agenda. En esas preguntas la IA solo redacta, sin herramientas; si quita una hora o fecha, sale la respuesta de Nexus tal cual.
 - Observación: `qwen2.5:7b` suele quitar renglones de una lista. Desde el 2026-12-12 el modelo es `gemma4:12b` (decisión del usuario), que repite las listas completas y acierta las fechas (probado en copia; la primera respuesta tarda unos 40 s mientras carga).
-- **Dos ajustes de modelo (para el rediseño de Ajustes):** el chat usa el modelo de "Ollama" (`ollama.model`) y existe aparte un "enrutador" (`modelRouter`: diario, visión, noche) que solo usa la bóveda de tickets. Conviene dejar uno solo en la pantalla nueva.
+- **Un solo modelo (resuelto):** chat, tickets y noche usan `ollama.model`; el «enrutador» ya no existía.
 - Observación: el borrador llama "Ocio y recarga de domingo" a un bloque que puede caer otro día (el martes en Demo 40).
 - Observación: cada mensaje al chat deja una línea `copilot.chat.send` en la bitácora, sin deshacer (ruido parecido a O-53).
 - rclone avisa que el `client_id` compartido de Google tendrá límites desde el 1 de abril de 2027; conviene crear uno propio (`docs/integraciones/DRIVE_KUBUNTU.md`).

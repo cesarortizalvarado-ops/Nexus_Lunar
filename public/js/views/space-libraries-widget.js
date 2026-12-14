@@ -234,6 +234,7 @@ export function renderSpaceLibrariesSection(
         </div>
       </div>
       ${spaceLibs.length === 0 ? '<div class="alert-banner warn" style="margin-bottom:14px;"><span>Todavía no hay bibliotecas. Importa una o crea la primera abajo.</span></div>' : ''}
+      ${area ? '' : renderLibrarySearch()}
       ${area
         ? ((byArea.get(area.codigo) ?? []).length
           ? `<div class="grid-2" style="margin-bottom:8px;">${byArea.get(area.codigo).map(libraryCard).join('')}</div>`
@@ -264,6 +265,16 @@ export function renderSpaceLibrariesSection(
       ${renderRulesBlock()}
     </article>
   `;
+}
+
+function renderLibrarySearch() {
+  const r = state.librarySearch;
+  return `
+    <form id="lib-search-form" class="field-row" style="align-items:end;margin-bottom:10px;">
+      <label class="field" style="flex:1;"><span>Buscar en todas las bibliotecas</span><input type="search" name="q" value="${escapeHtml(r?.consulta ?? '')}" placeholder="Ej. sentadilla"></label>
+      <button type="submit" class="btn btn-secondary btn-sm">Buscar</button>
+    </form>
+    ${r ? `<div class="list-stack" style="margin-bottom:12px;">${(r.resultados ?? []).map((x) => `<div class="list-row"><span><strong>${escapeHtml(x.nombre)}</strong><br><small class="muted">${escapeHtml(x.cita)}</small></span></div>`).join('') || `<p class="muted">${escapeHtml(r.aviso ?? 'No encontré nada.')}</p>`}</div>` : ''}`;
 }
 
 // R3: sección central del menú
@@ -763,6 +774,12 @@ export async function handleSpaceLibrariesClick(e, rerender) {
 
 export async function handleSpaceLibrariesSubmit(form, rerender) {
   const fd = new FormData(form);
+  if (form.id === 'lib-search-form') {
+    const q = String(fd.get('q') ?? '').trim();
+    state.librarySearch = q ? await apiFetch(`/api/knowledge/search?q=${encodeURIComponent(q)}`) : null;
+    await rerender();
+    return true;
+  }
   if (form.id === 'lib-area-form') {
     const res = await fetch(`/api/knowledge/catalog/${encodeURIComponent(form.dataset.libId)}/area`, {
       method: 'PATCH',

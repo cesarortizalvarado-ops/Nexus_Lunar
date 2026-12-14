@@ -36,7 +36,7 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 
 ## 3. Rutas sin pantalla todavía
 
-Hay **36 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
+Hay **35 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o los agentes por MCP, o las necesitará la interfaz nueva (comida real del día y de la semana, menciones, molestias, calendario, hábitos de la noche, checks y cuestionarios). Están marcadas como "(sin pantalla)" en la tabla.
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
@@ -253,7 +253,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `POST` | `/api/knowledge/documents` | `knowledge.documents.create` | space-libraries-widget |
 | `GET` | `/api/knowledge/formats` | `knowledge.formats` | space-libraries-widget |
 | `POST` | `/api/knowledge/import-content` | `knowledge.importContent` | (sin pantalla) |
-| `GET` | `/api/knowledge/search` | `knowledge.library.search` | (sin pantalla) |
+| `GET` | `/api/knowledge/search` | `knowledge.library.search` | space-libraries-widget |
 
 ### libraries
 
