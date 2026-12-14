@@ -69,6 +69,7 @@ import { createRoutineService } from '../application/routines/routine-service.js
 import { createSpecializedSpacesService } from '../application/planning/specialized-spaces-service.js';
 import { createWorkDefaultService } from '../application/spaces/work-default.js';
 import { createSleepScheduleService } from '../application/spaces/sleep-schedule.js';
+import { createNightTalkService } from '../application/spaces/night-talk.js';
 import { createWellbeingService } from '../application/personal/wellbeing-service.js';
 import { createDashboardAggregatorService } from '../application/dashboard/dashboard-aggregator-service.js';
 import { createAdaptiveAnalysisService, createProactivityService } from '../application/adaptation/adaptation-services.js';
@@ -623,6 +624,7 @@ export function createNexusCore(configOverrides = {}) {
   });
   const workDefaultService = createWorkDefaultService({ systemRepository });
   const sleepScheduleService = createSleepScheduleService({ nightRepository, actionLogService, clock });
+  const nightTalkService = createNightTalkService({ nightRepository, actionLogService, clock });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
@@ -797,6 +799,7 @@ export function createNexusCore(configOverrides = {}) {
     periodViewService,
     workDefaultService,
     sleepScheduleService,
+    nightTalkService,
     bankImportService,
     activityImportService,
     weatherService,

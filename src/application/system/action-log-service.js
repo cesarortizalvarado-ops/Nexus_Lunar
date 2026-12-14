@@ -279,6 +279,15 @@ export function createActionLogService({
         const result = mutate();
         const entityId = String(result?.entity_id ?? spec.entity_id);
         const after = repo.readRow(spec.entity_type, entityId);
+        let companion = null;
+        if (spec.companion) {
+          const c = spec.companion;
+          const prevId = c.findId();
+          const previous = prevId ? repo.readRow(c.entity_type, prevId) : null;
+          c.mutate();
+          const id2 = c.findId();
+          companion = { entity_type: c.entity_type, entity_id: id2, before: previous, after: repo.readRow(c.entity_type, id2) };
+        }
         const audit = auditService?.recordChange({
           entity_type: spec.entity_type,
           entity_id: entityId,
@@ -300,6 +309,7 @@ export function createActionLogService({
           undoable: true,
           policy_mode: policy?.modo ?? null,
         });
+        if (companion) repo.setCompanion(id, { companion });
         if (ctx) ctx.logged = true;
         return { action_id: id, entity_id: entityId, origin: fields.origin, result, mentioned: false, policy };
       }));
@@ -385,6 +395,10 @@ export function createActionLogService({
       if (!rowsEqual(current, entry.after)) {
         throw new NexusError(ERROR_CODES.CONFLICT, 'No se puede deshacer: eso cambió por fuera de la bitácora después de esta acción.');
       }
+      const companion = entry.compensation_payload?.companion ?? null;
+      if (companion && !rowsEqual(repo.readRow(companion.entity_type, companion.entity_id), companion.after)) {
+        throw new NexusError(ERROR_CODES.CONFLICT, 'No se puede deshacer: la marca del hábito cambió después de esta acción.');
+      }
       return atomic(() => quiet(() => {
         const at = nowIso();
         let trashId = null;
@@ -409,6 +423,10 @@ export function createActionLogService({
           repo.insertRow(entry.entity_type, entry.before);
         } else {
           repo.updateRow(entry.entity_type, entry.before);
+        }
+        if (companion) {
+          if (companion.before) repo.updateRow(companion.entity_type, companion.before);
+          else repo.deleteRow(companion.entity_type, companion.entity_id);
         }
         repo.setReview(entry.id, 'UNDONE', at);
         const audit = auditService?.recordChange({

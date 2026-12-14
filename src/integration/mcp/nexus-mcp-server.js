@@ -423,6 +423,20 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_get_night_talk',
+      description: 'Consulta a qué hora es la charla de actualización del día y cuánto dura.',
+      mode: 'READ_ONLY',
+      operationType: 'nighttalk.get',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_set_night_talk',
+      description: 'Cambia la hora (HH:MM) o los minutos de la charla de actualización. Se ve al armar o rearmar una semana. Úsalo solo si el usuario lo pide.',
+      mode: 'AGENTIC_WRITE',
+      area: 'inbox',
+      inputSchema: { type: 'object', properties: { hora: { type: 'string' }, minutos: { type: 'integer' } } },
+    },
+    {
       name: 'nexus_record_finance_transaction',
       description: 'Registra un gasto o ingreso real en Finanzas usando una cuenta activa.',
       mode: 'AGENTIC_WRITE',
@@ -1127,6 +1141,11 @@ export function createNexusMcpServer({ core }) {
       entityType = 'personal_profile';
       entityId = 'default';
       summary = 'Horario de sueño actualizado';
+    } else if (name === 'nexus_set_night_talk') {
+      result = await execOp('nighttalk.set', safeArgs);
+      entityType = 'personal_profile';
+      entityId = 'default';
+      summary = 'Charla de actualización cambiada';
     } else if (name === 'nexus_record_finance_transaction') {
       let accountId = safeArgs.account_id;
       if (!accountId) {

@@ -28,7 +28,7 @@ import { planTrainingWeek } from '../../domain/knowledge/training-plan.js';
 import { WEEK_DAY_NAMES } from '../../domain/knowledge/nutrition-plan.js';
 
 // H-22: lo que no hace falta registrar (sueño, trabajo, descansos y tiempo libre del relleno)
-const NOT_TRACKED_KINDS = new Set(['sleep', 'work', 'rest', 'leisure', 'blocked']);
+const NOT_TRACKED_KINDS = new Set(['sleep', 'work', 'rest', 'leisure', 'blocked', 'review']);
 const needsRecord = (i) => !NOT_TRACKED_KINDS.has(i.kind) && !i.cancelado && !i.agregado_por_ajuste;
 
 const HABIT_MARKS = ['COMPLETED', 'PARTIAL', 'MISSED', 'SKIPPED'];
@@ -300,6 +300,8 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         details: { ...(input.title ? { titulo: input.title } : {}), ...(input.details ?? {}) },
       };
       const titulo = item?.title ?? input.title ?? 'fuera de plan';
+      const mark = MARK_FROM_REALITY[row.status];
+      const habit = mark && item?.source_entity_type === 'nl_habit' ? habitService?.listHabits({}).find((h) => h.id === item.source_entity_id) : null;
       const rec = actionLogService.record({
         ...options,
         operation_type: existing ? 'reality.update' : 'reality.record',
@@ -307,17 +309,18 @@ export function createNightSessionService({ nightRepository, actionLogService, k
         entity_id: row.id,
         summary: `${titulo}: ${input.status}${input.reason ? ` (${input.reason})` : ''}`,
         replay: { metodo: 'recordReality', date, input },
+        // La marca del hábito va en la misma línea: un solo deshacer revierte las dos
+        companion: habit ? {
+          entity_type: 'habit_occurrence',
+          findId: () => habitMarkOf(habit.id, date)?.id ?? null,
+          mutate: () => habitService.recordHabitOccurrence(habit.id, { scheduled_date: date, status: mark }),
+        } : null,
       }, () => {
         if (existing) repo.updateReality(row);
         else repo.insertReality(row);
         return { entity_id: row.id };
       });
       if (rec.mentioned) return mentionResult(rec);
-      const mark = MARK_FROM_REALITY[row.status];
-      if (mark && item?.source_entity_type === 'nl_habit') {
-        const habit = habitService?.listHabits({}).find((h) => h.id === item.source_entity_id);
-        if (habit) saveHabitMark(habit, date, mark, options);
-      }
       return { reality_id: row.id, action_id: rec.action_id };
     },
 

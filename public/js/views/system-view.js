@@ -152,6 +152,22 @@ function renderSleepScheduleCard() {
     </article>`;
 }
 
+function renderNightTalkCard() {
+  const t = state.nightTalk;
+  if (!t) return '';
+  return `
+    <article class="card">
+      <div class="card-head"><div><h3>🌙 Charla de actualización</h3><small>Cada noche se repasa qué pasó y qué quedó por confirmar. Se ve al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
+      <form id="night-talk-form" class="list-stack">
+        <div class="field-row">
+          <label class="field"><span>Hora</span><input type="time" name="hora" value="${escapeHtml(t.hora)}" required></label>
+          <label class="field"><span>Minutos</span><input type="number" name="minutos" min="5" max="120" step="5" value="${escapeHtml(t.minutos)}" required></label>
+        </div>
+        <div><button type="submit" class="btn btn-primary btn-sm">Guardar la charla</button></div>
+      </form>
+    </article>`;
+}
+
 function renderPreferencesAndSyncCards() {
   const voice = state.voiceCapabilities;
   return `
@@ -546,6 +562,7 @@ export async function renderSystemView(contentEl) {
   ]);
   state.morningReview = activeSysTab === 'ai' ? await apiFetch('/api/ai/morning-review').catch(() => []) : [];
   state.sleepSchedule = activeSysTab === 'general' ? await apiFetch('/api/sleep-schedule').catch(() => null) : null;
+  state.nightTalk = activeSysTab === 'general' ? await apiFetch('/api/night-talk').catch(() => null) : null;
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.planSchedule = await apiFetch('/api/plan-schedule').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
@@ -589,6 +606,7 @@ export async function renderSystemView(contentEl) {
     sysBody = `
       <div class="grid-2">
         ${renderSleepScheduleCard()}
+        ${renderNightTalkCard()}
         ${renderPlanScheduleCard()}
         ${renderWorkDefaultCard(tipoTrabajo)}
         <article class="card">
@@ -1105,6 +1123,13 @@ export async function handleSystemSubmit(form, rerender) {
       }),
     });
     showToast('Horario guardado. Rearma la semana para verlo.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
+  if (form.id === 'night-talk-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/night-talk', { method: 'PATCH', body: JSON.stringify({ hora: fd.get('hora'), minutos: Number(fd.get('minutos')) }) });
+    showToast('Charla guardada. Rearma la semana para verla.', { type: 'ok' });
     await rerender();
     return true;
   }

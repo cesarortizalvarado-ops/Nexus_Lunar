@@ -75,7 +75,7 @@ const avg = (xs) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.
 // Resumen del periodo a partir de lo que ya existe
 export function summarizePeriod({ bounds, semanas = [], bloques = [], checkins = [], gastos = [], acciones = [], energia = [] }) {
   const { desde, hasta } = bounds;
-  const enRango = bloques.filter((b) => String(b.starts_at).slice(0, 10) >= desde && String(b.starts_at).slice(0, 10) <= hasta && b.kind !== 'sleep');
+  const enRango = bloques.filter((b) => String(b.starts_at).slice(0, 10) >= desde && String(b.starts_at).slice(0, 10) <= hasta && b.kind !== 'sleep' && b.kind !== 'review');
   const porTipo = {};
   let hechos = 0;
   let faltados = 0;

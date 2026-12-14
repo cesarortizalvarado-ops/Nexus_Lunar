@@ -76,6 +76,11 @@ export function createActionLogRepository(persistenceService) {
       db().prepare(`DELETE FROM ${e.table} WHERE ${e.key} = ?`).run(entityId);
     },
 
+    // Segundo cambio que va en la misma línea (p. ej. la marca de un hábito)
+    setCompanion(id, payload) {
+      db().prepare('UPDATE action_log SET compensation_payload_json = ? WHERE id = ?').run(JSON.stringify(payload), id);
+    },
+
     append(entry) {
       const id = entry.id ?? randomUUID();
       db().prepare(`

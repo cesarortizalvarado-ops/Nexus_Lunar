@@ -76,6 +76,8 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_recover_from_trash',
   'nexus_get_sleep_schedule',
   'nexus_set_sleep_schedule',
+  'nexus_get_night_talk',
+  'nexus_set_night_talk',
 ]);
 
 const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[oó]n\s+del\s+s[aá]bado|borrador\s+semanal|organizar\s+mi\s+semana)\b/i;
@@ -110,6 +112,7 @@ const TOOLS_BY_WORDS = Object.freeze([
   [/empleo|horario de trabajo|tipo de trabajo/i, ['nexus_save_employment', 'nexus_set_work_default']],
   [/perfil|an[aá]lisis cl[ií]nico|laboratorio|presupuesto de comida/i, ['nexus_update_profile', 'nexus_record_clinical_panel']],
   [/clima|ciudad|drive|carpeta compartida|publica/i, ['nexus_set_weather_city', 'nexus_check_drive', 'nexus_publish_plans', 'nexus_set_periods_publish_time']],
+  [/charla/i, ['nexus_get_night_talk', 'nexus_set_night_talk']],
   [/me despierto|me duermo|horario de sue[nñ]o/i, ['nexus_get_sleep_schedule', 'nexus_set_sleep_schedule']],
 ]);
 

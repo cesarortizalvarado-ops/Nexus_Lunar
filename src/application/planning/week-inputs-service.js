@@ -16,6 +16,7 @@ import { activeMolestias, addDaysIso } from '../../domain/planning/night-rules.j
 import { planningProfile } from '../../domain/personal/planning-profile.js';
 import { fixedAnchorsFrom } from '../../domain/planning/fixed-anchors.js';
 import { spaceDemandsForWeek } from '../../domain/planning/space-demands.js';
+import { nightTalkOf } from '../spaces/night-talk.js';
 
 const SEX = { male: 'hombre', female: 'mujer', hombre: 'hombre', mujer: 'mujer' };
 const DONE = new Set(['completed', 'partial', 'off_schedule']);
@@ -107,6 +108,7 @@ export function createWeekInputsService({
     if (profile.sleep) anchors.sleep = profile.sleep;
     else faltantes.push('Horario de sueño del perfil: se usa 23:00 a 06:00.');
     if (profile.sleepWeekend) anchors.sleepWeekend = profile.sleepWeekend;
+    anchors.charla = nightTalkOf(rawProfile);
     if (profile.work.length > 0) anchors.work = profile.work;
     else faltantes.push('Horario de trabajo del perfil: no hay; la semana no reserva trabajo.');
     // B4: ocio protegido (franja que el motor no llena)

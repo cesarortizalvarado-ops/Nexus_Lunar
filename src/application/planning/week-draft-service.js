@@ -75,6 +75,19 @@ function ejerciciosDe(ctx, s) {
   return { ejercicios: s.bloques.map((b) => ({ id: b.ejercicio, nombre: ctx.getKnowledgePiece?.(b.ejercicio)?.nombre ?? b.ejercicio, series: b.series, repeticiones: b.repeticiones ?? null, reserva: b.reserva ?? null, descanso_s: b.descanso_s ?? null })) };
 }
 
+// La lista de sesiones dice el día en que de verdad quedaron en la agenda
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+function withRealDays(entregables, items) {
+  const sesiones = entregables.rutina?.sesiones;
+  if (!sesiones) return entregables;
+  const porRutina = new Map();
+  for (const it of items.filter((x) => x.kind === 'exercise').sort((a, b) => a.starts_at.localeCompare(b.starts_at))) {
+    const k = it.details?.rutina ?? it.source_entity_id;
+    porRutina.set(k, [...(porRutina.get(k) ?? []), DIAS_SEMANA[new Date(`${it.starts_at.slice(0, 10)}T12:00:00Z`).getUTCDay()]]);
+  }
+  return { ...entregables, rutina: { ...entregables.rutina, sesiones: sesiones.map((s) => ({ ...s, dia: porRutina.get(s.rutina)?.shift() ?? 'sin lugar' })) } };
+}
+
 // S-6: entregables separados (R-11)
 function deliverablesFrom(ctx, draft, faltantes) {
   const n = ctx.nutritionPlan;
@@ -203,7 +216,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
         aprobacion: plan.approval_origin ?? null,
         restricciones: plan.constraints,
         bloques: items,
-        entregables: meta?.deliverables ?? {},
+        entregables: withRealDays(meta?.deliverables ?? {}, items),
         sin_espacio: meta?.unplaced ?? [],
         cambio: meta?.change_summary ?? '',
         diferencias: v > 1 ? diffVersions(repo.listItems(plan.id, v - 1), items) : null,

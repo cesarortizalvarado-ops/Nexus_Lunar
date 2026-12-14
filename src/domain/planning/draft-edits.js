@@ -55,7 +55,7 @@ const sortItems = (items) => [...items].sort((a, b) => a.starts_at.localeCompare
 function findEditable(items, itemId) {
   const it = items.find((x) => x.id === itemId);
   if (!it) return { error: fail(`No existe el bloque ${itemId} en el borrador.`) };
-  if (String(it.id).startsWith('anchor-')) return { error: fail(`"${it.title}" es un horario fijo del perfil (sueño o trabajo); cámbialo en tu perfil.`) };
+  if (String(it.id).startsWith('anchor-')) return { error: fail(`"${it.title}" es un horario fijo (sueño, trabajo o charla); cámbialo en Ajustes o en tu perfil.`) };
   return { it };
 }
 

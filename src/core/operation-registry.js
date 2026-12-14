@@ -371,6 +371,8 @@ export function createOperationRegistry(core) {
   q('period.get', 'planning', req => core.periodViewService.getPeriod({ tipo: req.payload?.tipo ?? 'mes', fecha: req.payload?.fecha ?? null }), { bypassModuleCheck: true, description: 'Resumen del mes o la quincena (se archiva al cerrar).' });
   q('period.paydays.get', 'finance', () => ({ paydays: core.periodViewService.paydays() }), { bypassModuleCheck: true });
   m('period.paydays.set', 'finance', 'UPDATE', req => core.periodViewService.setPaydays(req.payload?.paydays), { atomic: false, bypassModuleCheck: true });
+  q('nighttalk.get', 'personal', () => core.nightTalkService.get(), { bypassModuleCheck: true, sensitivity: 'INTERNAL', description: 'A qué hora es la charla de actualización y cuánto dura.' });
+  m('nighttalk.set', 'personal', 'UPDATE', req => core.nightTalkService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, description: 'Cambia la hora o la duración de la charla de actualización.' });
   q('sleep.schedule.get', 'personal', () => core.sleepScheduleService.get(), { bypassModuleCheck: true, sensitivity: 'INTERNAL', description: 'Tu horario de sueño: entre semana y fin de semana.' });
   m('sleep.schedule.set', 'personal', 'UPDATE', req => core.sleepScheduleService.set(req.payload ?? {}), { atomic: false, bypassModuleCheck: true, description: 'Cambia tu horario de sueño entre semana o de fin de semana.' });
   q('spaces.work.default.get', 'personal', () => core.workDefaultService.get(), { bypassModuleCheck: true });

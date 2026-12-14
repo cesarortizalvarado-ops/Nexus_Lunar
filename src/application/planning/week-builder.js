@@ -22,7 +22,6 @@ export const DEFAULT_WEEK_RULES = Object.freeze({
   },
   fill: {
     minGapMinutes: 30,
-    cognitiveBreakAfterMinutes: 180,
     breakMinutes: 30,
   },
 });
@@ -34,7 +33,6 @@ const TIER_ORDER = Object.freeze({
   OPTIONAL: 4,
 });
 
-const COGNITIVE_KINDS = new Set(['work', 'project_work', 'task', 'learning']);
 
 function reserveSlots(grid, dayIndex, startSlot, slotCount, item) {
   const day = grid.days[dayIndex];
@@ -238,6 +236,33 @@ export function expandProfileAnchors(grid, anchors = {}) {
     });
   }
 
+  // La charla de actualización es un pilar: siempre está, a la hora de Ajustes
+  const talk = anchors.charla;
+  if (talk) {
+    for (const day of grid.days) {
+      const start = hhmmToMinutes(talk.start);
+      const end = start + talk.minutes;
+      const item = {
+        id: `anchor-charla-${day.date}`,
+        kind: 'review',
+        title: 'Charla de actualización',
+        startsAt: minutesToIso(day.date, start),
+        endsAt: minutesToIso(day.date, end),
+        priorityTier: 'ESSENTIAL',
+        flexibility: 'FIXED',
+        sourceArea: 'planning',
+        sourceEntityType: 'anchor',
+        sourceEntityId: 'charla',
+        explanation: 'Repasar qué pasó hoy y qué quedó por confirmar',
+        details: {},
+      };
+      const slot = Math.floor(start / slotMin);
+      const count = Math.max(1, Math.ceil((end - slot * slotMin) / slotMin));
+      if (isRangeFree(day, slot, count)) reserveSlots(grid, day.dayIndex, slot, count, item);
+      else grid.items.push(item);
+    }
+  }
+
   // B4 (expertos de Vida y ocio): ocio protegido. Se aparta después de los
   // eventos fijos; si algo fijo ya ocupa parte, se aparta lo que queda libre.
   for (const franja of Array.isArray(anchors.leisure) ? anchors.leisure : []) {
@@ -268,58 +293,6 @@ export function expandProfileAnchors(grid, anchors = {}) {
     }
   }
   return conflicts;
-}
-
-// B4 (expertos de Salud mental): pausa de 10 min tras 6 h seguidas de trabajo o
-// estudio. Es un aviso puntual (no ocupa la cuadrícula).
-const PAUSE_KINDS = new Set(['work', 'project_work', 'task', 'learning', 'admin']);
-export function continuousWorkPauses(items = [], { horas = 6 } = {}) {
-  const out = [];
-  const limite = horas * 60;
-  const byDay = new Map();
-  for (const it of items) {
-    if (!PAUSE_KINDS.has(it.kind) || it.startsAt === it.endsAt) continue;
-    const d = it.startsAt.slice(0, 10);
-    if (!byDay.has(d)) byDay.set(d, []);
-    byDay.get(d).push(it);
-  }
-  const toMin = (iso) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
-  for (const [date, list] of byDay) {
-    list.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    let runStart = null;
-    let runEnd = null;
-    let marcado = false;
-    for (const it of list) {
-      const s = toMin(it.startsAt);
-      const e = toMin(it.endsAt) || 1440;
-      if (runEnd === null || s > runEnd) {
-        runStart = s;
-        runEnd = e;
-        marcado = false;
-      } else {
-        runEnd = Math.max(runEnd, e);
-      }
-      while (runEnd - runStart > limite && !marcado) {
-        const at = runStart + limite;
-        out.push({
-          id: `pause-${date}-${at}#0`,
-          kind: 'rest',
-          title: 'Pausa de 10 min',
-          startsAt: minutesToIso(date, at),
-          endsAt: minutesToIso(date, at),
-          priorityTier: 'IMPORTANT',
-          flexibility: 'FLEXIBLE',
-          sourceArea: 'mental',
-          sourceEntityType: 'regla',
-          sourceEntityId: 'pausa_6h',
-          explanation: `Llevas ${horas} h seguidas de trabajo o estudio: levántate, estírate y toma agua 10 minutos.`,
-          details: { puntual: true, pausa: true },
-        });
-        marcado = true;
-      }
-    }
-  }
-  return out;
 }
 
 function dayAllocatedMinutes(day) {
@@ -539,16 +512,12 @@ export function fillRemaining(grid, rules = DEFAULT_WEEK_RULES) {
   const slotMin = grid.slotMinutes;
   const wakeSlot = Math.floor((rules.wakeStartMin ?? 360) / slotMin);
   const sleepSlot = Math.floor((rules.sleepStartMin ?? 1380) / slotMin);
-  const cogThreshold = rules.fill?.cognitiveBreakAfterMinutes ?? 180;
 
   for (const day of grid.days) {
-    let cogStreakMin = 0;
     let s = wakeSlot;
     while (s < sleepSlot) {
       const slot = day.slots[s];
       if (slot.occupiedBy !== null) {
-        if (COGNITIVE_KINDS.has(slot.kind)) cogStreakMin += slotMin;
-        else cogStreakMin = 0;
         s += 1;
         continue;
       }
@@ -556,26 +525,6 @@ export function fillRemaining(grid, rules = DEFAULT_WEEK_RULES) {
       let endS = s;
       while (endS < sleepSlot && day.slots[endS].occupiedBy === null) {
         endS += 1;
-      }
-
-      if (cogStreakMin >= cogThreshold) {
-        reserveSlots(grid, day.dayIndex, s, 1, {
-          id: `fill-break-${day.date}-${s}`,
-          kind: 'rest',
-          title: 'Pausa de recuperación',
-          startsAt: minutesToIso(day.date, s * slotMin),
-          endsAt: minutesToIso(day.date, (s + 1) * slotMin),
-          priorityTier: 'OPTIONAL',
-          flexibility: 'FLEXIBLE',
-          sourceArea: 'wellbeing',
-          sourceEntityType: 'fill_rule',
-          sourceEntityId: 'cognitive_break',
-          explanation: 'Pausa tras bloque prolongado de carga cognitiva',
-          details: {},
-        });
-        cogStreakMin = 0;
-        s += 1;
-        continue;
       }
 
       const count = endS - s;
@@ -602,7 +551,6 @@ export function fillRemaining(grid, rules = DEFAULT_WEEK_RULES) {
         explanation: 'Bloque intencional para cubrir tiempo disponible (R-06)',
         details: {},
       });
-      cogStreakMin = 0;
       s = endS;
     }
   }
@@ -714,8 +662,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const puntuales = datedActionPoints({ datedActions: ctx.datedActions, weekStart: grid.weekStart, weekEnd: addDaysIso(grid.weekStart, 6), horaAvisos: mergedRules.agenda.horaAvisos })
     .filter((p) => !fijados.has(p.demandId));
   const conHorario = grid.items.filter((it) => it.kind !== 'blocked');
-  const pausas = continuousWorkPauses(conHorario, { horas: mergedRules.agenda.pausaTrasHoras ?? 6 });
-  const items = [...conHorario, ...puntuales, ...pausas].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const items = [...conHorario, ...puntuales].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   // C1: sueño, carga y margen entre lugares (avisan; no cambian nada)
   const capacity = loadSummary({ disponibles: grid.capacityMin ?? 0, items, rules: mergedRules.agenda });
   notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, weekend: ctx.anchors?.sleepWeekend ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));

@@ -56,6 +56,13 @@ export function validatePlanningFields(profile = {}) {
     if (!HM.test(String(s.start ?? '')) || !HM.test(String(s.end ?? ''))) fail(f, `${f} necesita hora de dormir y de despertar (HH:MM).`);
   }
 
+  const charla = profile.charla;
+  if (charla !== undefined && charla !== null) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(charla.start ?? '')) || !Number.isInteger(charla.minutes) || charla.minutes < 5 || charla.minutes > 120) {
+      fail('charla', 'La charla necesita hora (HH:MM) y duración de 5 a 120 minutos.');
+    }
+  }
+
   // B4 (expertos de Vida y ocio): franjas de ocio que el motor no llena
   const ocio = profile.protectedLeisure;
   if (ocio !== undefined && ocio !== null) {
