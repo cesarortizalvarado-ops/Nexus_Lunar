@@ -7,9 +7,7 @@ import { state } from '../state.js';
 import { loadAreasData, renderFinanceTab } from './areas-view.js';
 import { loadSpacesData, renderCommitmentsCard } from './spaces-view.js';
 import {
-  filterLibrariesForSpace,
   loadSpaceLibraries,
-  renderSpaceLibrariesSection,
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
 
@@ -261,11 +259,8 @@ export async function renderFinanceView(contentEl) {
     bodyHtml = snap?.profile
       ? renderCommitmentsCard(snap)
       : '<div class="alert-banner warn"><span>Inicializa primero tu perfil personal en <strong>Salud Física</strong> para administrar pagos recurrentes y suscripciones.</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="health">Ir a Salud Física</button></div>';
-  } else {
-    bodyHtml = renderSpaceLibrariesSection('finance', { spaceTitle: 'Finanzas y Contabilidad' });
   }
 
-  const libCount = filterLibrariesForSpace('finance', state.libraries).length || spaceLibs.length;
 
   contentEl.innerHTML = `
     <section class="notion-page-hero">
@@ -280,7 +275,7 @@ export async function renderFinanceView(contentEl) {
     </section>
 
     ${renderSiblingTabs('finance')}
-    ${renderSpaceSubTabs('finance', activeTab, { libraries: libCount })}
+    ${renderSpaceSubTabs('finance', activeTab)}
     ${bodyHtml}
   `;
 }

@@ -101,13 +101,11 @@ export async function loadSpaceLibraries(spaceId) {
   return filterLibrariesForSpace(spaceId, state.libraries);
 }
 
-export function renderSpaceSubTabs(spaceId, activeTab = 'progress', counts = {}) {
-  const libBadge = Number.isFinite(counts.libraries) ? ` (${counts.libraries})` : '';
+export function renderSpaceSubTabs(spaceId, activeTab = 'progress') {
   const tabs = [
     ['progress', '📊 Avances'],
     ['update', '✏️ Registrar / Actualizar'],
     ['configure', '⚙️ Modificar / Configurar'],
-    ['libraries', `📚 Bibliotecas${libBadge}`],
   ];
   return `
     <nav class="space-subtabs" role="tablist" aria-label="Subsecciones del espacio">
@@ -239,7 +237,15 @@ export function renderSpaceLibrariesSection(
         ? ((byArea.get(area.codigo) ?? []).length
           ? `<div class="grid-2" style="margin-bottom:8px;">${byArea.get(area.codigo).map(libraryCard).join('')}</div>`
           : '<p class="muted">Esta área todavía no tiene biblioteca.</p>')
-        : `<div class="grid-3" style="margin-bottom:12px;">${areas.map(areaCard).join('')}</div>`}
+        // Las áreas sin biblioteca no se muestran; al crear o importar se elige entre todas
+        : `<div class="grid-3" style="margin-bottom:12px;">${areas.filter((a) => byArea.has(a.codigo)).map(areaCard).join('')}</div>`}
+      <details class="collapsible">
+        <summary>⬇ Plantillas para llenar (ejemplos con datos ficticios)</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          ${[['nutricion.ejemplo', 'Nutrición'], ['ejercicio.ejemplo', 'Ejercicio'], ['formulas.ejemplo', 'Fórmulas'], ['tablas.ejemplo', 'Tablas'], ['perfiles-meta.ejemplo', 'Metas'], ['fuentes.ejemplo', 'Fuentes'], ['magnitudes', 'Unidades permitidas']]
+            .map(([f, t]) => `<a class="btn btn-secondary btn-sm" href="/plantillas/${f}.json" download="${f}.json">${t}</a>`).join('')}
+        </div>
+      </details>
       <details class="collapsible">
         <summary>＋ Crear biblioteca</summary>
         <form id="space-lib-create-form" class="list-stack" style="margin-top:10px;">

@@ -1,9 +1,7 @@
 import { apiFetch, escapeHtml, showToast } from '../api.js';
 import { state } from '../state.js';
 import {
-  filterLibrariesForSpace,
   loadSpaceLibraries,
-  renderSpaceLibrariesSection,
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
 import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
@@ -507,11 +505,8 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
         </div>
       </article>
     `;
-  } else {
-    bodyHtml = renderSpaceLibrariesSection(spaceId, { spaceTitle: meta.title });
   }
 
-  const libCount = filterLibrariesForSpace(spaceId, state.libraries).length || spaceLibs.length;
 
   contentEl.innerHTML = `
     <section class="notion-page-hero">
@@ -526,7 +521,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
     </section>
 
     ${renderSiblingTabs(spaceId)}
-    ${renderSpaceSubTabs(spaceId, activeTab, { libraries: libCount })}
+    ${renderSpaceSubTabs(spaceId, activeTab)}
     ${bodyHtml}
   `;
 }

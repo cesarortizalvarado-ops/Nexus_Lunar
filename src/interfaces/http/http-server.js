@@ -1033,6 +1033,20 @@ function resolveSafeStaticFile(pathname) {
 const USER_IMAGE = /^[a-z0-9-]{1,60}\.(jpg|jpeg|png|webp)$/;
 const USER_IMAGE_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
+// Plantillas de biblioteca: ejemplos del proyecto, sin datos personales
+const TEMPLATES_DIR = fileURLToPath(new URL('../../../docs/bibliotecas/plantillas/', import.meta.url));
+async function serveTemplate(res, name) {
+  if (!/^[a-z-]{1,40}(\.ejemplo)?\.json$/.test(name)) return false;
+  try {
+    const content = await readFile(path.join(TEMPLATES_DIR, name));
+    res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="${name}"` });
+    res.end(content);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // La foto o PDF de un comprobante guardado, por su identificador
 async function serveReceipt(res, file) {
   const mime = file && (file.toLowerCase().endsWith('.pdf') ? 'application/pdf' : USER_IMAGE_MIME[file.split('.').pop().toLowerCase()]);
@@ -1506,6 +1520,7 @@ export function createCoreHttpServer(core, options = {}) {
       assertLocalHttpSecurity(req, { allowPublicBind: core.config?.allowPublicBind });
       const userImages = path.join(core.config.dataDir, 'imagenes');
       if (m === 'GET' && p.startsWith('/imagenes/') && await serveUserImage(res, userImages, p.slice(10))) return;
+      if (m === 'GET' && p.startsWith('/plantillas/') && await serveTemplate(res, p.slice(12))) return;
       if (m === 'GET' && p.startsWith('/comprobantes/') && await serveReceipt(res, core.ecosystemHubService.receiptFile(p.slice(14)))) return;
       if (m === 'GET' && p === '/api/appearance/images') {
         fs.mkdirSync(userImages, { recursive: true });

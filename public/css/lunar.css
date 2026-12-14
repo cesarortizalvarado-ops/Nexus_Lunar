@@ -229,3 +229,7 @@ button.ag-extra { cursor: pointer; font-family: inherit; }
 .sin-tarjeta small { color: var(--text-secondary); }
 .week-place-form, .week-suggest-time { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
 .week-place-form input, .week-place-form select { max-width: 110px; }
+
+.hub-group .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hub-group .hub-card { aspect-ratio: 16 / 10; min-height: 0; }
+@media (max-width: 900px) { .hub-group .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

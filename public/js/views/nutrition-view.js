@@ -3,9 +3,7 @@ import { renderFoodBoard } from './health-board.js';
 import { state } from '../state.js';
 import { loadAreasData, renderInventoryTab } from './areas-view.js';
 import {
-  filterLibrariesForSpace,
   loadSpaceLibraries,
-  renderSpaceLibrariesSection,
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
 
@@ -82,7 +80,7 @@ export async function renderNutritionView(contentEl) {
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver Agenda Semanal y Menú</button>
             <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="configure">⚙️ Editar Despensa</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="libraries">📚 Ver Recetas y Alimentos</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Ver Recetas y Alimentos</button>
           </div>
         </article>
       </div>
@@ -119,11 +117,6 @@ export async function renderNutritionView(contentEl) {
     bodyHtml = `
       ${renderInventoryTab()}
     `;
-  } else {
-    bodyHtml = renderSpaceLibrariesSection('nutrition', {
-      spaceTitle: 'Nutrición y Alimentación',
-      allowFoodForm: true,
-    });
   }
 
   // Avances = el tablero; lo escrito queda plegado debajo
@@ -131,7 +124,6 @@ export async function renderNutritionView(contentEl) {
     bodyHtml = `${await renderFoodBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
   }
 
-  const libCount = filterLibrariesForSpace('nutrition', state.libraries).length;
 
   contentEl.innerHTML = `
 ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
@@ -142,10 +134,9 @@ ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
           <p>Menús, registro diario de comidas, despensa, lista del súper, recetas y catálogo de alimentos.</p>
         </div>
       </div>
-      <span class="badge badge-ok">${libCount} biblioteca(s)</span>
     </section>`}
 
-    ${renderSpaceSubTabs('nutrition', activeTab, { libraries: libCount })}
+    ${renderSpaceSubTabs('nutrition', activeTab)}
     ${bodyHtml}
   `;
 }

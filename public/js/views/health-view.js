@@ -7,9 +7,7 @@ import {
   renderBiometricsAndClinicalCards,
 } from './spaces-view.js';
 import {
-  filterLibrariesForSpace,
   loadSpaceLibraries,
-  renderSpaceLibrariesSection,
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
 
@@ -74,7 +72,7 @@ export async function renderHealthView(contentEl) {
             Mantén tu peso actualizado para que el motor ajuste calorías, ejercicios y metas físicas sin desviaciones.
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="libraries">🏋 Ver ejercicios estándar (${exercises.length})</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="configure">🏋 Ver ejercicios estándar (${exercises.length})</button>
             <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button>
           </div>
         </article>
@@ -152,10 +150,6 @@ export async function renderHealthView(contentEl) {
   } else if (activeTab === 'configure') {
     bodyHtml = `
       ${!profile?.biometrics ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales están en Trabajo para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button></div></article>'}
-    `;
-  } else {
-    bodyHtml = `
-      ${renderSpaceLibrariesSection('health', { spaceTitle: 'Salud Física y Ejercicios' })}
       <div class="grid-2" style="margin-top:14px;">
         <article class="card">
           <div class="card-head"><h3>Ejercicios Estándar Base</h3><span class="badge">${exercises.length}</span></div>
@@ -203,7 +197,6 @@ export async function renderHealthView(contentEl) {
     bodyHtml = `${await renderBodyBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
   }
 
-  const libCount = filterLibrariesForSpace('health', state.libraries).length || spaceLibs.length;
 
   contentEl.innerHTML = `
 ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
@@ -217,7 +210,7 @@ ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">🥗 Ir a Nutrición</button>
     </section>`}
 
-    ${renderSpaceSubTabs('health', activeTab, { libraries: libCount })}
+    ${renderSpaceSubTabs('health', activeTab)}
     ${bodyHtml}
   `;
 }
