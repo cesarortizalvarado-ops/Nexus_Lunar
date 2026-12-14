@@ -38,16 +38,24 @@ export function sleepWindowMinutes(sleep = {}) {
   return start >= end ? 1440 - start + end : end - start;
 }
 
+// Sábado y domingo usan su propio horario si lo hay
+export function sleepFor(date, sleep = null, weekend = null) {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return weekend && (day === 0 || day === 6) ? weekend : sleep;
+}
+
 // Avisos de sueño: el horario de siempre debajo de 7 h, y los días en que un
 // evento real lo recortó por debajo de 7 h.
-export function sleepNotices({ sleep = null, items = [], dates = [], rules = AGENDA_RULES } = {}) {
+export function sleepNotices({ sleep = null, weekend = null, items = [], dates = [], rules = AGENDA_RULES } = {}) {
   const out = [];
   const minMin = rules.suenoMinHoras * 60;
-  const usual = sleepWindowMinutes(sleep || {});
-  if (sleep && usual < minMin) {
-    out.push(`Tu horario de sueño (${sleep.start}–${sleep.end}) da ${fmtH(usual)}; lo recomendado son al menos ${rules.suenoMinHoras} h. Nexus no lo cambia: ajústalo en tu perfil si quieres.`);
+  for (const [nombre, h] of [['de sueño', sleep], ['de sueño del fin de semana', weekend]]) {
+    if (h && sleepWindowMinutes(h) < minMin) {
+      out.push(`Tu horario ${nombre} (${h.start}–${h.end}) da ${fmtH(sleepWindowMinutes(h))}; lo recomendado son al menos ${rules.suenoMinHoras} h. Nexus no lo cambia: ajústalo en tu perfil si quieres.`);
+    }
   }
   for (const date of dates) {
+    const usual = sleepWindowMinutes(sleepFor(date, sleep, weekend) || {});
     const total = items
       .filter((it) => it.kind === 'sleep' && String(it.startsAt).startsWith(date))
       .reduce((s, it) => s + minutesBetween(it.startsAt, it.endsAt), 0);

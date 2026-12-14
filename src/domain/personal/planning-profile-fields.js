@@ -6,6 +6,7 @@
 //   weeklyFoodBudgetMinor → entero en centavos, ≥ 0
 //   bodyGoalHistory       → [{ from: 'AAAA-MM-DD', profile: 'perfil.x' }], fechas únicas
 //   savingsRules          → [{ name, amount > 0, frequency: 'weekly', weekday? 0–6, goalId? }]
+//   sleep, sleepWeekend   → { start: 'HH:MM', end: 'HH:MM' } (sleepWeekend: sábado y domingo)
 //   protectedLeisure      → [{ days: [0–6], start: 'HH:MM', end: 'HH:MM' }] (B4: ocio protegido)
 
 import { validatePreferences } from './piece-preferences.js';
@@ -46,6 +47,13 @@ export function validatePlanningFields(profile = {}) {
       if (seen.has(h.from)) fail('bodyGoalHistory', `bodyGoalHistory tiene dos cambios el mismo día (${h.from}).`);
       seen.add(h.from);
     });
+  }
+
+  for (const f of ['sleep', 'sleepWeekend']) {
+    const s = profile[f];
+    if (s === undefined || s === null) continue;
+    const HM = /^([01]?\d|2[0-3]):[0-5]\d$/;
+    if (!HM.test(String(s.start ?? '')) || !HM.test(String(s.end ?? ''))) fail(f, `${f} necesita hora de dormir y de despertar (HH:MM).`);
   }
 
   // B4 (expertos de Vida y ocio): franjas de ocio que el motor no llena

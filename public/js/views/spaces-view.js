@@ -228,7 +228,7 @@ export function renderInitProfileCard() {
 
 export function renderBiometricsAndClinicalCards(snap) {
   const profile = snap?.profile;
-  if (!profile) return renderInitProfileCard();
+  if (!profile?.biometrics) return renderInitProfileCard();
   const ranges = getClinicalRanges();
   const latestLab = snap.latestClinicalPanel;
   const fresh = snap.biometricFreshness;
@@ -520,6 +520,7 @@ export async function handleSpacesSubmit(form, rerender) {
       method: 'POST',
       body: JSON.stringify({
         profile: {
+          ...(state.snapshot?.profile ?? {}),
           biometrics: {
             birthDate: fd.get('birthDate'),
             heightCm: Number(fd.get('heightCm')),

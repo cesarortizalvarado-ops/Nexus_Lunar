@@ -71,7 +71,7 @@ El menú tiene seis entradas. Hábitos, proyectos y metas cuelgan de **Transvers
 | **Espacios → Aprendizaje, Hogar, Vida y ocio** | Elementos del espacio que alimentan la agenda |
 | **Transversales** | Proyectos (por etapas, con sus tareas), Metas, Hábitos (la semana para marcar; «de un momento» no aparta hueco) |
 | **Bibliotecas** | Una tarjeta por área de vida: importar, crear, exportar, borrar y cambiar el área |
-| **Ajustes** | General, Inteligencia, Privacidad y salida, Datos (respaldos, bitácora, purga) y Conexiones |
+| **Ajustes** | General (con tu horario de sueño: entre semana y, si quieres, otro para sábado y domingo), Inteligencia, Privacidad y salida, Datos (respaldos, bitácora, purga) y Conexiones |
 
 Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de su área. Todo, venga de la pantalla, del asistente o del puente, se guarda en un solo sistema. Las imágenes de fondo y de las tarjetas las pones tú en `data/imagenes/`.
 

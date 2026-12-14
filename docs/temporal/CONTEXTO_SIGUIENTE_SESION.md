@@ -10,8 +10,8 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 380 pruebas. No se ha subido a GitHub.
-Sigue: que el usuario la use y diga qué cambiar. Por decidir: el horario distinto en fin de semana (motor nuevo).
+**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 383 pruebas. No se ha subido a GitHub.
+Sigue: que el usuario la use y diga qué cambiar. El horario de fin de semana ya está. Por decidir: las herramientas MCP que faltan (lista en `PENDIENTES.md`).
 Lo que quedó fuera está en `PENDIENTES.md`. Lo de abajo en esta sección es historia del 2026-12-12.
 
 **El bloque D (motor antes de la interfaz) terminó el 2026-12-12 y está en `main`.** Esquema v41, 361 pruebas,

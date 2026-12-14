@@ -54,6 +54,7 @@ export function planningProfile(profile = {}) {
     work,
     workDays: [...new Set(work.flatMap((w) => w.days))].sort((a, b2) => a - b2),
     sleep: p.sleep?.start && p.sleep?.end ? p.sleep : null,
+    sleepWeekend: p.sleepWeekend?.start && p.sleepWeekend?.end ? p.sleepWeekend : null,
     timezone: p.timezone ?? null,
     dailyLifeLevel: p.dailyLifeLevel ?? null,
     trainingLevel: p.trainingLevel ?? null,

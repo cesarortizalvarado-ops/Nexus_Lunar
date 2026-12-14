@@ -1,5 +1,5 @@
 import { inventoryCheck } from '../../domain/planning/inventory.js';
-import { AGENDA_RULES, CAPPED_TIERS, loadSummary, placeMarginNotices, sleepNotices } from '../../domain/planning/agenda-rules.js';
+import { AGENDA_RULES, CAPPED_TIERS, loadSummary, placeMarginNotices, sleepNotices, sleepFor } from '../../domain/planning/agenda-rules.js';
 import { scaleDemands } from '../../domain/planning/demand-scaling.js';
 import { makeDemand } from '../../domain/planning/demand-contract.js';
 import { collectAllDemands } from './demand-sources/index.js';
@@ -88,14 +88,15 @@ function yieldAnchorsTo(grid, day, startSlot, count) {
 
 export function expandProfileAnchors(grid, anchors = {}) {
   const slotMin = grid.slotMinutes;
-  const sleep = anchors.sleep || { start: '23:00', end: '06:00' };
-  const wakeMin = hhmmToMinutes(sleep.end || '06:00');
-  const sleepMin = hhmmToMinutes(sleep.start || '23:00');
+  const base = anchors.sleep || { start: '23:00', end: '06:00' };
 
-  // Sueño que no cruza la medianoche (00:00–07:00, o de día tras un turno):
-  // se aparta solo ese tramo. Antes se apartaban 24 h y la semana quedaba llena.
-  const crossesMidnight = sleepMin >= wakeMin;
   for (const day of grid.days) {
+    const sleep = sleepFor(day.date, base, anchors.sleepWeekend ?? null);
+    const wakeMin = hhmmToMinutes(sleep.end || '06:00');
+    const sleepMin = hhmmToMinutes(sleep.start || '23:00');
+    // Sueño que no cruza la medianoche (00:00–07:00, o de día tras un turno):
+    // se aparta solo ese tramo. Antes se apartaban 24 h y la semana quedaba llena.
+    const crossesMidnight = sleepMin >= wakeMin;
     if (!crossesMidnight) {
       const startSlot = Math.floor(sleepMin / slotMin);
       const count = Math.max(1, Math.ceil(wakeMin / slotMin) - startSlot);
@@ -717,7 +718,7 @@ export function buildWeekDraft(ctx = {}, rules = DEFAULT_WEEK_RULES) {
   const items = [...conHorario, ...puntuales, ...pausas].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   // C1: sueño, carga y margen entre lugares (avisan; no cambian nada)
   const capacity = loadSummary({ disponibles: grid.capacityMin ?? 0, items, rules: mergedRules.agenda });
-  notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));
+  notices.push(...sleepNotices({ sleep: ctx.anchors?.sleep ?? null, weekend: ctx.anchors?.sleepWeekend ?? null, items, dates: grid.days.map((d) => d.date), rules: mergedRules.agenda }).map((reason) => ({ reason })));
   if (capacity.aviso) notices.push({ reason: capacity.aviso });
   notices.push(...placeMarginNotices({ items, rules: mergedRules.agenda }).map((reason) => ({ reason })));
   const datedActions = Array.isArray(ctx.datedActions?.acciones) ? ctx.datedActions.acciones : [];

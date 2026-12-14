@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (64 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (66 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -51,6 +51,8 @@ Generado con `node scripts/herramientas-mcp.js` (64 herramientas). No editar a m
 | `nexus_check_answer` | Escribe (bitácora y deshacer) | health | Anota la respuesta del usuario a un check del día (los checks vienen en nexus_night_context). |
 | `nexus_questionnaire_answer` | Escribe (bitácora y deshacer) | health | Guarda un cuestionario contestado (phq9, gad7, who5; los pendientes vienen en nexus_night_context con sus preguntas y opciones). |
 | `nexus_habit_momentary` | Escribe (bitácora y deshacer) | growth | Marca un hábito como "de un momento" (tomar agua, una vitamina): no aparta hueco en la agenda y solo se palomea en la noche. |
+| `nexus_get_sleep_schedule` | Lee | — | Consulta a qué hora duerme y despierta el usuario: entre semana y, si tiene otro, sábado y domingo. |
+| `nexus_set_sleep_schedule` | Escribe (bitácora y deshacer) | health | Cambia el horario de sueño que Nexus usa para armar la agenda. |
 | `nexus_record_finance_transaction` | Escribe (bitácora y deshacer) | finance | Registra un gasto o ingreso real en Finanzas usando una cuenta activa. |
 | `nexus_log_mood` | Escribe (bitácora y deshacer) | mental | Registra check-in emocional en Salud Mental (ánimo, energía y estrés de 1 a 5). |
 | `nexus_update_weight` | Escribe (bitácora y deshacer) | health | Actualiza el peso actual en Salud Física (en kg). |

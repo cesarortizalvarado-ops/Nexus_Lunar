@@ -94,6 +94,7 @@ export function gridRange(bloques) {
     const id = String(b.id);
     if (id.startsWith('anchor-sleep-am-')) horas.push(minutos(b.ends_at));
     else if (id.startsWith('anchor-sleep-pm-')) horas.push(minutos(b.starts_at));
+    else if (id.startsWith('anchor-sleep-') && minutos(b.starts_at) < 360) horas.push(minutos(b.ends_at));
     else if (visible(b) && b.kind !== 'day_note') horas.push(minutos(b.starts_at), minutos(b.ends_at) || minutos(b.starts_at));
   }
   if (!horas.length) return [6, 23];

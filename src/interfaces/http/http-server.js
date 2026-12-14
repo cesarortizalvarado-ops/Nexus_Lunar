@@ -393,6 +393,8 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'POST', path: '/api/spaces/profile', status: 201, operation_type: 'spaces.profile.save', readBody: true },
   { method: 'PATCH', path: '/api/spaces/biometrics', status: 200, operation_type: 'spaces.biometrics.update', readBody: true },
   { method: 'POST', path: '/api/spaces/clinical', status: 201, operation_type: 'spaces.clinical.record', readBody: true },
+  { method: 'GET', path: '/api/sleep-schedule', status: 200, operation_type: 'sleep.schedule.get' },
+  { method: 'PATCH', path: '/api/sleep-schedule', status: 200, operation_type: 'sleep.schedule.set', readBody: true },
   { method: 'GET', path: '/api/spaces/work-default', status: 200, operation_type: 'spaces.work.default.get' },
   { method: 'PATCH', path: '/api/spaces/work-default', status: 200, operation_type: 'spaces.work.default.set', readBody: true },
   { method: 'PUT', path: '/api/spaces/employments', status: 200, operation_type: 'spaces.employments.update', readBody: true },

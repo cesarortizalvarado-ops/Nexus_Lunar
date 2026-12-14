@@ -402,6 +402,26 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_get_sleep_schedule',
+      description: 'Consulta a qué hora duerme y despierta el usuario: entre semana y, si tiene otro, sábado y domingo.',
+      mode: 'READ_ONLY',
+      operationType: 'sleep.schedule.get',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'nexus_set_sleep_schedule',
+      description: 'Cambia el horario de sueño que Nexus usa para armar la agenda. Horas HH:MM. fin_de_semana vale para sábado y domingo; con null vuelven al horario de entre semana. No cambia semanas ya aprobadas. Úsalo solo si el usuario lo pide.',
+      mode: 'AGENTIC_WRITE',
+      area: 'health',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entre_semana: { type: 'object', properties: { dormir: { type: 'string' }, despertar: { type: 'string' } } },
+          fin_de_semana: { type: ['object', 'null'], properties: { dormir: { type: 'string' }, despertar: { type: 'string' } } },
+        },
+      },
+    },
+    {
       name: 'nexus_record_finance_transaction',
       description: 'Registra un gasto o ingreso real en Finanzas usando una cuenta activa.',
       mode: 'AGENTIC_WRITE',
@@ -1087,6 +1107,11 @@ export function createNexusMcpServer({ core }) {
       entityType = 'habit';
       entityId = safeArgs.habit_id;
       summary = safeArgs.momentary === true ? 'Hábito de un momento' : 'Hábito que aparta hueco';
+    } else if (name === 'nexus_set_sleep_schedule') {
+      result = await execOp('sleep.schedule.set', safeArgs);
+      entityType = 'personal_profile';
+      entityId = 'default';
+      summary = 'Horario de sueño actualizado';
     } else if (name === 'nexus_record_finance_transaction') {
       let accountId = safeArgs.account_id;
       if (!accountId) {

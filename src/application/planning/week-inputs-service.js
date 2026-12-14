@@ -106,6 +106,7 @@ export function createWeekInputsService({
     const anchors = {};
     if (profile.sleep) anchors.sleep = profile.sleep;
     else faltantes.push('Horario de sueño del perfil: se usa 23:00 a 06:00.');
+    if (profile.sleepWeekend) anchors.sleepWeekend = profile.sleepWeekend;
     if (profile.work.length > 0) anchors.work = profile.work;
     else faltantes.push('Horario de trabajo del perfil: no hay; la semana no reserva trabajo.');
     // B4: ocio protegido (franja que el motor no llena)

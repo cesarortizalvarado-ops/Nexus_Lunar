@@ -30,10 +30,21 @@ domingo en la noche y los checks propios a diario; los checks no cuentan en las 
 
 Quedó fuera, por no tener motor detrás (preguntar antes de construir):
 
-- Horario distinto en fin de semana (bocetos de Agenda y «Mi horario» en Ajustes).
 - Los demás paneles marcados «falta motor» en los bocetos (entre ellos deducibles sugeridos, lista por régimen y «descargar todo» para el contador): no se muestran.
 - En Bibliotecas: descargar la plantilla desde esa pantalla (no hay ruta para eso). Buscar en todas ya está.
-- El «tipo de trabajo que se usa si no dices otro» solo se cambia en pantalla: no encontré herramienta MCP ni formato de Drive (pedido: todo también por MCP y Drive).
+- Horario de fin de semana: hecho (sábado y domingo), en pantalla y por MCP; sin formato de Drive.
+
+### Se hace en pantalla pero todavía no por MCP (revisado el 2026-12-13; preguntar antes de construir)
+
+- Proyectos: crear, editar, avanzar de etapa, pausar, archivar. Metas: pausar o terminar.
+- Crear hábitos y rutinas.
+- Cocina: productos y existencias de la despensa, anotar consumo, favorito/evitar/nunca, enlazar alimento con producto.
+- Dinero: crear cuenta, días de quincena, ligar un ticket con su gasto.
+- Trabajo: empleos y horarios, tipo de trabajo predeterminado. Salud: perfil y análisis clínicos.
+- Ajustes: hora de publicación de los planes, ciudad del clima, revisar Drive y publicar planes ahora.
+- Bitácora: deshacer, marcar revisado, recuperar de la papelera.
+- Por decidir por seguridad: permisos de la IA, qué sale de la computadora, carpeta compartida, respaldo a Drive, modo datos reales, resolver lo que está en duda, modelo de IA.
+- Fuera por decisión previa: importar archivos y bibliotecas, borrar definitivo, restaurar y purga.
 
 De la pantalla vieja «Panorama» (retirada): la bandeja de entrada, el resumen del día y lo que falta para la agenda están en Inicio; los análisis de la noche por revisar, en Ajustes → Inteligencia.
 

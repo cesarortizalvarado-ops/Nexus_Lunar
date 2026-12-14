@@ -133,6 +133,25 @@ function renderAiAndMcpCard() {
 
 const GRUPOS = [['general', 'General'], ['ai', 'Inteligencia'], ['privacy', 'Privacidad y salida'], ['data', 'Datos'], ['links', 'Conexiones']];
 
+function renderSleepScheduleCard() {
+  const h = state.sleepSchedule;
+  if (!h) return '';
+  const semana = h.entre_semana ?? { dormir: '23:00', despertar: '06:00' };
+  const fin = h.fin_de_semana;
+  const hora = (nombre, texto, valor) => `<label class="field"><span>${texto}</span><input type="time" name="${nombre}" value="${escapeHtml(valor)}" required></label>`;
+  return `
+    <article class="card">
+      <div class="card-head"><div><h3>🛏 Mi horario</h3><small>La agenda no pone nada mientras duermes. Se aplica al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
+      <form id="sleep-schedule-form" class="list-stack">
+        <strong>Entre semana</strong>
+        <div class="field-row">${hora('despertar', 'Despierto', semana.despertar)}${hora('dormir', 'Duermo', semana.dormir)}</div>
+        <label class="checkbox-inline"><input type="checkbox" name="distinto" ${fin ? 'checked' : ''}><span>Sábado y domingo tengo otro horario</span></label>
+        <div class="field-row">${hora('fin_despertar', 'Despierto en fin de semana', (fin ?? semana).despertar)}${hora('fin_dormir', 'Duermo en fin de semana', (fin ?? semana).dormir)}</div>
+        <div><button type="submit" class="btn btn-primary btn-sm">Guardar mi horario</button></div>
+      </form>
+    </article>`;
+}
+
 function renderPreferencesAndSyncCards() {
   const voice = state.voiceCapabilities;
   return `
@@ -526,6 +545,7 @@ export async function renderSystemView(contentEl) {
     activeSysTab === 'data' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
   ]);
   state.morningReview = activeSysTab === 'ai' ? await apiFetch('/api/ai/morning-review').catch(() => []) : [];
+  state.sleepSchedule = activeSysTab === 'general' ? await apiFetch('/api/sleep-schedule').catch(() => null) : null;
   state.exportPolicy = await apiFetch('/api/export-policy').catch(() => null);
   state.planSchedule = await apiFetch('/api/plan-schedule').catch(() => null);
   state.bridge = await apiFetch('/api/bridge').catch(() => null);
@@ -568,6 +588,7 @@ export async function renderSystemView(contentEl) {
   if (activeSysTab === 'general') {
     sysBody = `
       <div class="grid-2">
+        ${renderSleepScheduleCard()}
         ${renderPlanScheduleCard()}
         ${renderWorkDefaultCard(tipoTrabajo)}
         <article class="card">
@@ -1074,6 +1095,19 @@ export async function handleSystemClick(e, rerender) {
 }
 
 export async function handleSystemSubmit(form, rerender) {
+  if (form.id === 'sleep-schedule-form') {
+    const fd = new FormData(form);
+    await apiFetch('/api/sleep-schedule', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        entre_semana: { dormir: fd.get('dormir'), despertar: fd.get('despertar') },
+        fin_de_semana: fd.get('distinto') === 'on' ? { dormir: fd.get('fin_dormir'), despertar: fd.get('fin_despertar') } : null,
+      }),
+    });
+    showToast('Horario guardado. Rearma la semana para verlo.', { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.id === 'drive-backup-form') {
     const fd = new FormData(form);
     await apiFetch('/api/backups/drive', { method: 'PATCH', body: JSON.stringify({ activo: fd.get('activo') === 'on', remoto: fd.get('remoto') }) });
