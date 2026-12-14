@@ -62,6 +62,7 @@ export function createWeatherService({ systemRepository, exportPolicyService, ni
   };
 
   return {
+    location: () => conf().ubicacion ?? null,
     setLocation(loc) {
       const errs = validateLocation(loc);
       if (errs.length) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, errs.join(' '), { field: 'ubicacion' });

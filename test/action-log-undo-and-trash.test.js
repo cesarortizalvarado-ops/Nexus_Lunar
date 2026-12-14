@@ -168,10 +168,10 @@ test('registro del día, realidad y perfil — foto exacta antes y después; cam
 }));
 
 test('lo que aún no se puede deshacer queda en la bitácora, a la vista (L-2)', withCore(async (core) => {
-  const goal = await core.executeOperationAsync({ operation_type: 'goals.create', payload: { name: 'Meta demo', category: 'personal' } });
-  assert.equal(goal.success, true, JSON.stringify(goal.errors));
-  const entry = core.actionLogService.list().find((e) => e.entity_type === 'goal');
-  assert.ok(entry, 'la meta quedó en la bitácora');
+  const routine = await core.executeOperationAsync({ operation_type: 'routines.create', payload: { name: 'Rutina demo' } });
+  assert.equal(routine.success, true, JSON.stringify(routine.errors));
+  const entry = core.actionLogService.list().find((e) => e.operation_type === 'routine.create');
+  assert.ok(entry, 'la rutina quedó en la bitácora');
   assert.equal(entry.undoable, false);
   assert.match(entry.undo_note, /aún no disponible/);
   assert.throws(() => core.actionLogService.undo(entry.id), /aún no disponible/);

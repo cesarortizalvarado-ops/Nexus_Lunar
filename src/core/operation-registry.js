@@ -259,6 +259,7 @@ export function createOperationRegistry(core) {
   m('inventory.payments.correct', 'inventory', 'CORRECT', req => core.paymentService.correctPayment(req.payload.id, req.payload), { sensitivity: 'SENSITIVE' });
   q('inventory.consumption.list', 'inventory', req => core.consumptionService.getConsumptionHistory(req.payload));
   m('inventory.consumption.record', 'inventory', 'CREATE', req => core.consumptionService.recordConsumption(req.payload));
+  m('inventory.consumption.cancel', 'inventory', 'CORRECT', req => core.consumptionService.cancelConsumption(req.payload.id, req.payload));
   m('inventory.consumption.correct', 'inventory', 'CORRECT', req => core.consumptionService.correctConsumption(req.payload.id, req.payload));
   q('inventory.replenishment.status', 'inventory', req => core.replenishmentService.getReplenishmentStatus(req.payload));
   q('inventory.replenishment.calculate', 'inventory', req => {
@@ -333,6 +334,7 @@ export function createOperationRegistry(core) {
   q('routines.history', 'routines', req => core.routineService.getRoutineHistory(req.payload.id));
   m('routines.create', 'routines', 'CREATE', req => core.routineService.createRoutine(req.payload));
   m('routines.update', 'routines', 'UPDATE', req => core.routineService.updateRoutine(req.payload.id, req.payload));
+  m('routines.archive', 'routines', 'ARCHIVE', req => core.routineService.archiveRoutine(req.payload.id));
   m('routines.addStep', 'routines', 'CREATE', req => core.routineService.addRoutineStep(req.payload.routine_id ?? req.payload.id, req.payload));
   m('routines.reorderSteps', 'routines', 'UPDATE', req => core.routineService.reorderRoutineSteps(req.payload.routine_id ?? req.payload.id, req.payload.ordered_step_ids));
   m('routines.startExecution', 'routines', 'CREATE', req => core.routineService.startRoutineExecution(req.payload.routine_id ?? req.payload.id, req.payload));
@@ -516,10 +518,14 @@ export function createOperationRegistry(core) {
     standardExercises: STANDARD_EXERCISES,
   }), { sensitivity: 'PUBLIC', description: 'Catálogo canónico de rangos clínicos y ejercicios estándar.' });
 
+  // El perfil guarda también empleos y análisis: cada cambio se puede deshacer
+  const logged = (operation_type, summary, mutate) => core.actionLogService.record({ operation_type, entity_type: 'personal_profile', entity_id: 'default', summary }, mutate).result;
+
   m('spaces.profile.save', 'personal', 'CREATE', req =>
-    core.specializedSpacesService.saveProfile(req.payload?.profile ?? req.payload, {
+    logged('spaces.profile.save', 'Perfil guardado', () => core.specializedSpacesService.saveProfile(req.payload?.profile ?? req.payload, {
       recordedAt: req.payload?.recordedAt ?? core.clock.nowIso(),
-    })
+    })),
+    { atomic: false }
   );
   m('spaces.biometrics.update', 'personal', 'UPDATE', req =>
     core.specializedSpacesService.updateBiometricsSpace(req.payload?.biometrics ?? req.payload, {
@@ -527,16 +533,16 @@ export function createOperationRegistry(core) {
     })
   );
   m('spaces.clinical.record', 'personal', 'CREATE', req =>
-    core.specializedSpacesService.recordClinicalLabPanel(req.payload?.panel ?? req.payload, {
+    logged('spaces.clinical.record', 'Análisis clínico guardado', () => core.specializedSpacesService.recordClinicalLabPanel(req.payload?.panel ?? req.payload, {
       recordedAt: req.payload?.recordedAt ?? core.clock.nowIso(),
-    }),
-    { sensitivity: 'SENSITIVE' }
+    })),
+    { atomic: false, sensitivity: 'SENSITIVE' }
   );
   m('spaces.employments.update', 'personal', 'UPDATE', req =>
-    core.specializedSpacesService.updateEmploymentsSpace(req.payload?.employments, {
+    logged('spaces.employments.update', 'Empleos actualizados', () => core.specializedSpacesService.updateEmploymentsSpace(req.payload?.employments, {
       recordedAt: req.payload?.recordedAt ?? core.clock.nowIso(),
-    }),
-    { sensitivity: 'SENSITIVE' }
+    })),
+    { atomic: false, sensitivity: 'SENSITIVE' }
   );
   m('spaces.commitments.update', 'finance', 'UPDATE', req =>
     core.specializedSpacesService.updateRecurringCommitmentsSpace(

@@ -49,6 +49,33 @@ const AGENTIC_CHAT_TOOL_NAMES = Object.freeze([
   'nexus_week_draft_edit',
   'nexus_week_draft_constraint',
   'nexus_week_approve',
+  'nexus_save_project',
+  'nexus_set_goal_status',
+  'nexus_create_habit',
+  'nexus_create_routine',
+  'nexus_add_product',
+  'nexus_set_stock',
+  'nexus_record_consumption',
+  'nexus_set_food_preference',
+  'nexus_link_food_product',
+  'nexus_create_account',
+  'nexus_set_paydays',
+  'nexus_receipt_to_expense',
+  'nexus_save_employment',
+  'nexus_set_work_default',
+  'nexus_update_profile',
+  'nexus_record_clinical_panel',
+  'nexus_set_weather_city',
+  'nexus_set_periods_publish_time',
+  'nexus_check_drive',
+  'nexus_publish_plans',
+  'nexus_list_actions',
+  'nexus_list_trash',
+  'nexus_undo_action',
+  'nexus_review_action',
+  'nexus_recover_from_trash',
+  'nexus_get_sleep_schedule',
+  'nexus_set_sleep_schedule',
 ]);
 
 const SATURDAY_PLAN_INTENT_RE = /\b(plan\s+semanal|planear\s+la\s+semana|revisi[oó]n\s+del\s+s[aá]bado|borrador\s+semanal|organizar\s+mi\s+semana)\b/i;
@@ -72,6 +99,20 @@ const TOOLS_BY_VIEW = Object.freeze({
   dashboard: ['nexus_get_finance_summary', 'nexus_get_dashboard_projects_goals', 'nexus_get_dashboard_habits_mood', 'nexus_get_master_calendar', 'nexus_create_task', 'nexus_log_habit', 'nexus_log_mood', 'nexus_record_finance_transaction', 'nexus_capture_inbox'],
 });
 
+// Peticiones concretas: su herramienta entra antes del recorte a 12
+const TOOLS_BY_WORDS = Object.freeze([
+  [/deshaz|deshacer|papelera|recup[eé]ra|bit[aá]cora/i, ['nexus_list_actions', 'nexus_undo_action', 'nexus_list_trash', 'nexus_recover_from_trash', 'nexus_review_action']],
+  [/proyecto/i, ['nexus_save_project']],
+  [/(pausa|termin|archiva|retoma)\S* (la |mi )?meta/i, ['nexus_set_goal_status']],
+  [/(crea|nuevo|nueva|agrega)\S* .{0,20}(h[aá]bito|rutina)/i, ['nexus_create_habit', 'nexus_create_routine']],
+  [/despensa|se me acab|gast[eé] .{0,20}(del|de la)|favorit|no me gusta/i, ['nexus_add_product', 'nexus_set_stock', 'nexus_record_consumption', 'nexus_set_food_preference', 'nexus_link_food_product']],
+  [/cuenta|quincena|d[ií]as? de (pago|cobro)|ticket/i, ['nexus_create_account', 'nexus_set_paydays', 'nexus_receipt_to_expense']],
+  [/empleo|horario de trabajo|tipo de trabajo/i, ['nexus_save_employment', 'nexus_set_work_default']],
+  [/perfil|an[aá]lisis cl[ií]nico|laboratorio|presupuesto de comida/i, ['nexus_update_profile', 'nexus_record_clinical_panel']],
+  [/clima|ciudad|drive|carpeta compartida|publica/i, ['nexus_set_weather_city', 'nexus_check_drive', 'nexus_publish_plans', 'nexus_set_periods_publish_time']],
+  [/me despierto|me duermo|horario de sue[nñ]o/i, ['nexus_get_sleep_schedule', 'nexus_set_sleep_schedule']],
+]);
+
 function selectContextualToolNames(message = '', activeView = null) {
   const lower = String(message || '').toLowerCase();
   const chosen = new Set(['nexus_capture_inbox', 'nexus_create_task']);
@@ -90,6 +131,9 @@ function selectContextualToolNames(message = '', activeView = null) {
   // La noche va primero: si no, el recorte a 12 herramientas la dejaría fuera
   if (activeView === 'night' || /\b(noche|hoy|no fui|s[ií] fui|me doli|me duele|molesti|cerrar el d[ií]a|c[oó]mo me fue)/i.test(lower)) {
     addList(TOOLS_BY_VIEW.night);
+  }
+  for (const [re, tools] of TOOLS_BY_WORDS) {
+    if (re.test(lower)) addList(tools);
   }
   if (activeView && TOOLS_BY_VIEW[activeView]) {
     addList(TOOLS_BY_VIEW[activeView]);

@@ -11,6 +11,7 @@ export const UNDOABLE_ENTITIES = Object.freeze({
   questionnaire_answer: { table: 'questionnaire_answers', key: 'id', label: 'cuestionario contestado' },
   daily_checkin: { table: 'daily_checkins', key: 'date', label: 'registro del día' },
   personal_profile: { table: 'specialized_spaces_profile', key: 'id', label: 'perfil (gustos y datos personales)' },
+  goal: { table: 'goals', key: 'id', label: 'meta' },
   habit: { table: 'nl_habits', key: 'id', label: 'hábito' },
   habit_occurrence: { table: 'nl_habit_occurrences', key: 'id', label: 'marca de un hábito' },
   task: { table: 'personal_tasks', key: 'id', label: 'tarea' },

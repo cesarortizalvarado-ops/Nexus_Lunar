@@ -81,6 +81,13 @@ test('lo prohibido no existe como herramienta', async (t) => {
   assert.deepEqual(names.filter((n) => /purge|restore|delete|_import(_|ar|$)|backup|add_knowledge|permission/i.test(n)), []);
 });
 
+test('Atrium no deshace ni recupera lo que no es suyo', async (t) => {
+  const { tool } = await setup(t);
+  for (const name of ['nexus_undo_action', 'nexus_recover_from_trash', 'nexus_review_action']) {
+    assert.match((await tool(name, { id: 'x', status: 'KEPT' })).error.message, /solo lo suyo/);
+  }
+});
+
 test('el inventario auditable lista exactamente las herramientas que existen', async (t) => {
   const { core } = await setup(t);
   const doc = fs.readFileSync(new URL('../docs/integraciones/HERRAMIENTAS_MCP.md', import.meta.url), 'utf8');

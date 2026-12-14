@@ -57,6 +57,7 @@ export function createAtriumHandler(core) {
       if (meta.permiso === 'lectura') return rpcError(id, 'Atrium declaró esta llamada como solo lectura.');
       if (meta.origen !== 'pedido' && meta.origen !== 'inferido') return rpcError(id, 'Falta el origen: "pedido" o "inferido".', -32602);
       if (meta.origen === 'pedido' && !String(meta.peticion ?? '').trim()) return rpcError(id, 'Falta la petición del usuario (peticion).', -32602);
+      if (['nexus_undo_action', 'nexus_recover_from_trash', 'nexus_review_action'].includes(params.name)) return rpcError(id, 'Atrium deshace solo lo suyo, con nexus/undo.');
       if (meta.origen === 'inferido' && params.name !== 'nexus_infer') return rpcError(id, 'Lo inferido solo entra con nexus_infer.');
     }
     const peticion = String(meta.peticion ?? '').trim().slice(0, 200);

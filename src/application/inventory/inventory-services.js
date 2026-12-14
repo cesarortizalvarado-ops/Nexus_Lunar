@@ -512,6 +512,27 @@ export function createConsumptionService({ inventoryRepository, inventoryService
       });
     },
 
+    // Anular un consumo anotado por error: devuelve la existencia
+    cancelConsumption(id, { reason }) {
+      if (!reason || !reason.trim()) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'reason es obligatorio para anular consumo.');
+      const original = inventoryRepository.findConsumptionById(id);
+      if (!original) throw new NexusError(ERROR_CODES.NOT_FOUND, `Consumo no encontrado: ${id}`);
+      if (original.status !== 'RECORDED') throw new NexusError(ERROR_CODES.CONFLICT, 'Ese consumo ya estaba corregido o anulado.');
+      return transactionService.executeAtomicOperation(() => {
+        inventoryRepository.updateConsumptionStatus(id, 'CORRECTED');
+        inventoryService.adjustInventory({
+          product_id: original.product_id,
+          location: original.location,
+          delta: original.quantity,
+          unit: original.unit,
+          cause: `Anulación de consumo ${id}: ${reason}`,
+          movement_type: 'ADJUSTMENT',
+          reference_id: id,
+        });
+        return { id, anulado: true };
+      });
+    },
+
     getConsumptionHistory(productIdOrOpts = null) {
       if (productIdOrOpts && typeof productIdOrOpts === 'object') {
         return inventoryRepository.listConsumptions(productIdOrOpts);

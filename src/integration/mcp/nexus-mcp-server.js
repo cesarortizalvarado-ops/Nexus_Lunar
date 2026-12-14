@@ -1,5 +1,6 @@
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { ALLOWED_PROPOSAL_TYPES, validateAiProposal } from '../ai/copilot-proposal-bridge.js';
+import { ADMIN_READ_TOOLS, ADMIN_WRITE_TOOLS, LOG_WRITE_TOOLS } from './nexus-mcp-admin-tools.js';
 
 const MCP_PROTOCOL_VERSION = '2024-11-05';
 
@@ -871,7 +872,15 @@ function buildToolDefinitions() {
   ];
 }
 
-const TOOL_DEFINITIONS = Object.freeze(buildToolDefinitions());
+// Lo que antes solo se hacía en pantalla (nexus-mcp-admin-tools.js)
+const ADMIN_RUN = new Map([...ADMIN_WRITE_TOOLS, ...LOG_WRITE_TOOLS, ...ADMIN_READ_TOOLS].map((t) => [t.name, t.run]));
+const OWN_LOG = new Set(LOG_WRITE_TOOLS.map((t) => t.name));
+const withoutRun = ({ run, ...def }) => def;
+const TOOL_DEFINITIONS = Object.freeze([
+  ...buildToolDefinitions(),
+  ...[...ADMIN_WRITE_TOOLS, ...LOG_WRITE_TOOLS].map((t) => ({ ...withoutRun(t), mode: 'AGENTIC_WRITE' })),
+  ...ADMIN_READ_TOOLS.map((t) => ({ ...withoutRun(t), mode: 'READ_ONLY' })),
+]);
 const TOOL_MAP = new Map(TOOL_DEFINITIONS.map((t) => [t.name, t]));
 
 const RESOURCES = Object.freeze([
@@ -1025,7 +1034,13 @@ export function createNexusMcpServer({ core }) {
     let undoOp = null;
     let undoPayload = null;
 
-    if (name === 'nexus_create_task') {
+    if (OWN_LOG.has(name)) {
+      const out = await ADMIN_RUN.get(name)({ args: safeArgs, core, permissions: perms });
+      return { executed: true, actionId: out.actionId, toolName: name, summary: out.summary, undoSupported: false, result: out.result };
+    }
+    if (ADMIN_RUN.has(name)) {
+      ({ result, entityType, entityId = null, summary, undoOp = null, undoPayload = null } = await ADMIN_RUN.get(name)({ args: safeArgs, execOp, core }));
+    } else if (name === 'nexus_create_task') {
       result = await execOp('tasks.create', {
         title: safeArgs.title,
         description: safeArgs.description ?? '',
@@ -1473,6 +1488,7 @@ export function createNexusMcpServer({ core }) {
       return runAgenticWriteTool(def, safeArgs, context);
     }
 
+    if (ADMIN_RUN.has(name)) return ADMIN_RUN.get(name)({ args: safeArgs, core });
     if (name === 'nexus_day_agenda') return core.agendaViews.dayAgenda(safeArgs.date);
     if (name === 'nexus_dated_payments') return { pagos: core.agendaViews.datedActions(safeArgs.from, safeArgs.to) };
     if (name === 'nexus_current_week') return { semana: core.agendaViews.currentWeek() };

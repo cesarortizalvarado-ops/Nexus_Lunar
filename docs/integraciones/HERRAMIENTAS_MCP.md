@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (66 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (91 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -86,3 +86,28 @@ Generado con `node scripts/herramientas-mcp.js` (66 herramientas). No editar a m
 | `nexus_space_save` | Escribe (bitácora y deshacer) | creative | Crea o actualiza un elemento estructurado en un espacio temático (ideas, piezas creativas, cursos, notas atómicas, entregables, bienes, documentos, personas, planes, ocio, viajes, citas médicas o medicación). |
 | `nexus_space_log_event` | Escribe (bitácora y deshacer) | creative | Registra un evento sobre un elemento de espacio (sesión de estudio, servicio/mantenimiento que recalcula próxima fecha, contacto con persona, pago o hito) y opcionalmente enlaza gasto/ingreso en Finanzas. |
 | `nexus_space_link` | Escribe (bitácora y deshacer) | creative | Conecta dos entidades dentro de Nexus Lunar (ej. |
+| `nexus_save_project` | Escribe (bitácora y deshacer) | growth | Crea un proyecto o cambia uno: nombre, descripción, etapas, etapa actual, fechas y estado (ACTIVE, PAUSED, COMPLETED, ARCHIVED). |
+| `nexus_set_goal_status` | Escribe (bitácora y deshacer) | growth | Pausa (ON_HOLD), retoma (ACTIVE), da por lograda (ACHIEVED, PARTIALLY_ACHIEVED), abandona (ABANDONED) o archiva (ARCHIVED) una meta. |
+| `nexus_create_habit` | Escribe (bitácora y deshacer) | growth | Crea un hábito. |
+| `nexus_create_routine` | Escribe (bitácora y deshacer) | growth | Crea una rutina (nombre, descripción, categoría y pasos). |
+| `nexus_add_product` | Escribe (bitácora y deshacer) | nutrition | Da de alta un producto de la despensa (nombre, unidad, categoría y cantidad mínima). |
+| `nexus_set_stock` | Escribe (bitácora y deshacer) | nutrition | Deja la existencia de un producto en la cantidad que hay hoy (con caducidad opcional AAAA-MM-DD). |
+| `nexus_record_consumption` | Escribe (bitácora y deshacer) | nutrition | Anota que se gastó una cantidad de un producto de la despensa. |
+| `nexus_set_food_preference` | Escribe (bitácora y deshacer) | nutrition | Marca un alimento, receta, ejercicio o rutina de las bibliotecas como favorita, neutral, evitar o nunca. |
+| `nexus_link_food_product` | Escribe (bitácora y deshacer) | nutrition | Enlaza un alimento de las bibliotecas con un producto de la despensa (gramos por unidad). |
+| `nexus_create_account` | Escribe (bitácora y deshacer) | finance | Crea una cuenta de dinero (nombre, tipo, moneda y saldo confirmado opcional). |
+| `nexus_set_paydays` | Escribe (bitácora y deshacer) | finance | Cambia tus días de quincena (lista de días del mes). |
+| `nexus_receipt_to_expense` | Escribe (bitácora y deshacer) | finance | Registra como gasto un ticket guardado que aún no tiene gasto. |
+| `nexus_save_employment` | Escribe (bitácora y deshacer) | career | Agrega, cambia o quita (remove=true) un empleo o actividad, con su horario e ingreso. |
+| `nexus_set_work_default` | Escribe (bitácora y deshacer) | career | Tipo de trabajo que se usa si no dices otro: empresa, independiente, creador, app, o null para ninguno. |
+| `nexus_update_profile` | Escribe (bitácora y deshacer) | health | Cambia datos de tu perfil sin borrar lo demás: biometrics (peso, altura, etc.) y weeklyFoodBudgetMinor (presupuesto semanal de comida en centavos). |
+| `nexus_record_clinical_panel` | Escribe (bitácora y deshacer) | health | Guarda los resultados de un análisis clínico (panel). |
+| `nexus_set_weather_city` | Escribe (bitácora y deshacer) | home_logistics | Cambia la ciudad del clima. |
+| `nexus_set_periods_publish_time` | Escribe (bitácora y deshacer) | home_logistics | Hora (HH:MM) en que se publican los planes de quincena y mes el último día del periodo. |
+| `nexus_check_drive` | Escribe (bitácora y deshacer) | inbox | Revisa ahora la carpeta compartida (Drive) y registra lo que haya llegado. |
+| `nexus_publish_plans` | Escribe (bitácora y deshacer) | inbox | Publica en la carpeta compartida los planes que ya toca publicar. |
+| `nexus_undo_action` | Escribe (bitácora y deshacer) | inbox | Deshace una acción de la bitácora (id de nexus_list_actions). |
+| `nexus_review_action` | Escribe (bitácora y deshacer) | inbox | Marca una acción como revisada: KEPT (la dejo) o MODIFIED (la cambié). |
+| `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |
+| `nexus_list_actions` | Lee | — | Últimas acciones de la bitácora, con su id y si se pueden deshacer. |
+| `nexus_list_trash` | Lee | — | Lo que está en la papelera y se puede recuperar. |
