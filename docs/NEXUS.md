@@ -3,7 +3,7 @@
 Este documento describe lo que Nexus **es hoy**. Se actualiza cada vez que algo cambia.
 Hacia dónde va está en `VISION.md`. Cómo está hecho por dentro está en `docs/ARQUITECTURA.md`.
 
-Actualizado: 2026-12-13 (base de datos v41, 375 pruebas).
+Actualizado: 2026-12-13 (base de datos v41, 388 pruebas).
 
 ---
 
@@ -82,6 +82,8 @@ Cada espacio tiene su pestaña **📚 Bibliotecas**, solo para consultar las de 
 - Las fechas y la agenda las calcula Nexus: si preguntas "¿qué tengo el martes en la tarde?" o "¿qué pagos tengo esta semana?", la respuesta sale de tu plan (o del borrador, avisando que falta aprobarlo) y la IA solo la redacta; si quita una hora o fecha, ves el texto de Nexus tal cual. "Me duele la rodilla un poco" se anota al instante, sin IA, y se puede deshacer.
 - Nexus aprende qué inferencias conservas: si deshaces casi siempre un tipo, pasa a "solo mencionar". No hay ajuste manual: **tu etiqueta en la biblioteca manda**, y lo que marcaste (favorita, evitar, nunca) nunca se infiere.
 - Nunca aprueba la semana por su cuenta y nunca toca la purga.
+- Por MCP puede hacer casi todo lo de las pantallas, con bitácora y deshacer. No puede cambiar permisos ni seguridad, la hora de aprobación semanal, importar archivos, borrar definitivo, restaurar ni purgar. La lista está en `docs/integraciones/HERRAMIENTAS_MCP.md`.
+- **Decidido (2026-12-13):** el chat y la IA pasarán a Werewolf Atrium sin cambiar su forma de funcionar.
 - Si redacta el resumen de la mañana, Nexus revisa que no cambie ni invente horas o cifras; si lo hace, usa la plantilla.
 
 ## 6. Bibliotecas de conocimiento

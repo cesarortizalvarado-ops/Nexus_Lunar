@@ -184,7 +184,7 @@ Nexus es el **centro que relaciona todo** y lo convierte en propuestas para mi a
 1. Agenda semanal completa, revisión conversacional, resumen matutino y sesión nocturna, con datos ficticios. **Terminada** (semana de prueba F1.14 con R-01 a R-19 cumplidos).
 2. Personalizar los espacios de vida para que alimenten la agenda; búsqueda en bibliotecas. **Empezada:** los espacios ya ponen tiempo en la agenda; falta personalizarlos a fondo.
 3. Terminar lo que está a medias y revisar a fondo la inteligencia determinista. **Terminada:** motor B1–B8, chat y bloque C (2026-12-12).
-4. Interfaz propia, ya pensada como la final. **Siguiente**, después del bloque C.
+4. Interfaz propia, ya pensada como la final. **Construida (2026-12-13), en revisión.**
 4.1. Ordenar y limpiar el código, al terminar la interfaz.
 5. Cargar mis datos reales.
 6. Apps del ecosistema, una por una.

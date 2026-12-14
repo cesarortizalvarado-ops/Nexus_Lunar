@@ -115,3 +115,14 @@ cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RCLONE_CONFIG=/dev/null NEXUS_LUNAR
 - Probada en la app real: leer la agenda, guardar un recuerdo y deshacerlo.
 
 El usuario acepta (2026-12-13) que lo que corre en su equipo es de confianza.
+
+## 11. Actualización del 2026-12-13
+
+- El usuario decide: el chat y la IA pasan a Atrium **sin cambiar nada**: solo cambia dónde está el chat y
+  quién controla el modelo; los permisos por área son los mismos. Se traslada paso a paso cuando Atrium
+  esté listo.
+- N6 está hecho en lo principal (herramientas para proyectos, cocina, dinero, trabajo, salud, ajustes y
+  bitácora). Fuera: permisos y seguridad, hora de aprobación semanal, importar, borrar, restaurar y purga.
+- Atrium no usa `nexus_undo_action`, `nexus_review_action` ni `nexus_recover_from_trash`: deshace lo suyo
+  con `nexus/undo`. Revisar al trasladar si eso basta para funcionar igual que el chat de Nexus.
+- Falta N7: quitar el chat de Nexus, al final.

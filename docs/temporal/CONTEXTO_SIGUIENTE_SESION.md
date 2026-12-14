@@ -10,16 +10,18 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**La interfaz nueva está terminada** (pasos 0 a 7, 2026-12-13), en `main`, con 388 pruebas. No se ha subido a GitHub.
-Sigue: que el usuario la use y diga qué cambiar. El horario de fin de semana ya está. Las herramientas MCP de pantalla ya están (`src/integration/mcp/nexus-mcp-admin-tools.js`); lo que quedó fuera está en `PENDIENTES.md`.
-Lo que quedó fuera está en `PENDIENTES.md`. Lo de abajo en esta sección es historia del 2026-12-12.
+**Estado al 2026-12-13:** la interfaz nueva está construida (pasos 0 a 7), con horario de fin de semana y
+las herramientas MCP de pantalla (`src/integration/mcp/nexus-mcp-admin-tools.js`). 388 pruebas. Todo en
+`main`, la única rama, subido a GitHub.
 
-**El bloque D (motor antes de la interfaz) terminó el 2026-12-12 y está en `main`.** Esquema v41, 361 pruebas,
-F1.14 49/49, simulación 44/44 y 8 perfiles sin hallazgos. Las decisiones de abajo ya están aplicadas.
+**Sigue:** el usuario revisa la interfaz y dice qué cambiar. Después, la limpieza del código.
 
-**Siguiente paso: presentar UN plan de la interfaz nueva** sobre `docs/INTERFAZ.md`, ajustarlo una vez y
-ejecutarlo. Debe cubrir lo que hoy no tiene pantalla (`PENDIENTES.md` §1.1). La limpieza del código va al final.
-El usuario pide no inferir: preguntar.
+**Decidido el 2026-12-13:** el chat y la IA pasan a Werewolf Atrium sin cambiar nada (solo dónde está el
+chat y quién controla el modelo; mismos permisos), cuando Atrium esté listo. Banco, Google Fit y
+ActivityWatch quedan a mediano plazo. Gemini y Muse se prueban al final, con el formato ya cerrado. La hora
+de aprobación semanal se cambia solo en pantalla. Lo que falta está en `PENDIENTES.md`.
+
+Lo que sigue abajo es historia de decisiones; donde choque con lo de arriba, manda lo de arriba.
 
 ### Decisiones del usuario sobre los pendientes (2026-12-12)
 
@@ -54,15 +56,6 @@ El usuario pide no inferir: preguntar.
 
 Plan y decisiones en `/home/dante/PROYECTOS/Apps/Werewolf_IA/PLAN.md`. **No mover código** hasta aprobar su
 plan. Nexus se queda sin chat (confirmado): la interfaz nueva se diseña sin él.
-
-## 1. Estado actual (2026-12-12)
-
-- **Ramas:** se trabaja en `pruebas/perfiles`; `main` está al día en GitHub (bloques C y D unidos). La rama se creó para la auditoría de 8 perfiles que hizo otro modelo (`peticiones/PETICION_PRUEBAS_PERFILES.md`); se deja mientras no pida borrarla.
-- **Base de datos:** esquema v41. **Pruebas:** 361 (`npm test`), `npm run check` limpio, F1.14 49/49, simulación 44/44, 8 perfiles sin hallazgos.
-- **Datos:** `data/` es la persona ficticia **Demo 40 completa**. Semanas del 6 y del 13 de diciembre aprobadas y publicadas. `data/real/` no se toca ni se copia (al armar una copia de `data/`, copiar solo `db`, `knowledge` y `files`).
-- **Cómo abrir:** `./iniciar_nexus_lunar.sh` (ventana propia). En modo navegador, cerrar la pestaña no apaga el motor. Si está abierto, hay que cerrarlo y abrirlo para que use código nuevo.
-- **Carpeta compartida:** publicada con el código nuevo; respaldo semanal a Drive activo. Los dos planes viejos se borraron.
-- **Pruebas con copia:** quitar antes la carpeta compartida real y apagar el respaldo a Drive en la copia.
 
 ## 2. Orden de trabajo decidido por el usuario
 
