@@ -3,10 +3,36 @@
 Lista viva: solo lo que falta hoy. Actualizado: 2026-12-13. Lo ya hecho está en el historial de Git.
 Se borra con `docs/temporal/` al terminar Nexus.
 
-## Sigue ahora
+## Sigue ahora: revisión de la interfaz (observaciones del usuario, 2026-12-13)
 
-1. El usuario revisa la interfaz nueva y dice qué cambiar.
-2. Después: limpieza del código (ver abajo).
+Plan por bloques **propuesto, falta que el usuario lo apruebe**. Lo aprobado y sellado no cambia: se verá desde
+el borrador siguiente.
+
+**Bloque 1 · Inicio y agenda**
+- Hábitos en una lista con casillas junto a avisos, próximos 7 días y bandeja; solo ocupan hora los que piden
+  tiempo (leer sí, tomar agua no).
+- Cumpleaños, pagos y ahorro como «extras del día», sin hora; si piden traslado (banco, OXXO) llevan 30 min.
+  Las citas conservan su hora.
+- «Sin espacio» como tarjetas: clic para elegir día, hora y minutos, sin perder el enlace con la tarea.
+- Sugerencias con botón para aplicarlas.
+- Pausas de 10 min a elección del usuario.
+- Charla de actualización del día, con hora y duración en Ajustes.
+- Rutinas con el día real; un hábito marcado, una sola línea en la bitácora.
+
+**Bloque 2 · Quincena y mes**
+- Quincena solo de dinero (ahorro, suscripciones, compras), con cantidad estimada o confirmada.
+- Mes: vista general de fechas importantes, sin detalle.
+- Cada plan queda fijo al crearse: cambiar una semana o quincena no cambia la quincena o el mes ya creados.
+
+**Bloque 3 · Espacios y bibliotecas**
+- Tarjetas grandes, con la forma de las imágenes (1280×800), agrupadas por color.
+- Quitar las bibliotecas de cada área (quedan en Bibliotecas, con su área); no mostrar las vacías.
+- Botón para descargar las plantillas (importar y exportar ya existen).
+
+**Bloque 4 · Tableros visuales por área, de una en una**
+- Avances en gráficas, cuadrículas y casillas para actualizar con clics, poco texto.
+
+**Después:** limpieza del código (ver abajo).
 
 ## Formato de Gemini y Muse (antes de probarlo)
 
@@ -26,7 +52,9 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 - Decidido el 2026-12-13: el chat y la IA pasan a Atrium **sin cambiar nada**: solo cambia dónde está el
   chat y quién controla el modelo; los permisos por área son los mismos. Se hace entre las dos sesiones
   cuando Atrium esté listo para recibirlo, paso a paso.
-- Al trasladar, revisar lo que hoy no es igual: por la puerta de Atrium solo se deshace lo que hizo Atrium,
+- Atrium debe poder deshacer lo mismo que el chat de Nexus (hoy solo lo suyo; fue precaución de diseño, no
+  una decisión del usuario).
+- Al trasladar, revisar además lo que hoy no es igual:
   cada escritura pide la frase del usuario y lo inferido solo entra por `nexus_infer`. Además viven en el
   chat de Nexus las respuestas sin IA, la elección de herramientas, el resumen de la mañana y la lectura
   de tickets.
@@ -46,10 +74,6 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Detalles pendientes
 
-- La lista de sesiones de la rutina en el borrador muestra el día que sugiere la biblioteca, no el día en
-  que quedó en la agenda.
-- Marcar un bloque de hábito deja dos líneas en la bitácora; corregirlo pide deshacer dos veces.
-- Bibliotecas no tiene botón para descargar las plantillas de ejemplo (`docs/bibliotecas/plantillas/`).
 - Hora en que se aprueba la semana: **decidido, solo en pantalla**.
 - Fuera por decisión previa (no por MCP): importar archivos y bibliotecas, borrar definitivo, restaurar y purga.
 - Despensa: solo descuenta las comidas marcadas y los productos enlazados a un alimento.
