@@ -8,6 +8,7 @@ import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/vi
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
 import { handleGrowthClick, renderGrowthView } from './js/views/growth-view.js';
+import { handleBoardClick, handleBoardSubmit } from './js/views/health-board.js';
 import { handleTodayChange, handleTodayClick, handleTodaySubmit, renderTodayView } from './js/views/today-view.js';
 import { renderCloseView } from './js/views/close-view.js';
 import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
@@ -245,6 +246,7 @@ contentEl.addEventListener('click', async (e) => {
       return;
     }
 
+    if (await handleBoardClick(e, renderCurrentView)) return;
     if (await handleSpaceLibrariesClick(e, renderCurrentView)) return;
 
     if (state.currentView === 'dashboard' && (await handleTodayClick(e, renderCurrentView))) return;
@@ -305,6 +307,7 @@ contentEl.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
   try {
+    if (await handleBoardSubmit(form, renderCurrentView)) return;
     if (await handleSpaceLibrariesSubmit(form, renderCurrentView)) return;
     if (await handleImportsSubmit(form, renderCurrentView, e)) return;
     if (state.currentView === 'dashboard' && (await handleTodaySubmit(form, renderCurrentView))) return;

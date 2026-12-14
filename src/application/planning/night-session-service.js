@@ -169,14 +169,22 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       return { habit_id: habit.id, date, status, action_id: rec.action_id };
     },
 
+    // Quitar una palomita = deshacer en la bitácora lo que la puso (todas las
+    // veces que se haya cambiado, hasta que el registro desaparezca)
+    clearMarks(getId, options = {}) {
+      let vueltas = 0;
+      for (let id = getId(); id && vueltas < 10; id = getId(), vueltas += 1) {
+        const actual = id;
+        const entry = actionLogService.list({ limit: 500 }).find((e) => e.review_status !== 'UNDONE' && !e.undo_of && e.undoable
+          && (e.entity_id === actual || e.compensation_payload?.companion?.entity_id === actual));
+        if (!entry) throw new NexusError(ERROR_CODES.CONFLICT, 'Esa marca no se puede quitar aquí: no está en la bitácora.');
+        actionLogService.undo(entry.id, { origin: options.origin ?? 'USER_DIRECT' });
+      }
+    },
+
     // Quitar la marca = deshacer la última línea de la bitácora que la puso
     unmarkHabit(date, habitId, options = {}) {
-      const mark = habitMarkOf(habitId, date);
-      if (!mark) return { habit_id: habitId, date, status: null };
-      const entry = actionLogService.list({ limit: 500 }).find((e) => e.review_status !== 'UNDONE' && !e.undo_of && e.undoable
-        && (e.entity_id === mark.id || e.compensation_payload?.companion?.entity_id === mark.id));
-      if (!entry) throw new NexusError(ERROR_CODES.CONFLICT, 'Esa marca no se puede quitar aquí: revísala en la bitácora.');
-      actionLogService.undo(entry.id, { origin: options.origin ?? 'USER_DIRECT' });
+      service.clearMarks(() => habitMarkOf(habitId, date)?.id ?? null, options);
       return { habit_id: habitId, date, status: null };
     },
 
@@ -284,6 +292,10 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     // Qué pasó con un bloque (o algo fuera de plan si no hay item_id)
     recordReality(date, input = {}, options = {}) {
       assertDate(date);
+      if (input.status === 'NONE' && input.item_id) {
+        service.clearMarks(() => repo.findRealityForItem(input.item_id)?.id ?? null, options);
+        return { date, item_id: input.item_id, status: null };
+      }
       if (!REALITY_STATUSES.includes(input.status)) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Estado desconocido: ${input.status}. Usa: ${REALITY_STATUSES.join(', ')}.`, { field: 'status' });
       }
@@ -610,6 +622,10 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       for (const meal of delDia) {
         const input = pedidos.get(meal.momento);
         if (!input) continue;
+        if (input.estado === 'NONE') {
+          service.clearMarks(() => service.mealsOfDay(date).find((m) => m.momento === meal.momento)?.real?.reality_id ?? null, options);
+          continue;
+        }
         const f = mealRealityFields(meal, input);
         if (f.error) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, f.error, { field: 'estado' });
         const existing = meal.real ? { id: meal.real.reality_id } : null;

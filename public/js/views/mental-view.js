@@ -1,4 +1,5 @@
 import { apiFetch, DAY_NAMES, escapeHtml, loadSleepLog, showToast, todayLocalIso } from '../api.js';
+import { renderMindBoard } from './health-board.js';
 import { renderMoodEnergySparkline } from '../charts-svg.js';
 import { state } from '../state.js';
 import {
@@ -219,10 +220,15 @@ export async function renderMentalView(contentEl) {
     bodyHtml = renderSpaceLibrariesSection('mental', { spaceTitle: 'Salud Mental y Descanso' });
   }
 
+  // Avances = el tablero; lo escrito queda plegado debajo
+  if (activeTab === 'progress') {
+    bodyHtml = `${await renderMindBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
+  }
+
   const libCount = filterLibrariesForSpace('mental', state.libraries).length || spaceLibs.length;
 
   contentEl.innerHTML = `
-    <section class="notion-page-hero">
+${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
         <div class="notion-hero-icon" aria-hidden="true">🌙</div>
         <div>
@@ -231,7 +237,7 @@ export async function renderMentalView(contentEl) {
         </div>
       </div>
       <span class="badge ${!hasMoodEntries ? '' : stress?.detected ? 'badge-err' : 'badge-ok'}">${!hasMoodEntries ? 'Sin datos recientes' : stress?.detected ? `Estrés elevado (${stress.maxStressLevel}/5)` : 'Estado estable'}</span>
-    </section>
+    </section>`}
 
     ${renderSpaceSubTabs('mental', activeTab, { libraries: libCount })}
     ${bodyHtml}

@@ -1,4 +1,5 @@
 import { apiFetch, escapeHtml, shiftDateIso, showToast, todayLocalIso } from '../api.js';
+import { renderFoodBoard } from './health-board.js';
 import { state } from '../state.js';
 import { loadAreasData, renderInventoryTab } from './areas-view.js';
 import {
@@ -125,10 +126,15 @@ export async function renderNutritionView(contentEl) {
     });
   }
 
+  // Avances = el tablero; lo escrito queda plegado debajo
+  if (activeTab === 'progress') {
+    bodyHtml = `${await renderFoodBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
+  }
+
   const libCount = filterLibrariesForSpace('nutrition', state.libraries).length;
 
   contentEl.innerHTML = `
-    <section class="notion-page-hero">
+${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
         <div class="notion-hero-icon" aria-hidden="true">🥗</div>
         <div>
@@ -137,7 +143,7 @@ export async function renderNutritionView(contentEl) {
         </div>
       </div>
       <span class="badge badge-ok">${libCount} biblioteca(s)</span>
-    </section>
+    </section>`}
 
     ${renderSpaceSubTabs('nutrition', activeTab, { libraries: libCount })}
     ${bodyHtml}

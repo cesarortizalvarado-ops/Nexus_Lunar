@@ -1,5 +1,6 @@
 import { renderActivityImportCard } from './imports-widget.js';
 import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, FALLBACK_EXERCISES, loadSleepLog, showToast, todayLocalIso } from '../api.js';
+import { renderBodyBoard } from './health-board.js';
 import { state } from '../state.js';
 import {
   loadSpacesData,
@@ -197,10 +198,15 @@ export async function renderHealthView(contentEl) {
     `;
   }
 
+  // Avances = el tablero; lo escrito queda plegado debajo
+  if (activeTab === 'progress') {
+    bodyHtml = `${await renderBodyBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
+  }
+
   const libCount = filterLibrariesForSpace('health', state.libraries).length || spaceLibs.length;
 
   contentEl.innerHTML = `
-    <section class="notion-page-hero">
+${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
         <div class="notion-hero-icon" aria-hidden="true">🫀</div>
         <div>
@@ -209,7 +215,7 @@ export async function renderHealthView(contentEl) {
         </div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">🥗 Ir a Nutrición</button>
-    </section>
+    </section>`}
 
     ${renderSpaceSubTabs('health', activeTab, { libraries: libCount })}
     ${bodyHtml}
