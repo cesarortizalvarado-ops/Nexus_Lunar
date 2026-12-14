@@ -173,7 +173,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
     return service.getDraft(weekStart);
   }
 
-  function applyEdit(weekStart, fn, origin) {
+  function applyEdit(weekStart, fn, origin, keepUnplaced = (lista) => lista) {
     const plan = draftOrFail(weekStart);
     const items = repo.listItems(plan.id, plan.current_version);
     const res = fn(items);
@@ -185,7 +185,7 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
       origin,
       summary: res.resumen,
       deliverables: prev?.deliverables ?? {},
-      unplaced: prev?.unplaced ?? [],
+      unplaced: keepUnplaced(prev?.unplaced ?? []),
       load: { factor: plan.load_factor, reasons: plan.load_reasons },
       at: nowIso(),
     });
@@ -234,8 +234,31 @@ export function createWeekDraftService({ weekPlanRepository, weekInputsService, 
     removeItem(weekStart, { item_id }) {
       return applyEdit(weekStart, (items) => removeItem(items, item_id), actionLogService.resolveOrigin({}));
     },
+    // Con demand_id coloca algo que quedó "sin espacio" sin perder de qué era
     addItem(weekStart, input = {}) {
-      return applyEdit(weekStart, (items) => addItem(items, { ...input, id: `usuario-${randomUUID().slice(0, 8)}` }), actionLogService.resolveOrigin({}));
+      const id = `usuario-${randomUUID().slice(0, 8)}`;
+      if (!input.demand_id) {
+        return applyEdit(weekStart, (items) => addItem(items, { ...input, id, link: null }), actionLogService.resolveOrigin({}));
+      }
+      const plan = draftOrFail(weekStart);
+      const meta = repo.getVersion(plan.id, plan.current_version);
+      const pendiente = (meta?.unplaced ?? []).find((u) => u.demandId === input.demand_id);
+      if (!pendiente) throw new NexusError(ERROR_CODES.NOT_FOUND, 'Eso ya no está en la lista de "sin espacio".', { field: 'demand_id' });
+      const [prefijo, entidad] = String(input.demand_id).split(':');
+      const rutina = prefijo === 'training' ? (meta?.deliverables?.rutina?.sesiones ?? []).find((s) => s.nombre === pendiente.title)?.rutina ?? null : null;
+      const link = {
+        demand_id: input.demand_id,
+        entity_type: { task: 'personal_task', project: 'personal_project', habit: 'nl_habit', space: 'space_item', goal: 'goal', training: 'knowledge_rutina' }[prefijo] ?? 'user_request',
+        entity_id: rutina ?? entidad ?? null,
+        area: { habit: 'habits', training: 'exercise' }[prefijo] ?? null,
+        rutina,
+      };
+      return applyEdit(
+        weekStart,
+        (items) => addItem(items, { ...input, id, title: pendiente.title, kind: pendiente.kind ?? 'task', link }),
+        actionLogService.resolveOrigin({}),
+        (lista) => lista.filter((u) => u.demandId !== input.demand_id),
+      );
     },
 
     // S-3: restricción → se vuelve a acomodar todo lo no fijado

@@ -76,3 +76,31 @@ test('desmarcar un hábito deshace la marca; un pago en ventanilla aparta 30 min
   assert.ok(ir[0].startsAt.slice(0, 10) >= '2026-12-22' && ir[0].startsAt.slice(0, 10) <= '2026-12-24');
   assert.ok(!draft.items.some((i) => i.title === 'Pagar Luz'), 'sin aviso duplicado');
 });
+
+test('lo que quedó sin espacio se coloca sin perder la tarea; una sugerencia se aplica y se deshace', async () => {
+  const { core, cerrar } = arrancar();
+  try {
+    const tarea = core.taskService.createTask({ title: 'Tarea larga', estimated_duration_minutes: 90, due_date: '2026-12-15' });
+    let d = core.weekDraftService.buildDraft('2026-12-20');
+    const falta = d.sin_espacio.find((u) => u.demandId === `task:${tarea.id}`);
+    assert.ok(falta, 'vencida antes de la semana: queda sin espacio');
+    let puesto = null;
+    for (let h = 8; h < 21 && !puesto; h += 1) {
+      try { puesto = core.weekDraftService.addItem('2026-12-20', { demand_id: falta.demandId, date: '2026-12-22', start: `${String(h).padStart(2, '0')}:00`, minutes: 90 }); } catch { /* ocupado */ }
+    }
+    d = puesto;
+    assert.ok(!d.sin_espacio.some((u) => u.demandId === falta.demandId));
+    d = core.weekDraftService.buildDraft('2026-12-20');
+    const bloques = d.bloques.filter((b) => b.source_entity_id === tarea.id);
+    assert.equal(bloques.length, 1, 'aparece una sola vez al rearmar');
+    assert.ok(!d.sin_espacio.some((u) => u.demandId === falta.demandId));
+
+    const habito = core.habitService.createHabit({ name: 'Correr', frequency: { type: 'DAILY' }, start_date: '2026-12-01' });
+    const r = await core.executeOperationAsync({ operation_type: 'habits.adjust', payload: { id: habito.id, frequency: { type: 'SPECIFIC_DAYS', weekdays: [0, 6] } }, source: { actor_type: 'USER', actor_id: 'ui' } });
+    assert.equal(r.success, true, JSON.stringify(r.errors));
+    assert.deepEqual(core.habitService.getHabit(habito.id).frequency.weekdays, [0, 6]);
+    const linea = core.actionLogService.list({ limit: 5 }).find((e) => /Ajuste de Correr/.test(e.summary));
+    core.actionLogService.undo(linea.id);
+    assert.equal(core.habitService.getHabit(habito.id).frequency.type, 'DAILY');
+  } finally { cerrar(); }
+});

@@ -564,6 +564,7 @@ function buildToolDefinitions() {
           minutes: { type: 'integer' },
           title: { type: 'string' },
           kind: { type: 'string' },
+          demand_id: { type: 'string', description: 'Para colocar algo de "sin_espacio": su demandId (con add, date, start y minutes).' },
         },
       },
     },

@@ -95,7 +95,7 @@ export function removeItem(items, itemId) {
   return { ok: true, items: items.filter((x) => x.id !== itemId), resumen: `Se quita ${it.title} (${it.starts_at.slice(0, 10)} ${it.starts_at.slice(11, 16)})` };
 }
 
-export function addItem(items, { id, title, kind = 'other', date, start, minutes, priority_tier = 'IMPORTANT' }) {
+export function addItem(items, { id, title, kind = 'other', date, start, minutes, priority_tier = 'IMPORTANT', link = null }) {
   // B3: minutos = 0 agrega un aviso a esa hora (recordatorio que no ocupa tiempo)
   if (!title || !date || !start || minutes === undefined || minutes === null || minutes === '' || Number(minutes) < 0) return fail('Para agregar hace falta título, día, hora y duración (0 = aviso a esa hora).');
   const s = toMin(`0000-00-00T${start}`);
@@ -106,6 +106,13 @@ export function addItem(items, { id, title, kind = 'other', date, start, minutes
     source_area: 'user', source_entity_type: 'user_request', source_entity_id: null, details: { fijado_por_usuario: true }, explanation: 'Agregado por ti',
   };
   if (Number(minutes) === 0) nuevo.details.puntual = true;
+  // Lo que venía de "sin espacio" sigue siendo la misma tarea, hábito o rutina
+  if (link) {
+    nuevo.source_area = link.area ?? nuevo.source_area;
+    nuevo.source_entity_type = link.entity_type;
+    nuevo.source_entity_id = link.entity_id;
+    nuevo.details = { ...nuevo.details, demand_id: link.demand_id, ...(link.rutina ? { rutina: link.rutina } : {}) };
+  }
   return { ok: true, items: sortItems([...placed.items, nuevo]), resumen: Number(minutes) === 0 ? `Se agrega el aviso ${title} (${date} ${start})` : `Se agrega ${title} (${date} ${start}, ${minutes} min)` };
 }
 

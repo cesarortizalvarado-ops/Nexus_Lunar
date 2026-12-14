@@ -290,6 +290,25 @@ export function bindAgendaDrag(root, rerender) {
   });
 }
 
+// Solo los hábitos se pueden cambiar con un clic; lo demás se queda como aviso
+function renderSuggestion(s) {
+  const texto = `<span>${escapeHtml(s.texto ?? s.titulo ?? '')}</span><small>${escapeHtml(s.sugerencia ?? '')}</small>`;
+  if (s.kind !== 'habit') return `<div class="sin-tarjeta">${texto}</div>`;
+  const id = escapeHtml(s.entity_id);
+  const boton = (dias, etiqueta) => `<button type="button" class="btn btn-secondary btn-sm" data-suggest-habit="${id}" data-dias="${dias}">${etiqueta}</button>`;
+  const botones = s.tasa_otro >= 0.5
+    ? (s.alcance === 'entre_semana' ? boton('0,6', 'Solo fin de semana') : boton('1,2,3,4,5', 'Solo entre semana'))
+    : `${boton('1,3,5', '3 veces por semana')}${s.alcance === 'entre_semana' ? boton('0,6', 'Solo fin de semana') : boton('1,2,3,4,5', 'Solo entre semana')}`;
+  return `<div class="sin-tarjeta">${texto}<div class="week-edit-actions">${botones}
+    <form class="week-suggest-time" data-habit="${id}"><input type="time" name="hora" required aria-label="Nueva hora"><button type="submit" class="btn btn-secondary btn-sm">Cambiar hora</button></form></div></div>`;
+}
+
+async function applySuggestion(id, body, rerender) {
+  await apiFetch(`/api/habits/${encodeURIComponent(id)}/adjust`, { method: 'PATCH', body: JSON.stringify(body) });
+  showToast('Aplicado. Rearma el borrador para verlo en la semana.', { type: 'ok' });
+  await rerender();
+}
+
 function renderNotices(draft) {
   const e = draft.entregables ?? {};
   const parts = [];
@@ -297,14 +316,25 @@ function renderNotices(draft) {
     parts.push(`<div class="week-notice warn"><strong>Semana de alivio (carga al ${Math.round(e.carga.factor * 100)} %).</strong> ${(e.carga.reasons ?? []).map(escapeHtml).join(' ')}</div>`);
   }
   if (draft.sin_espacio?.length) {
-    parts.push(`<div class="week-notice warn"><strong>Sin espacio:</strong><ul>${draft.sin_espacio.map((u) => `<li>${escapeHtml(u.title)}: ${escapeHtml(u.reason)}</li>`).join('')}</ul></div>`);
+    const editable = draft.estado === 'DRAFT';
+    parts.push(`<div class="week-notice warn"><strong>Sin espacio${editable ? ' · clic para ponerlo en un día' : ''}</strong><div class="sin-espacio">${draft.sin_espacio.map((u) => {
+      const cabeza = `<span>${escapeHtml(u.title)}</span><small>${u.missingMinutes ? `${u.missingMinutes} min · ` : ''}${escapeHtml(u.reason)}</small>`;
+      if (!editable) return `<div class="sin-tarjeta">${cabeza}</div>`;
+      return `<details class="sin-tarjeta"><summary>${cabeza}</summary>
+        <form class="week-place-form" data-demand="${escapeHtml(u.demandId)}">
+          <label class="field"><span>Día</span><select name="date">${weekDays(draft.semana_inicio).map((d) => `<option value="${d}">${escapeHtml(dayLabel(d))}</option>`).join('')}</select></label>
+          <label class="field"><span>Hora</span><input type="time" name="start" step="900" value="16:00" required></label>
+          <label class="field"><span>Minutos</span><input type="number" name="minutes" min="15" step="15" value="${Math.max(15, Number(u.missingMinutes) || 30)}" required></label>
+          <button type="submit" class="btn btn-primary btn-sm">Poner</button>
+        </form></details>`;
+    }).join('')}</div></div>`);
   }
   if (e.faltantes?.length) {
     parts.push(`<div class="week-notice"><strong>Faltan datos:</strong><ul>${e.faltantes.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`);
   }
   const sug = e.aprendizaje?.suggestions ?? [];
   if (sug.length) {
-    parts.push(`<div class="week-notice"><strong>Sugerencias (tú decides):</strong><ul>${sug.map((s) => `<li>${escapeHtml(s.sugerencia ?? s.texto ?? s.resumen ?? JSON.stringify(s))}</li>`).join('')}</ul></div>`);
+    parts.push(`<div class="week-notice"><strong>Sugerencias (tú decides)</strong><div class="sin-espacio">${sug.map(renderSuggestion).join('')}</div></div>`);
   }
   if ((e.ajustes_por_carga ?? []).length) {
     parts.push(`<details class="week-notice"><summary>Ajustes por lo aprendido o por alivio (${e.ajustes_por_carga.length})</summary><ul>${e.ajustes_por_carga.map((a) => `<li>${escapeHtml(a.texto ?? a.motivo ?? JSON.stringify(a))}</li>`).join('')}</ul></details>`);
@@ -641,6 +671,11 @@ export async function handleWeekClick(e, rerender) {
     await rerender();
     return true;
   }
+  const sugerida = e.target.closest('[data-suggest-habit]');
+  if (sugerida) {
+    await applySuggestion(sugerida.dataset.suggestHabit, { frequency: { type: 'SPECIFIC_DAYS', weekdays: sugerida.dataset.dias.split(',').map(Number) } }, rerender);
+    return true;
+  }
   const edit = e.target.closest('[data-week-edit]');
   if (edit) {
     state.weekEditItem = edit.dataset.weekEdit;
@@ -703,6 +738,16 @@ export function handleWeekChange(e) {
 
 export async function handleWeekSubmit(form, rerender) {
   const fd = new FormData(form);
+  if (form.classList.contains('week-suggest-time')) {
+    await applySuggestion(form.dataset.habit, { hora: fd.get('hora') }, rerender);
+    return true;
+  }
+  if (form.classList.contains('week-place-form')) {
+    const d = await patch('/api/week/draft/add', { demand_id: form.dataset.demand, date: fd.get('date'), start: fd.get('start'), minutes: Number(fd.get('minutes')) });
+    showToast(`Versión ${d.version}: ${d.cambio}`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.classList.contains('week-edit-form')) {
     const itemId = form.dataset.itemId;
     const item = state.weekDraft?.bloques.find((b) => b.id === itemId);

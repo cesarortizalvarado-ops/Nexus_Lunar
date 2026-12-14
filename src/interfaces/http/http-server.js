@@ -325,6 +325,15 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     operation_type: 'habits.archive',
     buildPayload: ({ match }) => ({ id: decodeURIComponent(match[1]) }),
   },
+  {
+    method: 'PATCH',
+    path: '/api/habits/:id/adjust',
+    regex: /^\/api\/habits\/([^/]+)\/adjust$/,
+    status: 200,
+    operation_type: 'habits.adjust',
+    readBody: true,
+    buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
+  },
   { method: 'GET', path: '/api/routines', status: 200, operation_type: 'routines.list' },
   { method: 'POST', path: '/api/routines', status: 201, operation_type: 'routines.create', readBody: true },
 

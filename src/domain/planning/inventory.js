@@ -29,7 +29,8 @@ export function inventoryCheck({ demands = [], items = [], unplaced = [], projec
   const withDemand = new Set(demands.map((d) => String(d.source?.entityId ?? '')));
   const projectById = new Map(projects.map((p) => [p.id, p]));
   for (const t of tasks) {
-    if (!PENDING_TASK.has(lower(t.status)) || withDemand.has(String(t.id))) continue;
+    // Lo que el usuario ya puso en la semana cuenta como colocado
+    if (!PENDING_TASK.has(lower(t.status)) || withDemand.has(String(t.id)) || placed.has(`task:${t.id}`)) continue;
     const p = t.project_id ? projectById.get(t.project_id) : null;
     let reason = 'No entró al armado (revisión de inventario)';
     if (p && !ACTIVE_PROJECT.has(lower(p.status))) reason = `Su proyecto "${p.name}" no está activo`;

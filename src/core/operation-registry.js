@@ -321,6 +321,16 @@ export function createOperationRegistry(core) {
   q('habits.stats', 'habits', req => core.habitService.calculateHabitStatistics(req.payload.id, req.payload));
   m('habits.create', 'habits', 'CREATE', req => core.habitService.createHabit(req.payload));
   m('habits.update', 'habits', 'UPDATE', req => core.habitService.updateHabit(req.payload.id, req.payload));
+  // El usuario acepta una sugerencia: queda en la bitácora y se puede deshacer
+  m('habits.adjust', 'habits', 'UPDATE', req => {
+    const { id, frequency, hora } = req.payload ?? {};
+    const habit = core.habitService.getHabit(id);
+    return core.actionLogService.record({ operation_type: 'habits.adjust', entity_type: 'habit', entity_id: habit.id, summary: `Ajuste de ${habit.name}${hora ? `: a las ${hora}` : ': cambia sus días'}` }, () => {
+      if (hora) core.habitService.updateHabit(habit.id, { preferred_time_window: { ...(habit.preferred_time_window ?? {}), start: hora, end: null } });
+      else core.habitService.updateHabitFrequency(habit.id, { frequency, authorized_by: 'USER' });
+      return { entity_id: habit.id };
+    }).result;
+  }, { atomic: false });
   m('habits.updateFrequency', 'habits', 'UPDATE', req => core.habitService.updateHabitFrequency(req.payload.id, req.payload));
   m('habits.pause', 'habits', 'UPDATE', req => core.habitService.pauseHabit(req.payload.id));
   m('habits.resume', 'habits', 'UPDATE', req => core.habitService.resumeHabit(req.payload.id));

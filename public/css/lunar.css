@@ -220,3 +220,12 @@ button.ag-extra { cursor: pointer; font-family: inherit; }
 .tb-cuadro.n5 small { color: #14082e; }
 .tb-mas > summary { cursor: pointer; }
 .tb-sesion li { flex-direction: column; gap: 0; margin-bottom: 4px; }
+
+.sin-espacio { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 8px; align-items: start; }
+.sin-tarjeta { border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.sin-tarjeta summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.sin-tarjeta summary::after { content: '＋ poner en un día'; color: var(--accent-soft); font-size: 0.75rem; }
+.sin-tarjeta[open] summary::after { content: '− cerrar'; }
+.sin-tarjeta small { color: var(--text-secondary); }
+.week-place-form, .week-suggest-time { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+.week-place-form input, .week-place-form select { max-width: 110px; }
