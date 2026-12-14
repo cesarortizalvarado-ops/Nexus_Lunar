@@ -34,34 +34,12 @@ Quedó fuera, por no tener motor detrás (preguntar antes de construir):
 - En Bibliotecas: descargar la plantilla desde esa pantalla (no hay ruta para eso). Buscar en todas ya está.
 - Horario de fin de semana: hecho (sábado y domingo), en pantalla y por MCP; sin formato de Drive.
 
-### Se hace en pantalla pero todavía no por MCP (revisado el 2026-12-13; preguntar antes de construir)
+### Se hace en pantalla y no por MCP (2026-12-13: lo demás ya está)
 
-- Proyectos: crear, editar, avanzar de etapa, pausar, archivar. Metas: pausar o terminar.
-- Crear hábitos y rutinas.
-- Cocina: productos y existencias de la despensa, anotar consumo, favorito/evitar/nunca, enlazar alimento con producto.
-- Dinero: crear cuenta, días de quincena, ligar un ticket con su gasto.
-- Trabajo: empleos y horarios, tipo de trabajo predeterminado. Salud: perfil y análisis clínicos.
-- Ajustes: hora de publicación de los planes, ciudad del clima, revisar Drive y publicar planes ahora.
-- Bitácora: deshacer, marcar revisado, recuperar de la papelera.
+- Hora en que se aprueba la semana: ponerla temprano un sábado la sellaría sin revisión.
 - Por decidir por seguridad: permisos de la IA, qué sale de la computadora, carpeta compartida, respaldo a Drive, modo datos reales, resolver lo que está en duda, modelo de IA.
-- Fuera por decisión previa: importar archivos y bibliotecas, borrar definitivo, restaurar y purga.
-
-De la pantalla vieja «Panorama» (retirada): la bandeja de entrada, el resumen del día y lo que falta para la agenda están en Inicio; los análisis de la noche por revisar, en Ajustes → Inteligencia.
-
-0. Bocetos de Bibliotecas y Ajustes (no existen); una sola revisión.
-1. Base: menú, estilo B, fondo e imágenes de tarjetas.
-2. Inicio y Cierre del día (hábitos, checks, cuestionarios; aviso de semana sin aprobar).
-3. Agenda Día, Semana, Quincena y Mes, con aprobar arriba.
-4. Espacios con pantalla propia (captura de jornada, tipo de trabajo predeterminado, visor de tickets).
-5. Proyectos, Metas y Hábitos (incluye «de un momento»).
-6. Bibliotecas y Ajustes (un solo modelo).
-7. Quitar las pantallas viejas, pruebas y revisión en la app real.
-
-Recomendaciones aceptadas: chat y Ollama se quedan como hoy hasta que Atrium funcione; los 7
-paneles «falta motor» de los bocetos no se muestran; agregar la foto del ticket por Drive; las imágenes de
-tarjetas van en una carpeta que ponga el usuario. Formato de Muse: hecho; falta confirmar la hora del clima.
-
----
+- Fuera por decisión previa: importar archivos y bibliotecas, borrar definitivo, restaurar respaldos y purga.
+- El chat con la IA local recibe como mucho 12 herramientas por mensaje, elegidas por las palabras que uses; falta probarlo con el modelo de verdad.
 
 ## 0. Hecho en este bloque (R0 a R6, 11 de diciembre)
 
