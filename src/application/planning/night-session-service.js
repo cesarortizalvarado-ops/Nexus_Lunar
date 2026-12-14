@@ -157,6 +157,7 @@ export function createNightSessionService({ nightRepository, actionLogService, k
     // Marcar un hábito: si tiene hueco ese día, también queda en lo que pasó
     markHabit(date, { habit_id: habitId, status = 'COMPLETED' } = {}, options = {}) {
       assertDate(date);
+      if (status === 'NONE') return service.unmarkHabit(date, habitId, options);
       if (!HABIT_MARKS.includes(status)) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, `Marca desconocida: ${status}. Usa: ${HABIT_MARKS.join(', ')}.`, { field: 'status' });
       const habit = habitService.getHabit(habitId);
       const block = dayPlan(date).approved?.find((i) => i.source_entity_type === 'nl_habit' && i.source_entity_id === habit.id);
@@ -166,6 +167,17 @@ export function createNightSessionService({ nightRepository, actionLogService, k
       }
       const rec = saveHabitMark(habit, date, status, options);
       return { habit_id: habit.id, date, status, action_id: rec.action_id };
+    },
+
+    // Quitar la marca = deshacer la última línea de la bitácora que la puso
+    unmarkHabit(date, habitId, options = {}) {
+      const mark = habitMarkOf(habitId, date);
+      if (!mark) return { habit_id: habitId, date, status: null };
+      const entry = actionLogService.list({ limit: 500 }).find((e) => e.review_status !== 'UNDONE' && !e.undo_of && e.undoable
+        && (e.entity_id === mark.id || e.compensation_payload?.companion?.entity_id === mark.id));
+      if (!entry) throw new NexusError(ERROR_CODES.CONFLICT, 'Esa marca no se puede quitar aquí: revísala en la bitácora.');
+      actionLogService.undo(entry.id, { origin: options.origin ?? 'USER_DIRECT' });
+      return { habit_id: habitId, date, status: null };
     },
 
     answerCheck: (date, input, options) => checksService.answerCheck(date, input, options),

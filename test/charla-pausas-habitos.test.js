@@ -8,6 +8,7 @@ import test from 'node:test';
 
 import { createNexusCore } from '../src/core/nexus-core.js';
 import { createNexusMcpServer } from '../src/integration/mcp/nexus-mcp-server.js';
+import { buildWeekDraft } from '../src/application/planning/week-builder.js';
 
 function arrancar() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-charla-'));
@@ -52,4 +53,26 @@ test('hábito con hueco: marcarlo deja una sola línea y un deshacer revierte to
     assert.equal(night.nightContext(date).habitos[0].estado, null);
     assert.ok(night.nightContext(date).bloques.every((b) => !b.realidad));
   } finally { cerrar(); }
+});
+
+test('desmarcar un hábito deshace la marca; un pago en ventanilla aparta 30 min', () => {
+  const { core, cerrar } = arrancar();
+  try {
+    const agua = core.habitService.createHabit({ name: 'Agua', frequency: { type: 'DAILY' }, momentary: true, start_date: '2026-12-01' });
+    const night = core.nightSessionService;
+    night.markHabit('2026-12-13', { habit_id: agua.id });
+    night.markHabit('2026-12-13', { habit_id: agua.id, status: 'NONE' });
+    assert.equal(night.nightContext('2026-12-13').habitos[0].estado, null);
+  } finally { cerrar(); }
+
+  const draft = buildWeekDraft({
+    weekStart: '2026-12-20',
+    timezone: 'America/Mexico_City',
+    datedActions: { acciones: [{ tipo: 'pago', fecha: '2026-12-24', desde: '2026-12-22', vence: '2026-12-24', periodo: '2026-12', titulo: 'Pagar Luz', monto_centavos: 30000, explicacion: 'Luz', origen: { tipo: 'pago_fijo', nombre: 'Luz', requiere_ir: true } }] },
+  });
+  const ir = draft.items.filter((i) => i.title === 'Ir a pagar Luz');
+  assert.equal(ir.length, 1);
+  assert.equal((Date.parse(`${ir[0].endsAt}Z`) - Date.parse(`${ir[0].startsAt}Z`)) / 60000, 30);
+  assert.ok(ir[0].startsAt.slice(0, 10) >= '2026-12-22' && ir[0].startsAt.slice(0, 10) <= '2026-12-24');
+  assert.ok(!draft.items.some((i) => i.title === 'Pagar Luz'), 'sin aviso duplicado');
 });

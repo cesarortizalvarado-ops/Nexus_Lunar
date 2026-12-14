@@ -8,7 +8,7 @@ import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/vi
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
 import { handleMentalChange, handleMentalClick, handleMentalSubmit, renderMentalView } from './js/views/mental-view.js';
 import { handleGrowthClick, renderGrowthView } from './js/views/growth-view.js';
-import { handleTodayClick, handleTodaySubmit, renderTodayView } from './js/views/today-view.js';
+import { handleTodayChange, handleTodayClick, handleTodaySubmit, renderTodayView } from './js/views/today-view.js';
 import { renderCloseView } from './js/views/close-view.js';
 import { handleWeekClick, handleWeekSubmit } from './js/views/week-view.js';
 import { handleExtrasChange, handleExtrasSubmit } from './js/views/space-extras.js';
@@ -294,6 +294,7 @@ contentEl.addEventListener('change', async (e) => {
     if (state.currentView === 'growth' && (await handleAreasChange(e, renderCurrentView))) return;
     if (state.currentView === 'career' && ((await handleExtrasChange(e)) || handleSpacesChange(e))) return;
     if (state.currentView === 'plan') await handlePlanChange(e, renderCurrentView);
+    if (state.currentView === 'dashboard' && (await handleTodayChange(e, renderCurrentView))) return;
     if (state.currentView === 'system' && (await handleSystemChange(e, renderCurrentView))) return;
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });

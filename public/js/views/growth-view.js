@@ -30,7 +30,7 @@ async function renderHabitWeek(hoy) {
           if (e === undefined) return '<span class="habit-cell vacia"></span>';
           const [marca, texto, clase] = ESTADOS[e] ?? ['', 'sin marcar', ''];
           return `<button type="button" class="habit-cell ${clase}" data-habit-mark="${escapeHtml(id)}" data-date="${d}" data-estado="${escapeHtml(e)}" aria-label="${escapeHtml(`${f.nombre}, ${d}: ${texto}`)}">${marca}</button>`;
-        }).join('')}<button type="button" class="btn btn-secondary btn-sm" data-habit-momentary="${escapeHtml(id)}" data-momentary="${f.momento ? '1' : ''}" title="Los de un momento no apartan hueco en la agenda">${f.momento ? 'De un momento ✓' : 'Aparta hueco'}</button>`).join('')}
+        }).join('')}<span class="habit-acciones"><button type="button" class="btn btn-secondary btn-sm" data-habit-momentary="${escapeHtml(id)}" data-momentary="${f.momento ? '1' : ''}" title="Los de un momento no apartan hueco en la agenda">${f.momento ? 'De un momento ✓' : 'Aparta hueco'}</button><button type="button" class="btn btn-secondary btn-sm" data-habit-archive="${escapeHtml(id)}" title="Deja de aparecer; se puede deshacer en la bitácora">Archivar</button></span>`).join('')}
       </div>
     </article>`;
 }
@@ -62,6 +62,13 @@ export async function handleGrowthClick(e, rerender) {
   const marca = e.target.closest('[data-habit-mark]');
   if (marca) {
     await apiFetch('/api/night/habit', { method: 'PATCH', body: JSON.stringify({ date: marca.dataset.date, habit_id: marca.dataset.habitMark, status: SIGUIENTE[marca.dataset.estado] ?? 'COMPLETED' }) });
+    await rerender();
+    return true;
+  }
+  const archivar = e.target.closest('[data-habit-archive]');
+  if (archivar) {
+    await apiFetch(`/api/habits/${encodeURIComponent(archivar.dataset.habitArchive)}/archive`, { method: 'PATCH', body: '{}' });
+    showToast('Hábito archivado.', { type: 'ok' });
     await rerender();
     return true;
   }

@@ -69,6 +69,18 @@ export async function handleTodayClick(e, rerender) {
   return true;
 }
 
+export async function handleTodayChange(e, rerender) {
+  const box = e.target.closest('[data-today-habit]');
+  if (!box) return false;
+  try {
+    await apiFetch('/api/night/habit', { method: 'PATCH', body: JSON.stringify({ date: box.dataset.date, habit_id: box.dataset.todayHabit, status: box.checked ? 'COMPLETED' : 'NONE' }) });
+  } catch (err) {
+    showToast(err.message, { type: 'err' });
+  }
+  await rerender();
+  return true;
+}
+
 export async function handleTodaySubmit(form, rerender) {
   if (form.id !== 'dash-inbox-form') return false;
   const fd = new FormData(form);
@@ -85,7 +97,7 @@ export async function handleTodaySubmit(form, rerender) {
 
 export async function renderTodayView(contentEl) {
   const hoy = todayLocalIso(state.health?.timezone);
-  const [ctx, pendiente, fechas, clima, cuarentena, listo, resumen, bandeja, analisis] = await Promise.all([
+  const [ctx, pendiente, fechas, clima, cuarentena, listo, resumen, bandeja, analisis, charla] = await Promise.all([
     apiFetch(`/api/night/context?date=${hoy}`).catch(() => null),
     draftPendiente(hoy),
     proximos(hoy),
@@ -95,19 +107,36 @@ export async function renderTodayView(contentEl) {
     apiFetch(`/api/morning/brief?date=${hoy}`).catch(() => null),
     apiFetch('/api/inbox?status=PENDING').catch(() => []),
     apiFetch('/api/ai/morning-review').catch(() => []),
+    apiFetch('/api/night-talk').catch(() => null),
   ]);
   const semana = fechas.filter((i) => i.fecha > hoy);
   const ayuda = (listo?.proactiveAlerts ?? []).find((a) => a.kind === 'crisis_help')?.message ?? state.lastCrisisAlert?.message;
   state.weather = clima;
   state.quarantineCount = Array.isArray(cuarentena) ? cuarentena.length : 0;
   const ahora = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: state.health?.timezone });
-  const bloques = (ctx?.bloques ?? []).filter((b) => b.tipo !== 'sleep' && !b.cancelado && !String(b.id).startsWith('fill-'));
+  const habitos = ctx?.habitos ?? [];
+  const deUnMomento = new Set(habitos.filter((h) => h.de_un_momento).map((h) => h.nombre));
+  const delDia = (ctx?.bloques ?? []).filter((b) => b.tipo !== 'sleep' && !b.cancelado && !String(b.id).startsWith('fill-')
+    && !(b.tipo === 'habit' && deUnMomento.has(b.titulo)) && !/^Pausa (de 10 min|de recuperación)$/.test(b.titulo));
+  // Lo que no pide tiempo (pagos, ahorro) va aparte, sin hora
+  const bloques = delDia.filter((b) => b.inicio !== b.fin);
+  // La charla de la noche siempre está, aunque la semana se haya sellado antes de existir
+  if (charla && !bloques.some((b) => b.tipo === 'review')) {
+    const [h, m] = charla.hora.split(':').map(Number);
+    const fin = h * 60 + m + charla.minutos;
+    bloques.push({ id: 'charla', tipo: 'review', titulo: 'Charla de actualización', inicio: `${hoy}T${charla.hora}:00`, fin: `${hoy}T${String(Math.floor(fin / 60) % 24).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}:00` });
+    bloques.sort((a, b) => a.inicio.localeCompare(b.inicio));
+  }
+  const puntuales = delDia.filter((b) => b.inicio === b.fin);
+  const extras = [
+    ...puntuales.map((b) => ({ titulo: b.titulo, monto: null })),
+    ...fechas.filter((i) => i.fecha === hoy && !puntuales.some((b) => b.titulo.includes(i.titulo) || i.titulo.includes(b.titulo))).map((i) => ({ titulo: i.titulo, monto: i.monto })),
+  ];
   const actual = bloques.find((b) => hhmm(b.inicio) <= ahora && ahora < hhmm(b.fin));
   const siguiente = bloques.find((b) => hhmm(b.inicio) > ahora);
   const destacado = actual ?? siguiente;
   const d = fechaDe(hoy);
   const avisos = [
-    ...fechas.filter((i) => i.fecha === hoy).map((i) => `<div class="list-row"><span>Hoy: ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`),
     ...(state.quarantineCount ? [`<div class="list-row"><span>${state.quarantineCount} cosa(s) de Gemini o Muse esperan que las revises</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system" data-system-group="privacy">Revisar</button></div>`] : []),
     ...(ctx?.molestias_por_confirmar ?? []).map((m) => `<div class="list-row"><span>Molestia: ${escapeHtml(m.zona)}</span><small class="muted">desde ${escapeHtml(m.desde)}</small></div>`),
     ...(analisis?.length ? [`<div class="list-row"><span>${analisis.length} análisis de la noche por revisar</span><button type="button" class="btn btn-secondary btn-sm" data-jump-view="system" data-system-group="ai">Revisar</button></div>`] : []),
@@ -125,12 +154,17 @@ export async function renderTodayView(contentEl) {
         <div class="card-head"><h3>Hoy</h3></div>
         ${destacado ? `<div class="today-now"><small>${actual ? 'Ahora' : 'Sigue'} · ${hhmm(destacado.inicio)}–${hhmm(destacado.fin)}</small><strong>${escapeHtml(destacado.titulo)}</strong></div>` : ''}
         ${bloques.length
-          ? `<div class="list-stack">${bloques.map((b) => `<div class="list-row${b === actual ? ' is-now' : ''}"><span><span class="mono">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span><small class="muted">${b.realidad ? 'registrado' : ''}</small></div>`).join('')}</div>`
+          ? `<div class="list-stack">${bloques.map((b) => `<div class="list-row${b === actual ? ' is-now' : ''}"><span><span class="mono">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span>${b.tipo === 'review' ? '<button type="button" class="btn btn-primary btn-sm" data-jump-view="cierre">Empezar</button>' : `<small class="muted">${b.realidad ? 'registrado' : ''}</small>`}</div>`).join('')}</div>`
           : '<p class="muted">No hay semana aprobada para hoy.</p>'}
+        ${extras.length ? `<h4 class="today-extras">Extras del día</h4><div class="list-stack">${extras.map((x) => `<div class="list-row"><span>${escapeHtml(x.titulo)}</span><small class="muted">${x.monto ? `$${escapeHtml(x.monto)}` : ''}</small></div>`).join('')}</div>` : ''}
         ${resumen?.texto ? `<details class="collapsible"><summary>Resumen del día</summary><pre class="today-brief-text">${escapeHtml(resumen.texto)}</pre></details>` : ''}
         <p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre">Cerrar el día</button></p>
       </article>
       <div class="view-stack">
+        ${habitos.length ? `<article class="card">
+          <div class="card-head"><h3>Hábitos de hoy</h3><small class="muted">${habitos.filter((h) => h.estado === 'COMPLETED').length} de ${habitos.length}</small></div>
+          <div class="list-stack">${habitos.map((h) => `<label class="list-row check-row"><span><input type="checkbox" data-today-habit="${escapeHtml(h.id)}" data-date="${hoy}" ${h.estado === 'COMPLETED' ? 'checked' : ''}> ${escapeHtml(h.nombre)}</span><small class="muted">${h.estado === 'PARTIAL' ? 'a medias' : h.estado === 'MISSED' ? 'no' : ''}</small></label>`).join('')}</div>
+        </article>` : ''}
         <article class="card">
           <div class="card-head"><h3>Avisos</h3></div>
           ${avisos.length ? `<div class="list-stack">${avisos.join('')}</div>` : '<p class="muted">Sin avisos.</p>'}

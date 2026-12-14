@@ -155,3 +155,10 @@ button.ag-row { cursor: pointer; }
 .lib-area:hover, .lib-area:focus-visible { border-color: var(--accent); }
 
 .today-brief-text { white-space: pre-wrap; font: inherit; color: var(--text-secondary); margin: 8px 0 0; }
+
+.ag-extra { display: block; font-size: 0.66rem; text-align: left; color: inherit; background: rgba(139, 92, 246, 0.12); border: 1px dashed var(--border); border-radius: 6px; padding: 1px 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button.ag-extra { cursor: pointer; font-family: inherit; }
+.today-extras { margin: 14px 0 6px; }
+.check-row { cursor: pointer; }
+.check-row input { width: 18px; height: 18px; vertical-align: middle; margin-right: 8px; accent-color: var(--accent); }
+.habit-acciones { display: flex; gap: 6px; }

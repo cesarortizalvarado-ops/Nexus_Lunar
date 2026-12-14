@@ -10,7 +10,7 @@ import { ensurePlanDelivery } from '../dialogs.js';
 
 const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const KIND_LABELS = { day_note: 'Nota del día',
-  exercise: 'Ejercicio', habit: 'Hábito', task: 'Tarea', project_work: 'Proyecto', meal_prep: 'Cocina',
+  exercise: 'Ejercicio', habit: 'Hábito', task: 'Tarea', project_work: 'Proyecto', meal_prep: 'Cocina', review: 'Charla',
   finance_action: 'Pago o ahorro', rest: 'Descanso', leisure: 'Tiempo libre', work: 'Trabajo', sleep: 'Sueño',
   calendar_event: 'Evento', meal: 'Comida', other: 'Otro', learning: 'Aprendizaje',
 };
@@ -47,7 +47,8 @@ function today() {
 }
 
 // Lo que se muestra como agenda: sin relleno ni sueño
-const visible = (b) => !String(b.id).startsWith('fill-') && b.kind !== 'sleep';
+// Las pausas ya no existen; las semanas selladas antes las guardan, pero no se muestran
+const visible = (b) => !String(b.id).startsWith('fill-') && b.kind !== 'sleep' && !/^Pausa (de 10 min|de recuperación)$/.test(b.title ?? b.titulo ?? '');
 
 async function loadDraft(weekStart) {
   try {
@@ -131,7 +132,7 @@ function layerBlocks(layer, draft, layersByDay) {
   return Object.entries(layersByDay).flatMap(([fecha, l]) => {
     if (!l || l.sin_plan) return [];
     const reales = new Map(l.real.filter((r) => r.bloque).map((r) => [r.bloque, r]));
-    return l.del_dia.filter((b) => b.tipo !== 'sleep' && !String(b.id).startsWith('fill-')).map((b) => {
+    return l.del_dia.filter((b) => b.tipo !== 'sleep' && !String(b.id).startsWith('fill-') && !/^Pausa (de 10 min|de recuperación)$/.test(b.titulo)).map((b) => {
       const r = reales.get(b.id);
       const estado = r ? (REALITY_OPTIONS.find(([v]) => v === r.estado)?.[1] ?? r.estado) : 'Sin registrar';
       return {
@@ -170,9 +171,10 @@ function renderGrid(draft, days, bloques) {
       <div class="ag-grid" style="--ag-days:${days.length}" data-desde="${desdeMin}" data-hasta="${hastaMin}">
         <div class="ag-corner"></div>
         ${days.map((d) => `<div class="ag-head ${d === hoy ? 'is-today' : ''}"><button type="button" data-agenda-day="${d}" aria-label="Ver el día ${escapeHtml(dayLabel(d))}">${escapeHtml(dayLabel(d))}</button>
-          ${marcas.filter((m) => m.fecha === d).map((m) => `<span class="ag-mark" title="${escapeHtml(m.titulo)}">🔔 ${escapeHtml(m.titulo)}</span>`).join('')}</div>`).join('')}
+          ${marcas.filter((m) => m.fecha === d).map((m) => `<span class="ag-mark" title="${escapeHtml(m.titulo)}">🔔 ${escapeHtml(m.titulo)}</span>`).join('')}
+          ${bloques.filter((b) => b.fecha === d && b.hasta <= b.desde).map((b) => (b.editable ? `<button type="button" class="ag-extra" data-week-edit="${escapeHtml(b.id)}" title="${escapeHtml(b.titulo)}">${escapeHtml(b.titulo)}</button>` : `<span class="ag-extra" title="${escapeHtml(b.titulo)}">${escapeHtml(b.titulo)}</span>`)).join('')}</div>`).join('')}
         <div class="ag-hours" style="height:${alto}px">${Array.from({ length: (hastaMin - desdeMin) / 60 }, (_, i) => `<span style="top:${i * PX}px">${reloj(desdeMin + i * 60)}</span>`).join('')}</div>
-        ${days.map((d) => `<div class="ag-col ${d === hoy ? 'is-today' : ''}" data-col="${d}" style="height:${alto}px" role="group" aria-label="${escapeHtml(dayLabel(d))}">${lanes(bloques.filter((b) => b.fecha === d)).map(bloque).join('')}</div>`).join('')}
+        ${days.map((d) => `<div class="ag-col ${d === hoy ? 'is-today' : ''}" data-col="${d}" style="height:${alto}px" role="group" aria-label="${escapeHtml(dayLabel(d))}">${lanes(bloques.filter((b) => b.fecha === d && b.hasta > b.desde)).map(bloque).join('')}</div>`).join('')}
       </div>
     </div>`;
 }
@@ -217,13 +219,14 @@ function renderDay(draft, date, layer, layersByDay, bloques) {
       <article class="card">
         ${sueno.wake ? `<div class="week-sleep">☀️ ${escapeHtml(sueno.wake)}</div>` : ''}
         <div class="list-stack">
-          ${delDia.map((b) => {
+          ${delDia.filter((b) => b.hasta > b.desde).map((b) => {
             const dentro = `<span><span class="mono">${reloj(b.desde)}</span> <strong>${escapeHtml(b.titulo)}</strong>${b.detalle ? `<br><small class="muted">${escapeHtml(b.detalle)}</small>` : ''}</span><small class="muted">${b.hasta > b.desde ? horas(b.hasta - b.desde) : 'aviso'}</small>`;
             return b.editable
               ? `<button type="button" class="list-row ag-row kind-${b.tipo}" data-week-edit="${escapeHtml(b.id)}">${dentro}</button>`
               : `<div class="list-row ag-row kind-${b.tipo} ${b.clase ?? ''}">${dentro}</div>`;
           }).join('') || '<p class="muted">Sin bloques este día.</p>'}
         </div>
+        ${delDia.some((b) => b.hasta <= b.desde) ? `<h4>Extras del día</h4><div class="list-stack">${delDia.filter((b) => b.hasta <= b.desde).map((b) => (b.editable ? `<button type="button" class="list-row ag-row" data-week-edit="${escapeHtml(b.id)}"><span>${escapeHtml(b.titulo)}</span></button>` : `<div class="list-row"><span>${escapeHtml(b.titulo)}</span></div>`)).join('')}</div>` : ''}
         ${sueno.sleep ? `<div class="week-sleep">🌙 ${escapeHtml(sueno.sleep)}</div>` : ''}
         ${extras.map((t) => `<p>${escapeHtml(t)}</p>`).join('')}
         ${draft.estado !== 'DRAFT' && date <= today() ? `<p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre" data-close-date="${date}">Cerrar este día</button></p>` : ''}
@@ -431,7 +434,7 @@ function renderDailyMarks(ctx) {
 export function renderNightForm(ctx) {
   if (!ctx || ctx.sin_plan) return '';
   // H-22: sueño, trabajo, descansos y tiempo libre no hace falta registrarlos
-  const bloques = ctx.bloques.filter((b) => !['sleep', 'work', 'rest', 'leisure'].includes(b.tipo) && !b.cancelado);
+  const bloques = ctx.bloques.filter((b) => !['sleep', 'work', 'rest', 'leisure', 'review'].includes(b.tipo) && !b.cancelado);
   const reg = ctx.registro_del_dia ?? {};
   return `
     <form id="night-form" class="card" data-date="${escapeHtml(ctx.date)}">

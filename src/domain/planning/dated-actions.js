@@ -127,7 +127,7 @@ export function datedActionsForWeek(input) {
     }
     const lead = Math.max(paymentNotice, maxLate);
     const montoCentavos = toCents(c.amount);
-    const origen = { tipo: 'pago_fijo', nombre: c.name, frecuencia: c.frequency ?? 'monthly' };
+    const origen = { tipo: 'pago_fijo', nombre: c.name, frecuencia: c.frequency ?? 'monthly', ...(c.requiresTrip ? { requiere_ir: true } : {}) };
     const motivoAviso = maxLate > 0
       ? `El aviso sale ${lead} días antes porque una vez se pagó ${maxLate} días tarde (vencía el ${humanDate(lateExample.vencia)}, se pagó el ${humanDate(lateExample.pagado)}).`
       : `El aviso sale ${lead} días antes.`;

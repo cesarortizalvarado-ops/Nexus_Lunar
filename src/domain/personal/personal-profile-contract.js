@@ -372,6 +372,7 @@ export function validateRecurringCommitments(commitments) {
     if (Number.isInteger(c.dueMonth) && c.dueMonth >= 1 && c.dueMonth <= 12) {
       normalizedCommitment.dueMonth = c.dueMonth;
     }
+    if (c.requiresTrip === true) normalizedCommitment.requiresTrip = true;
     return normalizedCommitment;
   });
 }

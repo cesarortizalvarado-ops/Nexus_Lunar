@@ -2,6 +2,7 @@ import { collectGoalProjectDemands } from './goals-projects.js';
 import { collectHabitDemands } from './habits.js';
 import { collectSpaceDemands } from './spaces.js';
 import { collectRestDemands } from './rest.js';
+import { collectTripDemands } from './dated-actions.js';
 import { collectMealPrepDemands, collectTrainingDemands } from './knowledge-plans.js';
 
 export function collectAllDemands(ctx = {}, rules = {}) {
@@ -34,5 +35,5 @@ export function collectAllDemands(ctx = {}, rules = {}) {
     }
   }
 
-  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromTraining, ...fromMealPrep, ...fromExtra];
+  return [...explicit, ...fromGoalsProjects, ...fromHabits, ...fromSpaces, ...fromRest, ...fromTraining, ...fromMealPrep, ...collectTripDemands({ datedActions: ctx.datedActions, weekStart: ctx.weekStart }), ...fromExtra];
 }
