@@ -142,7 +142,10 @@ export function createWeekInputsService({
     else if (!perfil) faltantes.push('Meta corporal del perfil: no hay; sin menú ni rutina.');
 
     const load = weekSignalsService ? weekSignalsService.loadForWeek(weekStart) : null;
-    const learning = weekSignalsService ? weekSignalsService.learningForWeek(weekStart) : null;
+    const aprendido = weekSignalsService ? weekSignalsService.learningForWeek(weekStart) : null;
+    // No se sugiere cambiar un hábito que ya archivaste o pausaste
+    const activos = new Set(habitRoutineRepository.listHabits({ status: 'ACTIVE' }).map((h) => String(h.id)));
+    const learning = aprendido && { ...aprendido, cronicos: aprendido.cronicos.filter((c) => c.kind !== 'habit' || activos.has(String(c.entity_id))) };
 
     // Nutrición: pesos reales de las 2 semanas anteriores, presupuesto y gustos
     let nutritionPlan = null;

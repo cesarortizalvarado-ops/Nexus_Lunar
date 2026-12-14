@@ -10,11 +10,14 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-13:** la interfaz nueva está construida (pasos 0 a 7), con horario de fin de semana y
-las herramientas MCP de pantalla (`src/integration/mcp/nexus-mcp-admin-tools.js`). 388 pruebas. Todo en
-`main`, la única rama, subido a GitHub.
+**Estado al 2026-12-13:** hecho el plan de observaciones de la interfaz (Inicio y agenda, tableros de Salud,
+tarjetas y bibliotecas, Quincena y Mes). 393 pruebas. Todo en `main`; **los últimos commits no están subidos
+a GitHub** (falta que el usuario lo pida).
 
-**Sigue:** el usuario revisa la interfaz y dice qué cambiar. Después, la limpieza del código.
+**Sigue:** el usuario prueba la interfaz, sobre todo los tableros de Salud, y dice qué cambiar antes de hacer
+los de las demás áreas. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades
+estimadas o confirmadas. Las marcas antiguas sembradas por la demo no están en la bitácora y no se pueden
+quitar desde los tableros.
 
 **Decidido el 2026-12-13:** el chat y la IA pasan a Werewolf Atrium sin cambiar nada (solo dónde está el
 chat y quién controla el modelo; mismos permisos), cuando Atrium esté listo. Banco, Google Fit y
