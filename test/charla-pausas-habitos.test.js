@@ -1,5 +1,6 @@
 // Bloque 1 (2026-12-13): charla de actualización, un solo deshacer por hábito
 // marcado y rutinas con el día en que de verdad quedaron.
+import { spaceDemandsForWeek } from '../src/domain/planning/space-demands.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -103,4 +104,11 @@ test('lo que quedó sin espacio se coloca sin perder la tarea; una sugerencia se
     core.actionLogService.undo(linea.id);
     assert.equal(core.habitService.getHabit(habito.id).frequency.type, 'DAILY');
   } finally { cerrar(); }
+});
+
+test('un trámite largo se coloca completo o dice por qué no', () => {
+  const { demands } = spaceDemandsForWeek({ items: [{ id: 'x', status: 'active', area: 'fiscal', kind: 'tax_obligation', title: 'Trámite', due_date: '2026-12-24', attrs: { minutosEstimados: 120 } }], weekStart: '2026-12-20', weekEnd: '2026-12-26' });
+  const [d] = demands;
+  assert.equal(d.sessionsPerWeek * d.session.ideal, 120);
+  assert.equal(d.session.min, d.session.ideal);
 });

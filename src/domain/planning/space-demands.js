@@ -144,10 +144,13 @@ export function spaceDemandsForWeek({ items = [], weekStart }) {
       const min = num(a.minutosEstimados) ?? DEFAULT_MINUTES[it.kind] ?? null;
       if (!min) continue;
       const vencido = it.due_date < weekStart;
+      // Las sesiones suman justo lo pedido: nada queda colgando sin explicación
+      const sesiones = Math.max(1, Math.ceil(min / 120));
+      const cada = Math.ceil(min / sesiones / 30) * 30;
       demands.push(makeDemand({
         id: `space:${it.id}:${weekStart}`, kind, title: RENEWABLE.has(it.kind) ? `Renovar o atender: ${it.title}` : it.title, source,
         priorityTier: vencido || it.due_date <= weekEnd ? 'IMPORTANT' : priorityTier,
-        minutesPerWeek: min, sessionsPerWeek: Math.max(1, Math.ceil(min / 120)), session: { min: Math.min(min, 60), ideal: Math.min(min, 90), max: Math.min(Math.max(min, 30), 120) },
+        minutesPerWeek: min, sessionsPerWeek: sesiones, session: { min: cada, ideal: cada, max: cada },
         dueDate: it.due_date >= weekStart && it.due_date <= weekEnd ? it.due_date : null,
         explanation: `${label}: "${it.title}" vence el ${it.due_date}${vencido ? ' (ya pasó)' : ''}; calculé ${min} min.`,
         details: { espacio: area, tipo_elemento: it.kind, vence: it.due_date },
