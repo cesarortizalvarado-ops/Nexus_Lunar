@@ -36,7 +36,7 @@ Quedó fuera, por no tener motor detrás (preguntar antes de construir):
 
 ### Se hace en pantalla y no por MCP (2026-12-13: lo demás ya está)
 
-- Hora en que se aprueba la semana: ponerla temprano un sábado la sellaría sin revisión.
+- Hora en que se aprueba la semana: **decidido el 2026-12-13, solo en pantalla** (ponerla temprano un sábado la sellaría sin revisión).
 - Por decidir por seguridad: permisos de la IA, qué sale de la computadora, carpeta compartida, respaldo a Drive, modo datos reales, resolver lo que está en duda, modelo de IA.
 - Fuera por decisión previa: importar archivos y bibliotecas, borrar definitivo, restaurar respaldos y purga.
 - El chat con la IA local recibe como mucho 12 herramientas por mensaje, elegidas por las palabras que uses; falta probarlo con el modelo de verdad.
