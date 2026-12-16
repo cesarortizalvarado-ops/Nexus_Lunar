@@ -90,7 +90,7 @@ export function createFinancialAccountService({ financeRepository, clock = null 
   };
 }
 
-export function createFinancialTransactionService({ financeRepository, referenceResolver = null, transactionService, auditService = null, clock = null }) {
+export function createFinancialTransactionService({ financeRepository, referenceResolver = null, transactionService, auditService = null, clock = null, upcoming = null }) {
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
 
   function record(type, input) {
@@ -185,6 +185,7 @@ export function createFinancialTransactionService({ financeRepository, reference
         .filter(a => !currency || a.currency === currency.toUpperCase());
       const currencies = [...new Set(accounts.map(a => a.currency))];
       const byCurrency = {};
+      const due = upcoming ? upcoming() : null;
 
       for (const cur of currencies) {
         const curAccounts = accounts.filter(a => a.currency === cur);
@@ -216,8 +217,11 @@ export function createFinancialTransactionService({ financeRepository, reference
 
         const reserves = financeRepository.listReserves({ status: 'ACTIVE', currency: cur });
         const reservedMinor = reserves.reduce((acc, r) => acc + r.amount_minor, 0);
-        const commitments = financeRepository.listCommitments({ status: 'PENDING', currency: cur });
-        const committedMinor = commitments.reduce((acc, c) => acc + c.amount_minor, 0);
+        // Comprometido = lo que vence antes del próximo ingreso (y lo vencido sin pagar)
+        const commitments = due
+          ? due.pagos.filter((c) => c.moneda === cur)
+          : financeRepository.listCommitments({ status: 'PENDING', currency: cur }).map((c) => ({ nombre: c.description, monto_centavos: c.amount_minor, vence: c.due_date }));
+        const committedMinor = commitments.reduce((acc, c) => acc + c.monto_centavos, 0);
         const availableMinor = spendableBalanceMinor - reservedMinor - committedMinor;
 
         byCurrency[cur] = {
@@ -227,6 +231,8 @@ export function createFinancialTransactionService({ financeRepository, reference
           reserved_amount: fromMinorUnits(reservedMinor, 2),
           committed_amount: fromMinorUnits(committedMinor, 2),
           available_money: fromMinorUnits(availableMinor, 2),
+          committed_until: due?.hasta ?? null,
+          committed_items: commitments.map((c) => ({ nombre: c.nombre, monto: fromMinorUnits(c.monto_centavos, 2), vence: c.vence, vencido: Boolean(c.vencido) })),
           total_income: fromMinorUnits(totalIncomeMinor, 2),
           total_expense: fromMinorUnits(totalExpenseMinor, 2),
         };

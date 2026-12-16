@@ -103,9 +103,9 @@ export async function loadSpaceLibraries(spaceId) {
 
 export function renderSpaceSubTabs(spaceId, activeTab = 'progress') {
   const tabs = [
-    ['progress', '📊 Avances'],
-    ['update', '✏️ Registrar / Actualizar'],
-    ['configure', '⚙️ Modificar / Configurar'],
+    ['progress', 'Avances'],
+    ['update', 'Registrar / Actualizar'],
+    ['configure', 'Modificar / Configurar'],
   ];
   return `
     <nav class="space-subtabs" role="tablist" aria-label="Subsecciones del espacio">
@@ -148,7 +148,7 @@ export function renderSpaceLibrariesSection(
             <small>${escapeHtml(openedLib.description || 'Sin descripción corta')} · ${escapeHtml(contentSummary(openedLib))}</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Administrar en Bibliotecas</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">Administrar en Bibliotecas</button>
             <button type="button" class="btn btn-secondary btn-sm" id="space-lib-back-btn">← Volver al resumen</button>
           </div>
         </div>
@@ -166,7 +166,7 @@ export function renderSpaceLibrariesSection(
             <small>Solo las bibliotecas del área ${escapeHtml(spaceTitle)}. Ábrelas para consultar su información, imágenes y videos. Para importar, crear, editar o borrar, ve a Bibliotecas.</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Administrar en Bibliotecas</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">Administrar en Bibliotecas</button>
           </div>
         </div>
         ${spaceLibs.length > 0

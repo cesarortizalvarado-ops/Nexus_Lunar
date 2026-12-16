@@ -1,4 +1,4 @@
-import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, showToast, todayLocalIso } from '../api.js';
+import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, showToast, todayLocalIso, diaMes } from '../api.js';
 import { state } from '../state.js';
 
 function getClinicalRanges() {
@@ -241,14 +241,14 @@ export function renderBiometricsAndClinicalCards(snap) {
           <span class="badge ${fresh?.isStale ? 'badge-warn' : 'badge-ok'}">${fresh?.daysSinceUpdate !== null ? `${fresh.daysSinceUpdate} días desde actualización` : 'Sin fecha'}</span>
         </div>
         <div class="stats-grid" style="margin-bottom:12px;">
-          <div class="stat-box"><span>PESO ACTUAL</span><strong>${escapeHtml(profile.biometrics.currentWeightKg)} kg</strong></div>
+          <div class="stat-box"><span>PESO ACTUAL</span><strong>${escapeHtml(snap.latestWeight?.kg ?? profile.biometrics.currentWeightKg)} kg</strong>${snap.latestWeight?.date ? `<small>del ${diaMes(snap.latestWeight.date)}</small>` : ''}</div>
           <div class="stat-box"><span>ALTURA</span><strong>${escapeHtml(profile.biometrics.heightCm)} cm</strong></div>
           <div class="stat-box"><span>NACIMIENTO</span><strong class="mono">${escapeHtml(profile.biometrics.birthDate)}</strong></div>
         </div>
         <form id="quick-weight-form" class="field-row" style="align-items:end;">
           <label class="field">
             <span>Actualizar peso (kg)</span>
-            <input type="number" name="currentWeightKg" step="0.1" min="30" max="300" required value="${escapeHtml(profile.biometrics.currentWeightKg)}">
+            <input type="number" name="currentWeightKg" step="0.1" min="30" max="300" required value="${escapeHtml(snap.latestWeight?.kg ?? profile.biometrics.currentWeightKg)}">
           </label>
           <button type="submit" class="btn btn-primary">Actualizar Peso</button>
         </form>

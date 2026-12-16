@@ -51,7 +51,7 @@ export function renderFamilyCalendar(items, fechas) {
   const inicio = sumar(hoy, -new Date(`${hoy}T12:00:00Z`).getUTCDay());
   const dias = Array.from({ length: 28 }, (_, i) => sumar(inicio, i));
   const del = (d) => [
-    ...fechas.filter((f) => f.month === Number(d.slice(5, 7)) && f.day === Number(d.slice(8))).map((f) => `${f.category === 'birthday' ? '🎂 ' : ''}${f.title}`),
+    ...fechas.filter((f) => f.month === Number(d.slice(5, 7)) && f.day === Number(d.slice(8))).map((f) => `${f.category === 'birthday' ? 'Cumple: ' : ''}${f.title}`),
     ...items.filter((i) => String(i.due_date ?? '').slice(0, 10) === d && i.status !== 'archived').map((i) => i.title),
   ];
   return `

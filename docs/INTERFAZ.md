@@ -191,6 +191,10 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | `POST` | `/api/finance/income` | `finance.recordIncome` | areas, finance |
 | `POST` | `/api/finance/expense` | `finance.recordExpense` | areas |
 
+En `/api/finance/summary`, `committed_amount` suma los pagos que vencen hasta el próximo ingreso (`committed_until`)
+y lo vencido sin pagar; `committed_items` los lista. `available_money` es saldo gastable menos apartado menos eso.
+En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que deben mostrar las pantallas.
+
 ### food
 
 | Método | Ruta | Operación | Pantalla que la usa |

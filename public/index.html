@@ -21,33 +21,33 @@
 
       <nav class="nav-tabs" id="primary-nav" role="tablist" aria-label="Navegación principal">
         <button type="button" class="nav-tab active" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-content" data-view="dashboard" tabindex="0" title="Inicio">
-          <span class="nav-icon" aria-hidden="true">☾</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>
           <span class="nav-label">Inicio</span>
           <kbd class="nav-kbd">Alt+1</kbd>
         </button>
         <button type="button" class="nav-tab" role="tab" id="tab-plan" aria-selected="false" aria-controls="view-content" data-view="plan" tabindex="-1" title="Agenda">
-          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
           <span class="nav-label">Agenda</span>
           <span class="nav-badge hidden" id="plan-sat-badge">SÁB</span>
           <kbd class="nav-kbd">Alt+2</kbd>
         </button>
         <button type="button" class="nav-tab" role="tab" id="tab-espacios" aria-selected="false" aria-controls="view-content" data-view="espacios" tabindex="-1" title="Espacios">
-          <span class="nav-icon" aria-hidden="true">◇</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>
           <span class="nav-label">Espacios</span>
           <kbd class="nav-kbd">Alt+3</kbd>
         </button>
         <button type="button" class="nav-tab" role="tab" id="tab-transversales" aria-selected="false" aria-controls="view-content" data-view="transversales" tabindex="-1" title="Transversales">
-          <span class="nav-icon" aria-hidden="true">✦</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16M8 4v16"/></svg></span>
           <span class="nav-label">Transversales</span>
           <kbd class="nav-kbd">Alt+4</kbd>
         </button>
         <button type="button" class="nav-tab" role="tab" id="tab-libraries" aria-selected="false" aria-controls="view-content" data-view="libraries" tabindex="-1" title="Bibliotecas">
-          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM11 4h3v16h-3zM16 5l3.5-.8 2 15.4-3.5.6z"/></svg></span>
           <span class="nav-label">Bibliotecas</span>
           <kbd class="nav-kbd">Alt+5</kbd>
         </button>
         <button type="button" class="nav-tab" role="tab" id="tab-system" aria-selected="false" aria-controls="view-content" data-view="system" tabindex="-1" title="Ajustes">
-          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
           <span class="nav-label">Ajustes</span>
           <kbd class="nav-kbd">Alt+6</kbd>
         </button>
@@ -113,7 +113,7 @@
           </h2>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="badge badge-ok" id="chat-mode-badge">Determinista Local</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="chat-tts-toggle" aria-pressed="false" title="Activar lectura en voz alta local">🔊 Voz</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="chat-tts-toggle" aria-pressed="false" title="Activar lectura en voz alta local">Voz</button>
             <button type="button" class="icon-btn copilot-mobile-close" id="close-copilot-btn" title="Cerrar panel de chat" aria-label="Cerrar panel de chat">✕</button>
           </div>
         </div>
@@ -121,7 +121,7 @@
           <select id="chat-conversation-select" aria-label="Conversaciones guardadas">
             <option value="">Hilo diario</option>
           </select>
-          <button type="button" class="btn btn-secondary btn-sm" id="chat-close-day-btn" title="Guardar resumen del día en Memoria">🌙 Cerrar día</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chat-close-day-btn" title="Guardar resumen del día en Memoria">Cerrar día</button>
           <button type="button" class="btn btn-secondary btn-sm" id="chat-new-conv-btn" title="Iniciar nueva conversación aparte">+ Nueva conv.</button>
         </div>
       </div>
@@ -142,7 +142,7 @@
           <span id="chat-enter-hint">Enter envía · Shift+Enter nueva línea</span>
         </div>
         <div class="chat-form-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="chat-voice-btn" title="Dictado o grabación local de voz">🎙 Voz</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chat-voice-btn" title="Dictado o grabación local de voz">Voz</button>
           <button type="submit" class="btn btn-primary btn-sm" id="chat-send-btn">Enviar</button>
         </div>
       </form>

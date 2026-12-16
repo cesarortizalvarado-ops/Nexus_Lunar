@@ -516,6 +516,7 @@ export function createOperationRegistry(core) {
     return {
       profile: snap.profile,
       biometricsUpdatedAt: snap.biometricsUpdatedAt,
+      latestWeight: snap.latestWeight ?? null,
       latestClinicalPanel: core.specializedSpacesService.getLatestClinicalPanel(),
       unpaidCommitments: core.specializedSpacesService.detectUnpaidCommitments(referenceDate),
       biometricFreshness: core.specializedSpacesService.checkBiometricFreshness(referenceDate),

@@ -67,13 +67,32 @@ function daysBetweenIsoDates(olderIso, newerIso) {
   return Math.floor((msB - msA) / (1000 * 60 * 60 * 24));
 }
 
-export function createSpecializedSpacesService({ repository, latestWeightDate = () => null }) {
+export function createSpecializedSpacesService({ repository, latestWeighIn = () => null, today = () => new Date().toISOString().slice(0, 10) }) {
   if (!repository || typeof repository.loadState !== 'function' || typeof repository.saveState !== 'function') {
     throw new Error('INVALID_REPOSITORY: Se requiere un repositorio con loadState y saveState.');
   }
 
+  // El peso que muestran todas las pantallas: el más reciente entre el registro
+  // del día y el escrito a mano en el perfil (cada uno con su fecha)
+  function latestWeight(state) {
+    const weighIn = latestWeighIn(today());
+    const bio = state?.profile?.biometrics;
+    const manual = Number(bio?.currentWeightKg) > 0 ? { kg: Number(bio.currentWeightKg), date: bio.weightRecordedOn ?? null } : null;
+    if (weighIn && !(manual?.date > weighIn.date)) return { kg: weighIn.kg, date: weighIn.date };
+    return manual;
+  }
+
+  // La fecha del peso escrito a mano solo cambia cuando cambia el número
+  function stampWeight(next, previous) {
+    const same = Number(previous?.currentWeightKg) === Number(next?.currentWeightKg);
+    const date = same ? previous?.weightRecordedOn : today();
+    if (next && date) next.weightRecordedOn = date;
+    return next;
+  }
+
   function getSnapshot() {
-    return repository.loadState();
+    const state = repository.loadState();
+    return state ? { ...state, latestWeight: latestWeight(state) } : state;
   }
 
   function saveProfile(profile, { recordedAt } = {}) {
@@ -81,7 +100,9 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     const state = repository.loadState();
     const nowIso = recordedAt || new Date().toISOString();
 
+    const previous = state.profile?.biometrics;
     state.profile = structuredClone(profile);
+    if (previous) stampWeight(state.profile.biometrics, previous);
     if (!Array.isArray(state.profile.clinicalHistory)) {
       state.profile.clinicalHistory = [];
     }
@@ -105,7 +126,7 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
     validateBiometrics(updatedBiometrics);
 
     const nowIso = recordedAt || new Date().toISOString();
-    state.profile.biometrics = updatedBiometrics;
+    state.profile.biometrics = stampWeight(updatedBiometrics, state.profile.biometrics);
     state.biometricsUpdatedAt = nowIso;
     state.updatedAt = nowIso;
 
@@ -250,7 +271,7 @@ export function createSpecializedSpacesService({ repository, latestWeightDate = 
   function checkBiometricFreshness(referenceDate, maxStaleDays = 14) {
     const state = repository.loadState();
     // H-32: también cuenta el último peso del registro del día (hasta la fecha de referencia)
-    const fromCheckin = latestWeightDate(referenceDate);
+    const fromCheckin = latestWeighIn(referenceDate)?.date ?? null;
     const candidates = [state.biometricsUpdatedAt ? String(state.biometricsUpdatedAt).slice(0, 10) : null, fromCheckin].filter(Boolean);
     const lastDate = candidates.length ? candidates.sort().at(-1) : null;
     if (!lastDate) {

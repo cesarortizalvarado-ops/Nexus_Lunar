@@ -36,7 +36,7 @@
 }
 
 .cal-weekday-head {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -90,7 +90,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .cal-tag-list {
@@ -100,7 +100,7 @@
 }
 
 .cal-tag {
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.25;
   padding: 2px 5px;
   border-radius: 5px;
@@ -166,7 +166,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -190,7 +190,7 @@
   border-radius: 8px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -277,7 +277,7 @@
 
 .notion-check-body small {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .notion-checkbox {
@@ -287,7 +287,7 @@
   border: 1px solid var(--accent-soft);
   background: var(--surface-elevated);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -338,7 +338,7 @@
   border-radius: 6px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .ai-action-chip.is-undone {
@@ -353,7 +353,7 @@
 #global-search-input {
   width: 190px;
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 8px;
 }
 
@@ -434,7 +434,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -481,12 +481,12 @@
 .week-block.kind-rest, .week-block.kind-leisure { border-left-color: var(--border-strong); }
 .week-block.kind-work { border-left-color: var(--text-muted); opacity: 0.85; }
 .week-block-head { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 0.88rem; }
-.week-block-time { font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.8rem; }
-.week-block-why { display: block; color: var(--text-muted); font-size: 0.75rem; margin-top: 2px; }
+.week-block-time { font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.8125rem; }
+.week-block-why { display: block; color: var(--text-muted); font-size: 0.8125rem; margin-top: 2px; }
 .week-block-actions, .week-edit-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .week-edit-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.week-mark { font-size: 0.8rem; color: var(--amber); margin-bottom: 6px; }
-.week-sleep { font-size: 0.8rem; color: var(--text-muted, #a9a3c4); margin: 4px 0; }
+.week-mark { font-size: 0.8125rem; color: var(--amber); margin-bottom: 6px; }
+.week-sleep { font-size: 0.8125rem; color: var(--text-muted, #a9a3c4); margin: 4px 0; }
 .week-notice { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
 .week-notice.warn { border-left-color: var(--amber); background: var(--amber-tint); }
 .week-notice.ok { border-left-color: var(--emerald); background: var(--emerald-tint); }
@@ -537,7 +537,7 @@
   border: 0;
   padding: 0 2px;
   color: var(--accent, #a78bfa);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   text-decoration: underline;
 }

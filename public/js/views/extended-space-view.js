@@ -10,7 +10,6 @@ import { renderFamilyCalendar, renderShiftCards, renderSiblingTabs } from './spa
 export const EXTENDED_SPACE_META = {
   learning: {
     id: 'learning',
-    icon: '📚',
     title: 'Aprendizaje y Conocimiento',
     subtitle: 'Cursos, idiomas, temarios, libros, notas atómicas y progreso por horas de práctica.',
     badge: 'Estudio y Tutor',
@@ -22,7 +21,6 @@ export const EXTENDED_SPACE_META = {
   },
   home_logistics: {
     id: 'home_logistics',
-    icon: '🏠',
     title: 'Hogar, Vehículos y Documentos',
     subtitle: 'Bienes del hogar, mantenimientos recurrentes, pólizas, trámites y proveedores de confianza.',
     badge: 'Patrimonio',
@@ -34,7 +32,6 @@ export const EXTENDED_SPACE_META = {
   },
   creative: {
     id: 'creative',
-    icon: '🎵',
     title: 'Creador de contenido',
     subtitle: 'Tablero Kanban de piezas creativas, banco de ideas asistido por IA, canales y proyectos.',
     badge: 'Contenido y Negocio',
@@ -46,7 +43,6 @@ export const EXTENDED_SPACE_META = {
   },
   career: {
     id: 'career',
-    icon: '💼',
     title: 'Trabajo y Empleo',
     subtitle: 'Seguimiento de tu empleo actual, entregables, clientes/oportunidades y logros (puedes pausarlo en Ajustes).',
     badge: 'Empleo Activo',
@@ -58,7 +54,6 @@ export const EXTENDED_SPACE_META = {
   },
   social: {
     id: 'social',
-    icon: '🤝',
     title: 'Vida, Relaciones y Ocio',
     subtitle: 'Vínculos personales por contactar, planes o viajes y lista de películas, series, videojuegos o música.',
     badge: 'Vida Social',
@@ -70,7 +65,6 @@ export const EXTENDED_SPACE_META = {
   },
   family_care: {
     id: 'family_care',
-    icon: '👪',
     title: 'Familia, Cuidados y Mascotas',
     subtitle: 'Personas a tu cuidado, mascotas, vacunas, medicinas, escuela y citas.',
     badge: 'Cuidados',
@@ -82,7 +76,6 @@ export const EXTENDED_SPACE_META = {
   },
   fiscal: {
     id: 'fiscal',
-    icon: '🧾',
     title: 'Fiscal y Trámites',
     subtitle: 'Declaraciones, e.firma, constancias y gastos deducibles, con avisos antes de que venzan.',
     badge: 'Impuestos',
@@ -95,10 +88,10 @@ export const EXTENDED_SPACE_META = {
 };
 
 const CREATIVE_STAGES = [
-  { status: 'in_production', title: '🛠 En Producción', next: 'review', nextLabel: '→ Revisión' },
-  { status: 'review', title: '🔍 En Revisión', next: 'scheduled', nextLabel: '→ Programar' },
-  { status: 'scheduled', title: '📅 Programada', next: 'published', nextLabel: '→ Publicar' },
-  { status: 'published', title: '🚀 Publicada', next: null, nextLabel: null },
+  { status: 'in_production', title: 'En Producción', next: 'review', nextLabel: '→ Revisión' },
+  { status: 'review', title: 'En Revisión', next: 'scheduled', nextLabel: '→ Programar' },
+  { status: 'scheduled', title: 'Programada', next: 'published', nextLabel: '→ Publicar' },
+  { status: 'published', title: 'Publicada', next: null, nextLabel: null },
 ];
 
 const STATUS_LABELS = {
@@ -137,7 +130,7 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
 
   const badges = [];
   if (item.is_sensitive) {
-    badges.push('<span class="badge space-chip-sensitive">🔒 Privado</span>');
+    badges.push('<span class="badge space-chip-sensitive">Privado</span>');
   }
   badges.push(`<span class="badge ${isDone ? 'badge-ok' : 'badge-accent'}">${escapeHtml(STATUS_LABELS[item.status] || item.status)}</span>`);
 
@@ -223,7 +216,7 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
               : ''}
             <label class="checkbox-inline" style="align-self:flex-end;">
               <input type="checkbox" name="is_sensitive" ${item.is_sensitive ? 'checked' : ''}>
-              <span>🔒 Privado (excluir de IA)</span>
+              <span>Privado (excluir de IA)</span>
             </label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -290,7 +283,7 @@ function renderCreativeProgress(items, catalogKinds, meta) {
     <article class="card notion-page" style="margin-bottom:14px;">
       <div class="card-head">
         <div>
-          <h3>🎬 Tablero de Piezas Creativas (${pieces.length})</h3>
+          <h3>Tablero de Piezas Creativas (${pieces.length})</h3>
           <small>Canciones, videos o piezas en flujo semanal · Avanza etapas con un clic</small>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="creative" data-space-tab="update">+ Nueva pieza o idea</button>
@@ -337,7 +330,7 @@ function renderCreativeProgress(items, catalogKinds, meta) {
     <article class="card notion-page">
       <div class="card-head">
         <div>
-          <h3>💡 Banco de Ideas y Proyectos (${ideas.length + others.length})</h3>
+          <h3>Banco de Ideas y Proyectos (${ideas.length + others.length})</h3>
           <small>Aterriza ideas con la IA o promuévelas directo al tablero de producción</small>
         </div>
       </div>
@@ -345,7 +338,7 @@ function renderCreativeProgress(items, catalogKinds, meta) {
         ${
           [...ideas, ...others].length > 0
             ? [...ideas, ...others].map((item) => renderV2ItemRow(item, 'creative', catalogKinds)).join('')
-            : `<div class="empty-state" style="padding:16px;"><strong>${escapeHtml(meta.emptyHint)}</strong><small style="display:block;margin-top:6px;">💡 ${escapeHtml(meta.voiceTip)}</small></div>`
+            : `<div class="empty-state" style="padding:16px;"><strong>${escapeHtml(meta.emptyHint)}</strong><small style="display:block;margin-top:6px;">${escapeHtml(meta.voiceTip)}</small></div>`
         }
       </div>
     </article>
@@ -378,7 +371,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
       <article class="card notion-page">
         <div class="card-head">
           <div>
-            <h3>${escapeHtml(meta.icon)} ${escapeHtml(meta.title)} (${items.filter((i) => i.kind !== 'shift').length})</h3>
+            <h3>${escapeHtml(meta.title)} (${items.filter((i) => i.kind !== 'shift').length})</h3>
             <small>Acciones rápidas, progreso vivo y edición en línea con ✎</small>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="${escapeHtml(spaceId)}" data-space-tab="update">+ Agregar elemento</button>
@@ -391,7 +384,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
             <div class="empty-state" style="padding:18px;">
               <strong>Aún no tienes elementos en ${escapeHtml(meta.title)}</strong>
               <p style="margin:6px 0;">${escapeHtml(meta.emptyHint || '')}</p>
-              <small style="color:var(--text-secondary);display:block;margin-bottom:10px;">💡 ${escapeHtml(meta.voiceTip || '')}</small>
+              <small style="color:var(--text-secondary);display:block;margin-bottom:10px;">${escapeHtml(meta.voiceTip || '')}</small>
               <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="${escapeHtml(spaceId)}" data-space-tab="update">+ Crear primer elemento</button>
             </div>
           `
@@ -480,7 +473,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
           <label class="field"><span>Notas o detalle (opcional)</span><textarea name="notes" rows="2" placeholder="Avance, detalles clave o recordatorio..."></textarea></label>
           <label class="checkbox-inline">
             <input type="checkbox" name="is_sensitive">
-            <span>🔒 Marcar como información privada (no se enviará al contexto de la IA)</span>
+            <span>Marcar como información privada (no se enviará al contexto de la IA)</span>
           </label>
           <div><button type="submit" class="btn btn-primary btn-sm">Guardar Elemento</button></div>
         </form>
@@ -511,7 +504,6 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
   contentEl.innerHTML = `
     <section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">${meta.icon}</div>
         <div>
           <h2>${escapeHtml(meta.title)}</h2>
           <p>${escapeHtml(meta.subtitle)}</p>

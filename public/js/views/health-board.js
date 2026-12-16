@@ -85,7 +85,8 @@ export async function renderBodyBoard() {
     apiFetch('/api/spaces/snapshot').catch(() => null),
   ]);
   const pesos = lista.filter((c) => typeof c.body_weight_kg === 'number').map((c) => ({ x: c.date, y: c.body_weight_kg })).sort((a, b) => a.x.localeCompare(b.x));
-  const ultimo = pesos.at(-1)?.y ?? snap?.profile?.biometrics?.currentWeightKg ?? null;
+  const actual = snap?.latestWeight;
+  const ultimo = actual?.kg ?? null;
   const cambio = pesos.length > 1 ? pesos.at(-1).y - pesos[0].y : null;
   const sueno = lista.filter((c) => typeof c.sleep_hours === 'number' && c.date > sumar(hoy, -7)).map((c) => c.sleep_hours);
   const detalle = new Map((borrador?.entregables?.rutina?.sesiones ?? []).map((s) => [s.nombre, s.ejercicios ?? []]));
@@ -97,8 +98,8 @@ export async function renderBodyBoard() {
 
   return `<div class="tb">
     <div class="tb-cifras">
-      ${cifra('Peso', ultimo === null ? '—' : `${ultimo} kg`, cambio === null ? 'Anota tu peso para ver el cambio' : `${cambio > 0 ? '+' : ''}${uno(cambio)} kg desde el ${conMes(pesos[0].x)}`)}
-      ${cifra('Entrenos de la semana', `${hechas.length} de ${planeadas.length}`, planeadas.length ? 'márcalos abajo' : 'sin entrenos en esa semana', planeadas.length ? hechas.length / planeadas.length : 0)}
+      ${cifra('Peso', ultimo === null ? '—' : `${ultimo} kg`, [actual?.date ? `del ${conMes(actual.date)}` : '', cambio === null ? 'anota otro para ver el cambio' : `${cambio > 0 ? '+' : ''}${uno(cambio)} kg desde el ${conMes(pesos[0].x)}`].filter(Boolean).join(' · '))}
+      ${cifra('Entrenos de la semana', planeadas.length ? `${hechas.length} de ${planeadas.length}` : '—', planeadas.length ? 'márcalos abajo' : 'sin entrenos en esa semana', planeadas.length ? hechas.length / planeadas.length : null)}
       ${cifra('Entrenos del mes', delMes ? `${delMes.hechos} de ${delMes.planeados}` : '—', 'según tus semanas aprobadas', delMes?.planeados ? delMes.hechos / delMes.planeados : 0)}
       ${cifra('Sueño, 7 días', sueno.length ? `${uno(promedio(sueno))} h` : '—', sueno.length ? `${sueno.length} noche(s) anotadas` : 'sin noches anotadas', sueno.length ? promedio(sueno) / 8 : 0)}
     </div>
@@ -141,7 +142,7 @@ export async function renderFoodBoard() {
 
   return `<div class="tb">
     <div class="tb-cifras">
-      ${cifra('Comidas marcadas', `${comidasHechas} de ${pasadas.length}`, 'de la semana, hasta hoy', pasadas.length ? comidasHechas / pasadas.length : 0)}
+      ${cifra('Comidas marcadas', pasadas.length ? `${comidasHechas} de ${pasadas.length}` : '—', 'de la semana, hasta hoy', pasadas.length ? comidasHechas / pasadas.length : null)}
       ${cifra('Energía al día', metas?.energia_kcal_dia ? `${Math.round(metas.energia_kcal_dia)} kcal` : '—', 'tu meta de esta semana')}
       ${cifra('Proteína al día', metas?.proteina_g_dia ? `${Math.round(metas.proteina_g_dia)} g` : '—', 'tu meta de esta semana')}
     </div>

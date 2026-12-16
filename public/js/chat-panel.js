@@ -48,7 +48,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
     } else if (isRecording) {
       voiceBtnEl.textContent = '⏹ Grabando...';
     } else {
-      voiceBtnEl.textContent = '🎙 Voz';
+      voiceBtnEl.textContent = 'Voz';
     }
   }
 
@@ -74,7 +74,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
     ttsToggleEl.classList.toggle('btn-primary', state.ttsEnabled);
     ttsToggleEl.classList.toggle('btn-secondary', !state.ttsEnabled);
     ttsToggleEl.setAttribute('aria-pressed', state.ttsEnabled ? 'true' : 'false');
-    ttsToggleEl.textContent = state.ttsEnabled ? '🔊 Voz activa' : '🔊 Voz';
+    ttsToggleEl.textContent = state.ttsEnabled ? 'Voz activa' : 'Voz';
   }
 
   function updateModeBadge() {
@@ -101,7 +101,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
         const isDaily = conv.conversation_type === 'COPILOT_DAILY' || String(conv.context_reference || '').startsWith('daily:');
         const dailyDate = String(conv.context_reference || '').replace(/^daily:/, '') || String(conv.created_at || '').slice(0, 10);
         const label = isDaily
-          ? `📅 Diario · ${dailyDate}`
+          ? `Diario · ${dailyDate}`
           : `${conv.title || conv.conversation_type || 'Hilo aparte'} (${String(conv.updated_at || conv.created_at || '').slice(0, 10)})`;
         const selected = conv.id === state.activeConversationId ? 'selected' : '';
         return `<option value="${escapeHtml(conv.id)}" ${selected}>${escapeHtml(label)}</option>`;
@@ -165,7 +165,7 @@ export function createChatPanelController({ onSwitchView, onDataChanged }) {
                 <span class="mono">${escapeHtml(timeStr + durationSec)}</span>
                 ${
                   role === 'assistant'
-                    ? `<button type="button" class="btn btn-secondary btn-sm chat-tts-msg-btn" data-msg-id="${escapeHtml(msg.id)}" style="padding:2px 6px;font-size:10px;">${isSpeaking ? '⏹ Detener' : '🔊 Leer'}</button>`
+                    ? `<button type="button" class="btn btn-secondary btn-sm chat-tts-msg-btn" data-msg-id="${escapeHtml(msg.id)}" style="padding:2px 6px;font-size:10px;">${isSpeaking ? '⏹ Detener' : 'Leer'}</button>`
                     : ''
                 }
               </div>

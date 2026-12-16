@@ -21,7 +21,7 @@ export async function renderPeriodSubMode() {
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>${tipo === 'mes' ? '🗓 Mes' : '💵 Quincena'}: ${escapeHtml(p.desde)} a ${escapeHtml(p.hasta)}</h3>
+          <h3>${tipo === 'mes' ? 'Mes' : 'Quincena'}: ${escapeHtml(p.desde)} a ${escapeHtml(p.hasta)}</h3>
           <small>${p.archivado ? 'Periodo cerrado y archivado: ya no cambia.' : 'En curso.'}${tipo === 'mes' ? '' : ` Gastado hasta hoy: ${money(p.dinero.gasto_total_centavos)}.`}</small>
         </div>
         <form id="period-nav-form" class="field-row" style="align-items:flex-end;">
@@ -34,7 +34,7 @@ export async function renderPeriodSubMode() {
     ${o ? renderOutlook(o) : ''}
     ${selladas?.length ? `<article class="card" style="margin-top:14px;"><div class="card-head"><h3>Semanas aprobadas</h3></div><div class="list-stack">${selladas.slice(0, 12).map((s) => `<button type="button" class="list-row ag-row" data-jump-view="plan" data-open-week="${escapeHtml(s.week_start)}"><span>Semana del ${escapeHtml(s.week_start)}</span><small class="muted">versión ${escapeHtml(s.approved_version)}</small></button>`).join('')}</div></article>` : ''}
     ${tipo === 'mes' ? '' : `<article class="card" style="margin-top:14px;">
-      <div class="card-head"><div><h3>💵 Días de pago</h3><small>Definen tus quincenas. Ahora: ${escapeHtml(PAYDAY_TEXT(pay.paydays))}</small></div></div>
+      <div class="card-head"><div><h3>Días de pago</h3><small>Definen tus quincenas. Ahora: ${escapeHtml(PAYDAY_TEXT(pay.paydays))}</small></div></div>
       <form id="paydays-form" class="field-row" style="align-items:flex-end;">
         <label class="field"><span>Días (separados por coma; "ultimo" = último día del mes)</span><input type="text" name="paydays" value="${escapeHtml(pay.paydays.join(', '))}"></label>
         <div><button type="submit" class="btn btn-primary btn-sm">Guardar</button></div>
@@ -59,16 +59,15 @@ function renderMonthCalendar(p, o) {
 }
 
 // R5: lo que viene (mes: fechas y pagos; quincena: cobro, apartados y margen)
-const EVENT_ICON = { pago: '💳', pago_vencido: '⚠️', ahorro: '🏦', fecha_importante: '🎂' };
 const cents = (c) => (c === null || c === undefined ? 'sin dato' : money(c));
 function renderOutlook(o) {
   const eventos = o.eventos.length
-    ? o.eventos.map((e) => `<div class="list-row"><span style="flex:1;">${EVENT_ICON[e.tipo] ?? '•'} ${escapeHtml(e.fecha)} · ${escapeHtml(e.titulo)}</span>${e.monto_centavos !== null && e.tipo !== 'fecha_importante' ? `<small>${money(e.monto_centavos)}</small>` : ''}</div>`).join('')
+    ? o.eventos.map((e) => `<div class="list-row"><span style="flex:1;">${escapeHtml(e.fecha)} · ${escapeHtml(e.titulo)}</span>${e.monto_centavos !== null && e.tipo !== 'fecha_importante' ? `<small>${money(e.monto_centavos)}</small>` : ''}</div>`).join('')
     : '<small class="muted">Nada con fecha en este periodo.</small>';
   if (o.tipo === 'mes') {
     return `
     <article class="card">
-      <div class="card-head"><div><h3>🔭 Lo que viene en el mes</h3><small>Vista lejana: pagos, suscripciones, ahorro y fechas importantes, cada uno en su día. La semana usa estos mismos datos.</small></div></div>
+      <div class="card-head"><div><h3>Lo que viene en el mes</h3><small>Vista lejana: pagos, suscripciones, ahorro y fechas importantes, cada uno en su día. La semana usa estos mismos datos.</small></div></div>
       <div class="stats-grid">
         <div class="stat-box"><span>PAGOS</span><strong>${money(o.totales.pagos_centavos)}</strong></div>
         <div class="stat-box"><span>AHORRO</span><strong>${money(o.totales.ahorro_centavos)}</strong></div>
@@ -79,7 +78,7 @@ function renderOutlook(o) {
   }
   return `
     <article class="card">
-      <div class="card-head"><div><h3>🔭 Presupuesto de la quincena</h3><small>Del cobro del ${escapeHtml(o.cobro.fecha)} al siguiente día de pago: cuánto apartar, para qué y cuánto queda libre.</small></div></div>
+      <div class="card-head"><div><h3>Presupuesto de la quincena</h3><small>Del cobro del ${escapeHtml(o.cobro.fecha)} al siguiente día de pago: cuánto apartar, para qué y cuánto queda libre.</small></div></div>
       <div class="stats-grid">
         <div class="stat-box"><span>ENTRA</span><strong>${cents(o.cobro.monto_centavos)}</strong><small>${escapeHtml(o.cobro.partes.map((x) => x.nota).join(' · ') || 'sin ingreso en tu perfil')}</small></div>
         <div class="stat-box"><span>APARTAR</span><strong>${money(o.apartados.reduce((s, a) => s + a.monto_centavos, 0))}</strong><small>${o.apartados.length} pago(s)</small></div>

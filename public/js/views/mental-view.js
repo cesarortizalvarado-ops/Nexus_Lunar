@@ -104,7 +104,7 @@ export async function renderMentalView(contentEl) {
             <h3>Mapa Emocional y Tendencia de Energía</h3>
             <small>Ventana actual: últimos ${state.habitsMoodDays} días</small>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="mental" data-space-tab="update">✏️ Registrar ánimo o sueño</button>
+          <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="mental" data-space-tab="update">Registrar ánimo o sueño</button>
         </div>
         <div class="grid-2">
           <div>
@@ -225,7 +225,6 @@ export async function renderMentalView(contentEl) {
   contentEl.innerHTML = `
 ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">🌙</div>
         <div>
           <h2>Salud Mental, Sueño y Bienestar</h2>
           <p>Ánimo, energía, horas de sueño, alertas de estrés y protocolos personales de calma.</p>

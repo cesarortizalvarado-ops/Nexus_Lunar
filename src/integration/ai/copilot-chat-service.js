@@ -401,7 +401,7 @@ function buildDeterministicReply({
   if (parts.length === 0) {
     const s = projectsGoals.summary;
     const profileMsg = snapshot.profile
-      ? `Perfil activo (${snapshot.profile.biometrics.currentWeightKg} kg).`
+      ? `Perfil activo (${snapshot.latestWeight?.kg ?? snapshot.profile.biometrics.currentWeightKg} kg).`
       : 'Perfil personal aún sin inicializar en Espacios.';
     parts.push(
       `Pulso local: ${profileMsg} ${s.pendingTasks} tareas pendientes, ${unpaidCommitments.length} pago(s) pendiente(s), ${calendar.totalItems} elementos en el calendario del mes. Puedes consultar finanzas, proyectos/metas, hábitos/emociones, calendario o pedir "planear la semana".`

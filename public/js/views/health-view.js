@@ -35,7 +35,7 @@ export async function renderHealthView(contentEl) {
   if (activeTab === 'progress') {
     bodyHtml = `
       <div class="stats-grid">
-        <div class="stat-box"><span>PESO ACTUAL</span><strong>${bio ? `${escapeHtml(bio.currentWeightKg)} kg` : 'Sin perfil *'}</strong><small>${bio ? `Estatura ${escapeHtml(bio.heightCm)} cm` : 'Obligatorio para agenda'}</small></div>
+        <div class="stat-box"><span>PESO ACTUAL</span><strong>${bio ? `${escapeHtml(snap.latestWeight?.kg ?? bio.currentWeightKg)} kg` : 'Sin perfil *'}</strong><small>${bio ? `Estatura ${escapeHtml(bio.heightCm)} cm` : 'Obligatorio para agenda'}</small></div>
         <div class="stat-box"><span>PANEL CLÍNICO</span><strong>${latestLab ? 'Registrado' : 'Sin datos'}</strong><small>${latestLab ? escapeHtml(String(latestLab.recordedAt || '').slice(0, 10)) : 'Opcional para filtro clínico'}</small></div>
         <div class="stat-box"><span>SUEÑO (DESDE SALUD MENTAL)</span><strong>${recentSleep.length > 0 ? escapeHtml(`${recentSleep[0].hours} h`) : 'Sin registros'}</strong><small>${recentSleep.length > 0 ? `${recentSleep.length} registro(s) medidos` : 'Regístralo en Check-in o Salud Mental'}</small></div>
         <div class="stat-box"><span>HORARIO FIJO EN AGENDA</span><strong>${(profile?.employments || []).length > 0 ? `${(profile.employments || []).length} bloque(s)` : 'Sin configurar'}</strong><small>Se edita en Agenda Semanal / Trabajo</small></div>
@@ -48,15 +48,15 @@ export async function renderHealthView(contentEl) {
               <h3>Resumen Físico y Clínico</h3>
               <small>Estado de biometría, biomarcadores y descanso conectado</small>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="health" data-space-tab="update">✏️ Actualizar peso / clínica</button>
+            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="health" data-space-tab="update">Actualizar peso / clínica</button>
           </div>
           <div class="list-stack">
-            <div class="list-row"><span>Biometría base</span><strong>${bio ? `${escapeHtml(bio.currentWeightKg)} kg · ${escapeHtml(bio.heightCm)} cm` : 'Pendiente *'}</strong></div>
+            <div class="list-row"><span>Biometría base</span><strong>${bio ? `${escapeHtml(snap.latestWeight?.kg ?? bio.currentWeightKg)} kg · ${escapeHtml(bio.heightCm)} cm` : 'Pendiente *'}</strong></div>
             <div class="list-row"><span>Último descanso (desde Salud Mental)</span><small>${recentSleep[0] ? escapeHtml(recentSleep[0].summary) : 'Sin registros aún'}</small></div>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="mental">🌙 Registrar Sueño en Salud Mental</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">🥗 Ir a Nutrición</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="mental">Registrar Sueño en Salud Mental</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">Ir a Nutrición</button>
           </div>
         </article>
 
@@ -66,14 +66,14 @@ export async function renderHealthView(contentEl) {
               <h3>Perfil Biométrico y Clínico</h3>
               <small>Peso objetivo, biometría base y rangos de laboratorio</small>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="update">⚙️ Modificar biometría y clínica</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="update">Modificar biometría y clínica</button>
           </div>
           <p style="margin:0 0 10px;font-size:13px;color:var(--text-secondary);">
             Mantén tu peso actualizado para que el motor ajuste calorías, ejercicios y metas físicas sin desviaciones.
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="configure">🏋 Ver ejercicios estándar (${exercises.length})</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="health" data-space-tab="configure">Ver ejercicios estándar (${exercises.length})</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">Ver horarios en Trabajo</button>
           </div>
         </article>
       </div>
@@ -81,10 +81,10 @@ export async function renderHealthView(contentEl) {
       <article class="card" style="margin-top:14px;">
         <div class="card-head">
           <div>
-            <h3>🩺 Citas Médicas y Medicación Preventiva (${medicalItems.length})</h3>
+            <h3>Citas Médicas y Medicación Preventiva (${medicalItems.length})</h3>
             <small>Seguimiento privado de consultas, estudios y tomas (marcado como sensible: no se envía al contexto de la IA)</small>
           </div>
-          <span class="badge space-chip-sensitive">🔒 Privado · Solo local</span>
+          <span class="badge space-chip-sensitive">Privado · Solo local</span>
         </div>
         <div class="grid-2">
           <div class="list-stack">
@@ -94,7 +94,6 @@ export async function renderHealthView(contentEl) {
                 ? medicalItems
                     .map((item) => {
                       const isDone = item.status === 'completed';
-                      const icon = item.kind === 'medication' ? '💊' : '🩺';
                       const detail = [
                         item.kind === 'medication' ? item.attrs?.dosage || item.attrs?.frequency : item.attrs?.specialty || item.attrs?.doctor,
                         item.due_date ? `Fecha: ${item.due_date}` : null,
@@ -104,7 +103,7 @@ export async function renderHealthView(contentEl) {
                       return `
                       <div class="list-row">
                         <div>
-                          <strong>${icon} ${escapeHtml(item.title)}</strong>
+                          <strong>${escapeHtml(item.title)}</strong>
                           <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(detail || (item.kind === 'medication' ? 'Medicación activa' : 'Cita programada'))}</div>
                         </div>
                         <div style="display:flex;gap:6px;align-items:center;">
@@ -149,7 +148,7 @@ export async function renderHealthView(contentEl) {
     bodyHtml = `${renderBiometricsAndClinicalCards(snap)}${renderActivityImportCard()}`;
   } else if (activeTab === 'configure') {
     bodyHtml = `
-      ${!profile?.biometrics ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales están en Trabajo para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">💼 Ver horarios en Trabajo</button></div></article>'}
+      ${!profile?.biometrics ? renderBiometricsAndClinicalCards(snap) : '<article class="card"><div class="card-head"><div><h3>Configuración Física</h3><small>Tus horarios fijos laborales están en Trabajo para mantener Salud Física enfocada en cuerpo y entrenamiento</small></div><button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">Ver horarios en Trabajo</button></div></article>'}
       <div class="grid-2" style="margin-top:14px;">
         <article class="card">
           <div class="card-head"><h3>Ejercicios Estándar Base</h3><span class="badge">${exercises.length}</span></div>
@@ -201,13 +200,12 @@ export async function renderHealthView(contentEl) {
   contentEl.innerHTML = `
 ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">🫀</div>
         <div>
           <h2>Salud Física y Rendimiento</h2>
           <p>Biometría, análisis clínicos, ejercicios base y biblioteca de salud física.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">🥗 Ir a Nutrición</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-jump-view="nutrition">Ir a Nutrición</button>
     </section>`}
 
     ${renderSpaceSubTabs('health', activeTab)}

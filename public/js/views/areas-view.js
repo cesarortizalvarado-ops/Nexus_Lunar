@@ -118,7 +118,7 @@ export function renderFinanceTab() {
           .map(
             (c) => `
         <div class="stat-box">
-          <span>BALANCE ${escapeHtml(c.currency)}</span>
+          <span>Saldo ${escapeHtml(c.currency)}</span>
           <strong>$${escapeHtml(c.calculated_balance)}</strong>
           <small>Disponible: $${escapeHtml(c.available_money)} · Ing: $${escapeHtml(c.total_income)} / Gas: $${escapeHtml(c.total_expense)}</small>
         </div>

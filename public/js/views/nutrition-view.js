@@ -50,7 +50,7 @@ export async function renderNutritionView(contentEl) {
               <h3>Avances de Alimentación</h3>
               <small>Últimas comidas o registros nutricionales capturados</small>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="nutrition" data-space-tab="update">✏️ Registrar comida</button>
+            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="nutrition" data-space-tab="update">Registrar comida</button>
           </div>
           <div class="list-stack">
             ${
@@ -78,9 +78,9 @@ export async function renderNutritionView(contentEl) {
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">📅 Ver Agenda Semanal y Menú</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="configure">⚙️ Editar Despensa</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">📚 Ver Recetas y Alimentos</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="plan">Ver Agenda Semanal y Menú</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="nutrition" data-space-tab="configure">Editar Despensa</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="libraries">Ver Recetas y Alimentos</button>
           </div>
         </article>
       </div>
@@ -128,7 +128,6 @@ export async function renderNutritionView(contentEl) {
   contentEl.innerHTML = `
 ${activeTab === 'progress' ? '' : `<section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">🥗</div>
         <div>
           <h2>Nutrición y Alimentación</h2>
           <p>Menús, registro diario de comidas, despensa, lista del súper, recetas y catálogo de alimentos.</p>

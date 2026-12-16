@@ -1,9 +1,11 @@
 import { renderBankImportCard } from './imports-widget.js';
 import { renderSiblingTabs } from './space-extras.js';
-import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { apiFetch, diaMes, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeStatus, isEnoughData } from '../human-labels.js';
 import { renderProgressBarSvg } from '../charts-svg.js';
 import { state } from '../state.js';
+import { cifraDisponible, pesos } from './money-figure.js';
+import { nivelDeTope, semaforo } from '../semaforo.js';
 import { loadAreasData, renderFinanceTab } from './areas-view.js';
 import { loadSpacesData, renderCommitmentsCard } from './spaces-view.js';
 import {
@@ -57,9 +59,11 @@ export async function renderFinanceView(contentEl) {
   if (activeTab === 'progress') {
     bodyHtml = `
       <div class="stats-grid">
-        <div class="stat-box"><span>DINERO DISPONIBLE</span><strong>${hasAccounts ? `$${escapeHtml(primary.available_money)} ${escapeHtml(primary.currency)}` : 'Sin cuentas'}</strong><small>${hasAccounts ? `Saldo calculado: $${escapeHtml(primary.calculated_balance)}` : 'Crea tu cuenta en Registrar'}</small></div>
-        <div class="stat-box"><span>INGRESOS</span><strong>${hasAccounts ? `$${escapeHtml(primary.total_income)}` : 'Sin datos'}</strong><small>${state.financeAccounts.length} cuenta(s) activa(s)</small></div>
-        <div class="stat-box"><span>GASTOS</span><strong>${state.financeTransactions.length > 0 ? `$${escapeHtml(primary.total_expense)}` : 'Sin datos'}</strong><small>${expenseCount} gasto(s) · ${state.financeTransactions.length} mov. totales</small></div>
+        ${hasAccounts ? cifraDisponible(primary) : `<div class="stat-box"><span>Disponible</span><strong>Sin cuentas</strong><button type="button" class="btn btn-primary btn-sm" data-space-tab-space="finance" data-space-tab="update">Crear mi cuenta</button></div>`}
+        ${hasAccounts ? `<div class="stat-box"><span>Saldo</span><strong>${pesos(primary.calculated_balance)}</strong><small>Ingresos menos gastos</small></div>
+        <div class="stat-box"><span>Comprometido</span><strong>${pesos(primary.committed_amount)}</strong><small>${primary.committed_items?.length ?? 0} pago(s)${primary.committed_until ? ` hasta el ${diaMes(primary.committed_until)}` : ''}</small></div>` : ''}
+        <div class="stat-box"><span>INGRESOS</span><strong>${hasAccounts ? pesos(primary.total_income) : 'Sin datos'}</strong><small>${state.financeAccounts.length} cuenta(s) activa(s)</small></div>
+        <div class="stat-box"><span>GASTOS</span><strong>${state.financeTransactions.length > 0 ? pesos(primary.total_expense) : 'Sin datos'}</strong><small>${expenseCount} gasto(s) · ${state.financeTransactions.length} mov. totales</small></div>
         <div class="stat-box"><span>GASTOS HORMIGA (30D)</span><strong>${!enoughTx ? 'Pocos datos' : ant?.detected ? `$${escapeHtml(ant.totalMonthlyLeak)}` : 'Sin fugas'}</strong><small>${!enoughTx ? 'Se requieren ≥3 movimientos' : ant?.detected ? `Proyección anual: $${escapeHtml(ant.annualizedLeak)}` : 'Consumo bajo control'}</small></div>
       </div>
 
@@ -72,9 +76,9 @@ export async function renderFinanceView(contentEl) {
               <h3>Presupuesto Mensual</h3>
               <small>${escapeHtml(budget.message)}</small>
             </div>
-            <span class="badge ${budget.detected ? 'badge-warn' : 'badge-ok'}">${escapeHtml(budget.pct)}% usado</span>
+            ${semaforo(nivelDeTope(Number(budget.pct) / 100)[0], `${nivelDeTope(Number(budget.pct) / 100)[1]}: ${budget.pct}% usado`)}
           </div>
-          ${renderProgressBarSvg(Math.min(1, Number(budget.spent || 0) / Number(budget.budgetLimit || 1)), `$${budget.spent} / $${budget.budgetLimit}`)}
+          ${renderProgressBarSvg(Number(budget.spent || 0) / Number(budget.budgetLimit || 1), `$${budget.spent} / $${budget.budgetLimit}`, { tope: true })}
         </article>
       `
           : `
@@ -103,7 +107,7 @@ export async function renderFinanceView(contentEl) {
               <h3>Últimos Movimientos</h3>
               <small>Vista rápida de tus ingresos y gastos más recientes</small>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="finance" data-space-tab="update">✏️ Registrar / Tickets</button>
+            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="finance" data-space-tab="update">Registrar / Tickets</button>
           </div>
           <div class="list-stack">
             ${
@@ -128,7 +132,7 @@ export async function renderFinanceView(contentEl) {
               <h3>Suscripciones y Pagos Fijos</h3>
               <small>${commitmentsCount === 0 ? 'Sin suscripciones o pagos recurrentes aún' : unpaidCount > 0 ? `${unpaidCount} pago(s) pendiente(s) de confirmar` : 'Todos tus pagos recurrentes están al día'}</small>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="finance" data-space-tab="configure">⚙️ Modificar pagos fijos</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="finance" data-space-tab="configure">Modificar pagos fijos</button>
           </div>
           <div class="list-stack">
             ${
@@ -189,7 +193,7 @@ export async function renderFinanceView(contentEl) {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>🧾 Bóveda de Tickets y Comprobantes (${state.receipts.length})</h3>
+            <h3>Bóveda de Tickets y Comprobantes (${state.receipts.length})</h3>
             <small>Respaldo local en disco (incluido en tus exportaciones .tar.gz) y bitácora reversible si los vinculas a Finanzas</small>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="finance" data-space-tab="update">+ Subir comprobante</button>
@@ -235,7 +239,7 @@ export async function renderFinanceView(contentEl) {
       <article class="card" style="margin-top:14px;">
         <div class="card-head">
           <div>
-            <h3>🧾 Guardar Ticket, Boleto o Comprobante en Bóveda Local</h3>
+            <h3>Guardar Ticket, Boleto o Comprobante en Bóveda Local</h3>
             <small>Guarda la imagen o PDF localmente y opcionalmente extrae monto y comercio con Visión IA</small>
           </div>
         </div>
@@ -265,7 +269,6 @@ export async function renderFinanceView(contentEl) {
   contentEl.innerHTML = `
     <section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">💳</div>
         <div>
           <h2>Finanzas Personales y Suscripciones</h2>
           <p>Saldos reales, movimientos, pagos recurrentes, bóveda de comprobantes y guías financieras.</p>

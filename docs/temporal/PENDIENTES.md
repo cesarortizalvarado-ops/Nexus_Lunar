@@ -1,9 +1,25 @@
 # Pendientes de Nexus Lunar
 
-Lista viva: solo lo que falta hoy. Actualizado: 2026-12-13. Lo ya hecho está en el historial de Git.
+Lista viva: solo lo que falta hoy. Actualizado: 2026-12-16. Lo ya hecho está en el historial de Git.
 Se borra con `docs/temporal/` al terminar Nexus.
 
-## Sigue ahora: que el usuario pruebe la interfaz nueva (2026-12-13)
+## Interfaz definitiva, en tres olas (aprobado el 2026-12-16)
+
+Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (cifras y uso).
+
+- **Ola 1, hecha:** un solo peso con su fecha; disponible, saldo y comprometido con su cuenta a la vista;
+  semáforo con icono y palabra; sin «0 de 0»; iconos de línea en el menú, sin emojis; letra de 13 px o más.
+- **Ola 2:** tablero de Finanzas y registro en 1 o 2 toques.
+- **Ola 3:** los demás espacios; después Proyectos, Metas y Hábitos.
+- Por revisar de la ola 1: en Agenda, los bloques de 30 min recortan más el texto con la letra nueva.
+
+Decisiones del 2026-12-16:
+
+- Comprometido = pagos que vencen hasta el próximo ingreso, más lo vencido sin pagar.
+- Un trámite que no cabe no se parte solo: queda en «sin espacio».
+- Cuando las quincenas queden fijas, un pago que cambie muestra un aviso sin reescribir el plan.
+
+## Que el usuario pruebe la interfaz nueva (2026-12-13)
 
 Aprobado y hecho: hábitos con casillas y extras del día en Inicio; pagos en ventanilla con 30 min; charla de
 actualización configurable; sin pausas; rutinas con el día real; una línea por hábito; «sin espacio» como

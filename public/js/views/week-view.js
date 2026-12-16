@@ -159,7 +159,7 @@ function renderGrid(draft, days, bloques) {
     const top = ((b.desde - desdeMin) / 60) * PX;
     const height = punto ? 16 : Math.max(18, ((b.hasta - b.desde) / 60) * PX - 2);
     const estilo = `top:${top}px;height:${height}px;left:${(b.lane / b.lanes) * 100}%;width:${100 / b.lanes}%`;
-    const texto = `<span class="ag-title">${b.fijo ? '📌 ' : ''}${escapeHtml(b.titulo)}</span>${height >= 34 ? `<small>${reloj(b.desde)}–${reloj(b.hasta)}</small>` : ''}`;
+    const texto = `<span class="ag-title${b.fijo ? ' es-fijo' : ''}">${escapeHtml(b.titulo)}</span>${height >= 34 ? `<small>${reloj(b.desde)}–${reloj(b.hasta)}</small>` : ''}`;
     const info = `${reloj(b.desde)}${punto ? ' · aviso' : `–${reloj(b.hasta)}`} ${b.titulo}${b.detalle ? ` · ${b.detalle}` : ''}`;
     const clases = `ag-block kind-${b.tipo} ${punto ? 'ag-point' : ''} ${b.clase ?? ''}`;
     return b.editable
@@ -171,7 +171,7 @@ function renderGrid(draft, days, bloques) {
       <div class="ag-grid" style="--ag-days:${days.length}" data-desde="${desdeMin}" data-hasta="${hastaMin}">
         <div class="ag-corner"></div>
         ${days.map((d) => `<div class="ag-head ${d === hoy ? 'is-today' : ''}"><button type="button" data-agenda-day="${d}" aria-label="Ver el día ${escapeHtml(dayLabel(d))}">${escapeHtml(dayLabel(d))}</button>
-          ${marcas.filter((m) => m.fecha === d).map((m) => `<span class="ag-mark" title="${escapeHtml(m.titulo)}">🔔 ${escapeHtml(m.titulo)}</span>`).join('')}
+          ${marcas.filter((m) => m.fecha === d).map((m) => `<span class="ag-mark" title="${escapeHtml(m.titulo)}">${escapeHtml(m.titulo)}</span>`).join('')}
           ${bloques.filter((b) => b.fecha === d && b.hasta <= b.desde).map((b) => (b.editable ? `<button type="button" class="ag-extra" data-week-edit="${escapeHtml(b.id)}" title="${escapeHtml(b.titulo)}">${escapeHtml(b.titulo)}</button>` : `<span class="ag-extra" title="${escapeHtml(b.titulo)}">${escapeHtml(b.titulo)}</span>`)).join('')}</div>`).join('')}
         <div class="ag-hours" style="height:${alto}px">${Array.from({ length: (hastaMin - desdeMin) / 60 }, (_, i) => `<span style="top:${i * PX}px">${reloj(desdeMin + i * 60)}</span>`).join('')}</div>
         ${days.map((d) => `<div class="ag-col ${d === hoy ? 'is-today' : ''}" data-col="${d}" style="height:${alto}px" role="group" aria-label="${escapeHtml(dayLabel(d))}">${lanes(bloques.filter((b) => b.fecha === d && b.hasta > b.desde)).map(bloque).join('')}</div>`).join('')}
@@ -217,7 +217,7 @@ function renderDay(draft, date, layer, layersByDay, bloques) {
   return `
     <div class="today-grid">
       <article class="card">
-        ${sueno.wake ? `<div class="week-sleep">☀️ ${escapeHtml(sueno.wake)}</div>` : ''}
+        ${sueno.wake ? `<div class="week-sleep">${escapeHtml(sueno.wake)}</div>` : ''}
         <div class="list-stack">
           ${delDia.filter((b) => b.hasta > b.desde).map((b) => {
             const dentro = `<span><span class="mono">${reloj(b.desde)}</span> <strong>${escapeHtml(b.titulo)}</strong>${b.detalle ? `<br><small class="muted">${escapeHtml(b.detalle)}</small>` : ''}</span><small class="muted">${b.hasta > b.desde ? horas(b.hasta - b.desde) : 'aviso'}</small>`;
@@ -227,7 +227,7 @@ function renderDay(draft, date, layer, layersByDay, bloques) {
           }).join('') || '<p class="muted">Sin bloques este día.</p>'}
         </div>
         ${delDia.some((b) => b.hasta <= b.desde) ? `<h4>Extras del día</h4><div class="list-stack">${delDia.filter((b) => b.hasta <= b.desde).map((b) => (b.editable ? `<button type="button" class="list-row ag-row" data-week-edit="${escapeHtml(b.id)}"><span>${escapeHtml(b.titulo)}</span></button>` : `<div class="list-row"><span>${escapeHtml(b.titulo)}</span></div>`)).join('')}</div>` : ''}
-        ${sueno.sleep ? `<div class="week-sleep">🌙 ${escapeHtml(sueno.sleep)}</div>` : ''}
+        ${sueno.sleep ? `<div class="week-sleep">${escapeHtml(sueno.sleep)}</div>` : ''}
         ${extras.map((t) => `<p>${escapeHtml(t)}</p>`).join('')}
         ${draft.estado !== 'DRAFT' && date <= today() ? `<p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre" data-close-date="${date}">Cerrar este día</button></p>` : ''}
       </article>

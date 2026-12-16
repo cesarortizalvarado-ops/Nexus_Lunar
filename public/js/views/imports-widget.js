@@ -19,7 +19,7 @@ export function renderBankImportCard(accounts = []) {
     <article class="card" style="margin-top:14px;">
       <div class="card-head">
         <div>
-          <h3>🏦 Importar estado de cuenta (CSV del banco)</h3>
+          <h3>Importar estado de cuenta (CSV del banco)</h3>
           <small>Descarga el CSV desde la página de tu banco y súbelo aquí. Primero ves qué entendió Nexus; si vuelves a subir el mismo archivo, los repetidos se omiten</small>
         </div>
       </div>
@@ -46,7 +46,7 @@ export function renderActivityImportCard() {
     <article class="card" style="margin-top:14px;">
       <div class="card-head">
         <div>
-          <h3>👟 Pasos y tiempo en la computadora</h3>
+          <h3>Pasos y tiempo en la computadora</h3>
           <small>Importa el CSV de Google Fit (Takeout → Fit → métricas diarias) o de Health Connect, y la exportación JSON de ActivityWatch. Se guarda un registro por día</small>
         </div>
       </div>
@@ -65,7 +65,7 @@ export function renderActivityImportCard() {
 export function renderWeatherNotice() {
   const w = state.weather;
   if (!w?.avisos?.length) return '';
-  return `<div class="alert-banner warn" style="margin-bottom:12px;"><span>🌦 ${w.avisos.map((a) => escapeHtml(a.texto)).join('<br>')}<br><small>Solo es una sugerencia: tu plan aprobado no cambia.</small></span></div>`;
+  return `<div class="alert-banner warn" style="margin-bottom:12px;"><span>${w.avisos.map((a) => escapeHtml(a.texto)).join('<br>')}<br><small>Solo es una sugerencia: tu plan aprobado no cambia.</small></span></div>`;
 }
 
 export function renderWeatherSettingsCard() {
@@ -75,7 +75,7 @@ export function renderWeatherSettingsCard() {
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>🌦 Clima para tus actividades al aire libre</h3>
+          <h3>Clima para tus actividades al aire libre</h3>
           <small>Nexus detecta tu ciudad por internet (ipapi.co ve tu IP) y pide el pronóstico a Open-Meteo. Si se equivoca, escribe solo el nombre; déjalo vacío para volver a detectarla</small>
         </div>
       </div>

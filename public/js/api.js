@@ -162,3 +162,6 @@ export async function apiFetch(url, options = {}) {
   }
   return body.data !== undefined ? body.data : body;
 }
+
+// «12 dic» a partir de una fecha 2026-12-12
+export const diaMes = (iso) => `${Number(iso.slice(8, 10))} ${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(iso.slice(5, 7)) - 1]}`;

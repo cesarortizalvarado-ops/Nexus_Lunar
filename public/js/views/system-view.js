@@ -120,7 +120,7 @@ function renderAiAndMcpCard() {
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn btn-secondary btn-sm" id="ai-refresh-models-btn">↻ Actualizar modelos</button>
             <button type="button" class="btn btn-primary btn-sm" id="ai-save-config-btn" ${state.vramUnloading ? 'disabled' : ''}>${state.vramUnloading ? 'Liberando VRAM...' : 'Guardar y Activar Modelo'}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="ai-unload-vram-btn" ${state.vramUnloading ? 'disabled' : ''}>🧹 Liberar VRAM</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ai-unload-vram-btn" ${state.vramUnloading ? 'disabled' : ''}>Liberar VRAM</button>
             <button type="button" class="btn btn-secondary btn-sm" id="ai-disable-btn">Usar Solo Determinista</button>
           </div>
           <small style="color:var(--text-secondary);">${escapeHtml(loadedSummaryText)}</small>
@@ -141,7 +141,7 @@ function renderSleepScheduleCard() {
   const hora = (nombre, texto, valor) => `<label class="field"><span>${texto}</span><input type="time" name="${nombre}" value="${escapeHtml(valor)}" required></label>`;
   return `
     <article class="card">
-      <div class="card-head"><div><h3>🛏 Mi horario</h3><small>La agenda no pone nada mientras duermes. Se aplica al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
+      <div class="card-head"><div><h3>Mi horario</h3><small>La agenda no pone nada mientras duermes. Se aplica al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
       <form id="sleep-schedule-form" class="list-stack">
         <strong>Entre semana</strong>
         <div class="field-row">${hora('despertar', 'Despierto', semana.despertar)}${hora('dormir', 'Duermo', semana.dormir)}</div>
@@ -157,7 +157,7 @@ function renderNightTalkCard() {
   if (!t) return '';
   return `
     <article class="card">
-      <div class="card-head"><div><h3>🌙 Charla de actualización</h3><small>Cada noche se repasa qué pasó y qué quedó por confirmar. Se ve al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
+      <div class="card-head"><div><h3>Charla de actualización</h3><small>Cada noche se repasa qué pasó y qué quedó por confirmar. Se ve al armar o rearmar una semana; las aprobadas no cambian</small></div></div>
       <form id="night-talk-form" class="list-stack">
         <div class="field-row">
           <label class="field"><span>Hora</span><input type="time" name="hora" value="${escapeHtml(t.hora)}" required></label>
@@ -212,7 +212,7 @@ function renderMorningReviewCard() {
   if (!lista.length) return '';
   return `
     <article class="card">
-      <div class="card-head"><h3>🗂️ Análisis de la noche por revisar (${lista.length})</h3></div>
+      <div class="card-head"><h3>Análisis de la noche por revisar (${lista.length})</h3></div>
       <div class="list-stack">${lista.map((r) => `<div class="list-row"><span><strong>${escapeHtml(r.title)}</strong><br><small class="muted">${escapeHtml(String(r.resultText || '').slice(0, 260))}</small></span><span style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" data-morning-resolve="${escapeHtml(r.id)}" data-morning-action="ACCEPTED">Aceptar</button><button type="button" class="btn btn-secondary btn-sm" data-morning-resolve="${escapeHtml(r.id)}" data-morning-action="DISMISSED">Descartar</button></span></div>`).join('')}</div>
     </article>`;
 }
@@ -223,7 +223,7 @@ function renderAiQueueCard() {
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>🌙 Cola de IA en Tiempos Muertos</h3>
+          <h3>Cola de IA en Tiempos Muertos</h3>
           <small>Programa análisis largos mientras duermes o trabajas; los resultados llegan a Revisión de la Mañana</small>
         </div>
         <span class="badge">${queue.length} tarea(s)</span>
@@ -297,7 +297,7 @@ function renderActionLogCard() {
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>🗂 Bitácora (${entries.length})</h3>
+          <h3>Bitácora (${entries.length})</h3>
           <small>Todo lo que cambió, quién lo originó y cómo deshacerlo. Lo nuevo que deshaces va a la papelera.</small>
         </div>
         <label class="field" style="min-width:200px;"><span>Mostrar</span>
@@ -321,7 +321,7 @@ function renderActionLogCard() {
             </span>
           </div>`).join('')}
       </div>
-      <h4 style="margin-top:12px;">🗑 Papelera (${trash.length})</h4>
+      <h4 style="margin-top:12px;">Papelera (${trash.length})</h4>
       <div class="list-stack">
         ${trash.length === 0 ? '<small style="color:var(--text-secondary);">La papelera está vacía.</small>' : trash.map((t) => `
           <div class="list-row">
@@ -353,7 +353,7 @@ function renderBridgeCard() {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>🌉 Puente con agentes (Gemini Tasks, Meta Muse…)</h3>
+            <h3>Puente con agentes (Gemini Tasks, Meta Muse…)</h3>
             <small>Eliges una carpeta sincronizada con Google Drive (con rclone). Nexus solo escribe ahí y no se conecta a internet</small>
           </div>
         </div>
@@ -361,7 +361,7 @@ function renderBridgeCard() {
           <label class="field"><span>Carpeta del puente (ruta completa)</span>
             <input type="text" name="carpeta" value="${escapeHtml(b.carpeta ?? '')}" placeholder="/home/tu_usuario/AsistentePersonal">
           </label>
-          <small class="muted">${b.carpeta ? (b.disponible ? `Conectada · ${b.pendientes} archivo(s) esperando · ${b.cuarentena} evento(s) en duda` : '⚠️ No se encuentra la carpeta. ¿Está conectada la unidad o Drive?') : 'Sin carpeta: el puente está apagado.'} Nexus crea dentro: AGemini/ y AMuse/ (ahí escriben los agentes) y NexusLunar/ (planes, diferencias y acuses). Recomendado: <code>/home/&lt;tu usuario&gt;/AsistentePersonal</code> sincronizada con Drive (guía: docs/integraciones/DRIVE_KUBUNTU.md).</small>
+          <small class="muted">${b.carpeta ? (b.disponible ? `Conectada · ${b.pendientes} archivo(s) esperando · ${b.cuarentena} evento(s) en duda` : 'No se encuentra la carpeta. ¿Está conectada la unidad o Drive?') : 'Sin carpeta: el puente está apagado.'} Nexus crea dentro: AGemini/ y AMuse/ (ahí escriben los agentes) y NexusLunar/ (planes, diferencias y acuses). Recomendado: <code>/home/&lt;tu usuario&gt;/AsistentePersonal</code> sincronizada con Drive (guía: docs/integraciones/DRIVE_KUBUNTU.md).</small>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary btn-sm">Guardar carpeta</button>
             ${b.carpeta ? '<button type="button" class="btn btn-secondary btn-sm" data-bridge-process="1">Revisar ahora</button><button type="button" class="btn btn-secondary btn-sm" data-bridge-export="1">Publicar planes ahora</button>' : ''}
@@ -388,7 +388,7 @@ function renderPlanScheduleCard() {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>🕚 Horario de tus planes</h3>
+            <h3>Horario de tus planes</h3>
             <small>Si el sábado a esa hora no has aprobado la semana, Nexus la aprueba sola. Cada plan se publica una vez. Si la computadora estaba apagada, lo hace al encender</small>
           </div>
         </div>
@@ -408,7 +408,7 @@ function renderExportPolicyCard() {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>🔒 Qué sale de tu computadora</h3>
+            <h3>Qué sale de tu computadora</h3>
             <small>En tus planes sale todo. El clima solo recibe la ubicación de tu ciudad</small>
           </div>
         </div>
@@ -445,7 +445,7 @@ function renderPermissionsAndAuditCards() {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>🛡️ Permisos de IA por Área</h3>
+            <h3>Permisos de IA por Área</h3>
             <small>Define en qué áreas puede actuar directo (con Deshacer) o solo consultar</small>
           </div>
         </div>
@@ -475,20 +475,20 @@ function renderPermissionsAndAuditCards() {
 
 function renderEcosystemSpacesCard() {
   const catalog = [
-    ['learning', '📚 Aprendizaje y Conocimiento', 'Cursos, idiomas, temarios, libros y notas'],
-    ['creative', '🎵 Producción Creativa', 'Música, animación, motion, guiones e ideas'],
-    ['home_logistics', '🏠 Hogar, Vehículos y Documentos', 'Mantenimientos, garantías, pólizas y vencimientos'],
-    ['career', '💼 Trabajo y Negocios', 'Proyectos laborales, minutas, clientes e ideas de negocio'],
-    ['social', '🤝 Relaciones, Ocio y Viajes', 'Contactos clave, películas, series, videojuegos y viajes'],
-    ['family_care', '👪 Familia, Cuidados y Mascotas', 'Personas a tu cuidado, mascotas, vacunas, escuela y citas'],
-    ['fiscal', '🧾 Fiscal y Trámites', 'Declaraciones, e.firma, constancias y deducibles'],
+    ['learning', 'Aprendizaje y Conocimiento', 'Cursos, idiomas, temarios, libros y notas'],
+    ['creative', 'Producción Creativa', 'Música, animación, motion, guiones e ideas'],
+    ['home_logistics', 'Hogar, Vehículos y Documentos', 'Mantenimientos, garantías, pólizas y vencimientos'],
+    ['career', 'Trabajo y Negocios', 'Proyectos laborales, minutas, clientes e ideas de negocio'],
+    ['social', 'Relaciones, Ocio y Viajes', 'Contactos clave, películas, series, videojuegos y viajes'],
+    ['family_care', 'Familia, Cuidados y Mascotas', 'Personas a tu cuidado, mascotas, vacunas, escuela y citas'],
+    ['fiscal', 'Fiscal y Trámites', 'Declaraciones, e.firma, constancias y deducibles'],
   ];
   const enabled = new Set(Array.isArray(state.enabledSpaces) ? state.enabledSpaces : []);
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>🧩 Espacios de Vida adicionales</h3>
+          <h3>Espacios de Vida adicionales</h3>
           <small>Activa o esconde áreas en el menú Espacios</small>
         </div>
         <span class="badge">${enabled.size}/${catalog.length} activos</span>
@@ -524,7 +524,7 @@ function renderDriveBackupCard(tz) {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>☁️ Respaldo semanal a Drive</h3>
+            <h3>Respaldo semanal a Drive</h3>
             <small>Cada vez que apruebas una semana, Nexus arma el respaldo completo (con todos tus planes e historial) y lo sube con rclone a <strong>AsistentePersonal/NexusLunar/Respaldos</strong>, una carpeta que solo está en Drive. La copia de tu computadora se borra en cuanto Drive confirma la subida. Sin internet, espera <strong>uno solo</strong> y se vuelve a intentar cada 15 minutos.</small>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="drive-backup-run-btn" ${d.activo ? '' : 'disabled'}>Respaldar a Drive ahora</button>
@@ -610,7 +610,7 @@ export async function renderSystemView(contentEl) {
         ${renderPlanScheduleCard()}
         ${renderWorkDefaultCard(tipoTrabajo)}
         <article class="card">
-          <div class="card-head"><div><h3>🖼 Apariencia</h3><small>Fondo e imágenes de tarjetas: pon tus archivos en la carpeta <span class="mono">data/imagenes</span> de Nexus</small></div></div>
+          <div class="card-head"><div><h3>Apariencia</h3><small>Fondo e imágenes de tarjetas: pon tus archivos en la carpeta <span class="mono">data/imagenes</span> de Nexus</small></div></div>
         </article>
       </div>
       ${renderEcosystemSpacesCard()}
@@ -638,7 +638,7 @@ export async function renderSystemView(contentEl) {
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>💾 Respaldar tus datos</h3>
+            <h3>Respaldar tus datos</h3>
             <small>Nexus arma un solo archivo <span class="mono">.tar.gz</span> y te pregunta dónde guardarlo (tu Drive, otro disco, una USB). <strong>Nexus no guarda copias en tu computadora</strong>; lo único automático es el respaldo semanal a Drive, si lo activas abajo.</small>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="backup-now-btn">Respaldar ahora</button>
@@ -702,7 +702,7 @@ export async function renderSystemView(contentEl) {
       <article class="card" style="border-color: rgba(239, 68, 68, 0.35);">
         <div class="card-head">
           <div>
-            <h3>🧹 Borrar Datos de Prueba antes de Carga Real</h3>
+            <h3>Borrar Datos de Prueba antes de Carga Real</h3>
             <small>Antes te pregunta si quieres respaldar y dónde guardarlo. Vacía tus registros conservando modelos, permisos y bibliotecas.</small>
           </div>
           <span class="badge badge-warn">${state.purgePreview ? `${state.purgePreview.totalRows} registro(s) actuales` : 'Acción protegida'}</span>
@@ -722,7 +722,7 @@ export async function renderSystemView(contentEl) {
         }
         <div class="list-row" style="margin-bottom:12px;">
           <div>
-            <strong>🛡️ Marcar inicio de datos reales</strong>
+            <strong>Marcar inicio de datos reales</strong>
             <div style="font-size:12px;color:var(--text-secondary);">Activa este seguro cuando empieces a cargar tu vida real. Exigirá escribir BORRAR DATOS REALES para poder vaciar la base.</div>
           </div>
           <button type="button" id="toggle-production-mode-btn" class="toggle-switch" role="switch" aria-checked="${state.productionMode?.enabled ? 'true' : 'false'}" aria-label="Marcar inicio de datos reales">
@@ -747,14 +747,14 @@ export async function renderSystemView(contentEl) {
     sysBody = `
       <div class="grid-2">
         <article class="card">
-          <div class="card-head"><div><h3>📥 Importar a mano</h3><small>Cada archivo se importa en su área, donde también ves lo que entendió Nexus</small></div></div>
+          <div class="card-head"><div><h3>Importar a mano</h3><small>Cada archivo se importa en su área, donde también ves lo que entendió Nexus</small></div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" data-jump-view="finance">Estado de cuenta del banco (Finanzas)</button>
             <button type="button" class="btn btn-secondary btn-sm" data-jump-view="health">Actividad del reloj (Salud física)</button>
           </div>
         </article>
         <article class="card">
-          <div class="card-head"><div><h3>🐺 Werewolf Atrium</h3><small>La puerta local para Atrium queda abierta mientras Nexus está abierto</small></div></div>
+          <div class="card-head"><div><h3>Werewolf Atrium</h3><small>La puerta local para Atrium queda abierta mientras Nexus está abierto</small></div></div>
         </article>
         <article class="card">
           <div class="card-head">
@@ -799,7 +799,6 @@ export async function renderSystemView(contentEl) {
   contentEl.innerHTML = `
     <section class="notion-page-hero">
       <div class="notion-hero-title">
-        <div class="notion-hero-icon" aria-hidden="true">⚙</div>
         <div>
           <h2>Ajustes y Sistema</h2>
           <p>Todo en cinco grupos.</p>

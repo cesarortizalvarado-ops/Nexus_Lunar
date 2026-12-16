@@ -149,14 +149,17 @@ export function renderMoodEnergySparkline(dailyMatrix = []) {
   `;
 }
 
-export function renderProgressBarSvg(ratio, label = null) {
+export function renderProgressBarSvg(ratio, label = null, { tope = false } = {}) {
   const width = 260;
   const height = 22;
   const hasRatio = typeof ratio === 'number' && Number.isFinite(ratio);
   const clamped = hasRatio ? Math.max(0, Math.min(1, ratio)) : 0;
   const pct = hasRatio ? Math.round(clamped * 100) : null;
   const fillWidth = Math.round(clamped * width);
-  const barColor = !hasRatio ? '#252b42' : pct >= 100 ? '#22c55e' : '#7c5cff';
+  // En un tope (presupuesto) llegar al 100 % es malo; en un avance, es bueno
+  const barColor = !hasRatio ? '#252b42'
+    : tope ? (ratio >= 1 ? '#b91c1c' : ratio >= 0.85 ? '#b45309' : '#7c5cff')
+      : pct >= 100 ? '#15803d' : '#7c5cff';
   const displayLabel = label ?? (hasRatio ? `${pct}%` : 'Sin tareas');
 
   return `

@@ -1,6 +1,6 @@
 // Menú nuevo: «Espacios» y «Transversales» son tarjetas que abren cada pantalla.
 // Las imágenes son de la persona (data/imagenes/); sin ellas, la tarjeta va lisa.
-import { apiFetch, escapeHtml, todayLocalIso } from '../api.js';
+import { apiFetch, diaMes, escapeHtml, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 
 const GRUPOS = [
@@ -44,8 +44,8 @@ async function resumenes() {
     ...AREAS.map((a) => apiFetch(`/api/spaces/v2/summary?area=${a}`).catch(() => null)),
   ]);
   const out = {};
-  const peso = snap?.profile?.biometrics?.currentWeightKg;
-  if (peso) out.health = [`${peso} kg`, 'último peso'];
+  const peso = snap?.latestWeight;
+  if (peso) out.health = [`${peso.kg} kg`, peso.date ? `peso del ${diaMes(peso.date)}` : 'último peso'];
   if (noche?.comidas?.length) out.nutrition = [`${noche.comidas.length}`, 'comidas en el menú de hoy'];
   const animo = panorama?.dailyMatrix?.at(-1)?.mood?.mood_score;
   if (animo) out.mental = [`${animo} de 5`, 'ánimo de hoy'];

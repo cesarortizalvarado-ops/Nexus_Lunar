@@ -84,6 +84,9 @@ import { createCIOContractBridge } from '../integration/cio/cio-contract.js';
 import { markdownAdapter, csvAdapter, jsonAdapter } from '../integration/importers/text-adapters.js';
 import { xlsxAdapter } from '../integration/importers/xlsx-adapter.js';
 import { createDatedActionsService } from '../application/planning/dated-actions-service.js';
+import { periodBounds } from '../domain/planning/periods.js';
+import { upcomingPayments } from '../domain/finance/upcoming-payments.js';
+import { addDaysIso } from '../domain/planning/dated-actions.js';
 import { createWeekSignalsService } from '../application/planning/week-signals-service.js';
 import { createWeeklyHistoryRepository } from '../infrastructure/repositories/weekly-history-repository.js';
 import { createFoodProductLinksRepository } from '../infrastructure/repositories/food-product-links-repository.js';
@@ -234,7 +237,7 @@ export function createNexusCore(configOverrides = {}) {
   const observationService = createObservationService({ executionRepository: execRepo, referenceResolver, clock });
 
   const financialAccountService = createFinancialAccountService({ financeRepository: financeRepo, clock });
-  const financialTransactionService = createFinancialTransactionService({ financeRepository: financeRepo, referenceResolver, transactionService, auditService, clock });
+  const financialTransactionService = createFinancialTransactionService({ financeRepository: financeRepo, referenceResolver, transactionService, auditService, clock, upcoming: () => upcomingDue() });
   const budgetService = createBudgetService({ financeRepository: financeRepo, clock });
   const reserveService = createReserveService({ financeRepository: financeRepo, referenceResolver, clock });
   const financialCommitmentService = createFinancialCommitmentService({ financeRepository: financeRepo, referenceResolver, clock });
@@ -298,13 +301,13 @@ export function createNexusCore(configOverrides = {}) {
   // H-49: la preagenda anterior (planning-engine y planning-services) se retiró; la agenda la arma week-builder
   const specializedSpacesService = createSpecializedSpacesService({
     repository: specializedSpacesRepo,
+    today: () => clock.todayDate(),
     // H-32: el peso del registro del día también cuenta como actualización
-    latestWeightDate: (referenceDate) => {
+    latestWeighIn: (referenceDate) => {
       try {
-        const row = persistenceService.getDatabase()
-          .prepare('SELECT MAX(date) AS d FROM daily_checkins WHERE body_weight_kg IS NOT NULL AND date <= ?')
-          .get(String(referenceDate).slice(0, 10));
-        return row?.d ?? null;
+        return persistenceService.getDatabase()
+          .prepare('SELECT date, body_weight_kg AS kg FROM daily_checkins WHERE body_weight_kg IS NOT NULL AND date <= ? ORDER BY date DESC LIMIT 1')
+          .get(String(referenceDate).slice(0, 10)) ?? null;
       } catch {
         return null;
       }
@@ -387,6 +390,13 @@ export function createNexusCore(configOverrides = {}) {
     knowledgeLibraryService,
     clock,
   });
+  // Pagos entre hoy y el próximo ingreso (el día de pago siguiente)
+  function upcomingDue() {
+    const hoy = clock.todayDate();
+    const paydays = systemRepository.findModuleById('finance')?.configuration?.paydays ?? undefined;
+    const hasta = periodBounds('quincena', addDaysIso(hoy, 1), paydays).hasta;
+    return { hasta, pagos: upcomingPayments({ hoy, hasta, ...datedActionsService.readInputs(hoy) }) };
+  }
   const datedActionsService = createDatedActionsService({
     specializedSpacesService,
     financialCommitmentService,

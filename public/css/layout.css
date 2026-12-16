@@ -31,7 +31,7 @@
 
 .nav-badge {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.6px;
   padding: 2px 6px;
@@ -94,7 +94,7 @@
   flex: 1;
   min-width: 0;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .chat-messages {
@@ -114,7 +114,7 @@
   border: 1px dashed var(--border-strong);
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -150,7 +150,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -188,7 +188,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .chat-proposal-card {
@@ -199,7 +199,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .chat-form {
@@ -267,7 +267,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .mini-cell.is-saturday {
