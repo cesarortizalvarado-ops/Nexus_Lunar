@@ -7,11 +7,14 @@ Se borra con `docs/temporal/` al terminar Nexus.
 
 Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (cifras y uso).
 
-- **Ola 1, hecha:** un solo peso con su fecha; disponible, saldo y comprometido con su cuenta a la vista;
-  semáforo con icono y palabra; sin «0 de 0»; iconos de línea en el menú, sin emojis; letra de 13 px o más.
+- **Ola 1:**
+  - Implementado: un solo peso con su fecha; disponible, saldo y comprometido con su cuenta a la vista; sin
+    peso en 14 días el menú usa el último que haya.
+  - Parcial: semáforo (solo en Finanzas); estados vacíos (cifras «0 de 0» y cuenta sin crear); iconos de línea
+    (solo el menú lateral; en lo demás se quitaron los emojis); letra de 13 px (la agenda conserva etiquetas
+    pequeñas para no recortar y quedan textos fijos pequeños en algunas plantillas).
 - **Ola 2:** tablero de Finanzas y registro en 1 o 2 toques.
 - **Ola 3:** los demás espacios; después Proyectos, Metas y Hábitos.
-- Por revisar de la ola 1: en Agenda, los bloques de 30 min recortan más el texto con la letra nueva.
 
 Decisiones del 2026-12-16:
 
@@ -35,7 +38,6 @@ Falta de ese plan:
 
 Detalles vistos al construir:
 
-- El menú avisa «No hay ningún peso registrado» si no hay peso en los últimos 14 días, aunque haya anteriores.
 - Archivar un hábito todavía no tiene herramienta MCP.
 - «Tengo que ir a pagarlo» solo se marca en el editor de compromisos.
 - Las sugerencias con botón son solo para hábitos.

@@ -8,7 +8,7 @@ export function cifraDisponible(c) {
   const hasta = c.committed_until ? diaMes(c.committed_until) : null;
   const fila = (texto, monto, clase = '') => `<li class="${clase}"><span>${texto}</span><span class="mono">${monto}</span></li>`;
   const pagos = (c.committed_items ?? []).map((p) => fila(
-    `${escapeHtml(p.nombre)}${p.vence ? ` · ${p.vencido ? 'venció' : 'vence'} ${diaMes(p.vence)}` : ''}`, `− ${pesos(p.monto)}`)).join('');
+    `${escapeHtml(p.nombre)}${p.vence ? ` · ${p.vencido ? 'venció' : 'vence'} ${diaMes(p.vence)}` : ' · sin fecha'}`, `− ${pesos(p.monto)}`)).join('');
   const disponible = Number(c.available_money);
   return `<div class="stat-box"><span>Disponible</span><strong>${pesos(disponible)}</strong>
     ${disponible < 0 ? semaforo('mal', 'No alcanza') : semaforo('bien', 'Alcanza')}

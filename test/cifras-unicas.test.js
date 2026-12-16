@@ -33,3 +33,15 @@ test('peso: gana el dato más reciente entre el registro del día y el escrito a
   weighIn = { date: '2026-12-17', kg: 77.5 };
   assert.equal(service.getSnapshot().latestWeight.kg, 77.5);
 });
+
+test('deshacer un cambio de peso devuelve la fecha anterior, no la de hoy', () => {
+  let state = { profile: { biometrics: { sex: 'male', birthDate: '1986-06-20', heightCm: 175, currentWeightKg: 82 } } };
+  const service = createSpecializedSpacesService({
+    repository: { loadState: () => structuredClone(state), saveState: (next) => { state = structuredClone(next); } },
+    latestWeighIn: () => ({ date: '2026-12-05', kg: 79 }),
+    today: () => '2026-12-16',
+  });
+  service.updateBiometricsSpace({ currentWeightKg: 78 });
+  service.updateBiometricsSpace({ currentWeightKg: 82, weightRecordedOn: null });
+  assert.deepEqual(service.getSnapshot().latestWeight, { kg: 79, date: '2026-12-05' });
+});

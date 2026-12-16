@@ -893,3 +893,7 @@ pre.markdown-box {
 .stat-box .calculo li span:first-child { flex: 1; }
 .stat-box .calculo small { display: block; margin-top: 6px; }
 .stats-grid .stat-box:has(.calculo[open]) { grid-column: 1 / -1; }
+.stat-box .semaforo, .stat-box .semaforo svg { text-transform: none; letter-spacing: normal; }
+.stat-box span.semaforo { font-size: 0.8125rem; font-weight: 500; }
+.stat-box span.semaforo-mal { color: #f87171; }
+.stat-box span.semaforo-bien { color: #34d399; }

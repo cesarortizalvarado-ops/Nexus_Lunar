@@ -392,10 +392,16 @@ export function createNexusCore(configOverrides = {}) {
   });
   // Pagos entre hoy y el próximo ingreso (el día de pago siguiente)
   function upcomingDue() {
-    const hoy = clock.todayDate();
-    const paydays = systemRepository.findModuleById('finance')?.configuration?.paydays ?? undefined;
-    const hasta = periodBounds('quincena', addDaysIso(hoy, 1), paydays).hasta;
-    return { hasta, pagos: upcomingPayments({ hoy, hasta, ...datedActionsService.readInputs(hoy) }) };
+    try {
+      const hoy = clock.todayDate();
+      const paydays = systemRepository.findModuleById('finance')?.configuration?.paydays ?? undefined;
+      const hasta = periodBounds('quincena', addDaysIso(hoy, 1), paydays).hasta;
+      // Los pagos sin fecha también están comprometidos
+      const pagos_unicos = financialCommitmentService.listPendingCommitments();
+      return { hasta, pagos: upcomingPayments({ hoy, hasta, ...datedActionsService.readInputs(hoy), pagos_unicos }) };
+    } catch {
+      return null; // sin fecha de pago clara, se cuentan todos los pendientes
+    }
   }
   const datedActionsService = createDatedActionsService({
     specializedSpacesService,

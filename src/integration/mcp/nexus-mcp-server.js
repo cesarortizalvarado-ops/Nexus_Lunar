@@ -1226,7 +1226,7 @@ export function createNexusMcpServer({ core }) {
       summary = `Peso actualizado a ${nextWeight} kg`;
       if (typeof prevWeight === 'number' && prevWeight >= 30) {
         undoOp = 'spaces.biometrics.update';
-        undoPayload = { currentWeightKg: prevWeight };
+        undoPayload = { currentWeightKg: prevWeight, weightRecordedOn: snap.profile.biometrics.weightRecordedOn ?? null };
       }
     } else if (name === 'nexus_capture_inbox') {
       result = await execOp('inbox.capture', {

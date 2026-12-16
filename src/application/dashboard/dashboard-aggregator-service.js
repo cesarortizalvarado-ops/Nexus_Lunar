@@ -237,7 +237,11 @@ export function createDashboardAggregatorService({
 
     const activeGoalsForFeasibility = goals.filter((g) => g.status === 'ACTIVE');
     const feasibility = snapshot.profile
-      ? evaluateGoalFeasibility(activeGoalsForFeasibility, {}, snapshot.profile)
+      ? evaluateGoalFeasibility(activeGoalsForFeasibility, {}, {
+        ...snapshot.profile,
+        // El mismo peso que se ve en las pantallas
+        biometrics: { ...snapshot.profile.biometrics, currentWeightKg: snapshot.latestWeight?.kg ?? snapshot.profile.biometrics?.currentWeightKg },
+      })
       : null;
 
     const projects = rawProjects

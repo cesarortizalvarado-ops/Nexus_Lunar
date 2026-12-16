@@ -168,7 +168,13 @@ export function createWeekInputsService({
       const checkins = weeklyHistoryRepository.listCheckinsFull
         ? weeklyHistoryRepository.listCheckinsFull(addDaysIso(weekStart, -14), addDaysIso(weekStart, -1))
         : [];
-      const registros_peso = checkins.filter((c) => typeof c.body_weight_kg === 'number').map((c) => ({ fecha: c.date, peso_kg: c.body_weight_kg }));
+      // Sin pesos en 14 días se usa el último que haya, aunque sea más viejo
+      const conPeso = (lista) => lista.filter((c) => typeof c.body_weight_kg === 'number').map((c) => ({ fecha: c.date, peso_kg: c.body_weight_kg }));
+      let registros_peso = conPeso(checkins);
+      if (!registros_peso.length && weeklyHistoryRepository.listCheckinsFull) {
+        registros_peso = conPeso(weeklyHistoryRepository.listCheckinsFull('1900-01-01', addDaysIso(weekStart, -1)))
+          .sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(-1);
+      }
 
       // Entrenamiento: molestias de la semana anterior e historial real
       // O-45: molestias de la última semana que la noche no marcó como "ya no"

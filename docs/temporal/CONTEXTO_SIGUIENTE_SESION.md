@@ -1,4 +1,4 @@
-# Contexto para la siguiente sesión (actualizado el 2026-12-13)
+# Contexto para la siguiente sesión (actualizado el 2026-12-16)
 
 Documento de traspaso entre conversaciones. Dice **dónde quedó Nexus Lunar, qué se decidió y qué sigue**,
 en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigente sigue en `VISION.md`
@@ -10,14 +10,12 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-13:** hecho el plan de observaciones de la interfaz (Inicio y agenda, tableros de Salud,
-tarjetas y bibliotecas, Quincena y Mes). 393 pruebas. Todo en `main`; **los últimos commits no están subidos
-a GitHub** (falta que el usuario lo pida).
+**Estado al 2026-12-16:** hecha la ola 1 de la interfaz definitiva (detalle y lo parcial en `PENDIENTES.md`).
+396 pruebas. Todo en `main`; los commits de la ola 1 no están subidos a GitHub (falta que el usuario lo pida).
 
-**Sigue:** el usuario prueba la interfaz, sobre todo los tableros de Salud, y dice qué cambiar antes de hacer
-los de las demás áreas. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades
-estimadas o confirmadas. Las marcas antiguas sembradas por la demo no están en la bitácora y no se pueden
-quitar desde los tableros.
+**Sigue:** ola 2, tablero de Finanzas y registro en 1 o 2 toques. El usuario aún debe revisar los tableros de
+Salud. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades estimadas o
+confirmadas. Las marcas antiguas sembradas por la demo no se pueden quitar desde los tableros.
 
 **Decidido el 2026-12-13:** el chat y la IA pasan a Werewolf Atrium sin cambiar nada (solo dónde está el
 chat y quién controla el modelo; mismos permisos), cuando Atrium esté listo. Banco, Google Fit y

@@ -126,7 +126,13 @@ export function createSpecializedSpacesService({ repository, latestWeighIn = () 
     validateBiometrics(updatedBiometrics);
 
     const nowIso = recordedAt || new Date().toISOString();
-    state.profile.biometrics = stampWeight(updatedBiometrics, state.profile.biometrics);
+    // Deshacer manda la fecha anterior (o null) y esa es la que vale
+    if ('weightRecordedOn' in biometricsPatch) {
+      if (!biometricsPatch.weightRecordedOn) delete updatedBiometrics.weightRecordedOn;
+      state.profile.biometrics = updatedBiometrics;
+    } else {
+      state.profile.biometrics = stampWeight(updatedBiometrics, state.profile.biometrics);
+    }
     state.biometricsUpdatedAt = nowIso;
     state.updatedAt = nowIso;
 
