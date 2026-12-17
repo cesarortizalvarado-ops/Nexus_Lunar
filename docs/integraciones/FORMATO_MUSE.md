@@ -61,7 +61,7 @@ Archivo `AMuse/capturas/2026-12-14_0500_clima.json`:
 - Obligatorio: `fecha` y al menos uno de `lluvia_pct` (entero de 0 a 100), `max_c` o `min_c` (°C). `ciudad` es opcional.
 - Para cada día vale el último pronóstico que Nexus recibió, y manda sobre su consulta propia a internet.
 - **El `event_id` del clima sí cambia en cada envío.** Si se repite, Nexus cree que es el mismo archivo y no actualiza nada.
-- Nexus lo lee solo cuando está abierto y después de que Drive se sincroniza (cada hora y a las 05:40). *Por confirmar:* la hora a la que Muse lo manda (sugerencia: antes de las 05:00).
+- Nexus lo lee solo cuando está abierto y después de que Drive se sincroniza (cada hora y a las 05:40). Muse lo manda antes de las 05:00 (decidido el 2026-12-17), para que esté cuando Nexus lo lea.
 
 ## 3. Lo real del día (cada noche)
 

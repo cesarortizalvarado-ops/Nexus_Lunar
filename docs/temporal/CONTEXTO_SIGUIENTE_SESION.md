@@ -1,4 +1,4 @@
-# Contexto para la siguiente sesión (actualizado el 2026-12-16)
+# Contexto para la siguiente sesión (actualizado el 2026-12-17)
 
 Documento de traspaso entre conversaciones. Dice **dónde quedó Nexus Lunar, qué se decidió y qué sigue**,
 en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigente sigue en `VISION.md`
@@ -10,26 +10,29 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-16 (cierre de la sesión):** hechas las tres olas de la interfaz definitiva y los bloques 1 a 5
-del «último estirón» (motor, paneles, puente, herramientas MCP, ticket con foto en el respaldo, guía del `client_id`,
-estado de Atrium, limpieza, y ahora la fecha/zona horaria para Atrium y las pruebas del formato de Drive).
-415 pruebas, esquema v42, `prueba:f114` 49/49 y `simular:semana` 44/44. El usuario revisó las pantallas nuevas (bien)
-y autorizó subir `main` a GitHub.
+**Estado al 2026-12-17 (cierre de la sesión):** el usuario decidió la seguridad por MCP y se construyó:
+- **Finanzas pide confirmación** (esquema v43): la acción de la IA no se ejecuta; queda un aviso visible en todas
+  las pantallas hasta confirmar, cancelar o vencer (7 días). La IA puede dejar dudas pendientes
+  (`nexus_leave_pending`) y resolver con el «sí» del usuario (`nexus_resolve_confirmation`). 100 herramientas MCP.
+- **Sin «modo datos reales»**: la purga pide una sola frase (`BORRAR TODO`).
+- **Formato de Drive más tolerante** (solo lo inequívoco) y con acuse para archivos mal nombrados.
+- Interfaz: «Aciertos» con tema en Aprendizaje, «comida estimada», persona sin frecuencia en «Lo que toca»; deshacer
+  al quitar movimientos y registros por IA.
+- `VISION.md` actualizado (varios modelos, solo el usuario los cambia; nube vía Atrium con su permiso).
+- 427 pruebas, esquema v43. Caché `data/app-window-profile` borrada (se regenera).
 
 **Sigue (en orden):**
-1. El usuario decide la seguridad por MCP (permisos por área, carpeta compartida, modo datos reales, resolver lo que
-   está en duda, modelo de IA); se le explicó en simple y falta su respuesta.
-2. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
-3. Werewolf Atrium: el usuario pasa al equipo `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` (trae la respuesta de
-   Nexus y cómo preparar Demo 40); cuando cierren su auditoría y él autorice, se prueba la conexión y luego se traslada
-   el chat (N7 al final).
-4. El usuario crea su `client_id` propio de rclone (antes de abril de 2027, guía en `DRIVE_KUBUNTU.md`).
+1. **Herramientas MCP que faltan** (medidas en `PENDIENTES.md`: 93 operaciones diarias sin herramienta): calendario,
+   transferencias, pausar hábitos, proyectos, rutinas, etc., por tandas pequeñas.
+2. **Interfaz pendiente:** semáforo fuera de Finanzas, estados vacíos, iconos de línea; el usuario revisa los
+   tableros de los espacios.
+3. **N7** (quitar chat e IA de Nexus): inventario listo en `atrium/N7_RETIRO_DEL_CHAT_Y_LA_IA.md`; se ejecuta
+   cuando Atrium pase su aceptación (§7) y el usuario lo autorice.
+4. **Prueba real con Gemini y Muse:** la hace el usuario con `PROTOCOLO_PRUEBA_GEMINI_MUSE.md`.
+5. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
+6. El usuario crea su `client_id` propio de rclone (antes de abril de 2027, guía en `DRIVE_KUBUNTU.md`).
 
-**Parcial (detalle en `PENDIENTES.md`):** estimados en suscripciones y compras y casilla en pantalla para compromisos
-con fecha; campo «tema» en el formulario de Aprendizaje; quitar un movimiento o un registro de espacio por IA no
-tiene deshacer (queda en la bitácora). Decisiones abiertas del usuario: seguridad por MCP (permisos por área,
-carpeta compartida, modo datos reales, resolver lo que está en duda, modelo de IA), `client_id` propio de rclone
-antes de abril de 2027 y qué más debe llegar por Drive.
+**Decisiones abiertas:** qué datos puede ver un modelo de nube; aceptación de Atrium (A1–A12 y fase 5).
 
 **Lo que NO se debe hacer:** tocar `data/real/`, `~/AsistentePersonal`, `/home/dante/PROYECTOS/ollama/models` ni
 escribir en `/home/dante/PROYECTOS/Apps/Werewolf_Atrium` (solo lectura); probar sin `RCLONE_CONFIG=/dev/null`.
