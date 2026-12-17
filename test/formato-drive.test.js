@@ -223,7 +223,7 @@ test('archivos que llegan por Drive: qué se acepta, qué se rechaza con acuse y
 });
 
 test('los tres documentos del formato dicen cuáles son los errores comunes', async () => {
-  const frases = [/BOM/, /```json/, /punto decimal/, /AAAA-MM-DD/, /HH:MM/, /\.json/];
+  const frases = [/BOM/, /```json/, /78,4/, /14\/12\/2026/, /07:00/, /\.json/];
   const docs = [INSTR, leer('FORMATO_MUSE.md')];
   await conPuente(async ({ ap, core }) => {
     core.bridgeService.ensureLayout?.();
