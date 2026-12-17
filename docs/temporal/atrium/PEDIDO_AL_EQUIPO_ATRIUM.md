@@ -1,0 +1,48 @@
+# Pedido al equipo técnico de Werewolf Atrium (2026-12-16)
+
+Para pegar o compartir con la sesión que construye Atrium. Escrito desde Nexus Lunar. Nexus **ya está listo**
+del lado suyo; lo que falta es de Atrium. Contexto completo: `docs/temporal/atrium/PARA_WEREWOLF_ATRIUM.md`
+(§3 qué copiar, §7 qué significa «funciona tal cual», §8 cómo probar sin riesgo, §12 estado) y el contrato en
+`docs/integraciones/HERRAMIENTAS_MCP.md`.
+
+## Qué necesita Atrium para quedar listo para conectar con Nexus
+
+1. **Cerrar la auditoría antes de conectar.** En su `PLAN.md`, Fase 4, queda abierto: «Resolver o aceptar
+   explícitamente los hallazgos pendientes A1–A3 y A5–A12». Cada uno se corrige o se acepta por escrito, con el
+   visto bueno del usuario. Su `CLAUDE.md` prohíbe conectar con Nexus antes de eso.
+2. **Autorización expresa del usuario para conectar.** Sin ella no se abre ninguna conexión, ni de lectura.
+3. **Fase 5: el espacio «Nexus» como módulo del SDK común**, sin lógica de Nexus en el núcleo de Atrium:
+   conversación diaria por fecha local, historial, comandos rápidos sin modelo, consultas de agenda y pagos con
+   fechas exactas, propuestas (aceptar y rechazar), deshacer, dictado y lectura en voz alta, aviso de crisis.
+4. **Transporte hacia Nexus:** cliente MCP por el socket local `$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`
+   (`POST /mcp`, JSON-RPC). Cada `tools/call` lleva `params._meta.nexus` con `app: "werewolf-atrium"`,
+   `conversacion`, `origen` (`pedido` o `inferido`), `peticion` (lo que escribió el usuario), `modelo` y
+   `permiso`. Descubrir las herramientas con `tools/list` (hoy son 97), no copiarlas a mano.
+5. **Deshacer:** usar `nexus/actions` y `nexus/undo {actionId}`. Comprobar que alcanza para que el botón
+   «Deshacer» del chat funcione igual que hoy (Atrium solo deshace lo suyo).
+6. **Aviso de crisis emocional obligatorio** (`src/shared/crisis-guard.js` de Nexus como referencia). Nexus se
+   queda con el suyo.
+7. **Reglas que Atrium debe respetar** (decididas por el usuario):
+   - Solo modelos locales (Ollama), elegidos por el usuario; sin nube.
+   - La IA nunca arma el plan semanal. No hay aprobación por frase: la aprueba el usuario (o la IA local cuando
+     él se lo pide) y, si no, se sella sola el sábado a las 23:00.
+   - Lo que el usuario pide se registra directo; lo inferido se marca como inferido (`nexus_infer`).
+   - Atrium **nunca abre la base de datos de Nexus**; solo habla por el socket.
+   - Fuera del alcance de la IA: borrado definitivo, restaurar, purga, importar archivos y bibliotecas, agregar
+     fichas, cambiar permisos.
+8. **Probar sin riesgo:** solo con Demo 40, otra carpeta y otro puerto (`NEXUS_LUNAR_PORT=4399`), siempre con
+   `RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1`; nunca con `~/AsistentePersonal` como carpeta del puente ni
+   tocando `data/`. Una Nexus recién arrancada enciende sola el respaldo a Drive.
+9. **Nexus debe estar abierto** para que Atrium funcione; si no, Atrium avisa con un error claro y no abre otro motor.
+
+## Lo que NO es de Atrium
+
+- Cambios en Nexus (más herramientas, permisos, quitar el chat de Nexus = N7): los pide el usuario en la sesión de
+  Nexus. Atrium no modifica la carpeta de Nexus.
+- N7 (quitar el chat y la IA de Nexus) se hace al final, cuando Atrium ya haga todo lo de la lista §7 del documento
+  de arranque.
+
+## Cómo sabrá el usuario que está listo
+
+Cuando Atrium pase la lista de §7 de `PARA_WEREWOLF_ATRIUM.md` contra una Nexus con Demo 40, con el usuario
+mirando, y los hallazgos A1–A12 estén cerrados o aceptados.

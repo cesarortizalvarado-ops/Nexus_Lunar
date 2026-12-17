@@ -29,7 +29,7 @@ Actualizado: 2026-12-16 (esquema v42, 406 pruebas).
 | `src/core/` | Arranque del núcleo, registro de operaciones, auditoría, reloj | — |
 | `public/` | Interfaz web (vistas en `public/js/views/`) | Solo muestra y pide; no calcula |
 | `electron/` | Ventana propia (`main.js`) | No toca la base de datos; solo arranca y apaga el motor |
-| `test/` | Pruebas (`test/perfiles/`: auditoría de 8 perfiles ficticios) | Solo datos ficticios |
+| `test/` | Pruebas | Solo datos ficticios |
 | `scripts/` | Semillas demo, simulador, respaldos, bibliotecas | — |
 | `conocimiento-demo/` | 4 bibliotecas ficticias por área (general, salud física, nutrición, agenda; 141 piezas) | — |
 | `docs/` | Documentación vigente; `docs/temporal/` se borra al terminar Nexus | — |

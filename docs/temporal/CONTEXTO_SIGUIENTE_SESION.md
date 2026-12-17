@@ -10,14 +10,29 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-16:** hechas las tres olas de la interfaz definitiva y los bloques 1 a 3 del «último estirón»
-(motor: quincena y mes fijos, montos estimados; paneles; conexiones y Atrium; detalle en `PENDIENTES.md`).
-406 pruebas, esquema v42. Todo en `main`; nada está subido a GitHub (falta que el usuario lo pida).
+**Estado al 2026-12-16 (cierre de la sesión):** hechas las tres olas de la interfaz definitiva y los bloques 1 a 4 del
+«último estirón»: motor (quincena y mes fijos con el reloj interno, montos estimados), siete paneles, puente con
+tres marcas nuevas, herramientas MCP nuevas, ticket con su foto en el respaldo, guía del `client_id`, estado de
+Atrium y limpieza de carpeta y documentos. 406 pruebas, esquema v42, `prueba:f114` 49/49 y `simular:semana` 44/44.
+Todo en `main`; **nada está subido a GitHub** (falta que el usuario lo pida).
 
-**Sigue:** (1) bloque 4: limpieza (esperan decisión `adaptation.*` y `availability_*`); (2) bloque 5: pruebas de
-punta a punta (`prueba:f114`, `simular:semana`, revisión con el usuario); (3) cargar los datos reales al final.
-Werewolf Atrium todavía no puede recibir el chat (su auditoría A1–A3 y A5–A12 sigue abierta; ver
-`docs/temporal/atrium/PARA_WEREWOLF_ATRIUM.md` §12).
+**Sigue (en orden):**
+1. El usuario revisa las pantallas nuevas (Inicio «Anotar rápido», paneles, aviso de cambios en Mes y quincena) y
+   pide ajustes.
+2. Bloque 5: pruebas de punta a punta (`RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1 npm test`, `npm run check`,
+   `npm run prueba:f114`, `npm run simular:semana -- 1,2`, y recorrer la app real con Demo 40).
+3. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
+4. Werewolf Atrium: el usuario pide al equipo lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md`; cuando cierren
+   su auditoría y él autorice, se traslada el chat (N7 al final).
+
+**Parcial (detalle en `PENDIENTES.md`):** estimados en suscripciones y compras y casilla en pantalla para compromisos
+con fecha; campo «tema» en el formulario de Aprendizaje; quitar un movimiento o un registro de espacio por IA no
+tiene deshacer (queda en la bitácora). Decisiones abiertas del usuario: seguridad por MCP (permisos por área,
+carpeta compartida, modo datos reales, resolver lo que está en duda, modelo de IA), `client_id` propio de rclone
+antes de abril de 2027 y qué más debe llegar por Drive.
+
+**Lo que NO se debe hacer:** tocar `data/real/`, `~/AsistentePersonal`, `/home/dante/PROYECTOS/ollama/models` ni
+escribir en `/home/dante/PROYECTOS/Apps/Werewolf_Atrium` (solo lectura); probar sin `RCLONE_CONFIG=/dev/null`.
 
 **Decidido el 2026-12-13:** el chat y la IA pasan a Werewolf Atrium sin cambiar nada (solo dónde está el
 chat y quién controla el modelo; mismos permisos), cuando Atrium esté listo. Banco, Google Fit y

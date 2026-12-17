@@ -1,4 +1,4 @@
-// Regresiones de la auditoría de perfiles (test/perfiles/, 2026-12-11).
+// Regresiones de la auditoría de 8 perfiles ficticios (2026-12-11; la carpeta test/perfiles se retiró, queda en el historial de Git).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWeekDraft } from '../../src/application/planning/week-builder.js';

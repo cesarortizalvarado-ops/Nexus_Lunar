@@ -103,19 +103,21 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Decisiones que esperan al usuario
 
-- Módulo de adaptación (`adaptation.*`), ventanas de disponibilidad (`availability_*`) y panel clínico con rangos
-  fijos (`clinical-reference-library.js`): no se quitaron. `VISION.md` §5 pide que el plan se adapte (semana de
-  alivio), así que ¿se reutilizan como base o se borran?
 - Seguridad por MCP que sigue abierta: permisos de la IA por área, carpeta compartida, modo datos reales, resolver
-  lo que está en duda y modelo de IA. (Decidido el 2026-12-16: sale todo a Drive y se respalda todo, y la foto del
-  ticket se conserva y viaja en el respaldo.)
+  lo que está en duda y modelo de IA.
 - Cambiar tú el `client_id` propio de rclone antes de abril de 2027 (guía en `DRIVE_KUBUNTU.md`).
 - Qué eventos quieres además por Drive: queda fuera por ahora la configuración (cuentas, días de pago, empleos,
-  perfil, horario de sueño, rutinas, pausar o terminar metas).
-- Limpieza de la carpeta: `entregas/` (724 KB, entregas viejas), `data-demo40/` (2.6 MB, se recrea con
-  `npm run seed:demo40`), `test/perfiles/` (auditoría de 8 perfiles, la mayor parte de los 36 MB de `test/`),
-  `data/app-window-profile/` (287 MB, caché de la ventana; Electron lo recrea) y los documentos de `docs/temporal/`.
-  Ninguno se borró sin tu visto bueno.
+  perfil, horario de sueño, rutinas, pausar o terminar metas). Recomendación: dejarla fuera.
+- Pedir al equipo de Atrium lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` y autorizar la conexión
+  cuando cierren su auditoría.
+
+**Decidido el 2026-12-16:** sale todo a Drive y se respalda todo; la foto del ticket se conserva y viaja en el
+respaldo; se conservan la adaptación (`adaptation.*`), las ventanas de disponibilidad (`availability_*`) y el
+panel clínico con rangos fijos (`clinical-reference-library.js`) como base de la «semana de alivio» de
+`VISION.md` §5 (se reutilizan en la fase 2; no hay que borrarlos). Se borraron `entregas/`, `data-demo40/` y
+`test/perfiles/` (siguen en el historial de Git; `data-demo40/` se recrea con `npm run seed:demo40`).
+Quedan sin tocar `data/app-window-profile/` (287 MB, caché de la ventana) y `docs/temporal/`, que se borra al
+terminar Nexus.
 
 ## Detalles pendientes
 
@@ -136,8 +138,8 @@ tickets con la IA dentro de Nexus. Las pruebas simulan sus respuestas.
 ## Limpieza del código
 
 - Revisado el 2026-12-16: no hay archivos de código huérfanos (que nadie importe).
-- Módulos anteriores sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`):
-  **esperan tu decisión** (ver arriba).
+- Módulos anteriores sin pantalla (`availability_*`, `adaptation.*`, panel clínico fijo): se **conservan** como base
+  de la semana de alivio (decidido el 2026-12-16).
 - Panel clínico con rangos fijos en el código (`clinical-reference-library.js`).
 - Se queda: `knowledge_documents` (contenido de las bibliotecas), `inferLibrarySpaces` y `normalizeSpaces`.
 
@@ -146,4 +148,3 @@ tickets con la IA dentro de Nexus. Las pruebas simulan sus respuestas.
 - Espacios como vista de avances y más personalizados (fase 2 de `VISION.md`).
 - Cargar los datos reales, cuando Nexus esté terminado.
 - Apps del ecosistema (Efecto Luna Music, Animación, Motion, Escuela).
-- Planes viejos de auditoría de perfiles: `test/perfiles/`.

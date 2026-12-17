@@ -52,7 +52,7 @@ Mi asistente personal para Kubuntu. Recuerda por mí y cada semana (de domingo a
   - `src/interfaces/` HTTP (`http/`), terminal (`cli/`), MCP (`mcp/`).
   - `src/core/` arranque del núcleo, registro de operaciones, auditoría.
   - `public/` interfaz web (vistas en `public/js/views/`).
-  - `test/` pruebas (`test/perfiles/`: auditoría de 8 perfiles ficticios; se corre con `node test/perfiles/<perfil>/sembrar.js`). `scripts/` utilidades (semilla Demo 40, exportar auditoría, simulador de semanas).
+  - `test/` pruebas. `scripts/` utilidades (semilla Demo 40, exportar auditoría, simulador de semanas).
   - `conocimiento-demo/` biblioteca ficticia de las pruebas. `docs/` documentación (ver §1).
   - `data/` datos personales (no se versiona; hoy contiene Demo 40 completo, cargado con `npm run seed:completo`). `data-demo40/` se crea con `npm run seed:demo40` y no se versiona.
 - **Hardware:** Kubuntu, RTX 3060 de 12 GB, unos 24 GB de RAM, Ollama instalado.
