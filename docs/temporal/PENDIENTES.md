@@ -19,7 +19,15 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
   - Pendiente: registro en un toque fuera de Finanzas (atajos en Inicio); cambiar el monto al marcar
     «Pagado»; herramienta MCP para anular un movimiento
     (la de pagar ya existe, `nexus_pay_due`, con deshacer); el mes de «Gastado» se corta en hora UTC.
-- **Ola 3:** los demás espacios; después Proyectos, Metas y Hábitos.
+- **Ola 3:**
+  - Implementado: tablero común de los espacios con «Lo que toca» (lo calcula el motor, `proximos` del resumen),
+    anotar en dos toques, «Hecho hoy» con «Quitar» y deshacer de cada registro (Hogar, Familia, Vida, Aprendizaje,
+    Trabajo y Creador; Fiscal usa el mismo código, pero su pestaña solo aparece si el espacio está encendido).
+    Nombres de las cifras en lenguaje simple. Proyectos, Metas y Hábitos: cifras del panorama, estados en español,
+    deshacer al marcar hecha una tarea o archivar, y una marca de hábito equivocada se puede quitar.
+  - Parcial: una persona sin «cada cuántos días contactarla» no aparece en «Lo que toca»; el tablero de Fiscal no
+    se probó en el navegador; el tablero no recomienda cuánto tiempo dedicar (eso lo decide el motor semanal).
+  - Pendiente: revisión tuya de estos tableros; herramienta MCP para quitar un registro suelto de un espacio.
 
 Decisiones del 2026-12-16:
 

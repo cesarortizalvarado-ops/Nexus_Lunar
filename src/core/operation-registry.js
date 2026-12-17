@@ -123,6 +123,9 @@ export function createOperationRegistry(core) {
   q('goals.get', 'personal', req => core.goalService.getGoal(req.payload.id));
   m('goals.create', 'personal', 'CREATE', req => core.goalService.createGoal(req.payload));
   m('goals.update', 'personal', 'UPDATE', req => core.goalService.updateGoal(req.payload.id, req.payload));
+  m('goals.restoreStatus', 'personal', 'EXECUTE', req => core.goalService.restoreGoalStatus(req.payload.id, req.payload.status));
+  m('projects.restoreStatus', 'personal', 'EXECUTE', req => core.projectService.restoreProjectStatus(req.payload.id, req.payload.status));
+  m('tasks.restoreStatus', 'personal', 'EXECUTE', req => core.taskService.restoreTaskStatus(req.payload.id, req.payload.status));
   m('goals.changeStatus', 'personal', 'UPDATE', req => core.goalService.changeGoalStatus(req.payload.id, req.payload.status, req.payload));
   m('goals.relateProject', 'personal', 'UPDATE', req => core.goalService.relateProject(req.payload.goal_id, req.payload.project_id));
   m('goals.relateTask', 'personal', 'UPDATE', req => core.goalService.relateTask(req.payload.goal_id, req.payload.task_id));
@@ -729,6 +732,7 @@ export function createOperationRegistry(core) {
   m('spacesV2.items.save', 'memory', 'CREATE', req => core.structuredSpacesService.saveItem(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.items.update', 'memory', 'UPDATE', req => core.structuredSpacesService.saveItem(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.events.log', 'memory', 'CREATE', req => core.structuredSpacesService.logEvent(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.events.undo', 'memory', 'EXECUTE', req => core.structuredSpacesService.undoEvent(req.payload?.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.links.create', 'memory', 'CREATE', req => core.structuredSpacesService.linkEntity(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('spacesV2.summary', 'memory', req => core.structuredSpacesService.getAreaSummary(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('system.productionMode.get', 'system', () => core.ecosystemHubService.getProductionMode(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });

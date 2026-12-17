@@ -64,11 +64,11 @@ export function createProjectService({ personalRepository, taskService = null, a
       return personalRepository.listProjects(filters);
     },
 
-    updateProject(id, patch) {
+    updateProject(id, patch, { restaurar = false } = {}) {
       const current = personalRepository.findProjectById(id);
       if (!current) throw new NexusError(ERROR_CODES.NOT_FOUND, `Proyecto no encontrado: ${id}`, { entity: 'Project' });
       validateProjectInput(patch, true);
-      if (patch.status !== undefined) assertTransition(PROJECT_TRANSITIONS, current.status, patch.status, 'Project');
+      if (patch.status !== undefined && !restaurar) assertTransition(PROJECT_TRANSITIONS, current.status, patch.status, 'Project');
       const now = nowIso();
       const nextStatus = patch.status ?? current.status;
       const updated = {
@@ -94,6 +94,10 @@ export function createProjectService({ personalRepository, taskService = null, a
     // C2: pasar a otra etapa (desde la pantalla, el asistente o el puente)
     setProjectStage(id, etapa) {
       return this.updateProject(id, { current_stage: etapa });
+    },
+
+    restoreProjectStatus(id, status) {
+      return this.updateProject(id, { status }, { restaurar: true });
     },
 
     changeProjectStatus(id, status) {

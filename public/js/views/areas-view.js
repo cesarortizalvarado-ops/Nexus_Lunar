@@ -8,6 +8,9 @@ const SUBTABS = [
   ['inventory', 'Inventario y Despensa'],
 ];
 
+// Los estados se muestran en español
+const ESTADO_ES = { PENDING: 'Pendiente', PREPARATION: 'En preparación', IN_PROGRESS: 'En curso', WAITING: 'Esperando', BLOCKED: 'Bloqueada', COMPLETED: 'Hecha', CANCELLED: 'Cancelada', ARCHIVED: 'Archivada', ACTIVE: 'Activa', PLANNING: 'Planeando', PAUSED: 'En pausa', ACHIEVED: 'Lograda' };
+export const nombreEstado = (s) => ESTADO_ES[s] ?? s;
 const PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'PAUSED', 'BLOCKED', 'COMPLETED', 'CANCELLED'];
 const TASK_STATUSES = ['PENDING', 'PREPARATION', 'IN_PROGRESS', 'WAITING', 'BLOCKED', 'COMPLETED', 'CANCELLED'];
 const GOAL_HORIZONS = [
@@ -232,10 +235,10 @@ export function renderGoalsCard() {
               (g) => `
             <div class="panel-elevated">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span><strong>${escapeHtml(g.name)}</strong> <span class="badge">${escapeHtml(g.status)}</span></span>
+                <span><strong>${escapeHtml(g.name)}</strong> <span class="badge">${escapeHtml(nombreEstado(g.status))}</span></span>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-secondary btn-sm area-goal-edit-toggle" data-id="${escapeHtml(g.id)}">Editar</button>
-                  ${g.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-goal-del-btn" data-id="${escapeHtml(g.id)}">Archivar</button>` : ''}
+                  ${g.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-goal-del-btn" data-id="${escapeHtml(g.id)}" data-status="${escapeHtml(g.status)}">Archivar</button>` : ''}
                 </div>
               </div>
               ${
@@ -287,10 +290,10 @@ export function renderProjectsCard() {
               (p) => `
             <div class="panel-elevated">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span><strong>${escapeHtml(p.name)}</strong> <span class="badge">${escapeHtml(p.status)}</span></span>
+                <span><strong>${escapeHtml(p.name)}</strong> <span class="badge">${escapeHtml(nombreEstado(p.status))}</span></span>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-secondary btn-sm area-proj-edit-toggle" data-id="${escapeHtml(p.id)}">Editar</button>
-                  ${p.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-proj-del-btn" data-id="${escapeHtml(p.id)}">Archivar</button>` : ''}
+                  ${p.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-proj-del-btn" data-id="${escapeHtml(p.id)}" data-status="${escapeHtml(p.status)}">Archivar</button>` : ''}
                 </div>
               </div>
               ${renderStages(p)}
@@ -301,7 +304,7 @@ export function renderProjectsCard() {
                   <label class="field"><span>Nombre</span><input type="text" name="name" required value="${escapeHtml(p.name)}"></label>
                   <div class="field-row">
                     <label class="field"><span>Estado</span>
-                      <select name="status">${PROJECT_STATUSES.map((s) => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+                      <select name="status">${PROJECT_STATUSES.map((s) => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${escapeHtml(nombreEstado(s))}</option>`).join('')}</select>
                     </label>
                     <label class="field"><span>Inicio</span><input type="date" name="start_date" value="${escapeHtml(p.start_date || '')}"></label>
                     <label class="field"><span>Objetivo</span><input type="date" name="target_date" value="${escapeHtml(p.target_date || '')}"></label>
@@ -349,11 +352,11 @@ export function renderTasksCard() {
               (t) => `
             <div class="panel-elevated">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span><strong>${escapeHtml(t.title)}</strong> <span class="badge ${t.status === 'COMPLETED' ? 'badge-ok' : ''}">${escapeHtml(t.status)}</span></span>
+                <span><strong>${escapeHtml(t.title)}</strong> <span class="badge ${t.status === 'COMPLETED' ? 'badge-ok' : ''}">${escapeHtml(nombreEstado(t.status))}</span></span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${t.status !== 'COMPLETED' && t.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-primary btn-sm area-task-done-btn" data-id="${escapeHtml(t.id)}">✓</button>` : ''}
+                  ${t.status !== 'COMPLETED' && t.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-primary btn-sm area-task-done-btn" data-id="${escapeHtml(t.id)}" data-status="${escapeHtml(t.status)}">Hecha</button>` : ''}
                   <button type="button" class="btn btn-secondary btn-sm area-task-edit-toggle" data-id="${escapeHtml(t.id)}">Editar</button>
-                  ${t.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-task-del-btn" data-id="${escapeHtml(t.id)}">Archivar</button>` : ''}
+                  ${t.status !== 'ARCHIVED' ? `<button type="button" class="btn btn-danger btn-sm area-task-del-btn" data-id="${escapeHtml(t.id)}" data-status="${escapeHtml(t.status)}">Archivar</button>` : ''}
                 </div>
               </div>
               ${
@@ -363,7 +366,7 @@ export function renderTasksCard() {
                   <label class="field"><span>Título</span><input type="text" name="title" required value="${escapeHtml(t.title)}"></label>
                   <div class="field-row">
                     <label class="field"><span>Estado</span>
-                      <select name="status">${TASK_STATUSES.map((s) => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+                      <select name="status">${TASK_STATUSES.map((s) => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${escapeHtml(nombreEstado(s))}</option>`).join('')}</select>
                     </label>
                     <label class="field"><span>Fecha límite</span><input type="date" name="due_date" value="${escapeHtml(t.due_date || '')}"></label>
                     <label class="field"><span>Urgencia (1-4)</span><input type="number" name="urgency" min="1" max="4" value="${escapeHtml(t.urgency ?? 3)}"></label>
@@ -610,35 +613,39 @@ export async function handleAreasClick(e, rerender) {
 
   const goalDel = e.target.closest('.area-goal-del-btn');
   if (goalDel) {
-    await apiFetch(`/api/goals/${encodeURIComponent(goalDel.dataset.id)}`, { method: 'DELETE' });
-    showToast('Meta archivada.', { type: 'ok' });
+    const { id, status } = goalDel.dataset;
+    await apiFetch(`/api/goals/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('Meta archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/goals/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
     await rerender();
     return true;
   }
 
   const projDel = e.target.closest('.area-proj-del-btn');
   if (projDel) {
-    await apiFetch(`/api/projects/${encodeURIComponent(projDel.dataset.id)}`, { method: 'DELETE' });
-    showToast('Proyecto archivado.', { type: 'ok' });
+    const { id, status } = projDel.dataset;
+    await apiFetch(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('Proyecto archivado.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/projects/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
     await rerender();
     return true;
   }
 
   const taskDone = e.target.closest('.area-task-done-btn');
   if (taskDone) {
-    await apiFetch(`/api/tasks/${encodeURIComponent(taskDone.dataset.id)}/status`, {
+    const { id, status } = taskDone.dataset;
+    await apiFetch(`/api/tasks/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status: 'COMPLETED' }),
     });
-    showToast('Tarea completada.', { type: 'ok' });
+    showToast('Tarea hecha.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
     await rerender();
     return true;
   }
 
   const taskDel = e.target.closest('.area-task-del-btn');
   if (taskDel) {
-    await apiFetch(`/api/tasks/${encodeURIComponent(taskDel.dataset.id)}`, { method: 'DELETE' });
-    showToast('Tarea archivada.', { type: 'ok' });
+    const { id, status } = taskDel.dataset;
+    await apiFetch(`/api/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('Tarea archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
     await rerender();
     return true;
   }

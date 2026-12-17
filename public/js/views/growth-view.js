@@ -4,7 +4,7 @@ import { state } from '../state.js';
 import { loadAreasData, renderGoalsCard, renderHabitsTab, renderProjectsCard, renderTasksCard } from './areas-view.js';
 
 const ESTADOS = { COMPLETED: ['✓', 'hecho', 'hecho'], PARTIAL: ['½', 'a medias', 'parcial'], MISSED: ['✗', 'no', 'no'] };
-const SIGUIENTE = { '': 'COMPLETED', COMPLETED: 'PARTIAL', PARTIAL: 'MISSED', MISSED: 'COMPLETED' };
+const SIGUIENTE = { '': 'COMPLETED', COMPLETED: 'PARTIAL', PARTIAL: 'MISSED', MISSED: 'NONE' };
 const sumar = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 // Semana de domingo a sábado; se marcan los días hasta hoy
@@ -43,6 +43,13 @@ export async function renderGrowthView(contentEl) {
     apiFetch(`/api/dashboard/projects-goals?referenceDate=${encodeURIComponent(hoy)}`).catch(() => null),
   ]);
   state.dashProjectsGoals = panorama;
+  const r = panorama?.summary;
+  const cifra = (t, v, s = '') => `<div class="stat-box"><span>${t}</span><strong>${v}</strong><small>${s}</small></div>`;
+  const cifras = !r ? '' : `<div class="stats-grid">${seccion === 'goals'
+    ? cifra('Metas activas', r.activeGoals, `${r.completedGoals} lograda(s)`)
+    : seccion === 'habits'
+      ? cifra('Hábitos activos', state.habits.filter((h) => h.status === 'ACTIVE').length, 'Se marcan en la semana o en el cierre del día')
+      : `${cifra('Proyectos en marcha', r.activeProjects, `${r.completedProjects} terminado(s)`)}${cifra('Tareas por hacer', r.pendingTasks, r.blockedTasks ? `${r.blockedTasks} bloqueada(s)` : 'Ninguna bloqueada')}${cifra('Tareas hechas', r.completedTasks)}`}</div>`;
   const choques = panorama?.feasibility?.feasible === false ? panorama.feasibility.conflicts ?? [] : [];
 
   let cuerpo;
@@ -55,7 +62,7 @@ export async function renderGrowthView(contentEl) {
   } else {
     cuerpo = `<div class="grid-2">${renderProjectsCard()}${renderTasksCard()}</div>`;
   }
-  contentEl.innerHTML = `<section class="view-stack">${cuerpo}</section>`;
+  contentEl.innerHTML = `<section class="view-stack">${cifras}${cuerpo}</section>`;
 }
 
 export async function handleGrowthClick(e, rerender) {

@@ -193,6 +193,10 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 
 En `/api/finance/summary`, `committed_amount` suma los pagos que vencen hasta el próximo ingreso (`committed_until`)
 y lo vencido sin pagar; `committed_items` los lista. `available_money` es saldo gastable menos apartado menos eso.
+`POST /api/spaces/v2/events/undo` ({id}) quita un registro de un toque (servicio, contacto, sesión) y deja el
+elemento y el gasto enlazado como estaban; solo si no hay registros más nuevos del mismo elemento.
+`POST /api/{goals|projects|tasks}/:id/restore-status` ({status}) repone el estado de antes al deshacer.
+El resumen de cada espacio (`/api/spaces/v2/summary`) trae `proximos`: lo que toca, con su acción.
 `POST /api/finance/pay` marca un pago de `committed_items` y anota el gasto (no se puede pagar dos veces);
 `POST /api/finance/transactions/void` anula un movimiento sin borrarlo y, si era un pago, lo deja pendiente.
 En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que deben mostrar las pantallas.

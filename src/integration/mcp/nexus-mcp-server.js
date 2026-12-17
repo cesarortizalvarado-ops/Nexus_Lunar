@@ -1358,15 +1358,8 @@ export function createNexusMcpServer({ core }) {
       entityType = 'space_event';
       entityId = result.event.id;
       summary = `Evento "${result.event.event_type}" registrado en ${prevItem ? `"${prevItem.title}"` : safeArgs.item_id}`;
-      if (prevItem) {
-        undoOp = 'spacesV2.items.update';
-        undoPayload = {
-          id: prevItem.id,
-          due_date: prevItem.due_date,
-          status: prevItem.status,
-          attrs: prevItem.attrs,
-        };
-      }
+      undoOp = 'spacesV2.events.undo';
+      undoPayload = { id: result.event.id };
     } else if (name === 'nexus_night_record_reality') {
       result = await execOp('night.recordReality', safeArgs);
       entityType = 'reality_entry';

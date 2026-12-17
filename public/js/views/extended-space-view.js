@@ -5,6 +5,7 @@ import {
   renderSpaceSubTabs,
 } from './space-libraries-widget.js';
 import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
+import { handleSpaceBoardClick, renderSpaceBoard } from './space-board.js';
 import { renderFamilyCalendar, renderShiftCards, renderSiblingTabs } from './space-extras.js';
 
 export const EXTENDED_SPACE_META = {
@@ -364,11 +365,13 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
 
   let bodyHtml = '';
   if (activeTab === 'progress') {
+    const tablero = renderSpaceBoard({ spaceId, meta, summary: v2Summary, catalogKinds });
     const mainSpaceBlock =
       spaceId === 'creative'
         ? renderCreativeProgress(items, catalogKinds, meta)
         : `
-      <article class="card notion-page">
+      <details class="card tb-mas"><summary>Todo lo registrado (${items.filter((i) => i.kind !== 'shift').length})</summary>
+      <article class="notion-page">
         <div class="card-head">
           <div>
             <h3>${escapeHtml(meta.title)} (${items.filter((i) => i.kind !== 'shift').length})</h3>
@@ -391,6 +394,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
           }
         </div>
       </article>
+      </details>
     `;
 
 
@@ -399,6 +403,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
     const familia = spaceId === 'family_care' ? renderFamilyCalendar(items, state.importantDates) : '';
     bodyHtml = `
       ${renderSummaryHeader(v2Summary)}
+      ${tablero}
       ${familia}
       ${tipoTrabajo === 'app' ? `${jornada}${empleos}` : empleos}
       ${mainSpaceBlock}
@@ -519,6 +524,7 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
 }
 
 export async function handleExtendedSpaceClick(e, rerender) {
+  if (await handleSpaceBoardClick(e, rerender)) return true;
   const stageBtn = e.target.closest('[data-advance-v2-stage]');
   if (stageBtn) {
     const id = stageBtn.dataset.advanceV2Stage;

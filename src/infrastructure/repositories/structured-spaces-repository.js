@@ -196,6 +196,19 @@ export function createStructuredSpacesRepository(persistenceService) {
       return hydrateEvent(row);
     },
 
+    findEventById(id) {
+      return hydrateEvent(persistenceService.getReadDatabase().prepare('SELECT * FROM space_events WHERE id = ?').get(id));
+    },
+
+    // Solo para deshacer un registro recién hecho
+    deleteEvent(id) {
+      persistenceService.getDatabase().prepare('DELETE FROM space_events WHERE id = ?').run(id);
+    },
+
+    deleteLink(id) {
+      persistenceService.getDatabase().prepare('DELETE FROM space_entity_links WHERE id = ?').run(id);
+    },
+
     listEvents({ area = null, item_id = null, event_type = null, from = null, to = null, limit = 100 } = {}) {
       const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 300) : 100;
       return persistenceService

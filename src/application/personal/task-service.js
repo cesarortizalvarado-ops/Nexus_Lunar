@@ -55,12 +55,12 @@ export function createTaskService({ personalRepository, auditService = null, clo
       return personalRepository.listTasks(filters);
     },
 
-    updateTask(id, patch) {
+    updateTask(id, patch, { restaurar = false } = {}) {
       const current = personalRepository.findTaskById(id);
       if (!current) throw new NexusError(ERROR_CODES.NOT_FOUND, `Tarea no encontrada: ${id}`, { entity: 'Task' });
       validateTaskInput(patch, true);
       if (patch.project_id !== undefined) ensureProjectValid(patch.project_id);
-      if (patch.status !== undefined) assertTransition(TASK_TRANSITIONS, current.status, patch.status, 'Task');
+      if (patch.status !== undefined && !restaurar) assertTransition(TASK_TRANSITIONS, current.status, patch.status, 'Task');
 
       const now = nowIso();
       const nextStatus = patch.status ?? current.status;
@@ -84,6 +84,10 @@ export function createTaskService({ personalRepository, auditService = null, clo
       personalRepository.updateTask(updated);
       auditService?.recordChange({ entity_type: 'task', entity_id: id, operation_type: 'task.update', previous_state: current, new_state: updated });
       return updated;
+    },
+
+    restoreTaskStatus(id, status) {
+      return this.updateTask(id, { status }, { restaurar: true });
     },
 
     changeTaskStatus(id, status) {

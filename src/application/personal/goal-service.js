@@ -48,11 +48,11 @@ export function createGoalService({ personalRepository, auditService = null, clo
       return personalRepository.listGoals(filters);
     },
 
-    updateGoal(id, patch, { reason = null } = {}) {
+    updateGoal(id, patch, { reason = null, restaurar = false } = {}) {
       const current = personalRepository.findGoalById(id);
       if (!current) throw new NexusError(ERROR_CODES.NOT_FOUND, `Objetivo no encontrado: ${id}`, { entity: 'Goal' });
       validateGoalInput(patch, true);
-      if (patch.status !== undefined) assertTransition(GOAL_TRANSITIONS, current.status, patch.status, 'Goal');
+      if (patch.status !== undefined && !restaurar) assertTransition(GOAL_TRANSITIONS, current.status, patch.status, 'Goal');
       const now = nowIso();
       const hasImpactPatch = patch.resourceImpact !== undefined || patch.resource_impact !== undefined;
       const rawImpactPatch = patch.resourceImpact !== undefined ? patch.resourceImpact : patch.resource_impact;
@@ -75,6 +75,10 @@ export function createGoalService({ personalRepository, auditService = null, clo
       personalRepository.updateGoal(updated);
       auditService?.recordChange({ entity_type: 'goal', entity_id: id, operation_type: 'goal.update', previous_state: current, new_state: updated, ...(reason ? { reason } : {}) });
       return updated;
+    },
+
+    restoreGoalStatus(id, status) {
+      return this.updateGoal(id, { status }, { restaurar: true });
     },
 
     changeGoalStatus(id, status, { reason = null } = {}) {
