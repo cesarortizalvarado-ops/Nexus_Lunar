@@ -12,7 +12,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 **Estado al 2026-12-16:** hechas las tres olas de la interfaz definitiva y los bloques 1 a 3 del «último estirón»
 (motor: quincena y mes fijos, montos estimados; paneles; conexiones y Atrium; detalle en `PENDIENTES.md`).
-404 pruebas, esquema v42. Todo en `main`; nada está subido a GitHub (falta que el usuario lo pida).
+406 pruebas, esquema v42. Todo en `main`; nada está subido a GitHub (falta que el usuario lo pida).
 
 **Sigue:** (1) bloque 4: limpieza (esperan decisión `adaptation.*` y `availability_*`); (2) bloque 5: pruebas de
 punta a punta (`prueba:f114`, `simular:semana`, revisión con el usuario); (3) cargar los datos reales al final.

@@ -39,7 +39,7 @@ Decisiones del 2026-12-16:
 y lo que cambie después solo se avisa en la pantalla del periodo; los pagos fijos y los compromisos con fecha pueden ser de monto
 **estimado** (`estimated` / `amount_estimated`, «≈» en pantalla; casilla «monto aproximado» en el editor de pagos fijos
 y `estimated` en `nexus_add_commitment`). Parcial: las suscripciones y las compras aún no tienen esa marca, ni hay
-casilla en pantalla para los compromisos con fecha. Leer un periodo no escribe nada: se fija al publicar.
+casilla en pantalla para los compromisos con fecha. Leer un periodo no escribe nada: el reloj interno lo fija (cada minuto, sin depender de Drive).
 
 **Bloque 2, hecho el 2026-12-16:** siete paneles con datos de Nexus (`GET /api/panels?id=`): dinero (ahorro del
 mes, colchón en meses, inversiones aparte), cuidado y contactos de emergencia, para tu contador (deducibles, guía
