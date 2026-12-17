@@ -288,6 +288,7 @@ contentEl.addEventListener('change', async (e) => {
   try {
     if (await handleSpaceLibrariesChange(e, renderCurrentView)) return;
     if (state.currentView === 'finance') {
+      if (e.target.matches('[data-money-account]')) { state.moneyAccount = e.target.value; return; }
       if (await handleAreasChange(e, renderCurrentView)) return;
       if (handleSpacesChange(e)) return;
     }

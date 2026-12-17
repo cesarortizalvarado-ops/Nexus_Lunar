@@ -10,10 +10,10 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-16:** hecha la ola 1 de la interfaz definitiva (detalle y lo parcial en `PENDIENTES.md`).
-396 pruebas. Todo en `main`; los commits de la ola 1 no están subidos a GitHub (falta que el usuario lo pida).
+**Estado al 2026-12-16:** hechas las olas 1 y 2 de la interfaz definitiva (detalle y lo parcial en `PENDIENTES.md`).
+397 pruebas. Todo en `main`; los commits de las olas 1 y 2 no están subidos a GitHub (falta que el usuario lo pida).
 
-**Sigue:** ola 2, tablero de Finanzas y registro en 1 o 2 toques. El usuario aún debe revisar los tableros de
+**Sigue:** ola 3, los demás espacios. El usuario aún debe revisar los tableros de
 Salud. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades estimadas o
 confirmadas. Las marcas antiguas sembradas por la demo no se pueden quitar desde los tableros.
 

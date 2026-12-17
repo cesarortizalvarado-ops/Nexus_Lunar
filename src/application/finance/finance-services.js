@@ -155,6 +155,16 @@ export function createFinancialTransactionService({ financeRepository, reference
       return financeRepository.listTransactions(filters).map(tx => ({ ...tx, amount: fromMinorUnits(tx.amount_minor, tx.scale) }));
     },
 
+    // Deshacer un movimiento: deja de contar, pero queda guardado como anulado
+    voidTransaction(id) {
+      const tx = financeRepository.findTransactionById(id);
+      if (!tx) throw new NexusError(ERROR_CODES.NOT_FOUND, `Transacción no encontrada: ${id}`);
+      if (tx.status !== 'POSTED') throw new NexusError(ERROR_CODES.CONFLICT, 'Ese movimiento ya estaba anulado.');
+      financeRepository.updateTransactionStatus(id, 'VOIDED');
+      auditService?.recordChange({ entity_type: 'financial_transaction', entity_id: id, operation_type: 'finance.void', previous_state: tx, new_state: { ...tx, status: 'VOIDED' } });
+      return { id, status: 'VOIDED' };
+    },
+
     correctTransaction(id, { amount, description, category, reason }) {
       if (!reason || !reason.trim()) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'reason es obligatorio para corregir una transacción.', { field: 'reason' });
@@ -232,7 +242,7 @@ export function createFinancialTransactionService({ financeRepository, reference
           committed_amount: fromMinorUnits(committedMinor, 2),
           available_money: fromMinorUnits(availableMinor, 2),
           committed_until: due?.hasta ?? null,
-          committed_items: commitments.map((c) => ({ nombre: c.nombre, monto: fromMinorUnits(c.monto_centavos, 2), vence: c.vence, vencido: Boolean(c.vencido) })),
+          committed_items: commitments.map((c) => ({ tipo: c.tipo ?? null, id: c.id ?? null, periodo: c.periodo ?? null, nombre: c.nombre, monto: fromMinorUnits(c.monto_centavos, 2), vence: c.vence, vencido: Boolean(c.vencido) })),
           total_income: fromMinorUnits(totalIncomeMinor, 2),
           total_expense: fromMinorUnits(totalExpenseMinor, 2),
         };

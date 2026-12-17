@@ -13,7 +13,11 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
   - Parcial: semáforo (solo en Finanzas); estados vacíos (cifras «0 de 0» y cuenta sin crear); iconos de línea
     (solo el menú lateral; en lo demás se quitaron los emojis); letra de 13 px (la agenda conserva etiquetas
     pequeñas para no recortar y quedan textos fijos pequeños en algunas plantillas).
-- **Ola 2:** tablero de Finanzas y registro en 1 o 2 toques.
+- **Ola 2:**
+  - Implementado: tablero de Finanzas (disponible, gastado contra presupuesto, por pagar, en qué se fue,
+    último anotado); «Pagado» en un toque con deshacer; gasto y cobro en uno o dos toques con deshacer.
+  - Pendiente: registro en un toque fuera de Finanzas (atajos en Inicio); cambiar el monto al marcar
+    «Pagado»; herramienta MCP para anular un movimiento.
 - **Ola 3:** los demás espacios; después Proyectos, Metas y Hábitos.
 
 Decisiones del 2026-12-16:

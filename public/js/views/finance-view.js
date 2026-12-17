@@ -1,11 +1,9 @@
 import { renderBankImportCard } from './imports-widget.js';
 import { renderSiblingTabs } from './space-extras.js';
-import { apiFetch, diaMes, escapeHtml, showToast, todayLocalIso } from '../api.js';
+import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeStatus, isEnoughData } from '../human-labels.js';
-import { renderProgressBarSvg } from '../charts-svg.js';
 import { state } from '../state.js';
-import { cifraDisponible, pesos } from './money-figure.js';
-import { nivelDeTope, semaforo } from '../semaforo.js';
+import { handleMoneyClick, renderMoneyBoard } from './money-board.js';
 import { loadAreasData, renderFinanceTab } from './areas-view.js';
 import { loadSpacesData, renderCommitmentsCard } from './spaces-view.js';
 import {
@@ -51,142 +49,19 @@ export async function renderFinanceView(contentEl) {
   const ant = readiness?.antExpenseAlert;
   const budget = readiness?.budgetAlert;
   const enoughTx = isEnoughData(state.financeTransactions.length, 3);
-  const expenseCount = state.financeTransactions.filter((t) => t.transaction_type === 'EXPENSE').length;
   const employments = Array.isArray(snap?.profile?.employments) ? snap.profile.employments : [];
-  const empFreqLabels = { weekly: 'Semanal', biweekly: 'Quincenal', monthly: 'Mensual', annual: 'Anual' };
 
   let bodyHtml = '';
   if (activeTab === 'progress') {
     bodyHtml = `
-      <div class="stats-grid">
-        ${hasAccounts ? cifraDisponible(primary) : `<div class="stat-box"><span>Disponible</span><strong>Sin cuentas</strong><button type="button" class="btn btn-primary btn-sm" data-space-tab-space="finance" data-space-tab="update">Crear mi cuenta</button></div>`}
-        ${hasAccounts ? `<div class="stat-box"><span>Saldo</span><strong>${pesos(primary.calculated_balance)}</strong><small>Ingresos menos gastos</small></div>
-        <div class="stat-box"><span>Comprometido</span><strong>${pesos(primary.committed_amount)}</strong><small>${primary.committed_items?.length ?? 0} pago(s)${primary.committed_until ? ` hasta el ${diaMes(primary.committed_until)}` : ''}</small></div>` : ''}
-        <div class="stat-box"><span>INGRESOS</span><strong>${hasAccounts ? pesos(primary.total_income) : 'Sin datos'}</strong><small>${state.financeAccounts.length} cuenta(s) activa(s)</small></div>
-        <div class="stat-box"><span>GASTOS</span><strong>${state.financeTransactions.length > 0 ? pesos(primary.total_expense) : 'Sin datos'}</strong><small>${expenseCount} gasto(s) · ${state.financeTransactions.length} mov. totales</small></div>
-        <div class="stat-box"><span>GASTOS HORMIGA (30D)</span><strong>${!enoughTx ? 'Pocos datos' : ant?.detected ? `$${escapeHtml(ant.totalMonthlyLeak)}` : 'Sin fugas'}</strong><small>${!enoughTx ? 'Se requieren ≥3 movimientos' : ant?.detected ? `Proyección anual: $${escapeHtml(ant.annualizedLeak)}` : 'Consumo bajo control'}</small></div>
-      </div>
-
-      ${
-        budget?.hasData
-          ? `
-        <article class="card" style="margin-bottom:14px;">
-          <div class="card-head">
-            <div>
-              <h3>Presupuesto Mensual</h3>
-              <small>${escapeHtml(budget.message)}</small>
-            </div>
-            ${semaforo(nivelDeTope(Number(budget.pct) / 100)[0], `${nivelDeTope(Number(budget.pct) / 100)[1]}: ${budget.pct}% usado`)}
-          </div>
-          ${renderProgressBarSvg(Number(budget.spent || 0) / Number(budget.budgetLimit || 1), `$${budget.spent} / $${budget.budgetLimit}`, { tope: true })}
-        </article>
-      `
-          : `
-        <article class="card" style="margin-bottom:14px;">
-          <div class="card-head">
-            <div>
-              <h3>Presupuesto Mensual</h3>
-              <small>Sin presupuesto mensual configurado (gasto del mes: $${escapeHtml(budget?.spent ?? 0)})</small>
-            </div>
-            <span class="badge">Opcional</span>
-          </div>
-        </article>
-      `
-      }
-
+      ${hasAccounts
+        ? renderMoneyBoard({ summary: primary, budget, employments, commitments })
+        : '<article class="card"><h3>Empieza por tu cuenta</h3><p class="muted">Con una cuenta, Nexus te dice cuánto puedes gastar.</p><button type="button" class="btn btn-primary" data-space-tab-space="finance" data-space-tab="update">Crear mi cuenta</button></article>'}
+      <details class="card tb-mas"><summary>Gastos hormiga, comprobantes y detalle</summary>
+      <p class="muted">${!enoughTx ? 'Con tres movimientos o más, Nexus busca gastos hormiga.' : ant?.detected ? '' : 'Sin gastos hormiga en los últimos 30 días.'}</p>
       ${
         ant?.detected
           ? `<div class="alert-banner warn"><span><strong>Gastos hormiga detectados:</strong> ${escapeHtml(ant.message)}</span></div>`
-          : ''
-      }
-
-      <div class="grid-2">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h3>Últimos Movimientos</h3>
-              <small>Vista rápida de tus ingresos y gastos más recientes</small>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" data-space-tab-space="finance" data-space-tab="update">Registrar / Tickets</button>
-          </div>
-          <div class="list-stack">
-            ${
-              state.financeTransactions
-                .slice(0, 6)
-                .map(
-                  (tx) => `
-                <div class="list-row">
-                  <span><strong>${escapeHtml(tx.description)}</strong> <small>(${escapeHtml(tx.category)})</small></span>
-                  <span class="mono badge ${tx.transaction_type === 'INCOME' ? 'badge-ok' : 'badge-warn'}">${tx.transaction_type === 'INCOME' ? '+' : '-'}$${escapeHtml(tx.amount)}</span>
-                </div>
-              `
-                )
-                .join('') || '<small style="color:var(--text-secondary);">Sin transacciones registradas todavía.</small>'
-            }
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h3>Suscripciones y Pagos Fijos</h3>
-              <small>${commitmentsCount === 0 ? 'Sin suscripciones o pagos recurrentes aún' : unpaidCount > 0 ? `${unpaidCount} pago(s) pendiente(s) de confirmar` : 'Todos tus pagos recurrentes están al día'}</small>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="finance" data-space-tab="configure">Modificar pagos fijos</button>
-          </div>
-          <div class="list-stack">
-            ${
-              commitments
-                .slice(0, 6)
-                .map(
-                  (c) => `
-                <div class="list-row">
-                  <span>${escapeHtml(c.name)} <small>(${escapeHtml(empFreqLabels[c.recurrence || c.frequency || 'monthly'] || c.recurrence || c.frequency)})</small></span>
-                  <span class="mono">$${escapeHtml(c.amount)}</span>
-                </div>
-              `
-                )
-                .join('') || '<small style="color:var(--text-secondary);">Aún no tienes suscripciones o pagos recurrentes configurados.</small>'
-            }
-          </div>
-        </article>
-      </div>
-
-      ${
-        employments.length > 0
-          ? `
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h3>Ingresos Esperados por Empleo</h3>
-              <small>Fuente única desde tus horarios laborales; confirma aquí tu cobro sin duplicar captura</small>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-jump-view="career">Editar empleos</button>
-          </div>
-          <div class="list-stack">
-            ${employments
-              .map((emp) => {
-                const incAmt = emp.income?.amount ?? emp.fixedIncome?.amount ?? 0;
-                const incFreq = emp.income?.frequency ?? emp.fixedIncome?.frequency ?? 'biweekly';
-                const freqText = empFreqLabels[incFreq] || incFreq;
-                return `
-                <div class="list-row">
-                  <span><strong>${escapeHtml(emp.title || 'Empleo')}</strong> <small>(${escapeHtml(freqText)})</small></span>
-                  <div style="display:flex;gap:8px;align-items:center;">
-                    <span class="mono">$${escapeHtml(incAmt)}</span>
-                    ${
-                      incAmt > 0 && hasAccounts
-                        ? `<button type="button" class="btn btn-primary btn-sm" data-confirm-emp-income="${escapeHtml(emp.title || 'Nómina')}" data-emp-amount="${escapeHtml(incAmt)}">Confirmar cobro en Finanzas</button>`
-                        : ''
-                    }
-                  </div>
-                </div>
-              `;
-              })
-              .join('')}
-          </div>
-        </article>
-      `
           : ''
       }
 
@@ -232,6 +107,7 @@ export async function renderFinanceView(contentEl) {
           }
         </div>
       </article>
+          </details>
     `;
   } else if (activeTab === 'update') {
     bodyHtml = `
@@ -267,7 +143,7 @@ export async function renderFinanceView(contentEl) {
 
 
   contentEl.innerHTML = `
-    <section class="notion-page-hero">
+${activeTab === 'progress' ? '' : `    <section class="notion-page-hero">
       <div class="notion-hero-title">
         <div>
           <h2>Finanzas Personales y Suscripciones</h2>
@@ -275,7 +151,7 @@ export async function renderFinanceView(contentEl) {
         </div>
       </div>
       <span class="badge ${commitmentsCount === 0 ? 'badge-accent' : unpaidCount > 0 ? 'badge-warn' : 'badge-ok'}">${commitmentsCount === 0 ? 'Sin pagos fijos' : unpaidCount > 0 ? `${unpaidCount} pago(s) pendiente(s)` : 'Pagos al día'}</span>
-    </section>
+    </section>`}
 
     ${renderSiblingTabs('finance')}
     ${renderSpaceSubTabs('finance', activeTab)}
@@ -284,6 +160,7 @@ export async function renderFinanceView(contentEl) {
 }
 
 export async function handleFinanceClick(e, rerender) {
+  if (await handleMoneyClick(e, rerender)) return true;
   const linkBtn = e.target.closest('[data-record-receipt-expense]');
   if (linkBtn) {
     const receiptId = linkBtn.dataset.recordReceiptExpense;

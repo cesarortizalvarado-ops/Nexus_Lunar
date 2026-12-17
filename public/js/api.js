@@ -114,7 +114,7 @@ export function isTodaySaturday(health = null) {
   return new Date().getDay() === 6;
 }
 
-export function showToast(message, { type = 'info', remediation = null } = {}) {
+export function showToast(message, { type = 'info', remediation = null, accion = null } = {}) {
   const toastContainerEl = document.getElementById('toast-container');
   if (!toastContainerEl) return;
   const toast = document.createElement('div');
@@ -129,10 +129,19 @@ export function showToast(message, { type = 'info', remediation = null } = {}) {
     toast.appendChild(subEl);
   }
 
+  if (accion) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'btn btn-secondary btn-sm';
+    boton.textContent = accion.texto;
+    boton.addEventListener('click', () => { toast.remove(); accion.alClic(); });
+    toast.appendChild(boton);
+  }
+
   toastContainerEl.appendChild(toast);
   setTimeout(() => {
     toast.remove();
-  }, 5500);
+  }, accion ? 12000 : 5500);
 }
 
 function getUiSessionToken() {
