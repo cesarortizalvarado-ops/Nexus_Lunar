@@ -349,4 +349,37 @@ export const ADMIN_READ_TOOLS = Object.freeze([
     inputSchema: obj({}),
     run: ({ core }) => ({ papelera: core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t) }),
   },
+  {
+    name: 'nexus_void_transaction',
+    area: 'finance',
+    operationType: 'finance.voidTransaction',
+    description: 'Quita un movimiento de dinero (ya no cuenta). Si era un pago, el pago vuelve a quedar pendiente. Para recuperarlo hay que anotarlo otra vez.',
+    inputSchema: obj({ id: text }, ['id']),
+    async run({ args, execOp }) {
+      const result = await execOp('finance.voidTransaction', { id: args.id });
+      return { result, entityType: 'financial_transaction', entityId: args.id, summary: 'Movimiento quitado: ya no cuenta' };
+    },
+  },
+  {
+    name: 'nexus_archive_habit',
+    area: 'growth',
+    operationType: 'habits.archive',
+    description: 'Archiva un hábito (deja de aparecer en el día y la semana; el historial se conserva).',
+    inputSchema: obj({ id: text }, ['id']),
+    async run({ args, execOp }) {
+      const result = await execOp('habits.archive', { id: args.id });
+      return { result, entityType: 'habit', entityId: args.id, summary: `Hábito archivado: ${result.name ?? args.id}`, undoOp: 'habits.update', undoPayload: { id: args.id, status: 'ACTIVE' } };
+    },
+  },
+  {
+    name: 'nexus_space_undo_event',
+    area: 'spaces',
+    operationType: 'spacesV2.events.undo',
+    description: 'Quita un registro suelto de un espacio (servicio, contacto, sesión…) y deja el elemento como estaba. Solo si es el más reciente de ese elemento.',
+    inputSchema: obj({ id: text }, ['id']),
+    async run({ args, execOp }) {
+      const result = await execOp('spacesV2.events.undo', { id: args.id });
+      return { result, entityType: 'space_event', entityId: args.id, summary: 'Registro del espacio quitado' };
+    },
+  },
 ]);

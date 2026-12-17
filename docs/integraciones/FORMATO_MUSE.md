@@ -174,6 +174,27 @@ Archivo `AMuse/real-diario/2026-12-14.json`. Si se vuelve a mandar el mismo día
 - Si tienes la foto del ticket, súbela a la misma carpeta `capturas/` **antes** del JSON y agrega `"foto": "nombre.jpg"` en `datos`. Nexus solo la guarda enlazada al gasto.
 - `medicion.tipo`: `presion`, `glucosa`, `trigliceridos`, `colesterol_total`, `ldl`, `hdl`.
 
+## 4b. Marcar lo que ya pasó
+
+Para decir «ya lo hice» sin crear nada nuevo. Cada marca se puede deshacer desde la bitácora de Nexus.
+
+```json
+{
+  "formato": "nexus-puente/2",
+  "origen": "muse",
+  "enviado_en": "2026-12-14T19:30:00-06:00",
+  "eventos": [
+    {"event_id": "muse-2026-12-14-tarea_hecha-001", "tipo": "tarea_hecha", "datos": {"titulo": "Enviar factura"}},
+    {"event_id": "muse-2026-12-14-pago_hecho-002", "tipo": "pago_hecho", "datos": {"nombre": "Internet", "monto": 450, "cuenta": "Efectivo"}},
+    {"event_id": "muse-2026-12-14-registro_espacio-003", "tipo": "registro_espacio", "datos": {"area": "home_logistics", "elemento": "Cambiar filtro de agua", "tipo": "servicio", "fecha": "2026-12-14"}}
+  ]
+}
+```
+
+- `tarea_hecha` y `pago_hecho` buscan por el **nombre exacto** que tienen en Nexus. Sin `monto`, el pago usa el previsto.
+- `registro_espacio.tipo`: `servicio`, `contacto`, `sesion`, `metrica` (con `valor`) o `pago`. Un servicio de algo que se repite mueve su próximo vencimiento.
+- Los hábitos, el ánimo, el sueño, las comidas y los bloques de entrenamiento se marcan en el archivo de lo real del día (sección 3), no aquí.
+
 ## 5. Pendientes, ideas, hábitos, metas, fechas y espacios
 
 ```json

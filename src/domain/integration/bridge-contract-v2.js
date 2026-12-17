@@ -69,7 +69,16 @@ Object.assign(TIPOS_CREACION, {
   clima: { texto: 'Pronóstico del tiempo de un día', campos: { fecha: 'fecha', lluvia_pct: 'entero?', max_c: 'grados?', min_c: 'grados?', ciudad: 'texto?' } },
   espacio: { texto: 'Elemento de un espacio de vida', campos: { area: 'texto', clase: 'texto', titulo: 'texto', estado: 'texto?', prioridad: 'lista:baja|media|alta?', fecha_limite: 'fecha?', monto: 'numero?', notas: 'texto?' } },
 });
-export const BRIDGE_V2_TYPES = Object.freeze({ ...TIPOS_BASE, ...TIPOS_CREACION });
+// Marcar lo que ya pasó (2026-12-16): la tarea que se hizo, el pago que se pagó, algo que ocurrió en un espacio
+const TIPOS_MARCA = {
+  tarea_hecha: { texto: 'Tarea que ya se hizo (la busca por su título exacto)', campos: { titulo: 'texto', fecha: 'fecha?' } },
+  pago_hecho: { texto: 'Pago pendiente que ya se pagó (lo busca por su nombre exacto; sin "monto" usa el previsto)', campos: { nombre: 'texto', monto: 'numero?', fecha: 'fecha?', cuenta: 'texto?' } },
+  registro_espacio: {
+    texto: 'Algo que pasó en un elemento de un espacio (servicio hecho, contacto, sesión, medida o pago)',
+    campos: { area: 'texto', elemento: 'texto', tipo: 'lista:servicio|contacto|sesion|metrica|pago', fecha: 'fecha?', minutos: 'entero?', valor: 'numero?', unidad: 'texto?', notas: 'texto?' },
+  },
+};
+export const BRIDGE_V2_TYPES = Object.freeze({ ...TIPOS_BASE, ...TIPOS_CREACION, ...TIPOS_MARCA });
 export const DIAS_SEMANA = Object.freeze(['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']);
 export const diasDeTexto = (texto) => String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[,; ]+/).filter((x) => x && x !== 'y').map((x) => DIAS_SEMANA.indexOf(x));
 
@@ -202,9 +211,11 @@ export function classifyEventV2(ev, { hoy }) {
   }
 
   const fecha = datos.fecha;
-  if (['gasto', 'peso', 'actividad', 'medicion'].includes(ev.tipo)) {
-    if (fecha > hoy) return { estado: 'cuarentena', motivo: `Dice que pasó el ${fecha}, que todavía no llega.`, tipo: ev.tipo, datos };
-    if (fecha < addDays(hoy, -BRIDGE_V2_LIMITS.diasAtras)) return { estado: 'cuarentena', motivo: `Es de hace más de ${BRIDGE_V2_LIMITS.diasAtras} días (${fecha}).`, tipo: ev.tipo, datos };
+  if (ev.tipo === 'pago_hecho' && datos.monto !== undefined && datos.monto <= 0) return { estado: 'rechazado', motivo: 'pago_hecho: el monto debe ser mayor a 0.' };
+  if (ev.tipo === 'registro_espacio' && datos.tipo === 'metrica' && datos.valor === undefined) return { estado: 'rechazado', motivo: 'registro_espacio (metrica): falta "valor".' };
+  if (['gasto', 'peso', 'actividad', 'medicion', 'tarea_hecha', 'pago_hecho', 'registro_espacio'].includes(ev.tipo)) {
+    if (fecha && fecha > hoy) return { estado: 'cuarentena', motivo: `Dice que pasó el ${fecha}, que todavía no llega.`, tipo: ev.tipo, datos };
+    if (fecha && fecha < addDays(hoy, -BRIDGE_V2_LIMITS.diasAtras)) return { estado: 'cuarentena', motivo: `Es de hace más de ${BRIDGE_V2_LIMITS.diasAtras} días (${fecha}).`, tipo: ev.tipo, datos };
   }
   if (ev.tipo === 'gasto') {
     if (datos.total > BRIDGE_V2_LIMITS.gastoInusual) return { estado: 'cuarentena', motivo: `Monto fuera de lo común: $${datos.total}.`, tipo: ev.tipo, datos };

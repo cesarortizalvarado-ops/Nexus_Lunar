@@ -589,24 +589,7 @@ export function createOperationRegistry(core) {
     return payment;
   }, { sensitivity: 'SENSITIVE' });
   // Un toque en «Pagado»: anota el gasto y marca el pago en el mismo paso
-  m('finance.payDue', 'finance', 'CREATE', req => {
-    const { tipo, nombre, id, periodo, monto, account_id: cuenta } = req.payload ?? {};
-    const amount = Number(monto);
-    const paidAt = core.clock.nowIso();
-    const gasto = category => core.financialTransactionService.recordExpense({ account_id: cuenta, amount, category, description: `Pago: ${nombre}`, occurred_at: paidAt });
-    if (tipo === 'fijo') {
-      const pagados = core.specializedSpacesService.getSnapshot().commitmentPayments ?? [];
-      if (pagados.some(p => p.periodKey === periodo && p.commitmentName === nombre)) throw new NexusError(ERROR_CODES.CONFLICT, `"${nombre}" ya estaba marcado como pagado.`);
-      const tx = gasto('recurring_commitment');
-      // La nota liga el pago con su gasto: si se quita el gasto, el pago vuelve a quedar pendiente
-      const payment = core.specializedSpacesService.recordCommitmentPayment({ commitmentName: nombre, amount, periodKey: periodo, paidAt, notes: `tx:${tx.id}` });
-      return { tipo, payment_id: payment.id, transaction_id: tx.id };
-    }
-    if (!core.financialCommitmentService.listPendingCommitments().some(c => c.id === id)) throw new NexusError(ERROR_CODES.CONFLICT, `"${nombre}" ya no está pendiente.`);
-    const tx = gasto('pago_comprometido');
-    core.financialCommitmentService.settleFinancialCommitment(id, { settled_transaction_id: tx.id });
-    return { tipo: 'unico', commitment_id: id, transaction_id: tx.id };
-  }, { sensitivity: 'SENSITIVE' });
+  m('finance.payDue', 'finance', 'CREATE', req => core.payDue.payDue(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
   // Quitar un movimiento; si era un pago, el pago vuelve a quedar pendiente
   const quitarMovimiento = id => {
     const out = core.financialTransactionService.voidTransaction(id);

@@ -95,6 +95,7 @@ import { createFoodPriceService } from '../application/knowledge/food-price-serv
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
+import { createPayDue } from '../application/finance/pay-due.js';
 import { createPanelsService } from '../application/system/panels-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
 import { createTicketPurchaseService } from '../application/inventory/ticket-purchase-service.js';
@@ -665,7 +666,9 @@ export function createNexusCore(configOverrides = {}) {
     clock,
   });
   // Fase C: puente por carpetas con agentes externos
+  const payDue = createPayDue({ financialTransactionService, financialCommitmentService, specializedSpacesService, clock });
   const bridgeService = createBridgeService({
+    payDue,
     attachTicketPhoto: (args) => ecosystemHubService.attachReceiptImage(args),
     systemRepository,
     externalEventsRepository,
@@ -816,6 +819,7 @@ export function createNexusCore(configOverrides = {}) {
     bridgeService,
     periodViewService,
     panelsService,
+    payDue,
     workDefaultService,
     sleepScheduleService,
     nightTalkService,

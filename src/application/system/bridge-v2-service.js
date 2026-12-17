@@ -71,6 +71,7 @@ export function createBridgeV2Service({
   weatherService = null,
   planPublisher,
   ticketPurchaseService = null,
+  payDue = null,
   captureInbox,
   clock,
   // Corre fn con origen "llegó de un agente" (lo da el núcleo)
@@ -315,6 +316,31 @@ export function createBridgeV2Service({
           return { entity_id: pr.id };
         });
         return { id: pr.id, action_id: r.action_id, etapa, estado: status ?? null };
+      }
+      if (tipo === 'tarea_hecha') {
+        const buscado = datos.titulo.trim().toLowerCase();
+        const abiertas = taskService.listTasks({}).filter((t) => String(t.title).trim().toLowerCase() === buscado && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(t.status));
+        if (abiertas.length === 0) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré una tarea pendiente llamada "${datos.titulo}". Usa el título exacto que tiene en Nexus.`, { field: 'titulo' });
+        if (abiertas.length > 1) throw new NexusError(ERROR_CODES.CONFLICT, `Hay ${abiertas.length} tareas pendientes con el título "${datos.titulo}"; no sé cuál. Cámbiale el nombre a una.`, { field: 'titulo' });
+        const t = taskService.updateTask(abiertas[0].id, { status: 'COMPLETED' });
+        return { id: t.id, action_id: anotar(`tarea "${datos.titulo}" hecha`, 'task', t.id, 'tasks.restoreStatus', { id: t.id, status: abiertas[0].status, desde: 'COMPLETED' }) };
+      }
+      if (tipo === 'pago_hecho') {
+        if (!payDue) throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'Marcar pagos no está disponible.');
+        const cuenta = findAccount(datos.cuenta);
+        const r = payDue.payDueByName({ nombre: datos.nombre, monto: datos.monto ?? null, account_id: cuenta.id, paidAt: datos.fecha ? `${datos.fecha}T12:00:00.000Z` : null });
+        return { id: r.transaction_id, cuenta: cuenta.id, action_id: anotar(`pago "${datos.nombre}" hecho`, 'financial_transaction', r.transaction_id, 'finance.voidTransaction', { id: r.transaction_id }) };
+      }
+      if (tipo === 'registro_espacio') {
+        const area = datos.area.trim().toLowerCase();
+        const buscado = datos.elemento.trim().toLowerCase();
+        const items = structuredSpacesService.queryItems({ area, limit: 500 }).items.filter((i) => String(i.title).trim().toLowerCase() === buscado);
+        if (items.length === 0) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré "${datos.elemento}" en ${area}. Usa el título exacto, o créalo antes con el tipo "espacio".`, { field: 'elemento' });
+        if (items.length > 1) throw new NexusError(ERROR_CODES.CONFLICT, `Hay ${items.length} elementos llamados "${datos.elemento}" en ${area}; no sé cuál.`, { field: 'elemento' });
+        const evento = { servicio: 'service', contacto: 'contact', sesion: 'session', metrica: 'metric', pago: 'payment' }[datos.tipo];
+        const e = structuredSpacesService.logEvent({ item_id: items[0].id, event_type: evento, event_date: datos.fecha, duration_minutes: datos.minutos, value_num: datos.valor, unit: datos.unidad, notes: datos.notas, origin: 'ai' });
+        const ev = e.event ?? e;
+        return { id: ev.id, action_id: anotar(`${datos.tipo} en "${items[0].title}" (${area})`, `space_v2:${area}`, items[0].id, 'spacesV2.events.undo', { id: ev.id }) };
       }
       if (tipo === 'cambio_borrador') {
         const ws = datos.semana;

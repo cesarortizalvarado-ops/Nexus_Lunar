@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (94 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -114,3 +114,6 @@ Generado con `node scripts/herramientas-mcp.js` (94 herramientas). No editar a m
 | `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |
 | `nexus_list_actions` | Lee | — | Últimas acciones de la bitácora, con su id y si se pueden deshacer. |
 | `nexus_list_trash` | Lee | — | Lo que está en la papelera y se puede recuperar. |
+| `nexus_void_transaction` | Lee | — | Quita un movimiento de dinero (ya no cuenta). |
+| `nexus_archive_habit` | Lee | — | Archiva un hábito (deja de aparecer en el día y la semana; el historial se conserva). |
+| `nexus_space_undo_event` | Lee | — | Quita un registro suelto de un espacio (servicio, contacto, sesión…) y deja el elemento como estaba. |
