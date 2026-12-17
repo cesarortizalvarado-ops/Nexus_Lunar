@@ -25,6 +25,17 @@ export function atriumSocketPath(env = process.env) {
 const rpcError = (id, message, code = -32000) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 export function createAtriumHandler(core) {
+  // Fecha y hora locales de Nexus: Atrium abre su conversación diaria con esta fecha.
+  function localClock() {
+    const clock = core.clock ?? core.config?.clock;
+    const tz = core.config?.timezone ?? clock?.timezone ?? 'UTC';
+    const now = clock ? clock.now() : new Date();
+    const fmt = (opts) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', ...opts });
+    const date = fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+    const time = fmt({ hour: '2-digit', minute: '2-digit' }).format(now);
+    return { hoy: date, hora_local: time, zona_horaria: tz, ahora_utc: now.toISOString() };
+  }
+
   async function call(message) {
     const id = message?.id ?? null;
     const params = message?.params ?? {};
@@ -46,6 +57,14 @@ export function createAtriumHandler(core) {
       } catch (err) {
         return rpcError(id, err.message);
       }
+    }
+
+    if (message.method === 'nexus/clock') return { jsonrpc: '2.0', id, result: localClock() };
+
+    if (message.method === 'initialize') {
+      const base = await core.mcpServer.handleJsonRpc(message);
+      if (base?.result) base.result.nexus = localClock();
+      return base;
     }
 
     if (message.method !== 'tools/call') return core.mcpServer.handleJsonRpc(message);

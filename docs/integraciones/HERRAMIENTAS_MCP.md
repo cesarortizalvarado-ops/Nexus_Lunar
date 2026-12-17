@@ -9,6 +9,8 @@ Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a m
 - Cada `tools/call` lleva `params._meta.nexus`: `{app: "werewolf-atrium", conversacion, origen: "pedido" | "inferido", peticion, modelo?, permiso?: "lectura" | "escritura"}`.
 - `inferido` solo puede escribir con `nexus_infer`. Aprobar la semana exige `pedido`.
 - `nexus/actions` lista lo que hizo Atrium y `nexus/undo {actionId}` lo deshace (solo lo suyo).
+- `nexus/clock` (y el resultado de `initialize`, en `result.nexus`) devuelve la fecha y hora locales de Nexus y su zona horaria: `{hoy, hora_local, zona_horaria, ahora_utc}`. Atrium abre su conversación diaria con `hoy`.
+- Nexus calcula sin IA el resumen de la mañana (`nexus_morning_brief`) y la lectura de tickets que ya llegan como texto. La IA no arma el plan semanal: edita el borrador que arma el motor. `nexus_week_approve` no pide ninguna frase y exige `origen: "pedido"` con la petición del usuario; sin aprobación, Nexus sella el sábado a las 23:00.
 
 ## Cómo auditar
 

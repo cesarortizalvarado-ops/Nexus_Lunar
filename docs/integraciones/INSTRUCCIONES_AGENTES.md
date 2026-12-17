@@ -94,6 +94,7 @@ Reglas:
 | `nota` | **texto**, area | Bandeja de entrada para revisar |
 | `tarea` | **titulo**, fecha_limite, minutos_estimados, proyecto, notas | Crea la tarea; entra al próximo borrador |
 | `idea` | **titulo**, descripcion, app_destino (`music`, `animacion`, `motion`, `escuela`), area | Crea un proyecto en estado "idea" |
+| `proyecto` | **titulo**, **horas_semana**, fecha_objetivo, descripcion | Crea un proyecto activo con sus horas por semana; entra al próximo borrador. Se puede deshacer |
 | `gasto` | **fecha**, **total**, comercio, categoria, cuenta, conceptos: [{**descripcion**, cantidad, unidad, precio}], notas, foto | Movimiento en Finanzas; los precios alimentan la lista de compras |
 | `peso` | **fecha**, **kg** | Registro de peso del día |
 | `actividad` | **fecha**, pasos, minutos_activos, kcal | Actividad del día |

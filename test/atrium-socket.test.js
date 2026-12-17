@@ -94,3 +94,36 @@ test('el inventario auditable lista exactamente las herramientas que existen', a
   const listadas = [...doc.matchAll(/^\| `(nexus_[a-z_]+)`/gm)].map((m) => m[1]).sort();
   assert.deepEqual(listadas, core.mcpServer.listTools().map((x) => x.name).sort(), 'corre node scripts/herramientas-mcp.js');
 });
+
+test('Atrium recibe la fecha local y la zona horaria de Nexus', async (t) => {
+  const { rpc } = await setup(t);
+  const esperado = { hoy: '2026-12-14', hora_local: '12:00', zona_horaria: 'America/Mexico_City', ahora_utc: '2026-12-14T18:00:00.000Z' };
+  assert.deepEqual((await rpc('nexus/clock', {})).result, esperado);
+  const init = await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'atrium', version: '1' } });
+  assert.deepEqual(init.result.nexus, esperado);
+  assert.ok(init.result.serverInfo.name);
+});
+
+test('la semana: sin frase, sin inferir y sin petición; la IA no la arma por su cuenta', async (t) => {
+  const { core, tool } = await setup(t);
+  const aprobar = core.mcpServer.listTools().find((x) => x.name === 'nexus_week_approve');
+  assert.deepEqual(Object.keys(aprobar.inputSchema.properties), ['weekStart'], 'no pide ninguna frase');
+  assert.ok((await tool('nexus_week_approve', { weekStart: '2026-12-13' }, { origen: 'inferido' })).error);
+  assert.ok((await tool('nexus_week_approve', { weekStart: '2026-12-13' }, { permiso: 'lectura' })).error);
+  assert.ok((await tool('nexus_week_approve', { weekStart: '2026-12-13' }, { peticion: '  ' })).error);
+  // ninguna herramienta de la IA arma el plan: solo edita el borrador que arma el motor
+  const nombres = core.mcpServer.listTools().map((x) => x.name);
+  assert.deepEqual(nombres.filter((n) => /week.*(build|generate|create|plan_week)/i.test(n)), []);
+});
+
+test('resumen de la mañana y tickets se calculan sin IA', async (t) => {
+  const { core, tool } = await setup(t);
+  const ollamaLlamadas = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (...a) => { ollamaLlamadas.push(String(a[0])); return original(...a); };
+  t.after(() => { globalThis.fetch = original; });
+  const r = await tool('nexus_morning_brief', { date: '2026-12-14' });
+  assert.ok(!r.error, JSON.stringify(r.error));
+  assert.deepEqual(ollamaLlamadas, [], 'no se llamó a ningún modelo');
+  assert.ok(core.mcpServer.listTools().some((x) => x.name === 'nexus_receipt_to_expense'));
+});
