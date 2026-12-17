@@ -411,6 +411,18 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
       return { result, entityType: 'reserve', entityId: result.id, summary: `Reserva creada: ${result.name} ($${args.amount})`, undoOp: 'finance.reserves.release', undoPayload: { id: result.id } };
     },
   },
+  {
+    name: 'nexus_correct_memory',
+    area: 'inbox',
+    operationType: 'memory.update',
+    description: 'Corrige el texto de un recuerdo que ya está guardado (id y content nuevo). Queda el historial de versiones y se deshace.',
+    inputSchema: obj({ id: text, content: text, reason: text }, ['id', 'content']),
+    async run({ args, execOp }) {
+      const antes = await execOp('memory.get', { id: args.id });
+      const result = await execOp('memory.update', { id: args.id, content: args.content, reason: args.reason ?? 'Corregido por petición del usuario' });
+      return { result, entityType: 'memory_record', entityId: args.id, summary: `Recuerdo corregido: ${String(args.content).slice(0, 60)}`, undoOp: 'memory.update', undoPayload: { id: args.id, content: antes.content, reason: 'Deshecho por el usuario' } };
+    },
+  },
 ]);
 
 // Deshacer y recuperar pueden tocar cualquier área: si alguna está en solo

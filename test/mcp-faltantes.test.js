@@ -78,3 +78,13 @@ test('transferencias y reservas por MCP se deshacen', async (t) => {
   await call('nexus_undo_action', { id: r.actionId });
   assert.equal(lista().status, 'RELEASED');
 });
+
+test('corregir un recuerdo por MCP se deshace', async (t) => {
+  const { call, op } = await setup(t);
+  const m = await call('nexus_save_memory', { content: 'Prefiero el té sin azúcar' });
+  const id = m.result?.id ?? m.entityId;
+  const c = await call('nexus_correct_memory', { id, content: 'Prefiero el té con poca azúcar' });
+  assert.match(op('memory.get', { id }).content, /poca azúcar/);
+  await call('nexus_undo_action', { id: c.actionId });
+  assert.match(op('memory.get', { id }).content, /sin azúcar/);
+});

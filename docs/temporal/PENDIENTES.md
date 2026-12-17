@@ -120,7 +120,9 @@ Medido contra el código, no contra `TRES_VIAS.md` (que es del 12 de diciembre).
 - **Memoria:** corregir, relacionar y retirar recuerdos; registrar fuentes y evidencias.
 - **Noche y planeación:** confirmar el ajuste de la noche; el borrador automático.
 
-**Siguiente paso (propuesto):** agregar las herramientas de estas áreas por tandas pequeñas, empezando por las que más se piden hablando (calendario, transferencias, pausar hábitos, proyectos y rutinas), cada una con bitácora y deshacer. Se hace junto con la aceptación de Atrium, para que ellos prueben con la lista completa.
+**Ya agregado el 2026-12-17 (105 herramientas, todas con bitácora y deshacer):** `nexus_calendar_event` (crear, editar, mover, confirmar, cancelar), `nexus_pause_habit`, `nexus_record_transfer`, `nexus_save_reserve` (crear y liberar) y `nexus_correct_memory`.
+
+**Sigue sin herramienta, y por qué:** lo que hoy **no tiene operación inversa** (no se podría deshacer, y cada herramienta debe poder): relacionar proyectos, metas y tareas, dependencias entre tareas, pasos de rutinas (agregar y reordenar), retirar recuerdos, presupuestos, compras de despensa, pagos de despensa, ejecuciones y sesiones de trabajo, bloques de tiempo y disponibilidad. Para cada una hay que crear primero su operación inversa y luego la herramienta. Cuando Atrium lo necesite, se hacen por tandas; mientras tanto, esas cosas se hacen en pantalla o con `nexus_propose_operation`.
 
 ## Decisiones que esperan al usuario
 

@@ -22,8 +22,8 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 - 427 pruebas, esquema v43. Caché `data/app-window-profile` borrada (se regenera).
 
 **Sigue (en orden):**
-1. **Herramientas MCP que faltan** (medidas en `PENDIENTES.md`: 93 operaciones diarias sin herramienta): calendario,
-   transferencias, pausar hábitos, proyectos, rutinas, etc., por tandas pequeñas.
+1. **Herramientas MCP que faltan:** hechas calendario, pausar hábitos, transferencias, reservas y corregir recuerdos
+   (105 herramientas). El resto necesita primero su operación inversa; detalle en `PENDIENTES.md`.
 2. **Interfaz pendiente:** semáforo fuera de Finanzas, estados vacíos, iconos de línea; el usuario revisa los
    tableros de los espacios.
 3. **N7** (quitar chat e IA de Nexus): inventario listo en `atrium/N7_RETIRO_DEL_CHAT_Y_LA_IA.md`; se ejecuta

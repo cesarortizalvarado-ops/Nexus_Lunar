@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (104 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (105 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -120,6 +120,7 @@ Generado con `node scripts/herramientas-mcp.js` (104 herramientas). No editar a 
 | `nexus_pause_habit` | Escribe (bitácora y deshacer) | growth | Pausa un hábito (accion «pausar») o lo reanuda («reanudar»). |
 | `nexus_record_transfer` | Escribe (bitácora y deshacer) | finance | Mueve dinero entre dos cuentas tuyas (de la misma moneda). |
 | `nexus_save_reserve` | Escribe (bitácora y deshacer) | finance | Aparta dinero para algo (accion «crear»: name, amount, currency, purpose) o libera una reserva («liberar»: id o name). |
+| `nexus_correct_memory` | Escribe (bitácora y deshacer) | inbox | Corrige el texto de un recuerdo que ya está guardado (id y content nuevo). |
 | `nexus_undo_action` | Escribe (bitácora y deshacer) | inbox | Deshace una acción de la bitácora (id de nexus_list_actions). |
 | `nexus_review_action` | Escribe (bitácora y deshacer) | inbox | Marca una acción como revisada: KEPT (la dejo) o MODIFIED (la cambié). |
 | `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |
