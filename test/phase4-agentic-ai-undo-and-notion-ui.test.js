@@ -60,7 +60,7 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
   assert.equal(health.json.schema_version, LATEST_SCHEMA_VERSION);
   const db = core.persistenceService.getReadDatabase();
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 120);
+  assert.equal(tblRow.cnt, 121);
 
   const mcpServer = createNexusMcpServer({ core });
 

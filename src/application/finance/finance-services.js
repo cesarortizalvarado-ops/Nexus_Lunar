@@ -242,7 +242,7 @@ export function createFinancialTransactionService({ financeRepository, reference
           committed_amount: fromMinorUnits(committedMinor, 2),
           available_money: fromMinorUnits(availableMinor, 2),
           committed_until: due?.hasta ?? null,
-          committed_items: commitments.map((c) => ({ tipo: c.tipo ?? null, id: c.id ?? null, periodo: c.periodo ?? null, nombre: c.nombre, monto: fromMinorUnits(c.monto_centavos, 2), vence: c.vence, vencido: Boolean(c.vencido) })),
+          committed_items: commitments.map((c) => ({ tipo: c.tipo ?? null, id: c.id ?? null, periodo: c.periodo ?? null, nombre: c.nombre, monto: fromMinorUnits(c.monto_centavos, 2), vence: c.vence, vencido: Boolean(c.vencido), estimado: Boolean(c.estimado) })),
           total_income: fromMinorUnits(totalIncomeMinor, 2),
           total_expense: fromMinorUnits(totalExpenseMinor, 2),
         };
@@ -386,6 +386,7 @@ export function createFinancialCommitmentService({ financeRepository, clock = nu
         status: 'PENDING',
         related_entity_id: input.related_entity_id ?? null,
         settled_transaction_id: null,
+        amount_estimated: input.estimated === true || input.amount_estimated === true ? 1 : 0,
         created_at: now,
         updated_at: now,
       });
@@ -400,6 +401,7 @@ export function createFinancialCommitmentService({ financeRepository, clock = nu
         due_date: patch.due_date !== undefined ? patch.due_date : c.due_date,
         status: patch.status ?? c.status,
         settled_transaction_id: patch.settled_transaction_id !== undefined ? patch.settled_transaction_id : c.settled_transaction_id,
+        amount_estimated: patch.estimated !== undefined ? (patch.estimated ? 1 : 0) : (patch.amount !== undefined ? 0 : c.amount_estimated ?? 0),
         updated_at: nowIso(),
       });
     },

@@ -102,9 +102,9 @@ export function createFinanceRepository(persistenceService) {
 
     insertCommitment(c) {
       persistenceService.getDatabase().prepare(`
-        INSERT INTO financial_commitments (id, description, amount_minor, currency, scale, due_date, status, related_entity_id, settled_transaction_id, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(c.id, c.description, c.amount_minor, c.currency, c.scale, c.due_date, c.status, c.related_entity_id, c.settled_transaction_id, c.created_at, c.updated_at);
+        INSERT INTO financial_commitments (id, description, amount_minor, currency, scale, due_date, status, related_entity_id, settled_transaction_id, created_at, updated_at, amount_estimated)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(c.id, c.description, c.amount_minor, c.currency, c.scale, c.due_date, c.status, c.related_entity_id, c.settled_transaction_id, c.created_at, c.updated_at, c.amount_estimated ? 1 : 0);
       return c;
     },
     findCommitmentById(id) {
@@ -117,8 +117,8 @@ export function createFinanceRepository(persistenceService) {
     },
     updateCommitment(c) {
       persistenceService.getDatabase().prepare(`
-        UPDATE financial_commitments SET description=?, amount_minor=?, due_date=?, status=?, settled_transaction_id=?, updated_at=? WHERE id=?
-      `).run(c.description, c.amount_minor, c.due_date, c.status, c.settled_transaction_id, c.updated_at, c.id);
+        UPDATE financial_commitments SET description=?, amount_minor=?, due_date=?, status=?, settled_transaction_id=?, updated_at=?, amount_estimated=? WHERE id=?
+      `).run(c.description, c.amount_minor, c.due_date, c.status, c.settled_transaction_id, c.updated_at, c.amount_estimated ? 1 : 0, c.id);
       return c;
     },
   };

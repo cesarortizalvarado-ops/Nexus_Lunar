@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { withoutMoney } from '../../domain/integration/bridge-contract.js';
 import path from 'node:path';
 import { monthOutlook, quincenaOutlook } from '../../domain/planning/period-outlook.js';
+import { diffPeriodPlan } from '../../domain/planning/period-diff.js';
 import { addDaysIso as addDays } from '../../domain/planning/dated-actions.js';
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 import { DEFAULT_PAYDAYS, periodBounds, summarizePeriod, validatePaydays, weekStartsCovering } from '../../domain/planning/periods.js';
@@ -54,8 +55,33 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
     return findArchive(resumen.clave);
   }
 
-  // R5: lo que viene en el mes o la quincena (no se archiva: cambia si cambian tus datos)
-  function outlook({ tipo = 'mes', fecha = null } = {}) {
+  // Plan fijo: la primera vez que un periodo existe queda guardado y ya no se reescribe
+  function findFrozen(clave) {
+    const row = db().prepare('SELECT plan_json, created_at FROM period_plans WHERE clave = ?').get(clave);
+    return row ? { plan: JSON.parse(row.plan_json), creado: row.created_at } : null;
+  }
+
+  function freeze(plan) {
+    const json = JSON.stringify(plan);
+    db().prepare('INSERT OR IGNORE INTO period_plans (clave, tipo, desde, hasta, plan_json, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(plan.clave, plan.tipo, plan.desde, plan.hasta, json, createHash('sha256').update(json).digest('hex'), clock.nowIso());
+    return findFrozen(plan.clave);
+  }
+
+  // Lo que viene en el mes o la quincena. Leer no escribe nada: el plan queda fijo cuando se publica
+  // (congelar) y desde entonces solo se avisa lo que cambió. Antes de eso se calcula con tus datos de hoy.
+  function outlook({ tipo = 'mes', fecha = null, congelar = false } = {}) {
+    const vivo = liveOutlook({ tipo, fecha });
+    const fijo = findFrozen(vivo.clave);
+    if (fijo) return { ...fijo.plan, fijo: { creado: fijo.creado, cambios: diffPeriodPlan(fijo.plan, vivo) } };
+    if (congelar) {
+      const guardado = freeze(vivo);
+      return { ...guardado.plan, fijo: { creado: guardado.creado, cambios: [] } };
+    }
+    return { ...vivo, fijo: null };
+  }
+
+  function liveOutlook({ tipo = 'mes', fecha = null } = {}) {
     const date = fecha || clock.todayDate();
     let bounds;
     try {
@@ -151,7 +177,7 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
 
   // Documento de un periodo para publicar (mes o quincena que contiene la fecha)
   function document({ tipo, fecha, allowed }) {
-    const j = redact(outlook({ tipo, fecha }), allowed);
+    const j = redact(outlook({ tipo, fecha, congelar: true }), allowed);
     const nombre = tipo === 'mes' ? `mes_${j.desde.slice(0, 7)}` : `quincena_${j.desde}`;
     const carpeta = tipo === 'mes' ? 'mensual' : 'quincenal';
     return {

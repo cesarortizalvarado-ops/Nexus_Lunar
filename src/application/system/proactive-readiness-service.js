@@ -1,4 +1,4 @@
-import { addDays } from '../../shared/clock.js';
+import { addDays, formatDateInTimeZone } from '../../shared/clock.js';
 import { STANDARD_EXERCISES } from '../../domain/knowledge/exercise-library-contract.js';
 
 const STRESS_DOC_KEYWORDS_RE = /(estr[eé]s|ansied|respiraci[oó]n|relajaci[oó]n|movilidad|estiramiento|calma|descanso|sue[nñ]o)/i;
@@ -205,13 +205,16 @@ export function createProactiveReadinessService({
 
   function evaluateBudgetDetector(refDate, snapshot) {
     const monthPrefix = refDate.slice(0, 7);
-    const monthStart = `${monthPrefix}-01`;
-    const monthEnd = `${monthPrefix}-31T23:59:59.999Z`;
+    // Se pide un día de más por cada lado y se corta por la fecha local (un gasto de la noche del
+    // último día cuenta en su mes aunque en hora universal ya sea el siguiente)
+    const monthStart = addDays(`${monthPrefix}-01`, -1);
+    const monthEnd = `${addDays(`${monthPrefix}-28`, 5)}T23:59:59.999Z`;
+    const localMonth = (iso) => (clock?.todayDate ? formatDateInTimeZone(iso, clock.timezone) : String(iso).slice(0, 10)).slice(0, 7);
     const expenses = (financialTransactionService.listTransactions({
       transaction_type: 'EXPENSE',
       from: monthStart,
       to: monthEnd,
-    }) || []).filter((tx) => tx.status === 'POSTED');
+    }) || []).filter((tx) => tx.status === 'POSTED' && localMonth(tx.occurred_at) === monthPrefix);
     const spent = round2(expenses.reduce((acc, tx) => acc + Number(tx.amount || 0), 0));
 
     let budgetLimit = Number(snapshot?.profile?.monthlyBudgetLimit) > 0 ? Number(snapshot.profile.monthlyBudgetLimit) : 0;

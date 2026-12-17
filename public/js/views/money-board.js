@@ -22,7 +22,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
   const anotadoHoy = (t) => new Date(t.created_at).toLocaleDateString('en-CA', { timeZone: state.health?.timezone }) === hoy;
   const movimientos = state.financeTransactions.filter((t) => t.status === 'POSTED');
   const gastos = movimientos.filter((t) => t.transaction_type === 'EXPENSE');
-  const delMes = gastos.filter((t) => t.occurred_at.slice(0, 7) === hoy.slice(0, 7));
+  const delMes = gastos.filter((t) => new Date(t.occurred_at).toLocaleDateString('en-CA', { timeZone: state.health?.timezone }).slice(0, 7) === hoy.slice(0, 7));
   const gastado = Number(budget?.spent ?? 0);
   const tope = Number(budget?.budgetLimit);
   const razon = budget?.hasData && tope ? Number(budget.spent) / tope : null;
@@ -51,7 +51,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
         <div class="card-head"><h3>Pagos que vienen</h3></div>
         <div class="list-stack">${pagos.map((p, i) => `<div class="list-row">
           <span><strong>${escapeHtml(p.nombre)}</strong> <small>${p.vence ? `${p.vencido ? 'venció' : 'vence'} el ${diaMes(p.vence)}` : 'sin fecha'}</small>${p.vencido ? ` ${semaforo('mal', 'Vencido')}` : ''}</span>
-          <span class="tb-paso"><span class="mono">${pesos(p.monto)}</span>${p.tipo ? `<button type="button" class="btn btn-primary btn-sm" data-money-pay="${i}">Pagado</button>` : ''}</span>
+          <span class="tb-paso">${p.tipo ? `<input type="number" min="0.01" step="0.01" value="${escapeHtml(p.monto)}" data-money-pay-amount="${i}" aria-label="Monto de ${escapeHtml(p.nombre)}${p.estimado ? ' (estimado)' : ''}" title="${p.estimado ? 'Monto estimado: escribe lo que pagaste de verdad' : 'Cambia el monto si pagaste otra cantidad'}">${p.estimado ? '<small title="Monto estimado">≈</small>' : ''}<button type="button" class="btn btn-primary btn-sm" data-money-pay="${i}">Pagado</button>` : `<span class="mono">${pesos(p.monto)}</span>`}</span>
         </div>`).join('') || '<p class="muted">Nada pendiente antes de tu próximo ingreso.</p>'}</div>
       </article>
       <article class="card">
@@ -97,8 +97,10 @@ export async function handleMoneyClick(e, rerender) {
     const d = b.dataset;
     if (d.moneyPay !== undefined) {
       const p = Object.values(state.financeSummary?.currencies ?? {})[0].committed_items[Number(d.moneyPay)];
-      const hecho = await post('/api/finance/pay', { ...p, account_id: cuentaElegida() });
-      showToast(`${p.nombre}: pagado (${pesos(p.monto)}).`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await post('/api/finance/transactions/void', { id: hecho.transaction_id }); await rerender(); } } });
+      const monto = Number(document.querySelector(`[data-money-pay-amount="${d.moneyPay}"]`)?.value ?? p.monto);
+      if (!(monto > 0)) { showToast('Escribe cuánto pagaste.', { type: 'err' }); b.disabled = false; return true; }
+      const hecho = await post('/api/finance/pay', { ...p, monto, account_id: cuentaElegida() });
+      showToast(`${p.nombre}: pagado (${pesos(monto)}).`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await post('/api/finance/transactions/void', { id: hecho.transaction_id }); await rerender(); } } });
       await rerender();
     } else if (d.moneyRepeat) {
       const t = state.financeTransactions.find((x) => x.id === d.moneyRepeat);

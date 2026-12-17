@@ -127,7 +127,7 @@ export function datedActionsForWeek(input) {
     }
     const lead = Math.max(paymentNotice, maxLate);
     const montoCentavos = toCents(c.amount);
-    const origen = { tipo: 'pago_fijo', nombre: c.name, frecuencia: c.frequency ?? 'monthly', ...(c.requiresTrip ? { requiere_ir: true } : {}) };
+    const origen = { tipo: 'pago_fijo', nombre: c.name, frecuencia: c.frequency ?? 'monthly', ...(c.requiresTrip ? { requiere_ir: true } : {}), ...(c.estimated ? { estimado: true } : {}) };
     const motivoAviso = maxLate > 0
       ? `El aviso sale ${lead} días antes porque una vez se pagó ${maxLate} días tarde (vencía el ${humanDate(lateExample.vencia)}, se pagó el ${humanDate(lateExample.pagado)}).`
       : `El aviso sale ${lead} días antes.`;
@@ -186,7 +186,7 @@ export function datedActionsForWeek(input) {
     if (!due) continue;
     const montoCentavos = Number.isInteger(c.amount_minor) ? c.amount_minor : toCents(c.amount ?? 0);
     const avisoFecha = addDaysIso(due, -paymentNotice);
-    const origen = { tipo: 'pago_unico', id: c.id ?? null, nombre: c.description };
+    const origen = { tipo: 'pago_unico', id: c.id ?? null, nombre: c.description, ...(c.amount_estimated ? { estimado: true } : {}) };
     if (inWeek(due)) {
       acciones.push({
         fecha: due,

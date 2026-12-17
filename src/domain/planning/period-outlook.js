@@ -41,6 +41,7 @@ function eventsInRange(acciones, desde, hasta, hoy = null) {
       tipo: a.tipo === 'fecha' ? 'fecha_importante' : a.tipo,
       titulo: a.titulo,
       monto_centavos: a.monto_centavos ?? null,
+      estimado: a.origen?.estimado === true,
       vence: a.vence ?? null,
       origen: a.origen ?? null,
       explicacion: a.explicacion,
@@ -102,7 +103,8 @@ export function quincenaOutlook({ bounds, acciones = [], pagos_fijos = [], ingre
       vence: e.vence ?? e.fecha,
       monto_centavos: monto,
       tipo: e.tipo === 'pago_vencido' ? 'vencido' : 'completo',
-      explicacion: `El ${humanDate(cobro)} aparta ${pesos(monto)} porque el ${humanDate(e.fecha)} se paga ${e.titulo.replace(/^Pagar /, '')}.`,
+      estimado: e.estimado,
+      explicacion: `El ${humanDate(cobro)} aparta ${e.estimado ? '≈' : ''}${pesos(monto)}${e.estimado ? ' (monto estimado)' : ''} porque el ${humanDate(e.fecha)} se paga ${e.titulo.replace(/^Pagar /, '')}.`,
     });
   }
   // 2. Prorrateo de pagos anuales

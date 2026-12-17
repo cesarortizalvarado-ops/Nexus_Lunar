@@ -373,6 +373,7 @@ export function validateRecurringCommitments(commitments) {
       normalizedCommitment.dueMonth = c.dueMonth;
     }
     if (c.requiresTrip === true) normalizedCommitment.requiresTrip = true;
+    if (c.estimated === true) normalizedCommitment.estimated = true;
     return normalizedCommitment;
   });
 }

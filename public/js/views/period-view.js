@@ -60,6 +60,12 @@ function renderMonthCalendar(p, o) {
 
 // R5: lo que viene (mes: fechas y pagos; quincena: cobro, apartados y margen)
 const cents = (c) => (c === null || c === undefined ? 'sin dato' : money(c));
+// El plan queda fijo al publicarse: lo que cambió después solo se avisa
+function avisoCambios(o) {
+  const c = o.fijo?.cambios ?? [];
+  return c.length ? `<div class="alert-banner warn" style="flex-direction:column;align-items:flex-start;margin-bottom:12px;"><strong>Algo cambió desde que se creó este plan (no se reescribió)</strong>${c.map((x) => `<div>${escapeHtml(x.texto)}</div>`).join('')}</div>` : '';
+}
+
 function renderOutlook(o) {
   const eventos = o.eventos.length
     ? o.eventos.map((e) => `<div class="list-row"><span style="flex:1;">${escapeHtml(e.fecha)} · ${escapeHtml(e.titulo)}</span>${e.monto_centavos !== null && e.tipo !== 'fecha_importante' ? `<small>${money(e.monto_centavos)}</small>` : ''}</div>`).join('')
@@ -67,6 +73,7 @@ function renderOutlook(o) {
   if (o.tipo === 'mes') {
     return `
     <article class="card">
+      ${avisoCambios(o)}
       <div class="card-head"><div><h3>Lo que viene en el mes</h3><small>Vista lejana: pagos, suscripciones, ahorro y fechas importantes, cada uno en su día. La semana usa estos mismos datos.</small></div></div>
       <div class="stats-grid">
         <div class="stat-box"><span>PAGOS</span><strong>${money(o.totales.pagos_centavos)}</strong></div>
@@ -78,6 +85,7 @@ function renderOutlook(o) {
   }
   return `
     <article class="card">
+      ${avisoCambios(o)}
       <div class="card-head"><div><h3>Presupuesto de la quincena</h3><small>Del cobro del ${escapeHtml(o.cobro.fecha)} al siguiente día de pago: cuánto apartar, para qué y cuánto queda libre.</small></div></div>
       <div class="stats-grid">
         <div class="stat-box"><span>ENTRA</span><strong>${cents(o.cobro.monto_centavos)}</strong><small>${escapeHtml(o.cobro.partes.map((x) => x.nota).join(' · ') || 'sin ingreso en tu perfil')}</small></div>
@@ -88,7 +96,7 @@ function renderOutlook(o) {
       ${o.avisos.length ? `<div class="alert-banner warn" style="margin-top:12px;"><span>${o.avisos.map(escapeHtml).join(' ')}</span></div>` : ''}
       <div class="list-stack" style="margin-top:12px;">
         <strong>Apartar el ${escapeHtml(o.cobro.fecha)}</strong>
-        ${o.apartados.map((a) => `<div class="list-row"><span style="flex:1;">${escapeHtml(a.explicacion)}</span><small>${a.tipo === 'prorrateo' ? 'prorrateo' : a.tipo === 'vencido' ? 'vencido' : ''}</small></div>`).join('') || '<small class="muted">No vence nada en esta quincena.</small>'}
+        ${o.apartados.map((a) => `<div class="list-row"><span style="flex:1;">${escapeHtml(a.explicacion)}</span><small>${a.tipo === 'prorrateo' ? 'prorrateo' : a.tipo === 'vencido' ? 'vencido' : a.estimado ? 'estimado' : ''}</small></div>`).join('') || '<small class="muted">No vence nada en esta quincena.</small>'}
       </div>
       <div class="list-stack" style="margin-top:12px;"><strong>Fechas de la quincena</strong>${eventos}</div>
     </article>`;
