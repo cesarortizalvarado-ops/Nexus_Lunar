@@ -316,6 +316,27 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
       return { result: { id: result.id, item_id: result.item_id }, entityType: 'space_event', entityId: args.id, summary: 'Registro del espacio quitado', undoOp: 'spacesV2.events.restore', undoPayload: result.restaurar };
     },
   },
+  {
+    name: 'nexus_leave_pending',
+    area: 'inbox',
+    operationType: 'ai.confirmations.list',
+    description: 'Cuando NO estés seguro de algo (un dato dudoso, una acción que el usuario no pidió claro), déjalo pendiente con un aviso visible en Nexus en vez de adivinar. mensaje: la pregunta o aviso en lenguaje simple. Opcional herramienta + argumentos: la acción que se ejecutará SOLO si el usuario confirma en pantalla o te dice «sí». Vence a los 7 días.',
+    inputSchema: obj({ mensaje: text, herramienta: text, argumentos: { type: 'object' } }, ['mensaje']),
+    async run({ args, core, context }) {
+      const message = String(args.mensaje ?? '').trim();
+      if (!message) throw invalid('mensaje es obligatorio.', 'mensaje');
+      let toolName = null;
+      let toolArgs = null;
+      if (args.herramienta) {
+        const def = core.mcpServer.listTools().find((t) => t.name === args.herramienta);
+        if (!def || def.annotations?.nexusMode !== 'AGENTIC_WRITE') throw invalid(`«${args.herramienta}» no es una herramienta de escritura que se pueda dejar pendiente.`, 'herramienta');
+        toolName = def.name;
+        toolArgs = args.argumentos && typeof args.argumentos === 'object' ? args.argumentos : {};
+      }
+      const pendiente = core.pendingConfirmationService.create({ kind: 'duda', area: 'inbox', toolName, args: toolArgs, message, conversationId: context?.conversationId ?? null, model: context?.model ?? null, note: context?.note ?? null });
+      return { result: { confirmacionId: pendiente.id, vence: pendiente.expires_at }, entityType: 'ai_pending', entityId: pendiente.id, summary: `Duda dejada pendiente: ${message.slice(0, 80)}` };
+    },
+  },
 ]);
 
 // Deshacer y recuperar pueden tocar cualquier área: si alguna está en solo
@@ -362,6 +383,21 @@ export const LOG_WRITE_TOOLS = Object.freeze([
       return { result, actionId: result.action_id, summary: 'Recuperado de la papelera' };
     },
   },
+  {
+    name: 'nexus_resolve_confirmation',
+    area: 'inbox',
+    operationType: 'ai.confirmations.confirm',
+    description: 'Resuelve un aviso pendiente (id en nexus_list_pending_confirmations o en la respuesta «pendiente»). Úsala SOLO con la respuesta del usuario: confirm true si dijo «sí, hazlo»; false si dijo que no. Confirmar ejecuta la acción con su bitácora y deshacer.',
+    inputSchema: obj({ id: text, confirm: { type: 'boolean' } }, ['id', 'confirm']),
+    async run({ args, core }) {
+      if (args.confirm === true) {
+        const out = await core.pendingConfirmationService.confirm(args.id);
+        return { result: out.result ?? { resuelto: true }, actionId: out.result?.actionId ?? null, summary: `Confirmado por el usuario: ${out.message}` };
+      }
+      const out = core.pendingConfirmationService.cancel(args.id);
+      return { result: { cancelado: true }, actionId: null, summary: `Cancelado por el usuario: ${out.message}` };
+    },
+  },
 ]);
 
 export const ADMIN_READ_TOOLS = Object.freeze([
@@ -381,5 +417,12 @@ export const ADMIN_READ_TOOLS = Object.freeze([
     description: 'Lo que está en la papelera y se puede recuperar.',
     inputSchema: obj({}),
     run: ({ core }) => ({ papelera: core.actionLogService.listTrash({}).map(({ row, row_json, ...t }) => t) }),
+  },
+  {
+    name: 'nexus_list_pending_confirmations',
+    operationType: 'ai.confirmations.list',
+    description: 'Avisos que esperan la decisión del usuario: acciones de áreas en «pedir confirmación» y dudas dejadas pendientes.',
+    inputSchema: obj({}),
+    run: ({ core }) => ({ pendientes: core.pendingConfirmationService.list({ status: 'PENDING' }).map(({ id, kind, area, message, created_at, expires_at, tool_name }) => ({ id, tipo: kind, area, mensaje: message, creado: created_at, vence: expires_at, accion: tool_name })) }),
   },
 ]);

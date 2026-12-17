@@ -665,6 +665,10 @@ export function createOperationRegistry(core) {
   m('ai.ollama.start', 'ai_prepared', 'EXECUTE', async req => core.ollamaProcessManager.start({ endpoint: req.payload?.endpoint ?? null }), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
   m('ai.ollama.stop', 'ai_prepared', 'EXECUTE', async () => core.ollamaProcessManager.stop(), { async: true, atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
 
+  // Avisos de la IA que esperan al usuario (confirmaciones y dudas)
+  q('ai.confirmations.list', 'ai_prepared', req => core.pendingConfirmationService.list(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.confirmations.confirm', 'ai_prepared', 'EXECUTE', async req => core.pendingConfirmationService.confirm(req.payload?.id), { async: true, atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('ai.confirmations.cancel', 'ai_prepared', 'EXECUTE', req => core.pendingConfirmationService.cancel(req.payload?.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('copilot.proposals.list', 'ai_prepared', req => core.copilotChatService.listPendingProposals(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
   m('copilot.proposals.create', 'ai_prepared', 'CREATE', req => core.copilotChatService.createProposal(req.payload ?? {}), { sensitivity: 'SENSITIVE' });
   m('copilot.proposals.apply', 'ai_prepared', 'EXECUTE', async req =>

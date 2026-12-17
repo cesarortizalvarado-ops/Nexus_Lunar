@@ -43,6 +43,7 @@ test('Phase 8 · 1 (A1–A4, M-7, Frontend) — Parser rápido no escribe frases
     timezone: 'America/Mexico_City',
     nowFn: () => new Date('2026-12-09T18:00:00.000Z'),
   });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   const { server, baseUrl } = await startServer(core);
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
@@ -116,6 +117,7 @@ test('Phase 8 · 2 (A5–A10, Gepeto, M-9/M-10) — Bóveda sin techo 300, Desha
     timezone: 'America/Mexico_City',
     nowFn: () => new Date('2026-12-09T18:00:00.000Z'),
   });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   const { server, baseUrl } = await startServer(core);
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
@@ -289,6 +291,7 @@ test('Phase 8 · 3 (M-1, M-2, M-3, M-4, M-6) — Productividad en hora local y m
     timezone: 'America/Mexico_City',
     nowFn: () => new Date('2026-12-09T18:00:00.000Z'),
   });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   try {
     // M-4 y M-6: Creativo published30 filtra >30 días y Career soporta turno nocturno que cruza medianoche
     const oldPiece = core.structuredSpacesService.saveItem({

@@ -553,3 +553,11 @@
 .inline-score-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 .inline-score-form input[type="text"] { min-width: 150px; }
 .inline-score-form input[type="number"] { width: 130px; }
+
+/* Avisos de la IA que esperan tu decisión (todas las pantallas) */
+.pending-banner { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--accent, #8b5cf6); border-left-width: 4px; border-radius: 12px; background: rgba(139, 92, 246, 0.10); }
+.pending-banner[hidden] { display: none; }
+.pending-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+.pending-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.pending-text { flex: 1 1 320px; }
+.pending-actions { display: flex; gap: 8px; }

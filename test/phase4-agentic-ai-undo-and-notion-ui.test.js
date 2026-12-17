@@ -47,6 +47,7 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
     timezone: 'America/Mexico_City',
     nowFn: () => new Date('2026-12-08T19:00:00.000Z'),
   });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   const { server, baseUrl } = await startServer(core);
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
@@ -60,7 +61,7 @@ test('Phase 4 · 1 — Herramientas MCP AGENTIC_WRITE escriben realmente y respe
   assert.equal(health.json.schema_version, LATEST_SCHEMA_VERSION);
   const db = core.persistenceService.getReadDatabase();
   const tblRow = db.prepare("SELECT count(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
-  assert.equal(tblRow.cnt, 121);
+  assert.equal(tblRow.cnt, 122);
 
   const mcpServer = createNexusMcpServer({ core });
 
@@ -184,6 +185,7 @@ test('Phase 4 · 2 — Chat agéntico con Ollama + MCP ejecuta escrituras, GET /
     ollamaModel: 'qwen3:8b',
     fetchFn: mockFetch,
   });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   const { server, baseUrl } = await startServer(core);
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));

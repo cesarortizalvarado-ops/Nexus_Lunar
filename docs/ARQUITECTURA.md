@@ -3,14 +3,14 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-16 (esquema v42, 415 pruebas).
+Actualizado: 2026-12-17 (esquema v43, 427 pruebas).
 
 ---
 
 ## 1. Stack
 
 - **Node.js 24** (ESM), sin framework ni compilación.
-- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 35 migraciones, esquema v42.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 35 migraciones, esquema v43.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
 - **Interfaz:** HTML, CSS y JavaScript nativos en `public/`. El contrato con el motor está en `docs/INTERFAZ.md`.
 - **Ventana propia:** Electron 45 (`electron/main.js`). Arranca `node src/index.js` con el Node.js del sistema como proceso hijo (el Node de Electron no garantiza `node:sqlite`), espera `/health` y abre la interfaz. La ventana no tiene acceso a Node, solo navega dentro de `127.0.0.1`, abre los enlaces externos en el navegador del sistema, permite una sola copia y niega permisos salvo el micrófono. El único puente con el sistema es `electron/preload.cjs`, que expone `window.nexusVentana.elegirCarpeta()` (selector de carpeta nativo; `main.js` revisa que la petición venga de la propia ventana). Al cerrarla, apaga el motor con SIGINT. Si el motor ya estaba activo, solo abre la ventana.

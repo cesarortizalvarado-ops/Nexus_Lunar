@@ -33,6 +33,7 @@ import { migrationV39PublishedPlans } from './v39-published-plans.js';
 import { migrationV40HabitMomentary } from './v40-habit-momentary.js';
 import { migrationV41ChecksQuestionnaires } from './v41-checks-questionnaires.js';
 import { migrationV42PeriodPlansEstimates } from './v42-period-plans-estimates.js';
+import { migrationV43AiPendingConfirmations } from './v43-ai-pending-confirmations.js';
 
 export const BASE_MIGRATIONS = [
   {
@@ -328,7 +329,7 @@ export const BASE_MIGRATIONS = [
 ];
 
 export function getAllMigrations(extraMigrations = []) {
-  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, migrationV28FoodProductLinks, migrationV29ActionLogCompensation, migrationV30ExternalEvents, migrationV31ActionLogExternalOrigin, migrationV32PeriodArchives, migrationV33ActivityDaily, migrationV34ProjectHours, migrationV35ProjectStages, migrationV36SpaceAreasOpen, migrationV37DomainRecordsToSpaces, migrationV38PantryExpiry, migrationV39PublishedPlans, migrationV40HabitMomentary, migrationV41ChecksQuestionnaires, migrationV42PeriodPlansEstimates, ...extraMigrations].sort((a, b) => a.version - b.version);
+  return [...BASE_MIGRATIONS, migrationV08Memory, migrationV09Personal, migrationV10TimeExecution, migrationV11FinanceInventory, migrationV12Knowledge, migrationV13HabitsRoutines, migrationV14Planning, migrationV15Adaptation, migrationV16AIPrepared, migrationV17ConsolidateLegacyData, migrationV18SpecializedSpaces, migrationV19GoalResourceImpact, migrationV20WellbeingAndDates, migrationV21StructuredSpaces, migrationV22UnifiedWeeklyAndActionLog, migrationV23KnowledgePieces, migrationV24ActionLogUndoAndTrash, migrationV25WeekDraftVersionsAndSeal, migrationV26InferencePolicy, migrationV27UnifiedLibraryCatalog, migrationV28FoodProductLinks, migrationV29ActionLogCompensation, migrationV30ExternalEvents, migrationV31ActionLogExternalOrigin, migrationV32PeriodArchives, migrationV33ActivityDaily, migrationV34ProjectHours, migrationV35ProjectStages, migrationV36SpaceAreasOpen, migrationV37DomainRecordsToSpaces, migrationV38PantryExpiry, migrationV39PublishedPlans, migrationV40HabitMomentary, migrationV41ChecksQuestionnaires, migrationV42PeriodPlansEstimates, migrationV43AiPendingConfirmations, ...extraMigrations].sort((a, b) => a.version - b.version);
 }
 
 // Versión de esquema más reciente (las pruebas la usan en lugar de un número fijo).

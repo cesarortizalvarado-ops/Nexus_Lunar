@@ -14,6 +14,7 @@ async function setup(t) {
   const dataDir = path.join(root, 'data');
   await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
   const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-14T18:00:00Z') });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   const socketPath = path.join(root, 's.sock');
   const server = await startAtriumSocket(core, socketPath);
   t.after(() => { server.close(); core.close?.(); fs.rmSync(root, { recursive: true, force: true }); });
@@ -167,4 +168,11 @@ test('quitar un movimiento o un registro de un espacio por IA se puede deshacer'
   assert.equal((await rpc('nexus/undo', { actionId: q.actionId, _meta: { nexus: meta } })).result?.deshecho, true);
   assert.equal(core.structuredSpacesService.getItem(item.id).due_date, dueDespues, 'el elemento vuelve a quedar como después del registro');
   assert.ok(core.persistenceService.getReadDatabase().prepare('SELECT 1 FROM space_events WHERE id = ?').get(evt.id), 'el registro vuelve');
+});
+
+test('las lecturas de Atrium no piden origen ni petición, y «solo lectura» no las frena', async (t) => {
+  const { tool } = await setup(t);
+  const r = await tool('nexus_current_week', {}, { origen: undefined, peticion: undefined, permiso: 'lectura' });
+  assert.equal(r.result?.isError, false, JSON.stringify(r));
+  assert.ok((await tool('nexus_save_memory', { content: 'x' }, { permiso: 'lectura' })).error, 'una escritura declarada de lectura sí se frena');
 });

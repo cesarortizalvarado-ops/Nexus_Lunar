@@ -14,6 +14,8 @@ export function crearEntorno({ dataDir, backupDir }) {
   let now = new Date(localDateTimeToUtcIso('2026-12-05', '12:00', TZ));
   // Sin endpoint de Ollama: el simulador siempre da lo mismo
   const core = createNexusCore({ dataDir, backupDir, timezone: TZ, nowFn: () => now, ollamaEndpoint: null });
+  // La simulación prueba el flujo de la IA con todas las áreas en automático; la confirmación de Finanzas tiene su propia prueba
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' });
   const mcp = createNexusMcpServer({ core });
 
   const ctx = {

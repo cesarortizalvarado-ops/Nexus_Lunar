@@ -62,6 +62,7 @@ import { createDoctorService } from '../application/system/doctor-service.js';
 import { createProactiveReadinessService } from '../application/system/proactive-readiness-service.js';
 import { createSyncBundleService } from '../application/system/sync-bundle-service.js';
 import { createEcosystemHubService } from '../application/system/ecosystem-hub-service.js';
+import { createPendingConfirmationService } from '../application/system/pending-confirmation-service.js';
 import { createPurgeService } from '../application/system/purge-service.js';
 import { createStructuredSpacesService } from '../application/spaces/structured-spaces-service.js';
 import { createHabitService } from '../application/habits/habit-service.js';
@@ -584,6 +585,7 @@ export function createNexusCore(configOverrides = {}) {
     externalEventsRepository,
     clock,
   });
+  const pendingConfirmationService = createPendingConfirmationService({ persistenceService, clock, getMcpServer: () => mcpServer });
   const ecosystemHubService = createEcosystemHubService({
     recordPurchase: (ticket) => ticketPurchaseService.record(ticket),
     memoryService,
@@ -749,6 +751,7 @@ export function createNexusCore(configOverrides = {}) {
     driveBackupService,
     piecePreferencesService,
     clock,
+    pendingConfirmationService,
     dispatcher,
     systemRepository,
     referenceResolver,

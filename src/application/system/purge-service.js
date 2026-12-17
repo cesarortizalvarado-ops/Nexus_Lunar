@@ -11,7 +11,7 @@ import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 export const PURGE_PHRASE = 'BORRAR TODO';
 
 export const PURGE_TABLE_GROUPS = Object.freeze([
-  ['conversaciones_ia', ['ai_authorizations', 'ai_operation_proposals', 'ai_tool_requests', 'ai_contexts', 'ai_messages', 'ai_conversations']],
+  ['conversaciones_ia', ['ai_pending_confirmations', 'ai_authorizations', 'ai_operation_proposals', 'ai_tool_requests', 'ai_contexts', 'ai_messages', 'ai_conversations']],
   ['agenda_y_perfil', ['published_plans', 'period_archives', 'period_plans', 'reality_entries', 'day_adjustments', 'week_plan_versions', 'week_items', 'week_plans', 'seal_maintenance', 'specialized_baseline_revisions', 'specialized_baseline_executions', 'specialized_weekly_baselines', 'specialized_commitment_payments', 'specialized_spaces_profile', 'planning_conflicts', 'planning_proposals', 'plan_items', 'plan_versions', 'plans', 'daily_reviews', 'observations', 'outcomes', 'work_sessions', 'executions', 'time_blocks', 'availability_windows', 'commitments', 'calendar_events']],
   ['habitos_y_rutinas', ['nl_routine_step_executions', 'nl_routine_executions', 'nl_routine_revisions', 'nl_routine_steps', 'nl_routines', 'nl_habit_occurrences', 'nl_habit_revisions', 'nl_habits']],
   ['metas_y_tareas', ['entity_dependencies', 'goal_activities', 'goal_tasks', 'goal_projects', 'goal_outcomes', 'activities', 'personal_tasks', 'personal_projects', 'goals']],

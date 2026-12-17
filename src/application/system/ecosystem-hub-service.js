@@ -24,7 +24,8 @@ export const VALID_PERMISSION_LEVELS = Object.freeze([
 
 export const DEFAULT_AI_PERMISSIONS = Object.freeze({
   inbox: 'auto_capture_with_undo',
-  finance: 'auto_capture_with_undo',
+  // Decidido el 2026-12-17: lo que la IA haga con tu dinero espera tu confirmación (aviso visible)
+  finance: 'confirm_writes',
   health: 'auto_capture_with_undo',
   nutrition: 'auto_capture_with_undo',
   mental: 'auto_capture_with_undo',

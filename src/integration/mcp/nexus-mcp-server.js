@@ -1006,6 +1006,28 @@ export function createNexusMcpServer({ core }) {
     return resp.result;
   }
 
+  // Texto corto y claro de lo que la IA quiere hacer (para el aviso)
+  const pesos = (n) => `$${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
+  const FRASES_PENDIENTES = {
+    nexus_record_finance_transaction: (a) => `Anotar ${String(a.type).toUpperCase() === 'INCOME' ? 'un ingreso' : 'un gasto'} de ${pesos(a.amount)}${a.category ? ` en ${a.category}` : ''}${a.description ? `: ${a.description}` : ''}`,
+    nexus_pay_due: (a) => `Marcar como pagado «${a.name ?? a.nombre ?? 'un pago'}»${a.amount ? ` por ${pesos(a.amount)}` : ''}`,
+    nexus_record_commitment_payment: (a) => `Marcar pagado «${a.commitmentName}»${a.amount ? ` por ${pesos(a.amount)}` : ''}`,
+    nexus_add_commitment: (a) => `Agregar el pago fijo «${a.name}» de ${pesos(a.amount)} el día ${a.dueDayOfMonth} de cada mes`,
+    nexus_void_transaction: () => 'Quitar un movimiento de dinero (ya no contaría)',
+    nexus_create_account: (a) => `Crear la cuenta «${a.name}»`,
+    nexus_receipt_to_expense: () => 'Registrar como gasto un ticket guardado',
+    nexus_set_paydays: (a) => `Cambiar tus días de quincena a ${[].concat(a.days ?? a.dias ?? []).join(', ')}`,
+  };
+  function describirAccionPendiente(def, args) {
+    const frase = FRASES_PENDIENTES[def.name];
+    if (frase) {
+      try { return frase(args ?? {}); } catch { /* usa el texto general */ }
+    }
+    const primera = String(def.description ?? def.name).split(/(?<=[.!?])\s/)[0].replace(/\s*\(con registro automático para Deshacer\)\.?$/i, '').trim();
+    const datos = Object.entries(args ?? {}).filter(([k, v]) => !/(^id$|_id$)/.test(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object').slice(0, 5).map(([k, v]) => `${k}: ${String(v).slice(0, 60)}`).join(', ');
+    return `${primera.replace(/\.$/, '')}${datos ? ` (${datos})` : ''}`;
+  }
+
   async function runAgenticWriteTool(def, safeArgs, context = {}) {
     const name = def.name;
     const actor = { actor_type: 'AI_ASSISTANT', actor_id: 'mcp-agent' };
@@ -1048,10 +1070,35 @@ export function createNexusMcpServer({ core }) {
         { statusCode: 403 }
       );
     }
+    // «Pedir confirmación»: no se ejecuta; queda un aviso visible que solo se quita al confirmar, cancelar o vencer
+    if (areaPerm === 'confirm_writes' && !context.confirmed && !OWN_LOG.has(name) && name !== 'nexus_leave_pending') {
+      const pendiente = core.pendingConfirmationService.create({
+        kind: 'confirmacion',
+        area: areaKey,
+        toolName: name,
+        args: safeArgs,
+        message: describirAccionPendiente(def, safeArgs),
+        conversationId: context.conversationId ?? null,
+        model: context.model ?? null,
+        note: context.note ?? null,
+      });
+      return {
+        executed: false,
+        pendiente: true,
+        confirmacionId: pendiente.id,
+        toolName: name,
+        area: areaKey,
+        mensaje: `Esperando tu confirmación en Nexus: ${pendiente.message}`,
+        vence: pendiente.expires_at,
+        undoSupported: false,
+      };
+    }
     const agentAuth = (op) =>
       areaPerm === 'auto_capture_with_undo'
         ? { approved: true, authorized_by: 'user-agentic-policy', scope: op }
-        : null;
+        : context.confirmed
+          ? { approved: true, authorized_by: 'user-confirmation', scope: op }
+          : null;
     const execOp = (op, payload = {}) => dispatchCoreOp(op, payload, actor, agentAuth(op), { conversationId: context.conversationId ?? null, model: context.model ?? null });
 
     let result = null;
@@ -1064,11 +1111,11 @@ export function createNexusMcpServer({ core }) {
     let undoPayload = null;
 
     if (OWN_LOG.has(name)) {
-      const out = await ADMIN_RUN.get(name)({ args: safeArgs, core, permissions: perms });
+      const out = await ADMIN_RUN.get(name)({ args: safeArgs, core, permissions: perms, context });
       return { executed: true, actionId: out.actionId, toolName: name, summary: out.summary, undoSupported: false, result: out.result };
     }
     if (ADMIN_RUN.has(name)) {
-      ({ result, entityType, entityId = null, summary, undoOp = null, undoPayload = null } = await ADMIN_RUN.get(name)({ args: safeArgs, execOp, core }));
+      ({ result, entityType, entityId = null, summary, undoOp = null, undoPayload = null } = await ADMIN_RUN.get(name)({ args: safeArgs, execOp, core, context }));
     } else if (name === 'nexus_create_task') {
       result = await execOp('tasks.create', {
         title: safeArgs.title,

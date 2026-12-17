@@ -71,7 +71,7 @@ export function createAtriumHandler(core) {
 
     if (!identified) return rpcError(id, `Falta _meta.nexus con app "${ATRIUM_APP}" y conversacion.`, -32602);
     const tool = core.mcpServer.listTools().find((t) => t.name === params.name);
-    const writes = tool && tool.mode !== 'READ_ONLY';
+    const writes = tool && tool.annotations?.nexusMode !== 'READ_ONLY';
     if (writes) {
       if (meta.permiso === 'lectura') return rpcError(id, 'Atrium declaró esta llamada como solo lectura.');
       if (meta.origen !== 'pedido' && meta.origen !== 'inferido') return rpcError(id, 'Falta el origen: "pedido" o "inferido".', -32602);

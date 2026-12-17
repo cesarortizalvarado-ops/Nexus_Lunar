@@ -14,6 +14,7 @@ async function setup(t) {
   const dataDir = path.join(root, 'data');
   await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
   const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-14T18:00:00Z') });
+  core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' }); // por defecto Finanzas pide confirmación
   t.after(() => { core.close?.(); fs.rmSync(root, { recursive: true, force: true }); });
   const call = (name, args = {}) => core.mcpServer.callTool(name, args);
   return { core, call };

@@ -521,7 +521,7 @@ if (isDirectTestEntry) {
 
     try {
       const baseSnap = captureDatabaseSnapshot(roDb);
-      assert.equal(baseSnap.table_count, 121, 'Debe inspeccionar las 121 tablas persistentes de aplicación del esquema v42');
+      assert.equal(baseSnap.table_count, 122, 'Debe inspeccionar las 122 tablas persistentes de aplicación del esquema v43');
       assert.ok(baseSnap.tables.replenishment_cycles, 'Incluye tablas fuera de las 13 anteriores como replenishment_cycles');
       assert.deepEqual(baseSnap.tables.goal_tasks.primary_key, ['goal_id', 'task_id'], 'Reconoce claves primarias compuestas');
 

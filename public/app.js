@@ -1,3 +1,4 @@
+import { initPendingBanner, refreshPendingBanner } from './js/pending-banner.js';
 import { handleImportsClick, handleImportsSubmit } from './js/views/imports-widget.js';
 import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
@@ -155,6 +156,7 @@ async function renderCurrentView() {
     else if (state.currentView === 'libraries') await renderLibrariesView(contentEl);
     else if (EXTENDED_SPACE_META[state.currentView]) await renderExtendedSpaceView(state.currentView, contentEl);
     updatePlanSaturdayBadge();
+    refreshPendingBanner();
   } catch (err) {
     showToast(err.message, { type: 'err', remediation: err.remediation });
   }
@@ -556,3 +558,4 @@ pageTitleEl.textContent = VIEW_META.dashboard.title;
 await loadAppearance();
 await refreshGlobalStatus();
 await Promise.all([renderCurrentView(), chatController.init()]);
+initPendingBanner(renderCurrentView);

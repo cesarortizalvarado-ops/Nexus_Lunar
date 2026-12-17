@@ -912,6 +912,9 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
     buildPayload: ({ match, body }) => ({ ...body, id: decodeURIComponent(match[1]) }),
   },
   { method: 'GET', path: '/api/system/purge-preview', status: 200, operation_type: 'system.purgePreview' },
+  { method: 'GET', path: '/api/ai/confirmations', status: 200, operation_type: 'ai.confirmations.list', buildPayload: ({ url }) => ({ status: url.searchParams.get('status') ?? 'PENDING' }) },
+  { method: 'POST', path: '/api/ai/confirmations/confirm', status: 200, operation_type: 'ai.confirmations.confirm', readBody: true },
+  { method: 'POST', path: '/api/ai/confirmations/cancel', status: 200, operation_type: 'ai.confirmations.cancel', readBody: true },
   {
     method: 'GET',
     path: '/api/spaces/v2/catalog',

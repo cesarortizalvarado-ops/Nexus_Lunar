@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (100 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -9,6 +9,7 @@ Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a m
 - Cada `tools/call` lleva `params._meta.nexus`: `{app: "werewolf-atrium", conversacion, origen: "pedido" | "inferido", peticion, modelo?, permiso?: "lectura" | "escritura"}`.
 - `inferido` solo puede escribir con `nexus_infer`. Aprobar la semana exige `pedido`.
 - `nexus/actions` lista lo que hizo Atrium y `nexus/undo {actionId}` lo deshace (solo lo suyo).
+- **Pedir confirmación (Finanzas, desde 2026-12-17):** una escritura de un área en «pedir confirmación» no se ejecuta: la respuesta es `{executed: false, pendiente: true, confirmacionId, mensaje, vence}` (no es un error) y en Nexus queda un aviso visible hasta que el usuario lo confirme o cancele (o venza a los 7 días). Al confirmar se ejecuta con su bitácora y deshacer, atribuida a la conversación original. `nexus_leave_pending` deja una duda pendiente (con o sin acción); `nexus_resolve_confirmation {id, confirm}` resuelve un aviso solo con la respuesta del usuario; `nexus_list_pending_confirmations` los lista.
 - `nexus/clock` (y el resultado de `initialize`, en `result.nexus`) devuelve la fecha y hora locales de Nexus y su zona horaria: `{hoy, hora_local, zona_horaria, ahora_utc}`. Atrium abre su conversación diaria con `hoy`.
 - Nexus calcula sin IA el resumen de la mañana (`nexus_morning_brief`) y la lectura de tickets que ya llegan como texto. La IA no arma el plan semanal: edita el borrador que arma el motor. `nexus_week_approve` no pide ninguna frase y exige `origen: "pedido"` con la petición del usuario; sin aprobación, Nexus sella el sábado a las 23:00.
 
@@ -114,8 +115,11 @@ Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a m
 | `nexus_void_transaction` | Escribe (bitácora y deshacer) | finance | Quita un movimiento de dinero (ya no cuenta). |
 | `nexus_archive_habit` | Escribe (bitácora y deshacer) | growth | Archiva un hábito (deja de aparecer en el día y la semana; el historial se conserva). |
 | `nexus_space_undo_event` | Escribe (bitácora y deshacer) | creative | Quita un registro suelto de un espacio (servicio, contacto, sesión…) y deja el elemento como estaba. |
+| `nexus_leave_pending` | Escribe (bitácora y deshacer) | inbox | Cuando NO estés seguro de algo (un dato dudoso, una acción que el usuario no pidió claro), déjalo pendiente con un aviso visible en Nexus en vez de adivinar. |
 | `nexus_undo_action` | Escribe (bitácora y deshacer) | inbox | Deshace una acción de la bitácora (id de nexus_list_actions). |
 | `nexus_review_action` | Escribe (bitácora y deshacer) | inbox | Marca una acción como revisada: KEPT (la dejo) o MODIFIED (la cambié). |
 | `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |
+| `nexus_resolve_confirmation` | Escribe (bitácora y deshacer) | inbox | Resuelve un aviso pendiente (id en nexus_list_pending_confirmations o en la respuesta «pendiente»). |
 | `nexus_list_actions` | Lee | — | Últimas acciones de la bitácora, con su id y si se pueden deshacer. |
 | `nexus_list_trash` | Lee | — | Lo que está en la papelera y se puede recuperar. |
+| `nexus_list_pending_confirmations` | Lee | — | Avisos que esperan la decisión del usuario: acciones de áreas en «pedir confirmación» y dudas dejadas pendientes. |
