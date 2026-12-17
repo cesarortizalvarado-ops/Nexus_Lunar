@@ -3,14 +3,14 @@
 Documento técnico vigente. Describe el código **de hoy**; se actualiza con cada cambio de estructura.
 Qué hace Nexus para el usuario: `docs/NEXUS.md`. Hacia dónde va: `VISION.md`.
 
-Actualizado: 2026-12-13 (esquema v41, 375 pruebas).
+Actualizado: 2026-12-16 (esquema v42, 404 pruebas).
 
 ---
 
 ## 1. Stack
 
 - **Node.js 24** (ESM), sin framework ni compilación.
-- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 34 migraciones, esquema v41.
+- **Base de datos:** `node:sqlite`, un archivo local (`data/db/nexus-lunar.sqlite`). 35 migraciones, esquema v42.
 - **Servidor:** `node:http` en `http://127.0.0.1:4318`, con token de sesión.
 - **Interfaz:** HTML, CSS y JavaScript nativos en `public/`. El contrato con el motor está en `docs/INTERFAZ.md`.
 - **Ventana propia:** Electron 45 (`electron/main.js`). Arranca `node src/index.js` con el Node.js del sistema como proceso hijo (el Node de Electron no garantiza `node:sqlite`), espera `/health` y abre la interfaz. La ventana no tiene acceso a Node, solo navega dentro de `127.0.0.1`, abre los enlaces externos en el navegador del sistema, permite una sola copia y niega permisos salvo el micrófono. El único puente con el sistema es `electron/preload.cjs`, que expone `window.nexusVentana.elegirCarpeta()` (selector de carpeta nativo; `main.js` revisa que la petición venga de la propia ventana). Al cerrarla, apaga el motor con SIGINT. Si el motor ya estaba activo, solo abre la ventana.
@@ -63,7 +63,8 @@ week-inputs-service  →  demand-sources/*  →  week-builder + week-grid  →  
 
 - **Noche:** `night-session-service.js` (contexto, cierre, comidas, ajustes para mañana, molestias que siguen o ya no).
 - **Mañana:** `morning-brief-service.js` + `src/domain/planning/morning-brief.js`. La IA solo redacta; se revisa que no cambie horas ni cifras.
-- **Mes y quincena:** `period-view-service.js`. Cómo va: calculado desde las semanas y archivado al cerrar. Lo que viene (R5): `src/domain/planning/period-outlook.js`, con las mismas acciones con fecha de la semana (`dated-actions.js`); operación `period.outlook`.
+- **Paneles:** `src/application/system/panels-service.js` calcula siete paneles de solo lectura (`panels.get`); la pantalla los dibuja en `public/js/views/panel-cards.js`. **Marcar un pago:** `src/application/finance/pay-due.js`, compartido por la pantalla, la IA y el puente.
+- **Mes y quincena:** `period-view-service.js` (la quincena y el mes se fijan al publicarse en `period_plans`; `src/domain/planning/period-diff.js` dice qué cambió después). Cómo va: calculado desde las semanas y archivado al cerrar. Lo que viene (R5): `src/domain/planning/period-outlook.js`, con las mismas acciones con fecha de la semana (`dated-actions.js`); operación `period.outlook`.
 
 ## 6. Bitácora, inferencias y seguridad
 

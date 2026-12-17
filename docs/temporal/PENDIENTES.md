@@ -16,9 +16,9 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
 - **Ola 2:**
   - Implementado: tablero de Finanzas (disponible, gastado contra presupuesto, por pagar, en qué se fue,
     último anotado); «Pagado» en un toque con deshacer (aviso, o «Quitar» el mismo día); gasto y cobro en uno o dos toques con deshacer.
-  - Pendiente: registro en un toque fuera de Finanzas (atajos en Inicio); cambiar el monto al marcar
-    «Pagado»; herramienta MCP para anular un movimiento
-    (la de pagar ya existe, `nexus_pay_due`, con deshacer); el mes de «Gastado» se corta en hora UTC.
+  - Hecho el 2026-12-16 (bloques 1 a 3): «Anotar rápido» en Inicio (gasto en dos toques con deshacer y peso del día);
+    monto editable al marcar «Pagado»; el mes de «Gastado» se corta en hora local; herramienta MCP para quitar un
+    movimiento (`nexus_void_transaction`).
 - **Ola 3:**
   - Implementado: tablero común de los espacios con «Lo que toca» (lo calcula el motor, `proximos` del resumen),
     anotar en dos toques, «Hecho hoy» con «Quitar» y deshacer de cada registro (Hogar, Familia, Vida, Aprendizaje,
@@ -27,13 +27,27 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
     deshacer al marcar hecha una tarea o archivar, y una marca de hábito equivocada se puede quitar.
   - Parcial: una persona sin «cada cuántos días contactarla» no aparece en «Lo que toca»; el tablero de Fiscal no
     se probó en el navegador; el tablero no recomienda cuánto tiempo dedicar (eso lo decide el motor semanal).
-  - Pendiente: revisión tuya de estos tableros; herramienta MCP para quitar un registro suelto de un espacio.
+  - Pendiente: revisión tuya de estos tableros. Hecho después: Fiscal probado en el navegador y herramienta MCP para quitar un registro suelto de un espacio (`nexus_space_undo_event`).
 
 Decisiones del 2026-12-16:
 
 - Comprometido = pagos que vencen hasta el próximo ingreso, más lo vencido sin pagar.
 - Un trámite que no cabe no se parte solo: queda en «sin espacio».
 - Cuando las quincenas queden fijas, un pago que cambie muestra un aviso sin reescribir el plan.
+
+**Bloque 1 (motor), hecho el 2026-12-16:** la quincena y el mes quedan fijos al publicarse (`period_plans`, esquema v42)
+y lo que cambie después solo se avisa en la pantalla del periodo; pagos y compromisos pueden ser de monto
+**estimado** (`amount_estimated`, «≈» en pantalla). Leer un periodo no escribe nada: se fija al publicar.
+
+**Bloque 2, hecho el 2026-12-16:** siete paneles con datos de Nexus (`GET /api/panels?id=`): dinero (ahorro del
+mes, colchón en meses, inversiones aparte), cuidado y contactos de emergencia, para tu contador (deducibles, guía
+por régimen y descarga del año), desperdicio de la despensa, lo que te ayuda, aciertos por tema y proyectos de la
+quincena. Cada panel dice cómo llenarlo si faltan datos.
+
+**Bloque 3, hecho el 2026-12-16:** el puente acepta `tarea_hecha`, `pago_hecho` y `registro_espacio` (con deshacer);
+herramientas MCP `nexus_void_transaction`, `nexus_archive_habit` y `nexus_space_undo_event`; el ticket viaja con
+su foto en el respaldo (probado). Los hábitos, el ánimo, el sueño, las comidas y el entrenamiento ya llegaban por
+`real-diario`. Guía del `client_id` propio de rclone en `DRIVE_KUBUNTU.md`.
 
 ## Que el usuario pruebe la interfaz nueva (2026-12-13)
 
@@ -86,14 +100,11 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Decisiones que esperan al usuario
 
-- Seguridad por MCP: permisos de la IA, qué sale de la computadora, carpeta compartida, respaldo a Drive,
-  modo datos reales, resolver lo que está en duda, modelo de IA.
-- Al borrar la información de un ticket, ¿se conserva la foto?
-- Antes de abril de 2027: `client_id` propio para rclone.
-- Paneles de los bocetos sin motor (hoy no se muestran; preguntar antes de construir): gasto de cuidado,
-  contactos de emergencia, «lo que te ayuda», «para tu contador» (descargar todo), sugerir deducibles y
-  lista por régimen, gasto y desperdicio, indicadores de dinero, inversiones aparte, aciertos por tema,
-  avance de proyectos en la quincena.
+- Módulo de adaptación (`adaptation.*`) y ventanas de disponibilidad (`availability_*`): no se quitaron porque
+  `VISION.md` §5 pide que el plan se adapte (semana de alivio). ¿Se reutilizan como base o se borran?
+- Probar y cambiar tú el `client_id` propio de rclone antes de abril de 2027 (guía en `DRIVE_KUBUNTU.md`).
+- Qué eventos quieres además por Drive: lo que queda fuera por ahora es configuración (cuentas, días de pago,
+  empleos, perfil, horario de sueño, rutinas, pausar o terminar metas).
 
 ## Detalles pendientes
 
@@ -111,9 +122,11 @@ Archivo del banco (CSV), Google Fit y ActivityWatch con datos reales.
 Ollama con las herramientas nuevas, Open-Meteo, Gemini y Muse escribiendo en Drive, y la lectura de
 tickets con la IA dentro de Nexus. Las pruebas simulan sus respuestas.
 
-## Limpieza del código (después de la revisión de la interfaz)
+## Limpieza del código
 
-- Módulos anteriores sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`).
+- Revisado el 2026-12-16: no hay archivos de código huérfanos (que nadie importe).
+- Módulos anteriores sin pantalla: ventanas de disponibilidad (`availability_*`) y adaptación (`adaptation.*`):
+  **esperan tu decisión** (ver arriba).
 - Panel clínico con rangos fijos en el código (`clinical-reference-library.js`).
 - Se queda: `knowledge_documents` (contenido de las bibliotecas), `inferLibrarySpaces` y `normalizeSpaces`.
 

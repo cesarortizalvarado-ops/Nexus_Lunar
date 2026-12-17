@@ -60,14 +60,14 @@ El menú tiene seis entradas. Hábitos, proyectos y metas cuelgan de **Transvers
 
 | Pantalla | Qué tiene hoy |
 |---|---|
-| **Inicio** | Lo de hoy y lo que toca ahora, hábitos de hoy con casillas, «extras del día» (pagos, ahorro y fechas, sin hora), la charla de actualización, avisos, próximos 7 días, bandeja de entrada y **Cerrar el día** |
+| **Inicio** | Lo de hoy y lo que toca ahora, hábitos de hoy con casillas, «extras del día» (pagos, ahorro y fechas, sin hora), la charla de actualización, avisos, próximos 7 días, **Anotar rápido** (un gasto en dos toques con deshacer y el peso del día), bandeja de entrada y **Cerrar el día** |
 | **Agenda** | Día, Semana (cuadrícula; en el borrador se arrastra y se estira), Quincena (solo dinero) y Mes (fechas importantes y semanas aprobadas). Los extras del día van arriba de cada día. Aprobar está arriba |
-| **Espacios → Finanzas** (con Fiscal) | Cuentas, movimientos, presupuestos, pagos, tickets con su foto, importar estado de cuenta (CSV), trámites fiscales |
+| **Espacios → Finanzas** (con Fiscal) | Cuentas, movimientos, presupuestos, pagos (el monto se puede cambiar al marcar «Pagado»; los estimados llevan «≈»), tickets con su foto, importar estado de cuenta (CSV), trámites fiscales. Panel «Cómo está tu dinero» (ahorro del mes, colchón, inversiones). En Fiscal, panel «Para tu contador»: posibles deducibles, qué guardar según tu régimen y descarga del año (orientación general, no asesoría) |
 | **Espacios → Salud física** | Tablero: peso, entrenos de la semana y del mes con casillas y ejercicios, sueño. En otras pestañas: registros e importar pasos (Google Fit / Health Connect / ActivityWatch) |
-| **Espacios → Nutrición** | Tablero: las comidas de la semana para marcar con un clic y la energía por día. En otras pestañas: despensa, menú y registro |
-| **Espacios → Salud mental** | Tablero: ánimo, sueño, estrés y energía con un clic, calendario de ánimo y noches. Debajo, el detalle |
+| **Espacios → Nutrición** | Tablero: las comidas de la semana para marcar con un clic y la energía por día; panel de gasto y desperdicio de la despensa. En otras pestañas: despensa, menú y registro |
+| **Espacios → Salud mental** | Tablero: ánimo, sueño, estrés y energía con un clic, calendario de ánimo y noches; panel «Lo que te ayuda». Debajo, el detalle |
 | **Espacios → Trabajo** (con Creador de contenido) | Empleos y horarios, jornada de app, tipo de trabajo predeterminado |
-| **Espacios → Familia** | Calendario de 4 semanas, fechas importantes, personas y mascotas |
+| **Espacios → Familia** | Calendario de 4 semanas, fechas importantes, personas y mascotas; panel de gasto de cuidado y contactos de emergencia |
 | **Espacios → Aprendizaje, Hogar, Vida y ocio** | Elementos del espacio que alimentan la agenda |
 | **Transversales** | Proyectos (por etapas, con sus tareas), Metas, Hábitos (la semana para marcar; «de un momento» no aparta hueco) |
 | **Bibliotecas** | Una tarjeta por área de vida: importar, crear, exportar, borrar y cambiar el área |
@@ -121,7 +121,7 @@ Datos que la agenda usa para calcular: alimentos, recetas, ejercicios, rutinas, 
 
 | Conexión | Qué hace | Qué nunca hace |
 |---|---|---|
-| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; reescribir un plan ya publicado |
+| **Puente por carpetas** (Gemini Tasks/Neon, Meta Muse) | Carpeta `AsistentePersonal/` sincronizada con Drive: lee capturas (gastos, tareas, peso, mediciones de salud, avance de proyectos, y marcas de «tarea hecha», «pago hecho» y «algo pasó en un espacio», que se pueden deshacer…) y lo real del día desde `AGemini/` y `AMuse/`; deja en `NexusLunar/planes/` el plan diario, semanal, quincenal y mensual, y en `NexusLunar/diferencias/` lo planeado contra lo real | Aprobar o cambiar la semana sellada; reescribir un plan ya publicado |
 | **Estado de cuenta (CSV)** | Importa movimientos sin duplicar | Conectarse al banco |
 | **Pasos y actividad** | Importa archivos de Google Fit, Health Connect o ActivityWatch | Conectarse a la nube |
 | **Clima (Open-Meteo)** | Avisos en el día, con ubicación aproximada (encendido: detecta tu ciudad por internet con ipapi.co; si se equivoca, escribes solo el nombre) | Cambiar tu plan |

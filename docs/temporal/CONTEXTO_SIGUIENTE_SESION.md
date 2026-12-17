@@ -10,12 +10,14 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-16:** hechas las tres olas de la interfaz definitiva (falta tu revisión de la ola 3) (detalle y lo parcial en `PENDIENTES.md`).
-400 pruebas. Todo en `main`; los commits de las olas 1 y 2 no están subidos a GitHub (falta que el usuario lo pida).
+**Estado al 2026-12-16:** hechas las tres olas de la interfaz definitiva y los bloques 1 a 3 del «último estirón»
+(motor: quincena y mes fijos, montos estimados; paneles; conexiones y Atrium; detalle en `PENDIENTES.md`).
+404 pruebas, esquema v42. Todo en `main`; nada está subido a GitHub (falta que el usuario lo pida).
 
-**Sigue:** que revises los tableros de la ola 3 y los ajustes que pidas. El usuario aún debe revisar los tableros de
-Salud. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades estimadas o
-confirmadas. Las marcas antiguas sembradas por la demo no se pueden quitar desde los tableros.
+**Sigue:** (1) bloque 4: limpieza (esperan decisión `adaptation.*` y `availability_*`); (2) bloque 5: pruebas de
+punta a punta (`prueba:f114`, `simular:semana`, revisión con el usuario); (3) cargar los datos reales al final.
+Werewolf Atrium todavía no puede recibir el chat (su auditoría A1–A3 y A5–A12 sigue abierta; ver
+`docs/temporal/atrium/PARA_WEREWOLF_ATRIUM.md` §12).
 
 **Decidido el 2026-12-13:** el chat y la IA pasan a Werewolf Atrium sin cambiar nada (solo dónde está el
 chat y quién controla el modelo; mismos permisos), cuando Atrium esté listo. Banco, Google Fit y

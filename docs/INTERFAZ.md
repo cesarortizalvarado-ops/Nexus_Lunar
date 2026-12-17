@@ -32,7 +32,9 @@ Este documento es la base para rediseñar las pantallas (ventana propia con Elec
 | **Comida real** | `GET /api/night/meals?date=`, `PATCH /api/night/meals`, `GET /api/night/real-day`, `GET /api/night/real-week` |
 | **Horario de planes** | `GET`/`PATCH /api/plan-schedule` (hora de la semana y de quincena y mes); la publicación la hace el servidor sola |
 | **Tickets** | `POST /api/vault/receipts` (por defecto lee el ticket y registra gasto, compra, precios y despensa; si el gasto ya había llegado en texto, enlaza la imagen). Deshacer el gasto quita también la compra |
-| **Mes y quincena** | `GET /api/periods`, `GET /api/periods/outlook`, `GET`/`PATCH /api/periods/paydays` |
+| **Mes y quincena** | `GET /api/periods`, `GET /api/periods/outlook` (la quincena y el mes quedan fijos al publicarse; `fijo.cambios` trae lo que cambió después), `GET`/`PATCH /api/periods/paydays` |
+| **Paneles** | `GET /api/panels` (lista) y `GET /api/panels?id=dinero\|cuidado\|fiscal\|desperdicio\|ayuda\|aciertos\|proyectos_quincena`: cifras calculadas por el motor, solo lectura |
+| **Anotar rápido (Inicio)** | `POST /api/finance/expense` (con `POST /api/finance/transactions/void` para deshacer) y `PATCH /api/night/checkin` para el peso |
 | **Bibliotecas** | listar, importar, exportar, crear y borrar desde el menú Bibliotecas; plantillas en `GET /plantillas/<archivo>.json`; preferencias por pieza en `/api/preferences` |
 | **Respaldos** | descargar, verificar y restaurar desde `/api/backups` |
 | **Puente con Gemini y Muse** | `GET /api/bridge`, `PATCH /api/bridge/folder`, `POST /api/bridge/process`, `POST /api/bridge/publish`, cuarentena en `/api/bridge/quarantine` |
@@ -43,7 +45,7 @@ Hay **32 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (201), por área
+## 4. Todas las rutas (202), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
 
@@ -340,6 +342,12 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `GET` | `/api/periods/outlook` | `period.outlook` | period |
 | `GET` | `/api/periods/paydays` | `period.paydays.get` | period |
 | `PATCH` | `/api/periods/paydays` | `period.paydays.set` | period |
+
+### panels
+
+| Método | Ruta | Operación | Pantalla que la usa |
+|---|---|---|---|
+| `GET` | `/api/panels` | `panels.get` | panel-cards |
 
 ### plan-schedule
 
