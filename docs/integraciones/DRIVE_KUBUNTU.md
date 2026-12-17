@@ -27,6 +27,8 @@ Responde así (lo que no aparece aquí, déjalo vacío y presiona Enter):
 | `Configure this as a Shared Drive?` | `n` |
 | `Keep this "gdrive" remote?` | `y`, luego `q` para salir |
 
+> **Antes de abril de 2027 conviene usar tu propia llave de Google.** Si dejas `client_id` vacío, rclone usa una llave compartida con todos sus usuarios y Google la limita; a partir del 2027-04-01 puede dejar de funcionar. **No cambia nada dentro de Nexus**: sigues usando `gdrive`. Solo cambia con qué llave habla rclone con Google. Pasos en la sección «Llave propia de Google» al final de esta guía.
+
 Para comprobar que quedó conectada (lista las carpetas de tu Drive):
 
 ```bash
@@ -128,3 +130,27 @@ Para ver tus respaldos en Drive desde la terminal:
 ```bash
 rclone ls gdrive:AsistentePersonal/NexusLunar/Respaldos
 ```
+
+## Llave propia de Google (`client_id`)
+
+**Qué es.** Para entrar a tu Drive, rclone necesita una «llave» de aplicación. Sin crear una, usa la de rclone, compartida por miles de personas. Con tu propia llave, el límite es solo tuyo y no depende de la de nadie más.
+
+**Qué cambia.** Nada en Nexus, tus archivos ni la carpeta. Solo se vuelve a autorizar una vez. Es gratis y toma unos 5 minutos. No hace falta tarjeta.
+
+1. Entra a <https://console.cloud.google.com> con tu cuenta de Google y crea un proyecto nuevo (por ejemplo, `rclone-nexus`).
+2. En **APIs y servicios → Biblioteca**, busca **Google Drive API** y toca **Habilitar**.
+3. En **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo **Externo**, escribe un nombre de aplicación y tu correo. En **Usuarios de prueba**, agrega tu propio correo. Luego pulsa **Publicar aplicación** (si no, la autorización caduca a los 7 días).
+4. En **Credenciales → Crear credenciales → ID de cliente de OAuth**: tipo **Aplicación de escritorio**. Google te muestra un **ID de cliente** y un **secreto**.
+5. Vuelve a configurar el remoto con esos dos datos:
+
+```bash
+rclone config
+```
+
+Elige `e` (editar) el remoto `gdrive`, pega tu `client_id` y tu `client_secret`, deja lo demás igual y vuelve a autorizar en el navegador. Para comprobar:
+
+```bash
+rclone lsd gdrive:
+```
+
+No compartas el secreto con nadie; vive en `~/.config/rclone/rclone.conf`.

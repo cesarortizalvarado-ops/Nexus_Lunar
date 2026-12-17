@@ -126,3 +126,12 @@ El usuario acepta (2026-12-13) que lo que corre en su equipo es de confianza.
 - Atrium no usa `nexus_undo_action`, `nexus_review_action` ni `nexus_recover_from_trash`: deshace lo suyo
   con `nexus/undo`. Revisar al trasladar si eso basta para funcionar igual que el chat de Nexus.
 - Falta N7: quitar el chat de Nexus, al final.
+
+## 12. Estado al 2026-12-16 (revisado en solo lectura)
+
+**Lado Nexus: listo para conectar.** La puerta local (`$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`) ya existe. Desde el 2026-12-16 la IA también puede: marcar un pago (`nexus_pay_due`), quitar un movimiento (`nexus_void_transaction`), archivar un hábito (`nexus_archive_habit`) y quitar un registro de un espacio (`nexus_space_undo_event`). Lista completa: `docs/integraciones/HERRAMIENTAS_MCP.md`.
+
+**Lado Atrium: todavía no.** Según su `PLAN.md`, las fases 0 a 4 están hechas. Falta cerrar el punto de auditoría «Resolver o aceptar explícitamente los hallazgos pendientes A1–A3 y A5–A12 antes de iniciar cualquier conexión con Nexus» y las fases 5 (espacio Nexus y paridad del chat) y 6. Su `CLAUDE.md` prohíbe conectar con Nexus antes de eso y sin autorización del usuario. Por eso **no se ha trasladado nada** y en Nexus no se quitó el chat (N7).
+
+**Qué sigue (cuando el usuario autorice):** que la sesión de Atrium cierre la auditoría; después, la fase 5 usando §3 (qué copiar) y §7 (lista de «funciona tal cual»). N7 (quitar el chat de Nexus) va al final, con Atrium funcionando.
+
