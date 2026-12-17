@@ -51,3 +51,16 @@ Hola, equipo de Atrium. Resumen de dónde está Nexus y qué les pedimos prepara
    (`RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1`, con `NEXUS_LUNAR_SOCKET` temporal: pasos en `PEDIDO_AL_EQUIPO_ATRIUM.md`).
 
 Recordatorios: Atrium nunca abre la base de Nexus; Nexus debe estar abierto; si no lo está, avisar con un error claro.
+
+## Novedad: confirmación de Finanzas (agregada el 2026-12-17)
+
+Las escrituras de Finanzas ya **no se ejecutan** al llamarlas. La respuesta de `tools/call` **no es un error**:
+
+```json
+{ "executed": false, "pendiente": true, "confirmacionId": "…", "mensaje": "Esperando tu confirmación en Nexus: Anotar un gasto de $450 en comida", "vence": "2026-12-24T…" }
+```
+
+- Atrium debe decirle al usuario que la acción espera su confirmación en Nexus (hay un aviso visible en todas las pantallas), y **no** reintentarla ni mostrarla como hecha.
+- Si el usuario responde «sí» o «no» en la conversación de Atrium: `nexus_resolve_confirmation {id, confirm: true|false}`, solo con esa respuesta. Al confirmar se ejecuta con su bitácora y deshacer, atribuida a la conversación original.
+- Para dejar algo en duda sin adivinar: `nexus_leave_pending {mensaje, herramienta?, argumentos?}`. `nexus_list_pending_confirmations` lista lo que espera. Los avisos vencen a los 7 días (vencer no cambia nada).
+- Las lecturas ya no piden `origen` ni `peticion`. Ahora hay 100 herramientas (siempre se descubren con `tools/list`).
