@@ -123,9 +123,9 @@ export function createOperationRegistry(core) {
   q('goals.get', 'personal', req => core.goalService.getGoal(req.payload.id));
   m('goals.create', 'personal', 'CREATE', req => core.goalService.createGoal(req.payload));
   m('goals.update', 'personal', 'UPDATE', req => core.goalService.updateGoal(req.payload.id, req.payload));
-  m('goals.restoreStatus', 'personal', 'EXECUTE', req => core.goalService.restoreGoalStatus(req.payload.id, req.payload.status));
-  m('projects.restoreStatus', 'personal', 'EXECUTE', req => core.projectService.restoreProjectStatus(req.payload.id, req.payload.status));
-  m('tasks.restoreStatus', 'personal', 'EXECUTE', req => core.taskService.restoreTaskStatus(req.payload.id, req.payload.status));
+  m('goals.restoreStatus', 'personal', 'EXECUTE', req => core.goalService.restoreGoalStatus(req.payload.id, req.payload.status, req.payload.desde));
+  m('projects.restoreStatus', 'personal', 'EXECUTE', req => core.projectService.restoreProjectStatus(req.payload.id, req.payload.status, req.payload.desde));
+  m('tasks.restoreStatus', 'personal', 'EXECUTE', req => core.taskService.restoreTaskStatus(req.payload.id, req.payload.status, req.payload.desde));
   m('goals.changeStatus', 'personal', 'UPDATE', req => core.goalService.changeGoalStatus(req.payload.id, req.payload.status, req.payload));
   m('goals.relateProject', 'personal', 'UPDATE', req => core.goalService.relateProject(req.payload.goal_id, req.payload.project_id));
   m('goals.relateTask', 'personal', 'UPDATE', req => core.goalService.relateTask(req.payload.goal_id, req.payload.task_id));

@@ -86,8 +86,15 @@ export function createTaskService({ personalRepository, auditService = null, clo
       return updated;
     },
 
-    restoreTaskStatus(id, status) {
-      return this.updateTask(id, { status }, { restaurar: true });
+    // Deshacer: solo repone el estado de antes si nadie lo cambió después ('desde' = estado actual)
+    restoreTaskStatus(id, status, desde) {
+      const actual = personalRepository.findTaskById(id);
+      if (!actual) throw new NexusError(ERROR_CODES.NOT_FOUND, `Task no encontrado: ${id}`);
+      if (actual.status !== desde) throw new NexusError(ERROR_CODES.CONFLICT, 'Ese elemento cambió después; ya no se puede deshacer.');
+      this.updateTask(id, { status }, { restaurar: true });
+      const fila = personalRepository.findTaskById(id);
+      personalRepository.updateTask({ ...fila, completed_at: status === 'COMPLETED' ? fila.completed_at : null, archived_at: status === 'ARCHIVED' ? fila.archived_at : null });
+      return fila;
     },
 
     changeTaskStatus(id, status) {

@@ -77,8 +77,15 @@ export function createGoalService({ personalRepository, auditService = null, clo
       return updated;
     },
 
-    restoreGoalStatus(id, status) {
-      return this.updateGoal(id, { status }, { restaurar: true });
+    // Deshacer: solo repone el estado de antes si nadie lo cambió después ('desde' = estado actual)
+    restoreGoalStatus(id, status, desde) {
+      const actual = personalRepository.findGoalById(id);
+      if (!actual) throw new NexusError(ERROR_CODES.NOT_FOUND, `Objetivo no encontrado: ${id}`);
+      if (actual.status !== desde) throw new NexusError(ERROR_CODES.CONFLICT, 'Ese elemento cambió después; ya no se puede deshacer.');
+      this.updateGoal(id, { status }, { restaurar: true });
+      const fila = personalRepository.findGoalById(id);
+      personalRepository.updateGoal({ ...fila, archived_at: status === 'ARCHIVED' ? fila.archived_at : null });
+      return fila;
     },
 
     changeGoalStatus(id, status, { reason = null } = {}) {

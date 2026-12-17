@@ -32,16 +32,44 @@ test('un registro de un toque en un espacio se puede deshacer por completo', asy
   }
 });
 
+test('hacer algo que no se repite lo cierra, y deshacer lo deja idéntico', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-uno-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'data'), backupDir: path.join(root, 'backups') });
+  await core.start?.();
+  try {
+    const s = core.structuredSpacesService;
+    const item = s.saveItem({ area: 'home_logistics', kind: 'maintenance', title: 'Trámite ficticio', due_date: '2026-12-10' });
+    const pieza = s.saveItem({ area: 'creative', kind: 'piece', title: 'Pieza ficticia', due_date: '2026-12-20', status: 'in_production' });
+    const cierres = s.getAreaSummary({ area: 'creative', referenceDate: '2026-12-16' }).proximos.map((p) => [p.title, p.cierre]);
+    assert.deepEqual(cierres, [['Pieza ficticia', 'published']]);
+    const antes = JSON.stringify(s.getItem(item.id));
+    const hecho = s.logEvent({ item_id: item.id, event_type: 'service', event_date: '2026-12-16' });
+    assert.equal(hecho.updatedItem.status, 'completed');
+    s.undoEvent(hecho.event.id);
+    const despues = s.getItem(item.id);
+    assert.deepEqual([despues.status, despues.due_date, despues.attrs.last_service_date], ['active', '2026-12-10', undefined]);
+    assert.equal(JSON.stringify({ ...despues, updated_at: null }), JSON.stringify({ ...JSON.parse(antes), updated_at: null, attrs: despues.attrs }));
+    void pieza;
+  } finally {
+    await core.stop?.();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('deshacer un cambio de estado repone el de antes aunque la regla de avance no lo permita', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-est-'));
   const core = createNexusCore({ dataDir: path.join(root, 'data'), backupDir: path.join(root, 'backups') });
   await core.start?.();
   try {
+    const fila = (id) => core.taskService.listTasks({}).find((t) => t.id === id);
     const tarea = core.taskService.createTask({ title: 'Tarea ficticia', urgency: 3 });
+    const antes = { ...fila(tarea.id) };
     core.taskService.changeTaskStatus(tarea.id, 'COMPLETED');
     assert.throws(() => core.taskService.changeTaskStatus(tarea.id, 'PENDING'), /Transición/);
-    core.taskService.restoreTaskStatus(tarea.id, 'PENDING');
-    assert.equal(core.taskService.getTask?.(tarea.id)?.status ?? core.taskService.listTasks({}).find((t) => t.id === tarea.id).status, 'PENDING');
+    assert.throws(() => core.taskService.restoreTaskStatus(tarea.id, 'PENDING', 'ARCHIVED'), /cambió después/);
+    core.taskService.restoreTaskStatus(tarea.id, 'PENDING', 'COMPLETED');
+    const despues = fila(tarea.id);
+    assert.deepEqual([despues.status, despues.completed_at, despues.archived_at], [antes.status, antes.completed_at ?? null, antes.archived_at ?? null]);
   } finally {
     await core.stop?.();
     fs.rmSync(root, { recursive: true, force: true });

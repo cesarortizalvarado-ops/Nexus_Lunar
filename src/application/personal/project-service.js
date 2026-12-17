@@ -96,8 +96,15 @@ export function createProjectService({ personalRepository, taskService = null, a
       return this.updateProject(id, { current_stage: etapa });
     },
 
-    restoreProjectStatus(id, status) {
-      return this.updateProject(id, { status }, { restaurar: true });
+    // Deshacer: solo repone el estado de antes si nadie lo cambió después ('desde' = estado actual)
+    restoreProjectStatus(id, status, desde) {
+      const actual = personalRepository.findProjectById(id);
+      if (!actual) throw new NexusError(ERROR_CODES.NOT_FOUND, `Project no encontrado: ${id}`);
+      if (actual.status !== desde) throw new NexusError(ERROR_CODES.CONFLICT, 'Ese elemento cambió después; ya no se puede deshacer.');
+      this.updateProject(id, { status }, { restaurar: true });
+      const fila = personalRepository.findProjectById(id);
+      personalRepository.updateProject({ ...fila, completed_at: status === 'COMPLETED' ? fila.completed_at : null, archived_at: status === 'ARCHIVED' ? fila.archived_at : null });
+      return fila;
     },
 
     changeProjectStatus(id, status) {

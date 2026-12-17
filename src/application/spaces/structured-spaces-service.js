@@ -415,6 +415,14 @@ export function createStructuredSpacesService({
     const events = structuredSpacesRepository.listEvents({ area, from: recentFrom, to: refDate, limit: 2000 });
 
     const finNet = getLinkedFinanceNet(items.map((i) => i.id));
+    const TOCA_CON_SERVICIO = ['maintenance', 'obligation', 'asset', 'digital', 'mobility', 'care_task', 'document'];
+    const cerrado = ['completed', 'published', 'converted', 'discarded', 'closed', 'cancelled', 'abandoned', 'archived', 'retired'];
+    const CIERRE = { piece: 'published', idea: 'converted', opportunity: 'closed' };
+    const cierreDe = (i) => {
+      const estados = cat.kinds?.[i.kind]?.statuses ?? [];
+      const c = CIERRE[i.kind] ?? 'completed';
+      return estados.includes(c) ? c : null;
+    };
     const needsAttention = [];
     let kpis = [];
 
@@ -493,7 +501,7 @@ export function createStructuredSpacesService({
         { label: 'Notas guardadas', value: String(notes.length), sub: 'Conocimiento conectado' },
       ];
     } else if (area === 'home_logistics') {
-      const tracked = items.filter((i) => i.due_date && i.status !== 'completed' && i.status !== 'archived' && i.status !== 'retired');
+      const tracked = items.filter((i) => i.due_date && !cerrado.includes(i.status));
       const overdue = tracked.filter((i) => i.due_date < refDate);
       const upcoming = tracked.filter((i) => i.due_date >= refDate && i.due_date <= in30Days);
       if (overdue.length > 0) {
@@ -520,10 +528,7 @@ export function createStructuredSpacesService({
       const toContact = people.filter((p) => {
         const freq = Number(p.attrs?.contact_frequency_days || 0);
         const last = p.attrs?.last_contact_date || null;
-        if (!(freq > 0)) return false;
-        if (!last) return true;
-        const diff = diffDaysIso(last, refDate);
-        return diff !== null && diff > freq;
+        return freq > 0 && (!last || diffDaysIso(last, refDate) >= freq);
       });
       const plansUpcoming = items.filter((i) => i.kind === 'plan' && i.due_date && i.due_date >= refDate && i.due_date <= in30Days);
       const leisureActive = items.filter((i) => i.kind === 'leisure' && i.status === 'active');
@@ -565,8 +570,6 @@ export function createStructuredSpacesService({
       ];
     }
 
-    const TOCA_CON_SERVICIO = ['maintenance', 'obligation', 'asset', 'digital', 'mobility', 'care_task', 'document'];
-    const cerrado = ['completed', 'published', 'converted', 'discarded', 'closed', 'cancelled', 'abandoned', 'archived', 'retired'];
     const proximos = [];
     for (const i of items) {
       if (cerrado.includes(i.status) || i.kind === 'shift') continue;
@@ -579,15 +582,18 @@ export function createStructuredSpacesService({
         if (i.status === 'active') proximos.push({ ...base, accion: 'sesion', nota: `${Number(i.attrs?.progress_pct || 0)} % de avance` });
       } else if (i.due_date && i.due_date <= in30Days) {
         const servicio = TOCA_CON_SERVICIO.includes(i.kind) && (i.kind !== 'document' || area === 'fiscal' || Number(i.attrs?.recurrence_months) > 0);
-        proximos.push({ ...base, accion: servicio ? 'servicio' : 'hecho', nota: null });
-      } else if (i.kind === 'work_item') {
-        proximos.push({ ...base, accion: 'hecho', nota: null });
+        const cierre = cierreDe(i);
+        if (servicio) proximos.push({ ...base, accion: 'servicio', nota: null });
+        else if (cierre) proximos.push({ ...base, accion: 'hecho', cierre, nota: null });
+      } else if (i.kind === 'work_item' && cierreDe(i)) {
+        proximos.push({ ...base, accion: 'hecho', cierre: cierreDe(i), nota: null });
       }
     }
     proximos.sort((a, b) => String(a.due_date ?? '9999').localeCompare(String(b.due_date ?? '9999')));
 
     return {
       proximos: proximos.slice(0, 8),
+      porContactar: proximos.filter((p) => p.accion === 'contacto').length,
       area,
       label: cat.label,
       referenceDate: refDate,

@@ -615,7 +615,7 @@ export async function handleAreasClick(e, rerender) {
   if (goalDel) {
     const { id, status } = goalDel.dataset;
     await apiFetch(`/api/goals/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    showToast('Meta archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/goals/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
+    showToast('Meta archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/goals/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status, desde: 'ARCHIVED' }) }); await rerender(); } } });
     await rerender();
     return true;
   }
@@ -624,7 +624,7 @@ export async function handleAreasClick(e, rerender) {
   if (projDel) {
     const { id, status } = projDel.dataset;
     await apiFetch(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    showToast('Proyecto archivado.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/projects/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
+    showToast('Proyecto archivado.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/projects/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status, desde: 'ARCHIVED' }) }); await rerender(); } } });
     await rerender();
     return true;
   }
@@ -636,7 +636,7 @@ export async function handleAreasClick(e, rerender) {
       method: 'PATCH',
       body: JSON.stringify({ status: 'COMPLETED' }),
     });
-    showToast('Tarea hecha.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
+    showToast('Tarea hecha.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status, desde: 'COMPLETED' }) }); await rerender(); } } });
     await rerender();
     return true;
   }
@@ -645,7 +645,7 @@ export async function handleAreasClick(e, rerender) {
   if (taskDel) {
     const { id, status } = taskDel.dataset;
     await apiFetch(`/api/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    showToast('Tarea archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status }) }); await rerender(); } } });
+    showToast('Tarea archivada.', { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/tasks/${encodeURIComponent(id)}/restore-status`, { method: 'POST', body: JSON.stringify({ status, desde: 'ARCHIVED' }) }); await rerender(); } } });
     await rerender();
     return true;
   }

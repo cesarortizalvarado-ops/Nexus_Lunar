@@ -27,7 +27,7 @@ export function renderSpaceBoard({ spaceId, meta, summary, catalogKinds }) {
         <div class="card-head"><h3>Lo que toca</h3></div>
         <div class="list-stack">${proximos.map((p) => `<div class="list-row">
           <span><strong>${escapeHtml(p.title)}</strong> <small>${cuando(p)}</small></span>
-          <button type="button" class="btn btn-primary btn-sm" data-board-do="${escapeHtml(p.accion)}" data-board-id="${escapeHtml(p.id)}" data-board-title="${escapeHtml(p.title)}" data-board-status="${escapeHtml(p.status)}">${BOTON[p.accion]}</button>
+          <button type="button" class="btn btn-primary btn-sm" data-board-do="${escapeHtml(p.accion)}" data-board-id="${escapeHtml(p.id)}" data-board-title="${escapeHtml(p.title)}" data-board-status="${escapeHtml(p.status)}" data-board-cierre="${escapeHtml(p.cierre ?? 'completed')}">${BOTON[p.accion]}</button>
         </div>`).join('') || '<p class="muted">Nada pendiente por ahora.</p>'}</div>
       </article>
       <article class="card" data-board-add-box>
@@ -53,10 +53,10 @@ export function renderSpaceBoard({ spaceId, meta, summary, catalogKinds }) {
 export async function handleSpaceBoardClick(e, rerender) {
   const hacer = e.target.closest('[data-board-do]');
   if (hacer) {
-    const { boardDo: accion, boardId: id, boardTitle: titulo, boardStatus: antes } = hacer.dataset;
+    const { boardDo: accion, boardId: id, boardTitle: titulo, boardStatus: antes, boardCierre: cierre } = hacer.dataset;
     hacer.disabled = true;
     if (accion === 'hecho') {
-      await apiFetch(`/api/spaces/v2/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) });
+      await apiFetch(`/api/spaces/v2/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: cierre }) });
       showToast(`${titulo}: hecho.`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch(`/api/spaces/v2/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: antes }) }); await rerender(); } } });
     } else {
       const [tipo, nota] = EVENTO[accion];

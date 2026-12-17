@@ -11,7 +11,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 ## 0. Lo primero al retomar
 
 **Estado al 2026-12-16:** hechas las tres olas de la interfaz definitiva (falta tu revisión de la ola 3) (detalle y lo parcial en `PENDIENTES.md`).
-399 pruebas. Todo en `main`; los commits de las olas 1 y 2 no están subidos a GitHub (falta que el usuario lo pida).
+400 pruebas. Todo en `main`; los commits de las olas 1 y 2 no están subidos a GitHub (falta que el usuario lo pida).
 
 **Sigue:** que revises los tableros de la ola 3 y los ajustes que pidas. El usuario aún debe revisar los tableros de
 Salud. Falta motor para congelar cada quincena y mes al crearse y para marcar cantidades estimadas o
