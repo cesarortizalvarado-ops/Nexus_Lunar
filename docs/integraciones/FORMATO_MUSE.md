@@ -31,6 +31,13 @@ Reglas:
 9. Nunca apruebes la semana.
 ```
 
+**Errores comunes que hacen que se rechace** (los mismos que dice `NexusLunar/LEEME_FORMATO.md`):
+- JSON puro: UTF-8 sin BOM, sin ```` ```json ````, sin texto antes o después, sin comas al final ni comentarios. El nombre termina en `.json` en minúsculas; con otra extensión (`.JSON`, `.txt`) Nexus lo ignora sin acuse.
+- Números como número, con punto decimal y sin comillas ni símbolos: `78.4`, no `"78,4"`, `"$300"` ni `"24°C"`. Los enteros, sin decimales.
+- Fechas `AAAA-MM-DD` exactas (sin hora ni `14/12/2026`); horas `HH:MM` de 24 horas con cero (`07:00`).
+- Valores de lista tal cual, en minúsculas y sin acentos (`diario`, `cumpleanos`).
+- Un archivo roto se rechaza completo y el acuse dice por qué; un evento malo no frena a los demás del mismo archivo.
+
 ## 2. Clima (cada día)
 
 Archivo `AMuse/capturas/2026-12-14_0500_clima.json`:

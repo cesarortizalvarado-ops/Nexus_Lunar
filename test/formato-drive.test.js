@@ -144,3 +144,72 @@ test('llegada por Drive: el real del día por Gemini se aplica, el mismo archivo
     assert.equal(core.persistenceService.getReadDatabase().prepare('SELECT 1 FROM daily_checkins WHERE date = ?').get('2026-12-13'), undefined, 'el malo no se guardó');
   });
 });
+
+// Lo que de verdad escriben las IAs: lo que se acepta, lo que se rechaza (con motivo) y que los documentos lo digan.
+test('tolerancia del formato: lo que se acepta y lo que se rechaza con su motivo', () => {
+  const ev = (tipo, datos) => classifyEventV2({ event_id: 'p-001', tipo, datos }, { hoy: HOY });
+  // se acepta
+  assert.equal(ev('nota', { texto: '  hola  ' }).estado, 'valido');
+  assert.equal(ev('tarea', { titulo: 't', fecha_limite: null, notas: '' }).estado, 'valido', 'opcionales vacíos o null');
+  assert.equal(ev('clima', { fecha: HOY, max_c: -3 }).estado, 'valido', 'temperatura negativa');
+  // se rechaza con un motivo que dice qué corregir
+  const malos = [
+    ['peso', { fecha: HOY, kg: '78.4' }, /"kg" debe ser un número/],
+    ['peso', { fecha: HOY, kg: '78,4' }, /"kg" debe ser un número/],
+    ['gasto', { fecha: HOY, total: '$300' }, /"total" debe ser un número/],
+    ['peso', { fecha: '2026-12-14T10:00:00', kg: 78 }, /AAAA-MM-DD/],
+    ['peso', { fecha: '14/12/2026', kg: 78 }, /AAAA-MM-DD/],
+    ['evento', { titulo: 'x', fecha: HOY, hora: '7:00' }, /HH:MM/],
+    ['evento', { titulo: 'x', fecha: HOY, hora: '07:00 am' }, /HH:MM/],
+    ['habito', { nombre: 'x', frecuencia: 'Diario' }, /uno de: diario/],
+    ['evento', { titulo: 'x', fecha: HOY, categoria: 'cumpleaños' }, /uno de: cumpleanos/],
+    ['clima', { fecha: HOY, lluvia_pct: '40' }, /entero/],
+    ['clima', { fecha: HOY, lluvia_pct: 40.5 }, /entero/],
+    ['clima', { fecha: HOY, max_c: '24°C' }, /temperatura/],
+  ];
+  for (const [tipo, datos, motivo] of malos) {
+    const c = ev(tipo, datos);
+    assert.equal(c.estado, 'rechazado', JSON.stringify(datos));
+    assert.match(c.motivo, motivo);
+  }
+});
+
+test('archivos que llegan por Drive: qué se acepta, qué se rechaza con acuse y qué se ignora', async () => {
+  await conPuente(async ({ ap, procesar, acuses }) => {
+    const dir = path.join(ap, 'AGemini/capturas');
+    const ok = (id) => JSON.stringify({ formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: id, tipo: 'nota', datos: { texto: `n ${id}` } }] });
+    const archivos = {
+      'minimo.json': ok('f-min'),
+      'saltos-crlf.json': ok('f-crlf').replace(/,/g, ',\r\n'),
+      'doble.json.json': ok('f-doble'),
+      'nombre ñ é.json': ok('f-nombre'),
+      'bom.json': `﻿${ok('f-bom')}`,
+      'cerco.json': `\`\`\`json\n${ok('f-cerco')}\n\`\`\``,
+      'coma.json': ok('f-coma').replace('}]}', '},]}'),
+      'mitad.json': ok('f-mitad').slice(0, 40),
+      'vacio.json': '',
+      'MAYUS.JSON': ok('f-mayus'),
+      'texto.txt': ok('f-txt'),
+    };
+    for (const [n, c] of Object.entries(archivos)) fs.writeFileSync(path.join(dir, n), c);
+    await procesar();
+    const a = acuses();
+    const aplicados = [...a.matchAll(/"event_id": "([^"]+)",\s+"estado": "aplicado"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(aplicados, ['f-crlf', 'f-doble', 'f-min', 'f-nombre']);
+    for (const f of ['bom', 'cerco', 'coma', 'mitad', 'vacio']) assert.match(a, new RegExp(`"archivo": "AGemini/capturas/${f}.json",\\s+"procesado_en": "[^"]+",\\s+"estado": "rechazado"`), `${f}.json debe quedar rechazado con acuse`);
+    assert.match(a, /No es JSON válido/);
+    assert.ok(!/MAYUS|texto\.txt/.test(a), 'otra extensión se ignora sin acuse (y los documentos lo dicen)');
+  });
+});
+
+test('los tres documentos del formato dicen cuáles son los errores comunes', async () => {
+  const frases = [/BOM/, /```json/, /punto decimal/, /AAAA-MM-DD/, /HH:MM/, /sin acentos/];
+  const docs = [INSTR, leer('FORMATO_MUSE.md')];
+  await conPuente(async ({ ap, core }) => {
+    core.bridgeService.ensureLayout?.();
+    const leeme = fs.readFileSync(path.join(ap, 'NexusLunar', 'LEEME_FORMATO.md'), 'utf8');
+    docs.push(leeme);
+  });
+  assert.equal(docs.length, 3);
+  for (const d of docs) for (const f of frases) assert.match(d, f);
+});
