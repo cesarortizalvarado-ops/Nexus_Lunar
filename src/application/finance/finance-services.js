@@ -165,6 +165,16 @@ export function createFinancialTransactionService({ financeRepository, reference
       return { id, status: 'VOIDED' };
     },
 
+    // Deshacer de «quitar un movimiento»: vuelve a contar
+    restoreTransaction(id) {
+      const tx = financeRepository.findTransactionById(id);
+      if (!tx) throw new NexusError(ERROR_CODES.NOT_FOUND, `Transacción no encontrada: ${id}`);
+      if (tx.status !== 'VOIDED') throw new NexusError(ERROR_CODES.CONFLICT, 'Ese movimiento no estaba quitado.');
+      financeRepository.updateTransactionStatus(id, 'POSTED');
+      auditService?.recordChange({ entity_type: 'financial_transaction', entity_id: id, operation_type: 'finance.restore', previous_state: tx, new_state: { ...tx, status: 'POSTED' } });
+      return { id, status: 'POSTED' };
+    },
+
     correctTransaction(id, { amount, description, category, reason }) {
       if (!reason || !reason.trim()) {
         throw new NexusError(ERROR_CODES.VALIDATION_ERROR, 'reason es obligatorio para corregir una transacción.', { field: 'reason' });
@@ -412,6 +422,7 @@ export function createFinancialCommitmentService({ financeRepository, clock = nu
     reopenByTransaction(transactionId) {
       const c = financeRepository.listCommitments({ status: 'SETTLED' }).find((x) => x.settled_transaction_id === transactionId);
       if (c) this.updateFinancialCommitment(c.id, { status: 'PENDING', settled_transaction_id: null });
+      return c ? c.id : null;
     },
     cancelFinancialCommitment(id) {
       return this.updateFinancialCommitment(id, { status: 'CANCELLED' });

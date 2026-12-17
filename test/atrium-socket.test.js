@@ -127,3 +127,44 @@ test('resumen de la mañana y tickets se calculan sin IA', async (t) => {
   assert.deepEqual(ollamaLlamadas, [], 'no se llamó a ningún modelo');
   assert.ok(core.mcpServer.listTools().some((x) => x.name === 'nexus_receipt_to_expense'));
 });
+
+test('quitar un movimiento o un registro de un espacio por IA se puede deshacer', async (t) => {
+  const { core, rpc, tool, meta } = await setup(t);
+  const tx = (id) => core.persistenceService.getReadDatabase().prepare('SELECT status FROM financial_transactions WHERE id = ?').get(id)?.status;
+  const cuenta = core.financeRepository?.listAccounts?.({ status: 'ACTIVE' })?.[0]
+    ?? core.executeOperation({ operation_type: 'finance.accounts.list', payload: {}, source: { actor_type: 'USER', source_id: 'USER_UI' } }).result[0];
+  // un gasto con su pago de un compromiso; se quita y se deshace
+  await tool('nexus_add_commitment', { name: 'Streaming prueba', amount: 150, dueDayOfMonth: 20 });
+  const pago = (await tool('nexus_record_commitment_payment', { commitmentName: 'Streaming prueba', amount: 150, account_id: cuenta.id })).result.structuredContent;
+  const txId = pago.result?.financeTransaction?.id ?? pago.result?.transaction_id ?? pago.entityId;
+  const gasto = (await tool('nexus_record_finance_transaction', { account_id: cuenta.id, type: 'EXPENSE', amount: 99, category: 'prueba', description: 'Gasto a quitar' })).result.structuredContent;
+  const gastoId = gasto.result.transaction_id ?? gasto.result.id;
+  assert.equal(tx(gastoId), 'POSTED');
+  const quitado = (await tool('nexus_void_transaction', { id: gastoId })).result.structuredContent;
+  assert.equal(tx(gastoId), 'VOIDED');
+  assert.equal(quitado.undoSupported, true, JSON.stringify(quitado));
+  assert.equal((await rpc('nexus/undo', { actionId: quitado.actionId, _meta: { nexus: meta } })).result?.deshecho, true);
+  assert.equal(tx(gastoId), 'POSTED', 'el movimiento vuelve a contar');
+  // el gasto de un pago: al quitarlo el pago vuelve a pendiente; al deshacer, vuelve a quedar pagado
+  const pagos = () => core.specializedSpacesService.getSnapshot().commitmentPayments.filter((p) => p.commitmentName === 'Streaming prueba').length;
+  assert.equal(pagos(), 1);
+  assert.ok(txId, JSON.stringify(pago));
+  const q1 = (await tool('nexus_void_transaction', { id: txId })).result.structuredContent;
+  assert.equal(pagos(), 0, 'quitar el gasto reabre el pago');
+  assert.equal((await rpc('nexus/undo', { actionId: q1.actionId, _meta: { nexus: meta } })).result?.deshecho, true);
+  assert.equal(tx(txId), 'POSTED');
+  assert.equal(pagos(), 1, 'al deshacer vuelve a quedar pagado');
+
+  // un registro de un espacio: se quita y vuelve con el elemento como estaba
+  const item = (core.structuredSpacesService.queryItems({ area: 'home_logistics' }).items ?? []).find((i) => i.kind === 'maintenance' && i.due_date) ?? core.structuredSpacesService.saveItem({ area: 'home_logistics', kind: 'maintenance', title: 'Filtro prueba', due_date: '2026-12-20', attrs: { recurrence_months: 3 } });
+  assert.ok(item?.id, 'hay un elemento con el que probar');
+  const dueAntes = item.due_date;
+  const evt = core.structuredSpacesService.logEvent({ item_id: item.id, event_type: 'service', notes: 'hecho' }).event;
+  const dueDespues = core.structuredSpacesService.getItem(item.id).due_date;
+  const q = (await tool('nexus_space_undo_event', { id: evt.id })).result.structuredContent;
+  assert.equal(core.structuredSpacesService.getItem(item.id).due_date, dueAntes);
+  assert.equal(q.undoSupported, true, JSON.stringify(q));
+  assert.equal((await rpc('nexus/undo', { actionId: q.actionId, _meta: { nexus: meta } })).result?.deshecho, true);
+  assert.equal(core.structuredSpacesService.getItem(item.id).due_date, dueDespues, 'el elemento vuelve a quedar como después del registro');
+  assert.ok(core.persistenceService.getReadDatabase().prepare('SELECT 1 FROM space_events WHERE id = ?').get(evt.id), 'el registro vuelve');
+});

@@ -325,6 +325,7 @@ export function createStructuredSpacesService({
       .find((e) => e.id !== id && e.created_at > evt.created_at);
     if (posterior) throw new NexusError(ERROR_CODES.CONFLICT, 'Hay registros más nuevos de este elemento; quita primero esos.');
     const item = getItem(evt.item_id);
+    const despues = { due_date: item.due_date, status: item.status, attrs: item.attrs };
     const antes = evt.attrs?.antes;
     if (antes) {
       structuredSpacesRepository.updateItem({
@@ -342,7 +343,24 @@ export function createStructuredSpacesService({
     }
     structuredSpacesRepository.deleteEvent(id);
     auditService?.recordChange({ entity_type: 'space_event', entity_id: id, operation_type: 'spacesV2.events.undo', previous_state: evt });
-    return { id, item_id: evt.item_id };
+    // Lo necesario para volver a ponerlo igual si se deshace
+    return { id, item_id: evt.item_id, restaurar: { evento: evt, item_despues: despues, enlace: link ?? null } };
+  }
+
+  // Deshacer de «quitar un registro»: el registro y el estado del elemento vuelven como estaban
+  function restoreEvent({ evento, item_despues: despues, enlace } = {}) {
+    if (!evento?.id || structuredSpacesRepository.findEventById(evento.id)) throw new NexusError(ERROR_CODES.CONFLICT, 'Ese registro ya existe o no hay nada que restaurar.');
+    const item = getItem(evento.item_id);
+    structuredSpacesRepository.insertEvent(evento);
+    if (despues) {
+      structuredSpacesRepository.updateItem({ ...item, due_date: despues.due_date, status: despues.status, attrs: despues.attrs, updated_at: nowIso() });
+    }
+    if (enlace) {
+      structuredSpacesRepository.insertLink(enlace);
+      financialTransactionService.restoreTransaction(enlace.target_id);
+    }
+    auditService?.recordChange({ entity_type: 'space_event', entity_id: evento.id, operation_type: 'spacesV2.events.restore', new_state: evento });
+    return { id: evento.id, item_id: evento.item_id };
   }
 
   function linkEntity(input = {}) {
@@ -612,6 +630,7 @@ export function createStructuredSpacesService({
     saveItem,
     logEvent,
     undoEvent,
+    restoreEvent,
     linkEntity,
     listLinks,
     getAreaSummary,

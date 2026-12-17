@@ -593,12 +593,21 @@ export function createOperationRegistry(core) {
   // Quitar un movimiento; si era un pago, el pago vuelve a quedar pendiente
   const quitarMovimiento = id => {
     const out = core.financialTransactionService.voidTransaction(id);
-    core.financialCommitmentService.reopenByTransaction(id);
+    const compromiso = core.financialCommitmentService.reopenByTransaction(id);
     const pago = (core.specializedSpacesService.getSnapshot()?.commitmentPayments ?? []).find(p => p.notes?.includes(`tx:${id}`));
     if (pago) core.specializedSpacesService.removeCommitmentPayment(pago.id);
-    return out;
+    // Lo necesario para volver a ponerlo igual si se deshace
+    return { ...out, restaurar: { id, compromiso_id: compromiso, pago: pago ? { commitmentName: pago.commitmentName, amount: pago.amount, paidAt: pago.paidAt, periodKey: pago.periodKey ?? null, notes: pago.notes ?? null } : null } };
   };
   m('finance.voidTransaction', 'finance', 'EXECUTE', req => quitarMovimiento(req.payload?.id), { sensitivity: 'SENSITIVE' });
+  // Deshacer de «quitar un movimiento»: vuelve a contar, y el pago vuelve a quedar pagado
+  m('finance.restoreTransaction', 'finance', 'EXECUTE', req => {
+    const { id, compromiso_id: compromiso, pago } = req.payload ?? {};
+    const out = core.financialTransactionService.restoreTransaction(id);
+    if (compromiso) core.financialCommitmentService.updateFinancialCommitment(compromiso, { status: 'SETTLED', settled_transaction_id: id });
+    if (pago) core.specializedSpacesService.recordCommitmentPayment(pago);
+    return out;
+  }, { sensitivity: 'SENSITIVE' });
   // Deshacer de Atrium: quitar el pago recurrente o la marca de pagado que acaba de poner
   m('spaces.commitments.remove', 'finance', 'UPDATE', req => {
     const list = core.specializedSpacesService.getSnapshot().profile?.recurringCommitments ?? [];
@@ -717,6 +726,7 @@ export function createOperationRegistry(core) {
   m('spacesV2.items.update', 'memory', 'UPDATE', req => core.structuredSpacesService.saveItem(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.events.log', 'memory', 'CREATE', req => core.structuredSpacesService.logEvent(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.events.undo', 'memory', 'EXECUTE', req => core.structuredSpacesService.undoEvent(req.payload?.id), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
+  m('spacesV2.events.restore', 'memory', 'EXECUTE', req => core.structuredSpacesService.restoreEvent(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.links.create', 'memory', 'CREATE', req => core.structuredSpacesService.linkEntity(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('spacesV2.summary', 'memory', req => core.structuredSpacesService.getAreaSummary(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('system.productionMode.get', 'system', () => core.ecosystemHubService.getProductionMode(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
