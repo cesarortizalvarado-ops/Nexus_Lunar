@@ -80,44 +80,6 @@ export function createEcosystemHubService({
   const nowIso = () => (clock ? clock.nowIso() : new Date().toISOString());
   const resolvedFilesDir = filesDir || (dataDir ? path.join(dataDir, 'files') : null);
 
-  function getProductionMode() {
-    try {
-      const mod = systemRepository?.findModuleById?.('ai_prepared');
-      const flag = Boolean(mod?.configuration?.productionDataStarted);
-      return {
-        enabled: flag,
-        productionDataStarted: flag,
-        startedAt: mod?.configuration?.productionDataStartedAt ?? null,
-      };
-    } catch {
-      return { enabled: false, productionDataStarted: false, startedAt: null };
-    }
-  }
-
-  function setProductionMode({ enabled = true } = {}) {
-    const flag = Boolean(enabled);
-    const existingMod = systemRepository?.findModuleById?.('ai_prepared') ?? null;
-    if (existingMod && systemRepository?.saveModule) {
-      const nextConfiguration = {
-        ...(existingMod.configuration ?? {}),
-        productionDataStarted: flag,
-        productionDataStartedAt: flag ? nowIso() : null,
-      };
-      systemRepository.saveModule({ ...existingMod, configuration: nextConfiguration });
-      if (moduleRegistry?.getModule) {
-        try {
-          const inMem = moduleRegistry.getModule('ai_prepared');
-          if (inMem && moduleRegistry.registerModule) {
-            moduleRegistry.registerModule({ ...inMem, configuration: nextConfiguration });
-          }
-        } catch {
-          // SQLite conserva el estado
-        }
-      }
-    }
-    return getProductionMode();
-  }
-
   function readPersistedPermissions() {
     try {
       const mod = systemRepository?.findModuleById?.('ai_prepared');
@@ -895,8 +857,6 @@ export function createEcosystemHubService({
     saveReceipt: receiptVault.saveReceipt,
     recordExpenseFromReceipt: receiptVault.recordExpenseFromReceipt,
     unlinkReceipts: receiptVault.unlinkReceipts,
-    getProductionMode,
-    setProductionMode,
     listInbox,
     captureInbox,
     resolveInboxItem,

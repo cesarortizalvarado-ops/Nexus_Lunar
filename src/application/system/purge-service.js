@@ -9,7 +9,6 @@ import { ERROR_CODES, NexusError } from '../../shared/errors.js';
  */
 
 export const PURGE_PHRASE = 'BORRAR TODO';
-export const PURGE_PHRASE_PRODUCTION = 'BORRAR DATOS REALES';
 
 export const PURGE_TABLE_GROUPS = Object.freeze([
   ['conversaciones_ia', ['ai_authorizations', 'ai_operation_proposals', 'ai_tool_requests', 'ai_contexts', 'ai_messages', 'ai_conversations']],
@@ -50,7 +49,6 @@ export function createPurgeService({
   persistenceService,
   backupService = null,
   filesDir = null,
-  getProductionMode = () => ({ productionDataStarted: false }),
 }) {
   function listExistingTables(db) {
     return new Set(
@@ -95,14 +93,10 @@ export function createPurgeService({
       );
     }
     const typed = String(phrase || '').trim();
-    const production = Boolean(getProductionMode()?.productionDataStarted);
-    const accepted = production ? [PURGE_PHRASE_PRODUCTION] : [PURGE_PHRASE, PURGE_PHRASE_PRODUCTION];
-    if (!accepted.includes(typed)) {
+    if (typed !== PURGE_PHRASE) {
       throw new NexusError(
         ERROR_CODES.PERMISSION_DENIED,
-        production
-          ? `Los datos reales están protegidos. Escribe exactamente ${PURGE_PHRASE_PRODUCTION}.`
-          : `Escribe exactamente ${PURGE_PHRASE} para vaciar los datos.`,
+        `Escribe exactamente ${PURGE_PHRASE} para vaciar los datos.`,
         { statusCode: 403, field: 'phrase' }
       );
     }

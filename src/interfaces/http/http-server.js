@@ -914,19 +914,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/system/purge-preview', status: 200, operation_type: 'system.purgePreview' },
   {
     method: 'GET',
-    path: '/api/system/production-mode',
-    status: 200,
-    operation_type: 'system.productionMode.get',
-  },
-  {
-    method: 'POST',
-    path: '/api/system/production-mode',
-    status: 200,
-    operation_type: 'system.productionMode.set',
-    readBody: true,
-  },
-  {
-    method: 'GET',
     path: '/api/spaces/v2/catalog',
     status: 200,
     operation_type: 'spacesV2.catalog',

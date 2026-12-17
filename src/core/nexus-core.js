@@ -614,7 +614,6 @@ export function createNexusCore(configOverrides = {}) {
     persistenceService,
     backupService,
     filesDir: cfg.filesDir,
-    getProductionMode: () => ecosystemHubService.getProductionMode(),
   });
   const structuredSpacesService = createStructuredSpacesService({
     structuredSpacesRepository,

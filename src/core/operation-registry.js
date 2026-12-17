@@ -729,8 +729,6 @@ export function createOperationRegistry(core) {
   m('spacesV2.events.restore', 'memory', 'EXECUTE', req => core.structuredSpacesService.restoreEvent(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   m('spacesV2.links.create', 'memory', 'CREATE', req => core.structuredSpacesService.linkEntity(req.payload ?? {}), { atomic: false, sensitivity: 'SENSITIVE', bypassModuleCheck: true });
   q('spacesV2.summary', 'memory', req => core.structuredSpacesService.getAreaSummary(req.payload ?? {}), { sensitivity: 'SENSITIVE', bypassModuleCheck: true });
-  q('system.productionMode.get', 'system', () => core.ecosystemHubService.getProductionMode(), { sensitivity: 'INTERNAL', bypassModuleCheck: true });
-  m('system.productionMode.set', 'system', 'EXECUTE', req => core.ecosystemHubService.setProductionMode(req.payload ?? {}), { atomic: false, sensitivity: 'INTERNAL', bypassModuleCheck: true });
 
   return {
     registerOperation: register,

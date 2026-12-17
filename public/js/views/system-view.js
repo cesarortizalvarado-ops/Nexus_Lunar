@@ -544,7 +544,7 @@ function renderDriveBackupCard(tz) {
 
 export async function renderSystemView(contentEl) {
   const activeSysTab = GRUPOS.some(([id]) => id === state.systemTab) ? state.systemTab : 'general';
-  const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, aiActionsLog, purgePreview, productionMode] = await Promise.all([
+  const [storageHealth, modules, backups, aiConfig, ollamaModels, ollamaLoaded, mcpTools, voiceCapabilities, syncBundlePreview, aiPermissions, aiQueue, aiActionsLog, purgePreview] = await Promise.all([
     apiFetch('/api/health/storage'),
     apiFetch('/api/modules'),
     activeSysTab === 'data' ? apiFetch('/api/backups/legacy').catch(() => []) : Promise.resolve([]),
@@ -557,8 +557,7 @@ export async function renderSystemView(contentEl) {
     apiFetch('/api/ai/permissions').catch(() => null),
     apiFetch('/api/ai/queue').catch(() => []),
     apiFetch('/api/ai/actions?limit=40').catch(() => []),
-    activeSysTab === 'data' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null),
-    activeSysTab === 'data' ? apiFetch('/api/system/production-mode').catch(() => ({ enabled: false })) : Promise.resolve(null),
+    activeSysTab === 'data' ? apiFetch('/api/system/purge-preview').catch(() => null) : Promise.resolve(null)
   ]);
   state.morningReview = activeSysTab === 'ai' ? await apiFetch('/api/ai/morning-review').catch(() => []) : [];
   state.sleepSchedule = activeSysTab === 'general' ? await apiFetch('/api/sleep-schedule').catch(() => null) : null;
@@ -572,7 +571,6 @@ export async function renderSystemView(contentEl) {
   state.bridgeQuarantine = await apiFetch('/api/bridge/quarantine').catch(() => []);
   await loadActionLog();
   state.purgePreview = purgePreview;
-  state.productionMode = productionMode || { enabled: false };
   state.storageHealth = storageHealth;
   state.modules = modules || [];
   state.legacyBackups = backups || [];
@@ -720,25 +718,16 @@ export async function renderSystemView(contentEl) {
         `
             : ''
         }
-        <div class="list-row" style="margin-bottom:12px;">
-          <div>
-            <strong>Marcar inicio de datos reales</strong>
-            <div style="font-size:12px;color:var(--text-secondary);">Activa este seguro cuando empieces a cargar tu vida real. Exigirá escribir BORRAR DATOS REALES para poder vaciar la base.</div>
-          </div>
-          <button type="button" id="toggle-production-mode-btn" class="toggle-switch" role="switch" aria-checked="${state.productionMode?.enabled ? 'true' : 'false'}" aria-label="Marcar inicio de datos reales">
-            <span class="toggle-knob"></span>
-          </button>
-        </div>
         <form id="purge-testdata-form" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <label class="checkbox-inline">
             <input type="checkbox" name="confirmPurge" required>
-            <span>Confirmo que deseo vaciar los datos de prueba</span>
+            <span>Confirmo que deseo vaciar todos los datos</span>
           </label>
           <label class="field" style="min-width:240px;">
-            <span>${state.productionMode?.enabled ? 'Modo datos reales activo · Escribe <strong>BORRAR DATOS REALES</strong>' : 'Escribe <strong>BORRAR TODO</strong> para confirmar'}</span>
-            <input type="text" name="confirmPhrase" required placeholder="${state.productionMode?.enabled ? 'BORRAR DATOS REALES' : 'BORRAR TODO'}" autocomplete="off">
+            <span>Escribe <strong>BORRAR TODO</strong> para confirmar</span>
+            <input type="text" name="confirmPhrase" required placeholder="BORRAR TODO" autocomplete="off">
           </label>
-          <button type="submit" class="btn btn-danger btn-sm">Vaciar Datos de Prueba</button>
+          <button type="submit" class="btn btn-danger btn-sm">Vaciar todos los datos</button>
         </form>
       </article>
       ${renderActionLogCard()}
@@ -1078,23 +1067,6 @@ export async function handleSystemClick(e, rerender) {
     showToast(
       `Tarea "${res.title}" completada (${res.executedWithModel})${res.vramReleased ? ' · VRAM liberada' : ''}.`,
       { type: 'ok' }
-    );
-    await rerender();
-    return true;
-  }
-
-  if (e.target.closest('#toggle-production-mode-btn')) {
-    const nextEnabled = !state.productionMode?.enabled;
-    const saved = await apiFetch('/api/system/production-mode', {
-      method: 'POST',
-      body: JSON.stringify({ enabled: nextEnabled }),
-    });
-    state.productionMode = saved;
-    showToast(
-      saved.enabled
-        ? 'Inicio de datos reales marcado: purga protegida con frase de seguridad.'
-        : 'Seguro de datos reales desactivado.',
-      { type: saved.enabled ? 'ok' : 'info' }
     );
     await rerender();
     return true;

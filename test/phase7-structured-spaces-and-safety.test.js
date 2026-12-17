@@ -168,10 +168,9 @@ test('Phase 7 · 1 — Esquema v26 (112 tablas), 5 espacios estructurados, recur
   const socialAfter = await apiJson(baseUrl, '/api/spaces/v2/summary?area=social');
   assert.equal(socialAfter.json.data.kpis[0].value, '0');
 
-  // 5. Integridad HTTP: cero escrituras en GET de espacios v2 y production-mode
+  // 5. Integridad HTTP: cero escrituras en GET de espacios v2
   const snapBeforeGet = captureDatabaseSnapshot(roDb);
   const getPaths = [
-    '/api/system/production-mode',
     '/api/spaces/v2/catalog?area=creative',
     '/api/spaces/v2/items?area=creative',
     `/api/spaces/v2/items/${pieceId}`,
@@ -261,13 +260,8 @@ test('Phase 7 · 2 — Aislamiento is_sensitive ante MCP, Bitácora Undo v2, Seg
   const creativeAfterUndo = await apiJson(baseUrl, '/api/spaces/v2/items?area=creative');
   assert.equal(creativeAfterUndo.json.data.items.length, 0);
 
-  // 3. Seguro "Marcar inicio de datos reales" bloquea purga accidental sin frase exacta
-  const prodOn = await apiJson(baseUrl, '/api/system/production-mode', {
-    method: 'POST',
-    body: { enabled: true },
-  });
-  assert.equal(prodOn.status, 200);
-  assert.equal(prodOn.json.data.enabled, true);
+  // 3. La purga exige la frase exacta (no existe un «modo datos reales»)
+  assert.equal((await apiJson(baseUrl, '/api/system/production-mode')).status, 404, 'el modo datos reales ya no existe');
 
   const blockedPurge = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
@@ -279,7 +273,7 @@ test('Phase 7 · 2 — Aislamiento is_sensitive ante MCP, Bitácora Undo v2, Seg
   const allowedPurge = await apiJson(baseUrl, '/api/system/purge', {
     method: 'POST',
     headers: { 'x-nexus-ui-token': server.uiSessionToken },
-    body: { confirm: true, phrase: 'BORRAR DATOS REALES' },
+    body: { confirm: true, phrase: 'BORRAR TODO' },
   });
   assert.equal(allowedPurge.status, 200);
   assert.equal(allowedPurge.json.data.purged, true);
