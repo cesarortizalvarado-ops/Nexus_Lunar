@@ -337,6 +337,80 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
       return { result: { confirmacionId: pendiente.id, vence: pendiente.expires_at }, entityType: 'ai_pending', entityId: pendiente.id, summary: `Duda dejada pendiente: ${message.slice(0, 80)}` };
     },
   },
+  {
+    name: 'nexus_calendar_event',
+    area: 'growth',
+    operationType: 'calendar.createEvent',
+    description: 'Calendario: crea un evento (accion «crear»: title, start_at, end_at con zona horaria ISO), cambia sus datos («editar»), lo mueve («mover»: id, start_at, end_at), lo confirma («confirmar») o lo cancela («cancelar»). Se deshace.',
+    inputSchema: obj({ accion: text, id: text, title: text, description: text, start_at: text, end_at: text, location: text, event_type: text }, ['accion']),
+    async run({ args, execOp }) {
+      const accion = String(args.accion ?? '').toLowerCase();
+      const campos = given(args, ['title', 'description', 'start_at', 'end_at', 'location', 'event_type']);
+      if (accion === 'crear') {
+        const { event } = await execOp('calendar.createEvent', { ...campos, status: 'CONFIRMED' });
+        return { result: event, entityType: 'calendar_event', entityId: event.id, summary: `Evento creado: ${event.title}`, undoOp: 'calendar.cancelEvent', undoPayload: { id: event.id, reason: 'Deshecho por el usuario' } };
+      }
+      if (!['editar', 'mover', 'confirmar', 'cancelar'].includes(accion)) throw invalid('accion debe ser crear, editar, mover, confirmar o cancelar.', 'accion');
+      if (!args.id) throw invalid('Pasa el id del evento.', 'id');
+      const { event: antes } = await execOp('calendar.getEvent', { id: args.id });
+      const previo = { id: antes.id, title: antes.title, description: antes.description, start_at: antes.start_at, end_at: antes.end_at, location: antes.location, status: antes.status };
+      const deshacer = { undoOp: 'calendar.updateEvent', undoPayload: previo };
+      if (accion === 'mover') {
+        if (!args.start_at || !args.end_at) throw invalid('Para mover pasa start_at y end_at.', 'start_at');
+        const r = await execOp('calendar.rescheduleEvent', { id: args.id, start_at: args.start_at, end_at: args.end_at });
+        return { result: r.event, entityType: 'calendar_event', entityId: args.id, summary: `Evento movido: ${antes.title}`, ...deshacer };
+      }
+      if (accion === 'editar') {
+        const r = await execOp('calendar.updateEvent', { id: args.id, ...campos });
+        return { result: r.event, entityType: 'calendar_event', entityId: args.id, summary: `Evento editado: ${antes.title}`, ...deshacer };
+      }
+      if (accion === 'confirmar' || accion === 'cancelar') {
+        const r = await execOp(accion === 'confirmar' ? 'calendar.confirmEvent' : 'calendar.cancelEvent', { id: args.id });
+        return { result: r.event, entityType: 'calendar_event', entityId: args.id, summary: `Evento ${accion === 'confirmar' ? 'confirmado' : 'cancelado'}: ${antes.title}`, ...deshacer };
+      }
+      throw invalid('accion debe ser crear, editar, mover, confirmar o cancelar.', 'accion');
+    },
+  },
+  {
+    name: 'nexus_pause_habit',
+    area: 'growth',
+    operationType: 'habits.pause',
+    description: 'Pausa un hábito (accion «pausar») o lo reanuda («reanudar»). Pasa id o nombre.',
+    inputSchema: obj({ id: text, name: text, accion: text }, ['accion']),
+    async run({ args, execOp }) {
+      const h = await mustFind(execOp, 'habits.list', args, 'el hábito');
+      const pausar = String(args.accion ?? '').toLowerCase() !== 'reanudar';
+      const result = await execOp(pausar ? 'habits.pause' : 'habits.resume', { id: h.id });
+      return { result, entityType: 'habit', entityId: h.id, summary: `Hábito ${pausar ? 'pausado' : 'reanudado'}: ${h.name}`, undoOp: pausar ? 'habits.resume' : 'habits.pause', undoPayload: { id: h.id } };
+    },
+  },
+  {
+    name: 'nexus_record_transfer',
+    area: 'finance',
+    operationType: 'finance.recordTransfer',
+    description: 'Mueve dinero entre dos cuentas tuyas (de la misma moneda). account_id es la que sale, counterparty_account_id la que recibe. Se deshace anulando el movimiento.',
+    inputSchema: obj({ account_id: text, counterparty_account_id: text, amount: num, description: text }, ['account_id', 'counterparty_account_id', 'amount']),
+    async run({ args, execOp }) {
+      const result = await execOp('finance.recordTransfer', { account_id: args.account_id, counterparty_account_id: args.counterparty_account_id, amount: args.amount, description: args.description ?? 'Transferencia', category: 'transferencia' });
+      return { result, entityType: 'financial_transaction', entityId: result.id, summary: `Transferencia de $${args.amount} entre cuentas`, undoOp: 'finance.voidTransaction', undoPayload: { id: result.id } };
+    },
+  },
+  {
+    name: 'nexus_save_reserve',
+    area: 'finance',
+    operationType: 'finance.reserves.create',
+    description: 'Aparta dinero para algo (accion «crear»: name, amount, currency, purpose) o libera una reserva («liberar»: id o name).',
+    inputSchema: obj({ accion: text, id: text, name: text, amount: num, currency: text, purpose: text }, ['accion']),
+    async run({ args, execOp }) {
+      if (String(args.accion ?? '').toLowerCase() === 'liberar') {
+        const r = await mustFind(execOp, 'finance.reserves.list', args, 'la reserva');
+        const result = await execOp('finance.reserves.release', { id: r.id });
+        return { result, entityType: 'reserve', entityId: r.id, summary: `Reserva liberada: ${r.name}`, undoOp: 'finance.reserves.update', undoPayload: { id: r.id, status: 'ACTIVE' } };
+      }
+      const result = await execOp('finance.reserves.create', { name: args.name, amount: args.amount, currency: args.currency ?? 'MXN', purpose: args.purpose ?? '' });
+      return { result, entityType: 'reserve', entityId: result.id, summary: `Reserva creada: ${result.name} ($${args.amount})`, undoOp: 'finance.reserves.release', undoPayload: { id: result.id } };
+    },
+  },
 ]);
 
 // Deshacer y recuperar pueden tocar cualquier área: si alguna está en solo

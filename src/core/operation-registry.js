@@ -235,6 +235,7 @@ export function createOperationRegistry(core) {
   q('finance.reserves.list', 'finance', req => core.reserveService.listReserves(req.payload), { sensitivity: 'SENSITIVE' });
   m('finance.reserves.create', 'finance', 'CREATE', req => core.reserveService.createReserve(req.payload), { sensitivity: 'SENSITIVE' });
   m('finance.reserves.release', 'finance', 'UPDATE', req => core.reserveService.releaseReserve(req.payload.id), { sensitivity: 'SENSITIVE' });
+  m('finance.reserves.update', 'finance', 'UPDATE', req => core.reserveService.updateReserve(req.payload.id, req.payload), { sensitivity: 'SENSITIVE' });
   q('finance.commitments.list', 'finance', req => core.financialCommitmentService.listPendingCommitments(req.payload), { sensitivity: 'SENSITIVE' });
   m('finance.commitments.create', 'finance', 'CREATE', req => core.financialCommitmentService.createFinancialCommitment(req.payload), { sensitivity: 'SENSITIVE' });
   m('finance.commitments.settle', 'finance', 'UPDATE', req => core.financialCommitmentService.settleFinancialCommitment(req.payload.id, req.payload), { sensitivity: 'SENSITIVE' });
