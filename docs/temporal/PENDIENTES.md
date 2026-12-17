@@ -75,18 +75,17 @@ Detalles vistos al construir:
 
 **Después:** limpieza del código (ver abajo).
 
-## Formato de Gemini y Muse (antes de probarlo)
+## Formato de Gemini y Muse
 
-Las pruebas con Gemini y Muse van **al final**. Antes hay que cerrar el formato: decidir cuáles de estas
-cosas, que hoy se hacen en pantalla o por MCP, también deben llegar por Drive:
+**Hecho (2026-12-16 y 17):** el formato está cerrado y **probado de nuestro lado** (`test/formato-drive.test.js`: la tabla de
+instrucciones contra el contrato, envíos válidos, malos, repetidos y corregidos, el real del día, y los errores comunes
+de una IA: BOM, ```json, números como texto, `7:00`, mayúsculas y acentos, extensión equivocada). Nexus acepta lo
+inequívoco y rechaza lo ambiguo (`"78,4"`, `14/12/2026`) con acuse. Las tres guías traen «Errores comunes». La hora del
+clima de Muse: antes de las 05:00. Decidido: nada más por Drive por ahora.
 
-- horario de sueño (entre semana y fin de semana) y tipo de trabajo predeterminado;
-- rutinas; productos, existencias y consumo de la despensa; favorito o evitar; enlace alimento-producto;
-- cuentas, días de quincena, empleos y perfil;
-- pausar o terminar metas.
-
-Con eso decidido: agregar los eventos, fijar `LEEME_FORMATO.md`, el usuario actualiza la memoria de cada
-agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (sugerencia: antes de las 05:00).
+**Falta (lo haces tú):** la prueba real con Gemini y Muse siguiendo `PROTOCOLO_PRUEBA_GEMINI_MUSE.md` (5 pruebas, 20
+minutos), y actualizar la memoria de cada agente con las instrucciones vigentes. Las pruebas automáticas simulan a la IA; falta ver cómo
+escribe de verdad.
 
 ## Werewolf Atrium (chat e IA)
 
@@ -106,11 +105,11 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 Primero lo pequeño, para que se cierre y no se pierda; luego la interfaz; después, en este orden, **quitar el chat y la
 IA de Nexus (N7, cuando Atrium pase su aceptación)** y **probar con Gemini y Muse el formato** (la parte de Nexus ya está
-probada: 418 pruebas). **Cargar los datos reales es lo último**, con Nexus completo al 100 %.
+probada: 431 pruebas). **Cargar los datos reales es lo último**, con Nexus completo al 100 %.
 
 ## Medición de lo que falta por MCP (2026-12-17)
 
-Medido contra el código, no contra `TRES_VIAS.md` (que es del 12 de diciembre). Hay 253 operaciones que escriben; 100 herramientas MCP. De las 253, **93 de uso diario no tienen herramienta propia** (sin contar sistema, respaldos, bibliotecas ni IA, que quedan fuera a propósito). Ojo: algunas se cubren de otra forma (por ejemplo, `nexus_propose_operation` deja una propuesta que tú aceptas), así que **no se puede decir «todo se puede por MCP»**. Lo que falta, por área:
+Medido contra el código, no contra `TRES_VIAS.md` (que es del 12 de diciembre). Hay 253 operaciones que escriben; 105 herramientas MCP (tras las agregadas ese día). De las 253, **93 de uso diario no tienen herramienta propia** (sin contar sistema, respaldos, bibliotecas ni IA, que quedan fuera a propósito). Ojo: algunas se cubren de otra forma (por ejemplo, `nexus_propose_operation` deja una propuesta que tú aceptas), así que **no se puede decir «todo se puede por MCP»**. Lo que falta, por área:
 
 - **Agenda y tiempo:** crear, mover y confirmar eventos del calendario; pagos fijos (completar y cancelar); ventanas de disponibilidad y bloques de tiempo.
 - **Ejecución:** iniciar, pausar y terminar una ejecución o sesión de trabajo; resultados y observaciones.
@@ -125,29 +124,22 @@ Medido contra el código, no contra `TRES_VIAS.md` (que es del 12 de diciembre).
 
 **Sigue sin herramienta, y por qué:** lo que hoy **no tiene operación inversa** (no se podría deshacer, y cada herramienta debe poder): relacionar proyectos, metas y tareas, dependencias entre tareas, pasos de rutinas (agregar y reordenar), retirar recuerdos, presupuestos, compras de despensa, pagos de despensa, ejecuciones y sesiones de trabajo, bloques de tiempo y disponibilidad. Para cada una hay que crear primero su operación inversa y luego la herramienta. Cuando Atrium lo necesite, se hacen por tandas; mientras tanto, esas cosas se hacen en pantalla o con `nexus_propose_operation`.
 
-## Decisiones que esperan al usuario
+## Decisiones del usuario (2026-12-16 y 17) y su estado
 
-- **Seguridad por MCP: decidida el 2026-12-16** (falta construir lo marcado «por construir»):
-  - Permisos de la IA: **automático con deshacer** en todas las áreas, con bitácora de cada acción (ya existe).
-    **Finanzas pasa a «pedir confirmación»**, pero cada caso debe dejar un **aviso visible** en pantalla que solo se
-    quite al confirmar o cancelar. **Por construir:** hoy, con «pedir confirmación», la IA recibe un error
-    («Autorización explícita ausente») y no queda nada pendiente para ti (comprobado con una prueba en el motor).
-  - Lo que está en duda: la IA lo **deja pendiente con aviso visible** (mismo mecanismo que arriba) y se resuelve con
-    tu «sí». **Decidido el 2026-12-17:** las menciones siguen venciendo a las 48 h y las propuestas a los 7 días.
-  - Carpeta compartida: **sin cambios**: cero fricción; todo lo que pueda ser automático, lo es.
-  - Modo datos reales: **no debe existir**. Solo la purga (una sola frase de confirmación). **Por construir:** quitar
-    «Marcar inicio de datos reales» y el flag `productionDataStarted` (purge-service, ecosystem-hub-service, Ajustes).
-  - Modelo de IA: **solo el usuario lo cambia**. **Decidido el 2026-12-17:** ya no se mantiene «solo local»: la conexión con
-    modelos potentes ya existe por Drive (Muse y Gemini Tasks) y Atrium podrá sumar modelos de nube por API que convivan
-    con el local, activados **solo con autorización del usuario**. Esto reemplaza «un solo modelo» y «solo local» de
-    `VISION.md` (§6, §9, §10): falta que el usuario apruebe el cambio de texto de `VISION.md`. Por confirmar: qué datos
-    de Nexus puede leer un modelo de nube. Mensaje para Atrium: `atrium/MENSAJE_PARA_ATRIUM_2026-12-17.md`.
-  - Datos reales: se cargan **solo cuando Nexus esté completo al 100 %**; mientras, Demo 40 es la fuente.
+- **Construido el 2026-12-17:**
+  - Permisos de la IA: automático con deshacer en todas las áreas, con bitácora. **Finanzas pide confirmación** con aviso
+    visible hasta confirmar, cancelar o vencer (7 días); la IA deja dudas pendientes con el mismo aviso y las resuelve con
+    tu «sí». Menciones vencen a las 48 h y propuestas a los 7 días.
+  - Sin «modo datos reales»: solo la purga, con una sola frase.
+  - Carpeta compartida: sin cambios (cero fricción).
+  - `VISION.md` actualizado: varios modelos, solo el usuario los cambia; la nube va por Atrium con su autorización.
+- **Sigue abierto:** qué datos de Nexus puede leer un modelo de nube (mientras tanto Atrium lo trata como datos que salen
+  del equipo). Los datos reales se cargan solo con Nexus al 100 %; Demo 40 es la fuente.
 - Cambiar tú el `client_id` propio de rclone antes de abril de 2027: **lo hará después**; la guía quedó reescrita
   paso a paso en `DRIVE_KUBUNTU.md`.
 - Qué más debe llegar por Drive: **decidido el 2026-12-16: nada más por ahora** (la configuración queda fuera).
-- Pedir al equipo de Atrium lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` (ya incluye la respuesta de Nexus
-  a su solicitud) y autorizar la conexión cuando cierren su auditoría.
+- Pasar al equipo de Atrium `docs/temporal/atrium/MENSAJE_PARA_ATRIUM_2026-12-17.md` (trae la respuesta de Nexus, la
+  novedad de la confirmación de Finanzas y qué les falta) y autorizar la conexión cuando cierren su auditoría.
 
 **Revisado el 2026-12-16:** pantallas nuevas (Inicio «Anotar rápido», paneles, aviso de cambios en Mes y quincena):
 el usuario dice que están bien. Subir `main` a GitHub: **autorizado**.
@@ -179,16 +171,21 @@ Archivo del banco (CSV), Google Fit y ActivityWatch con datos reales.
 
 ## Sin probar con servicios reales
 
-Ollama con las herramientas nuevas, Open-Meteo, Gemini y Muse escribiendo en Drive, y la lectura de
-tickets con la IA dentro de Nexus. Las pruebas simulan sus respuestas.
+Ollama con las herramientas nuevas (105), Open-Meteo y Gemini y Muse escribiendo en Drive de verdad. Las pruebas simulan sus respuestas.
 
 ## Limpieza del código
 
 - Revisado el 2026-12-16: no hay archivos de código huérfanos (que nadie importe).
 - Módulos anteriores sin pantalla (`availability_*`, `adaptation.*`, panel clínico fijo): se **conservan** como base
   de la semana de alivio (decidido el 2026-12-16).
-- Panel clínico con rangos fijos en el código (`clinical-reference-library.js`).
 - Se queda: `knowledge_documents` (contenido de las bibliotecas), `inferLibrarySpaces` y `normalizeSpaces`.
+
+## Interfaz y limpieza: lo que queda (2026-12-17)
+
+- Extender semáforo, estados vacíos con guía e iconos de línea (`public/js/ui-kit.js`, `semaforo.js`) a Salud, Metas y
+  hábitos, Aprendizaje, Mente y los demás espacios; letra de 13 px en algunas plantillas.
+- Revisión tuya de los tableros de los espacios.
+- Código: limpio (sin huérfanos). Queda decidir qué se borra con N7 (inventario en `atrium/N7_RETIRO_DEL_CHAT_Y_LA_IA.md`).
 
 ## Más adelante
 

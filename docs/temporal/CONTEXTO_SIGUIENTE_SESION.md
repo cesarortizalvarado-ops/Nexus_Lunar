@@ -13,19 +13,19 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 **Estado al 2026-12-17 (cierre de la sesión):** el usuario decidió la seguridad por MCP y se construyó:
 - **Finanzas pide confirmación** (esquema v43): la acción de la IA no se ejecuta; queda un aviso visible en todas
   las pantallas hasta confirmar, cancelar o vencer (7 días). La IA puede dejar dudas pendientes
-  (`nexus_leave_pending`) y resolver con el «sí» del usuario (`nexus_resolve_confirmation`). 100 herramientas MCP.
+  (`nexus_leave_pending`) y resolver con el «sí» del usuario (`nexus_resolve_confirmation`). 105 herramientas MCP.
 - **Sin «modo datos reales»**: la purga pide una sola frase (`BORRAR TODO`).
 - **Formato de Drive más tolerante** (solo lo inequívoco) y con acuse para archivos mal nombrados.
 - Interfaz: «Aciertos» con tema en Aprendizaje, «comida estimada», persona sin frecuencia en «Lo que toca»; deshacer
   al quitar movimientos y registros por IA.
 - `VISION.md` actualizado (varios modelos, solo el usuario los cambia; nube vía Atrium con su permiso).
-- 427 pruebas, esquema v43. Caché `data/app-window-profile` borrada (se regenera).
+- 431 pruebas, esquema v43. Caché `data/app-window-profile` borrada (se regenera).
 
 **Sigue (en orden):**
 1. **Herramientas MCP que faltan:** hechas calendario, pausar hábitos, transferencias, reservas y corregir recuerdos
    (105 herramientas). El resto necesita primero su operación inversa; detalle en `PENDIENTES.md`.
-2. **Interfaz pendiente:** semáforo fuera de Finanzas, estados vacíos, iconos de línea; el usuario revisa los
-   tableros de los espacios.
+2. **Interfaz pendiente:** extender semáforo, estados vacíos e iconos (`public/js/ui-kit.js`, `semaforo.js`) a Salud,
+   Metas, Aprendizaje, Mente y demás espacios; el usuario revisa los tableros de los espacios.
 3. **N7** (quitar chat e IA de Nexus): inventario listo en `atrium/N7_RETIRO_DEL_CHAT_Y_LA_IA.md`; se ejecuta
    cuando Atrium pase su aceptación (§7) y el usuario lo autorice.
 4. **Prueba real con Gemini y Muse:** la hace el usuario con `PROTOCOLO_PRUEBA_GEMINI_MUSE.md`.

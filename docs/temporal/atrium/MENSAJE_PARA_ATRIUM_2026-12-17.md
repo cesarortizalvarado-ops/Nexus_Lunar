@@ -63,4 +63,4 @@ Las escrituras de Finanzas ya **no se ejecutan** al llamarlas. La respuesta de `
 - Atrium debe decirle al usuario que la acción espera su confirmación en Nexus (hay un aviso visible en todas las pantallas), y **no** reintentarla ni mostrarla como hecha.
 - Si el usuario responde «sí» o «no» en la conversación de Atrium: `nexus_resolve_confirmation {id, confirm: true|false}`, solo con esa respuesta. Al confirmar se ejecuta con su bitácora y deshacer, atribuida a la conversación original.
 - Para dejar algo en duda sin adivinar: `nexus_leave_pending {mensaje, herramienta?, argumentos?}`. `nexus_list_pending_confirmations` lista lo que espera. Los avisos vencen a los 7 días (vencer no cambia nada).
-- Las lecturas ya no piden `origen` ni `peticion`. Ahora hay 100 herramientas (siempre se descubren con `tools/list`).
+- Las lecturas ya no piden `origen` ni `peticion`. Ahora hay 105 herramientas (se sumaron `nexus_calendar_event`, `nexus_pause_habit`, `nexus_record_transfer`, `nexus_save_reserve` y `nexus_correct_memory`, todas con deshacer) (siempre se descubren con `tools/list`).
