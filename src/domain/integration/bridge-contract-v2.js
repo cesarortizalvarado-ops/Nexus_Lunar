@@ -97,6 +97,20 @@ function addDays(date, n) {
 
 const isDate = (v) => DATE.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
+// Lo inequívoco se normaliza (las IAs lo escriben así sin querer); lo ambiguo se rechaza.
+const sinAcentos = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const NUM_TEXTO = /^\s*-?\d+(\.\d+)?\s*$/;
+const comoNumero = (v) => (typeof v === 'string' && NUM_TEXTO.test(v) ? Number(v) : v);
+const comoHora = (v) => (typeof v === 'string' && /^\s*\d:[0-5]\d\s*$/.test(v) ? `0${v.trim()}` : typeof v === 'string' ? v.trim() : v);
+
+// Texto de un archivo JSON escrito por una IA: sin BOM y sin cerca de código (```json … ```).
+export function parseJsonFromAgent(texto) {
+  let t = String(texto ?? '').replace(/^\uFEFF/, '').trim();
+  const cerca = t.match(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/);
+  if (cerca) t = cerca[1].trim();
+  return JSON.parse(t);
+}
+
 function checkField(tipoEv, campo, regla, v) {
   const tipo = regla.replace(/\?$/, '');
   if (tipo === 'texto') {
@@ -104,13 +118,15 @@ function checkField(tipoEv, campo, regla, v) {
     return { value: v.trim() };
   }
   if (tipo === 'fecha') return isDate(v) ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una fecha AAAA-MM-DD.` };
-  if (tipo === 'hora') return HOUR.test(String(v)) ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una hora HH:MM de 24 horas.` };
+  if (tipo === 'hora') return HOUR.test(String(comoHora(v))) ? { value: comoHora(v) } : { error: `${tipoEv}: "${campo}" debe ser una hora HH:MM de 24 horas.` };
+  v = tipo === 'texto' || tipo === 'fecha' || tipo === 'hora' || tipo.startsWith('lista:') || tipo === 'conceptos' ? v : comoNumero(v);
   if (tipo === 'numero') return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser un número mayor o igual a 0.` };
   if (tipo === 'grados') return typeof v === 'number' && v >= -60 && v <= 60 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser una temperatura en °C (-60 a 60).` };
   if (tipo === 'entero') return Number.isInteger(v) && v >= 0 && v <= 200000 ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser un número entero mayor o igual a 0.` };
   if (tipo.startsWith('lista:')) {
     const ok = tipo.slice(6).split('|');
-    return ok.includes(v) ? { value: v } : { error: `${tipoEv}: "${campo}" debe ser uno de: ${ok.join(', ')}.` };
+    const canon = typeof v === 'string' ? ok.find((o) => sinAcentos(o).toLowerCase() === sinAcentos(v).trim().toLowerCase()) : undefined;
+    return canon !== undefined ? { value: canon } : { error: `${tipoEv}: "${campo}" debe ser uno de: ${ok.join(', ')}.` };
   }
   if (tipo === 'conceptos') {
     if (!Array.isArray(v) || v.length > 200) return { error: `${tipoEv}: "conceptos" debe ser una lista (máximo 200).` };
@@ -121,6 +137,7 @@ function checkField(tipoEv, campo, regla, v) {
       if (extra.length) return { error: `${tipoEv}: el concepto ${i + 1} trae campos que no se aceptan: ${extra.join(', ')}.` };
       if (typeof c.descripcion !== 'string' || !c.descripcion.trim()) return { error: `${tipoEv}: al concepto ${i + 1} le falta "descripcion".` };
       for (const k of ['cantidad', 'precio']) {
+        c[k] = comoNumero(c[k]);
         if (c[k] !== undefined && c[k] !== null && !(typeof c[k] === 'number' && Number.isFinite(c[k]) && c[k] >= 0)) return { error: `${tipoEv}: en el concepto ${i + 1}, "${k}" debe ser un número.` };
       }
       if (c.unidad !== undefined && c.unidad !== null && typeof c.unidad !== 'string') return { error: `${tipoEv}: en el concepto ${i + 1}, "unidad" debe ser texto.` };

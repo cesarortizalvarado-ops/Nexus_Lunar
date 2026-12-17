@@ -146,24 +146,37 @@ test('llegada por Drive: el real del día por Gemini se aplica, el mismo archivo
 });
 
 // Lo que de verdad escriben las IAs: lo que se acepta, lo que se rechaza (con motivo) y que los documentos lo digan.
-test('tolerancia del formato: lo que se acepta y lo que se rechaza con su motivo', () => {
+test('tolerancia del formato: lo inequívoco se acepta y lo ambiguo se rechaza con su motivo', () => {
   const ev = (tipo, datos) => classifyEventV2({ event_id: 'p-001', tipo, datos }, { hoy: HOY });
-  // se acepta
+  // se acepta tal cual o normalizado
   assert.equal(ev('nota', { texto: '  hola  ' }).estado, 'valido');
   assert.equal(ev('tarea', { titulo: 't', fecha_limite: null, notas: '' }).estado, 'valido', 'opcionales vacíos o null');
   assert.equal(ev('clima', { fecha: HOY, max_c: -3 }).estado, 'valido', 'temperatura negativa');
+  const norm = [
+    ['peso', { fecha: HOY, kg: '78.4' }, 'kg', 78.4],
+    ['gasto', { fecha: HOY, total: '300' }, 'total', 300],
+    ['clima', { fecha: HOY, lluvia_pct: '40' }, 'lluvia_pct', 40],
+    ['clima', { fecha: HOY, max_c: '24' }, 'max_c', 24],
+    ['evento', { titulo: 'x', fecha: HOY, hora: '7:00' }, 'hora', '07:00'],
+    ['habito', { nombre: 'x', frecuencia: 'Diario' }, 'frecuencia', 'diario'],
+    ['evento', { titulo: 'x', fecha: HOY, categoria: 'Cumpleaños' }, 'categoria', 'cumpleanos'],
+  ];
+  for (const [tipo, datos, campo, esperado] of norm) {
+    const c = ev(tipo, datos);
+    assert.equal(c.estado, 'valido', `${tipo} ${JSON.stringify(datos)}: ${c.motivo}`);
+    assert.equal(c.datos[campo], esperado);
+  }
+  const conc = ev('gasto', { fecha: HOY, total: 50, conceptos: [{ descripcion: 'Leche', precio: '30', cantidad: '1' }, { descripcion: 'Pan', precio: 20 }] });
+  assert.equal(conc.estado, 'valido');
+  assert.equal(conc.datos.conceptos[0].precio, 30);
   // se rechaza con un motivo que dice qué corregir
   const malos = [
-    ['peso', { fecha: HOY, kg: '78.4' }, /"kg" debe ser un número/],
     ['peso', { fecha: HOY, kg: '78,4' }, /"kg" debe ser un número/],
     ['gasto', { fecha: HOY, total: '$300' }, /"total" debe ser un número/],
     ['peso', { fecha: '2026-12-14T10:00:00', kg: 78 }, /AAAA-MM-DD/],
     ['peso', { fecha: '14/12/2026', kg: 78 }, /AAAA-MM-DD/],
-    ['evento', { titulo: 'x', fecha: HOY, hora: '7:00' }, /HH:MM/],
     ['evento', { titulo: 'x', fecha: HOY, hora: '07:00 am' }, /HH:MM/],
-    ['habito', { nombre: 'x', frecuencia: 'Diario' }, /uno de: diario/],
-    ['evento', { titulo: 'x', fecha: HOY, categoria: 'cumpleaños' }, /uno de: cumpleanos/],
-    ['clima', { fecha: HOY, lluvia_pct: '40' }, /entero/],
+    ['habito', { nombre: 'x', frecuencia: 'a diario' }, /uno de: diario/],
     ['clima', { fecha: HOY, lluvia_pct: 40.5 }, /entero/],
     ['clima', { fecha: HOY, max_c: '24°C' }, /temperatura/],
   ];
@@ -174,7 +187,7 @@ test('tolerancia del formato: lo que se acepta y lo que se rechaza con su motivo
   }
 });
 
-test('archivos que llegan por Drive: qué se acepta, qué se rechaza con acuse y qué se ignora', async () => {
+test('archivos que llegan por Drive: qué se acepta, qué se rechaza con acuse y qué se avisa', async () => {
   await conPuente(async ({ ap, procesar, acuses }) => {
     const dir = path.join(ap, 'AGemini/capturas');
     const ok = (id) => JSON.stringify({ formato: 'nexus-puente/2', origen: 'gemini', eventos: [{ event_id: id, tipo: 'nota', datos: { texto: `n ${id}` } }] });
@@ -183,27 +196,34 @@ test('archivos que llegan por Drive: qué se acepta, qué se rechaza con acuse y
       'saltos-crlf.json': ok('f-crlf').replace(/,/g, ',\r\n'),
       'doble.json.json': ok('f-doble'),
       'nombre ñ é.json': ok('f-nombre'),
-      'bom.json': `﻿${ok('f-bom')}`,
+      'bom.json': `\ufeff${ok('f-bom')}`,
       'cerco.json': `\`\`\`json\n${ok('f-cerco')}\n\`\`\``,
+      'MAYUS.JSON': ok('f-mayus'),
       'coma.json': ok('f-coma').replace('}]}', '},]}'),
       'mitad.json': ok('f-mitad').slice(0, 40),
       'vacio.json': '',
-      'MAYUS.JSON': ok('f-mayus'),
       'texto.txt': ok('f-txt'),
+      'raro.json.txt': ok('f-raro'),
+      'sync.json.partial': ok('f-partial'),
     };
     for (const [n, c] of Object.entries(archivos)) fs.writeFileSync(path.join(dir, n), c);
     await procesar();
     const a = acuses();
     const aplicados = [...a.matchAll(/"event_id": "([^"]+)",\s+"estado": "aplicado"/g)].map((m) => m[1]).sort();
-    assert.deepEqual(aplicados, ['f-crlf', 'f-doble', 'f-min', 'f-nombre']);
-    for (const f of ['bom', 'cerco', 'coma', 'mitad', 'vacio']) assert.match(a, new RegExp(`"archivo": "AGemini/capturas/${f}.json",\\s+"procesado_en": "[^"]+",\\s+"estado": "rechazado"`), `${f}.json debe quedar rechazado con acuse`);
+    assert.deepEqual(aplicados, ['f-bom', 'f-cerco', 'f-crlf', 'f-doble', 'f-mayus', 'f-min', 'f-nombre']);
+    for (const f of ['coma.json', 'mitad.json', 'vacio.json', 'texto.txt', 'raro.json.txt']) assert.match(a, new RegExp(`"archivo": "AGemini/capturas/${f.replace('.', '\\.')}",\\s+"procesado_en": "[^"]+",\\s+"estado": "rechazado"`), `${f} debe quedar rechazado con acuse`);
     assert.match(a, /No es JSON válido/);
-    assert.ok(!/MAYUS|texto\.txt/.test(a), 'otra extensión se ignora sin acuse (y los documentos lo dicen)');
+    assert.match(a, /no termina en \.json/);
+    assert.ok(fs.existsSync(path.join(dir, 'sync.json.partial')), 'un archivo a medio sincronizar no se toca');
+    // no se vuelve a avisar lo mismo
+    const antes = a;
+    await procesar();
+    assert.equal(acuses(), antes);
   });
 });
 
 test('los tres documentos del formato dicen cuáles son los errores comunes', async () => {
-  const frases = [/BOM/, /```json/, /punto decimal/, /AAAA-MM-DD/, /HH:MM/, /sin acentos/];
+  const frases = [/BOM/, /```json/, /punto decimal/, /AAAA-MM-DD/, /HH:MM/, /\.json/];
   const docs = [INSTR, leer('FORMATO_MUSE.md')];
   await conPuente(async ({ ap, core }) => {
     core.bridgeService.ensureLayout?.();

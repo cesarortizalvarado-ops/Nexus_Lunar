@@ -29,6 +29,7 @@ import {
   differencesMarkdown,
   diasDeTexto,
   mealInput,
+  parseJsonFromAgent,
   painLevel,
   redactHealth,
   validateEnvelopeV2,
@@ -497,7 +498,7 @@ export function createBridgeV2Service({
   function processRealDayFile(file, origen) {
     const nombre = path.basename(file);
     let doc;
-    try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { return { estado: 'rechazado', motivo: `No es JSON válido: ${err.message}` }; }
+    try { doc = parseJsonFromAgent(fs.readFileSync(file, 'utf8')); } catch (err) { return { estado: 'rechazado', motivo: `No es JSON válido: ${err.message}` }; }
     const v = validateRealDay(doc, { origenCarpeta: origen, hoy: today(), nombreArchivo: nombre });
     if (!v.ok) return { estado: 'rechazado', motivo: v.motivo };
     const id = `real-diario:${origen}:${v.dia.fecha}:${sha256(stableJson(doc)).slice(0, 16)}`;
@@ -540,10 +541,9 @@ export function createBridgeV2Service({
       '- Los borradores no se publican; una semana aprobada nunca se modifica. La aprueba el usuario y, si no lo hace, Nexus la sella el sábado a las 23:00. Ningún agente aprueba.',
       '',
       '**Errores comunes que hacen que el archivo o el evento se rechace:**',
-      '- El archivo debe ser JSON puro: UTF-8 sin BOM, sin ```json ni texto alrededor, sin comas al final ni comentarios. Su nombre termina en `.json` en minúsculas (otra extensión se ignora sin aviso).',
-      '- Los números van como número, con punto decimal y sin comillas ni símbolos: `78.4`, no `"78,4"`, `"$300"` ni `"24°C"`. Los enteros, sin decimales.',
-      '- Fechas exactas `AAAA-MM-DD` (sin hora ni `14/12/2026`); horas `HH:MM` de 24 horas con cero (`07:00`, no `7:00` ni `7 am`).',
-      '- Los valores de una lista van tal cual: en minúsculas y sin acentos (`diario`, `cumpleanos`).',
+      '- Nexus corrige solo lo inequívoco: un BOM, la cerca ```json, números entre comillas (`"78.4"`), `7:00` (queda `07:00`) y mayúsculas o acentos en los valores de una lista. Aun así, escribe el formato exacto.',
+      '- Se rechaza: comas al final, comentarios o texto antes o después del JSON; decimales con coma (`"78,4"`) o símbolos (`"$300"`, `"24°C"`); fechas con hora o como `14/12/2026`; horas como `07:00 am`; enteros con decimales.',
+      '- El nombre del archivo termina en `.json`. Si termina en `.txt`, `.md` o `.json.txt`, Nexus lo rechaza con un acuse que lo dice.',
       '',
       'En `espacio`, "area" y "clase" deben ser una de estas:',
       ...Object.values(SPACE_AREA_CATALOG).map((a) => `- \`${a.area}\`: ${Object.keys(a.kinds).join(', ')}`),
@@ -570,7 +570,17 @@ export function createBridgeV2Service({
         for (const sub of ['capturas', 'real-diario']) {
           const dir = p(carpetaAgente, sub);
           if (!fs.existsSync(dir)) continue;
-          const archivos = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !/conflict/i.test(f)).sort();
+          const todos = fs.readdirSync(dir).filter((f) => !/conflict/i.test(f) && !/\.(partial|tmp|crdownload)$|^\.|~$/i.test(f)).sort();
+          // Un archivo de texto que parece de Nexus pero no termina en .json: se avisa una sola vez
+          for (const nombre of todos.filter((f) => !/\.json$/i.test(f) && /(\.json\.|\.txt$|\.md$)/i.test(f))) {
+            const file = path.join(dir, nombre);
+            if (!fs.statSync(file).isFile()) continue;
+            const r = { estado: 'rechazado', motivo: `El archivo "${nombre}" no termina en .json: Nexus solo lee archivos .json (JSON puro, sin otra extensión).` };
+            moveProcessed(file, origen);
+            ack(nombre, origen, sub, r);
+            informe.push({ archivo: `${carpetaAgente}/${sub}/${nombre}`, ...r });
+          }
+          const archivos = todos.filter((f) => /\.json$/i.test(f));
           for (const nombre of archivos) {
             const file = path.join(dir, nombre);
             const size = fs.statSync(file).size;
@@ -579,7 +589,7 @@ export function createBridgeV2Service({
             else if (sub === 'real-diario') r = processRealDayFile(file, origen);
             else {
               let doc;
-              try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { doc = undefined; r = { estado: 'rechazado', motivo: `No es JSON válido: ${err.message}` }; }
+              try { doc = parseJsonFromAgent(fs.readFileSync(file, 'utf8')); } catch (err) { doc = undefined; r = { estado: 'rechazado', motivo: `No es JSON válido: ${err.message}` }; }
               if (doc !== undefined) {
                 const out = processCaptureDoc(doc, origen);
                 r = out.ok ? { estado: 'leido', resultados: out.resultados } : { estado: 'rechazado', motivo: out.motivo };
