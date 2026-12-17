@@ -103,8 +103,24 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Decisiones que esperan al usuario
 
-- Seguridad por MCP que sigue abierta (se le explicó en simple el 2026-12-16; falta que decida): permisos de la IA por
-  área, carpeta compartida, modo datos reales, resolver lo que está en duda y modelo de IA.
+- **Seguridad por MCP: decidida el 2026-12-16** (falta construir lo marcado «por construir»):
+  - Permisos de la IA: **automático con deshacer** en todas las áreas, con bitácora de cada acción (ya existe).
+    **Finanzas pasa a «pedir confirmación»**, pero cada caso debe dejar un **aviso visible** en pantalla que solo se
+    quite al confirmar o cancelar. **Por construir:** hoy, con «pedir confirmación», la IA recibe un error
+    («Autorización explícita ausente») y no queda nada pendiente para ti (comprobado con una prueba en el motor).
+  - Lo que está en duda: la IA lo **deja pendiente con aviso visible** (mismo mecanismo que arriba) y se resuelve con
+    tu «sí». **Por decidir:** hoy las menciones vencen a las 48 h y las propuestas a los 7 días; el usuario pidió que
+    el aviso se quite solo al resolverlo, lo que choca con ese vencimiento.
+  - Carpeta compartida: **sin cambios**: cero fricción; todo lo que pueda ser automático, lo es.
+  - Modo datos reales: **no debe existir**. Solo la purga (una sola frase de confirmación). **Por construir:** quitar
+    «Marcar inicio de datos reales» y el flag `productionDataStarted` (purge-service, ecosystem-hub-service, Ajustes).
+  - Modelo de IA: **solo el usuario lo cambia**. Idea nueva: añadir **modelos en la nube por API** que convivan con el
+    local; Atrium (centro de control de IA de todo el ecosistema) activaría uno **solo con su autorización** mientras el
+    local trabaja en otra cosa. Es de Atrium; en Nexus sería registrar en la bitácora qué modelo hizo cada acción.
+    **Choca con** «solo modelos locales, sin nube» (decidido antes) y con «local-first» de `VISION.md` §6: con un modelo
+    de nube, lo que lea por MCP sale de la computadora. Hay que confirmar con el usuario qué datos puede ver un modelo
+    de nube y si cada activación pide autorización.
+  - Datos reales: se cargan **solo cuando Nexus esté completo al 100 %**; mientras, Demo 40 es la fuente.
 - Cambiar tú el `client_id` propio de rclone antes de abril de 2027: **lo hará después**; la guía quedó reescrita
   paso a paso en `DRIVE_KUBUNTU.md`.
 - Qué más debe llegar por Drive: **decidido el 2026-12-16: nada más por ahora** (la configuración queda fuera).
