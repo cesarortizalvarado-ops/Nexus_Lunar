@@ -1,5 +1,6 @@
 import { apiFetch, DAY_NAMES, escapeHtml, loadSleepLog, showToast, todayLocalIso } from '../api.js';
 import { renderMindBoard } from './health-board.js';
+import { renderPanel } from './panel-cards.js';
 import { renderMoodEnergySparkline } from '../charts-svg.js';
 import { state } from '../state.js';
 import {
@@ -218,7 +219,7 @@ export async function renderMentalView(contentEl) {
 
   // Avances = el tablero; lo escrito queda plegado debajo
   if (activeTab === 'progress') {
-    bodyHtml = `${await renderMindBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
+    bodyHtml = `${await renderMindBoard()}${await renderPanel('ayuda')}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
   }
 
 

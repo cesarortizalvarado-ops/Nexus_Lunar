@@ -1,6 +1,7 @@
 // Transversales: Proyectos, Metas y Hábitos, cada uno en su pantalla
 import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
+import { renderPanel } from './panel-cards.js';
 import { loadAreasData, renderGoalsCard, renderHabitsTab, renderProjectsCard, renderTasksCard } from './areas-view.js';
 
 const ESTADOS = { COMPLETED: ['✓', 'hecho', 'hecho'], PARTIAL: ['½', 'a medias', 'parcial'], MISSED: ['✗', 'no', 'no'] };
@@ -60,7 +61,7 @@ export async function renderGrowthView(contentEl) {
   } else if (seccion === 'habits') {
     cuerpo = `${await renderHabitWeek(hoy)}${renderHabitsTab()}`;
   } else {
-    cuerpo = `<div class="grid-2">${renderProjectsCard()}${renderTasksCard()}</div>`;
+    cuerpo = `${await renderPanel('proyectos_quincena')}<div class="grid-2">${renderProjectsCard()}${renderTasksCard()}</div>`;
   }
   contentEl.innerHTML = `<section class="view-stack">${cifras}${cuerpo}</section>`;
 }

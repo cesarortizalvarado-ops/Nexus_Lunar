@@ -6,6 +6,7 @@ import {
 } from './space-libraries-widget.js';
 import { loadSpacesData, renderEmploymentsCard, renderImportantDatesCard } from './spaces-view.js';
 import { handleSpaceBoardClick, renderSpaceBoard } from './space-board.js';
+import { renderPanel } from './panel-cards.js';
 import { renderFamilyCalendar, renderShiftCards, renderSiblingTabs } from './space-extras.js';
 
 export const EXTENDED_SPACE_META = {
@@ -365,7 +366,8 @@ export async function renderExtendedSpaceView(spaceId, contentEl) {
 
   let bodyHtml = '';
   if (activeTab === 'progress') {
-    const tablero = renderSpaceBoard({ spaceId, meta, summary: v2Summary, catalogKinds });
+    const panelDe = { family_care: 'cuidado', fiscal: 'fiscal', learning: 'aciertos' }[spaceId];
+    const tablero = renderSpaceBoard({ spaceId, meta, summary: v2Summary, catalogKinds }) + (panelDe ? await renderPanel(panelDe) : '');
     const mainSpaceBlock =
       spaceId === 'creative'
         ? renderCreativeProgress(items, catalogKinds, meta)

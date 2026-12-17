@@ -587,6 +587,7 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   { method: 'GET', path: '/api/periods', status: 200, operation_type: 'period.get', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/preferences', status: 200, operation_type: 'preferences.list' },
   { method: 'PUT', path: '/api/preferences', status: 200, operation_type: 'preferences.set', readBody: true },
+  { method: 'GET', path: '/api/panels', status: 200, operation_type: 'panels.get', buildPayload: ({ url }) => ({ id: url.searchParams.get('id'), fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/periods/outlook', status: 200, operation_type: 'period.outlook', buildPayload: ({ url }) => ({ tipo: url.searchParams.get('tipo') || 'mes', fecha: url.searchParams.get('fecha') || null }) },
   { method: 'GET', path: '/api/plan-schedule', status: 200, operation_type: 'planning.schedule.get' },
   { method: 'PATCH', path: '/api/plan-schedule', status: 200, operation_type: 'planning.schedule.set', readBody: true },

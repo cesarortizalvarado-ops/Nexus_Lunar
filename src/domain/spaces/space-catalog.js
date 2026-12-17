@@ -81,9 +81,10 @@ export const SPACE_AREA_CATALOG = Object.freeze({
       pet: { label: 'Mascota', statuses: ['active', 'archived'], defaultStatus: 'active' },
       care_task: { label: 'Cuidado recurrente (vacuna, medicina, escuela…)', statuses: ['active', 'overdue', 'completed'], defaultStatus: 'active' },
       appointment: { label: 'Cita o evento (veterinario, escuela, médico)', statuses: ['scheduled', 'completed', 'cancelled'], defaultStatus: 'scheduled' },
+      emergency_contact: { label: 'Contacto de emergencia', statuses: ['active', 'archived'], defaultStatus: 'active' },
     },
     eventTypes: ['service', 'contact', 'payment'],
-    defaultSensitiveKinds: ['dependent'],
+    defaultSensitiveKinds: ['dependent', 'emergency_contact'],
   },
   fiscal: {
     area: 'fiscal',

@@ -3,6 +3,7 @@ import { apiFetch, escapeHtml, isTodaySaturday, showToast } from './js/api.js';
 import { createChatPanelController } from './js/chat-panel.js';
 import { state } from './js/state.js';
 import { backupNow } from './js/user-files.js';
+import { handlePanelClick } from './js/views/panel-cards.js';
 import { handleFinanceClick, handleFinanceSubmit, renderFinanceView } from './js/views/finance-view.js';
 import { handleHealthClick, handleHealthSubmit, renderHealthView } from './js/views/health-view.js';
 import { handleNutritionClick, handleNutritionSubmit, renderNutritionView } from './js/views/nutrition-view.js';
@@ -247,6 +248,7 @@ contentEl.addEventListener('click', async (e) => {
     }
 
     if (await handleBoardClick(e, renderCurrentView)) return;
+    if (await handlePanelClick(e)) return;
     if (await handleSpaceLibrariesClick(e, renderCurrentView)) return;
 
     if (state.currentView === 'dashboard' && (await handleTodayClick(e, renderCurrentView))) return;

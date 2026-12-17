@@ -1,5 +1,6 @@
 import { apiFetch, escapeHtml, shiftDateIso, showToast, todayLocalIso } from '../api.js';
 import { renderFoodBoard } from './health-board.js';
+import { renderPanel } from './panel-cards.js';
 import { state } from '../state.js';
 import { loadAreasData, renderInventoryTab } from './areas-view.js';
 import {
@@ -121,7 +122,7 @@ export async function renderNutritionView(contentEl) {
 
   // Avances = el tablero; lo escrito queda plegado debajo
   if (activeTab === 'progress') {
-    bodyHtml = `${await renderFoodBoard()}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
+    bodyHtml = `${await renderFoodBoard()}${await renderPanel('desperdicio')}<details class="card tb-mas"><summary>Datos, detalle y formularios</summary>${bodyHtml}</details>`;
   }
 
 

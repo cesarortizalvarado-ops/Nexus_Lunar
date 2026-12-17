@@ -4,6 +4,7 @@ import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeStatus, isEnoughData } from '../human-labels.js';
 import { state } from '../state.js';
 import { handleMoneyClick, renderMoneyBoard } from './money-board.js';
+import { renderPanel } from './panel-cards.js';
 import { loadAreasData, renderFinanceTab } from './areas-view.js';
 import { loadSpacesData, renderCommitmentsCard } from './spaces-view.js';
 import {
@@ -57,6 +58,7 @@ export async function renderFinanceView(contentEl) {
       ${hasAccounts
         ? renderMoneyBoard({ summary: primary, budget, employments, commitments })
         : '<article class="card"><h3>Empieza por tu cuenta</h3><p class="muted">Con una cuenta, Nexus te dice cuánto puedes gastar.</p><button type="button" class="btn btn-primary" data-space-tab-space="finance" data-space-tab="update">Crear mi cuenta</button></article>'}
+      ${hasAccounts ? await renderPanel('dinero') : ''}
       <details class="card tb-mas"><summary>Gastos hormiga, comprobantes y detalle</summary>
       <p class="muted">${!enoughTx ? 'Con tres movimientos o más, Nexus busca gastos hormiga.' : ant?.detected ? '' : 'Sin gastos hormiga en los últimos 30 días.'}</p>
       ${

@@ -95,6 +95,7 @@ import { createFoodPriceService } from '../application/knowledge/food-price-serv
 import { createLegacyNotesMigrationService } from '../application/system/legacy-notes-migration-service.js';
 import { createExportPolicyService } from '../application/system/export-policy-service.js';
 import { createBridgeService } from '../application/system/bridge-service.js';
+import { createPanelsService } from '../application/system/panels-service.js';
 import { createPeriodViewService } from '../application/planning/period-view-service.js';
 import { createTicketPurchaseService } from '../application/inventory/ticket-purchase-service.js';
 import { createPendingExpiryService } from '../application/system/pending-expiry-service.js';
@@ -642,6 +643,7 @@ export function createNexusCore(configOverrides = {}) {
   const sleepScheduleService = createSleepScheduleService({ nightRepository, actionLogService, clock });
   const nightTalkService = createNightTalkService({ nightRepository, actionLogService, clock });
   const periodViewService = createPeriodViewService({ persistenceService, systemRepository, weeklyHistoryRepository, nightSessionService, datedActionsService, specializedSpacesService, clock });
+  const panelsService = createPanelsService({ persistenceService, financialAccountService, periodViewService, clock });
   // Fase E: integraciones (todas opcionales; nada sale sin permiso)
   const bankImportService = createBankImportService({ financialTransactionService, financialAccountService, externalEventsRepository, actionLogService, clock });
   const activityImportService = createActivityImportService({ persistenceService, actionLogService, clock });
@@ -813,6 +815,7 @@ export function createNexusCore(configOverrides = {}) {
     exportPolicyService,
     bridgeService,
     periodViewService,
+    panelsService,
     workDefaultService,
     sleepScheduleService,
     nightTalkService,
