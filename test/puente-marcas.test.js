@@ -27,7 +27,7 @@ test('puente — tarea hecha, pago hecho y registro en un espacio se aplican y s
     const eventos = [
       ['tarea_hecha', { titulo: 'Llamar al plomero ficticio' }],
       ['pago_hecho', { nombre: 'Renta ficticia', monto: 650 }],
-      ['registro_espacio', { area: 'home_logistics', elemento: 'Cambiar filtro', tipo: 'servicio', fecha: '2026-12-08' }],
+      ['registro_espacio', { area: 'home_logistics', elemento: 'Cambiar filtro', tipo: 'servicio', fecha: '2026-12-08', tema: 'Prueba de tema' }],
       ['tarea_hecha', { titulo: 'Esta tarea no existe' }],
       ['pago_hecho', { nombre: 'Renta ficticia', monto: -3 }],
     ].map(([tipo, datos], i) => ({ event_id: `marca-${i}`, tipo, datos }));
@@ -43,6 +43,9 @@ test('puente — tarea hecha, pago hecho y registro en un espacio se aplican y s
     assert.equal(gasto.amount, 650);
     assert.equal(core.financialCommitmentService.listPendingCommitments({}).some((c) => c.description === 'Renta ficticia'), false);
     assert.equal(core.structuredSpacesService.getItem(filtro.id).due_date, '2027-03-08', 'el servicio mueve el próximo vencimiento');
+
+    const ev = core.persistenceService.getReadDatabase().prepare("SELECT attrs_json FROM space_events WHERE item_id = ?").get(filtro.id);
+    assert.equal(JSON.parse(ev.attrs_json).tema, 'Prueba de tema', 'el tema viaja en el registro');
 
     const log = core.actionLogService.list({ from: '2000-01-01', limit: 100 }).filter((e) => /Llegó de Gemini/.test(e.summary));
     assert.equal(log.length, 3);

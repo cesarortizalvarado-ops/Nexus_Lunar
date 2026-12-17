@@ -7,6 +7,8 @@ import { periodBounds, DEFAULT_PAYDAYS } from '../../domain/planning/periods.js'
 import { ERROR_CODES, NexusError } from '../../shared/errors.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
+// Último día real del mes (febrero, meses de 30 días…)
+const ultimoDia = (mes) => { const d = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)); return d.toISOString().slice(0, 10); };
 const media = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
 // Gastos que suelen poder deducirse en la declaración anual de una persona física.
@@ -44,7 +46,7 @@ export function createPanelsService({ persistenceService, financialAccountServic
   function dinero(fecha) {
     const d = hoy(fecha);
     const mes = d.slice(0, 7);
-    const del = movimientos(`${mes}-01`, `${mes}-31`);
+    const del = movimientos(`${mes}-01`, ultimoDia(mes));
     // Lo que entra o sale de una cuenta de ahorro o inversión no es ingreso ni gasto: es ahorro
     const ingreso = r2(del.filter((m) => m.tipo === 'INCOME' && m.gastable).reduce((s, m) => s + m.monto, 0));
     const gasto = r2(del.filter((m) => m.tipo === 'EXPENSE' && m.gastable).reduce((s, m) => s + m.monto, 0));

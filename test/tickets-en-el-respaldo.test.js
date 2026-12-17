@@ -16,6 +16,14 @@ test('la foto de un ticket va dentro del archivo de respaldo y se recupera al re
     const foto = (base) => path.join(base, guardado.relativePath);
     assert.equal(fs.readFileSync(foto(core.config.filesDir), 'utf8'), contenido);
 
+    // Deshacer el gasto de un ticket no borra su foto
+    const cuenta = core.executeOperation({ operation_type: 'finance.accounts.create', payload: { name: 'Efectivo ficticio', currency: 'MXN', account_type: 'CASH', spendable: true }, source: { actor_type: 'USER', source_id: 'USER_UI' } }).result;
+    const conGasto = await core.ecosystemHubService.saveReceipt({ filename: 'otro-ticket.png', base64Content: Buffer.from('otro').toString('base64'), merchant: 'Otra tienda', total: 80, category: 'despensa', autoRecordExpense: true });
+    const anular = core.executeOperation({ operation_type: 'finance.voidTransaction', payload: { id: conGasto.recordedTx.id }, source: { actor_type: 'USER', source_id: 'USER_UI' } });
+    assert.ok(anular.success, anular.errors?.[0]?.description);
+    assert.equal(fs.readFileSync(foto(core.config.filesDir).replace(guardado.relativePath, conGasto.relativePath), 'utf8'), 'otro', 'la foto sigue ahí');
+    assert.ok(cuenta.id);
+
     const archivo = core.backupService.createArchive({ reason: 'prueba_tickets' });
     try {
       const copia = path.join(root, 'copia.tar.gz');

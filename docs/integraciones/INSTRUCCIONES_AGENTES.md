@@ -102,7 +102,7 @@ Reglas:
 | `avance_proyecto` | **proyecto** (nombre exacto en Nexus), etapa (nombre o número de etapa), estado (`en_curso`, `pausado`, `terminado`), notas. Trae etapa o estado | Cambia la etapa o el estado del proyecto; queda en la bitácora y se puede deshacer |
 | `tarea_hecha` | **titulo** (exacto, de una tarea pendiente), fecha | Marca la tarea como hecha; se puede deshacer |
 | `pago_hecho` | **nombre** (exacto, de un pago que viene), monto (si no, el previsto), fecha, cuenta | Anota el gasto y cierra el pago; se puede deshacer |
-| `registro_espacio` | **area**, **elemento** (título exacto), **tipo** (`servicio`, `contacto`, `sesion`, `metrica`, `pago`), fecha, minutos, valor, unidad, notas | Registra lo que pasó en un elemento de un espacio; un servicio mueve el próximo vencimiento |
+| `registro_espacio` | **area**, **elemento** (título exacto), **tipo** (`servicio`, `contacto`, `sesion`, `metrica`, `pago`), fecha, minutos, valor, unidad, tema (para «aciertos por tema»: `metrica`, unidad `aciertos`), notas | Registra lo que pasó en un elemento de un espacio; un servicio mueve el próximo vencimiento |
 | `habito` | **nombre**, **frecuencia** (`diario`, `dias`, `veces_semana`), dias ("lunes, miércoles"), veces (1 a 7), descripcion | Crea el hábito |
 | `meta` | **titulo**, descripcion, fecha_objetivo | Crea la meta |
 | `evento` | **titulo**, **fecha**, hora, minutos, categoria (`cumpleanos`, `aniversario`, `renovacion`, `vencimiento`, `otra`), notas | Con hora, evento de calendario que la agenda respeta; sin hora, fecha importante |

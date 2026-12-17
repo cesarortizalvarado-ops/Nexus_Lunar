@@ -45,9 +45,10 @@ Hay **32 rutas** que hoy ninguna pantalla usa. No son basura: las usa el chat o 
 
 **Rutas retiradas el 2026-12-11 (L3):** `GET`/`POST /api/availability` (ventanas de disponibilidad que el armado ya no lee), `GET /api/adaptation/suggestions` (módulo de adaptación anterior al armado actual) y `POST /api/bridge/export` (exportación manual del puente versión 1; el programador sigue usando su operación). Las operaciones siguen existiendo para la terminal y las pruebas.
 
-## 4. Todas las rutas (202), por área
+## 4. Todas las rutas (208), por área
 
 La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. Para regenerarla: `node scripts/tabla-rutas.js`.
+
 
 ### action-log
 
@@ -187,21 +188,13 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
 | `GET` | `/api/finance/summary` | `finance.summary` | areas, hub |
-| `GET` | `/api/finance/accounts` | `finance.accounts.list` | areas, spaces |
-| `POST` | `/api/finance/accounts` | `finance.accounts.create` | areas, spaces |
-| `GET` | `/api/finance/transactions` | `finance.transactions.list` | areas |
+| `GET` | `/api/finance/accounts` | `finance.accounts.list` | areas, spaces, today |
+| `POST` | `/api/finance/accounts` | `finance.accounts.create` | areas, spaces, today |
+| `GET` | `/api/finance/transactions` | `finance.transactions.list` | areas, money-board, today |
 | `POST` | `/api/finance/income` | `finance.recordIncome` | areas, finance |
-| `POST` | `/api/finance/expense` | `finance.recordExpense` | areas |
-
-En `/api/finance/summary`, `committed_amount` suma los pagos que vencen hasta el próximo ingreso (`committed_until`)
-y lo vencido sin pagar; `committed_items` los lista. `available_money` es saldo gastable menos apartado menos eso.
-`POST /api/spaces/v2/events/undo` ({id}) quita un registro de un toque (servicio, contacto, sesión) y deja el
-elemento y el gasto enlazado como estaban; solo si no hay registros más nuevos del mismo elemento.
-`POST /api/{goals|projects|tasks}/:id/restore-status` ({status}) repone el estado de antes al deshacer.
-El resumen de cada espacio (`/api/spaces/v2/summary`) trae `proximos`: lo que toca, con su acción.
-`POST /api/finance/pay` marca un pago de `committed_items` y anota el gasto (no se puede pagar dos veces);
-`POST /api/finance/transactions/void` anula un movimiento sin borrarlo y, si era un pago, lo deja pendiente.
-En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que deben mostrar las pantallas.
+| `POST` | `/api/finance/pay` | `finance.payDue` | money-board |
+| `POST` | `/api/finance/transactions/void` | `finance.voidTransaction` | money-board, today |
+| `POST` | `/api/finance/expense` | `finance.recordExpense` | areas, today |
 
 ### food
 
@@ -218,6 +211,7 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 |---|---|---|---|
 | `GET` | `/api/goals` | `goals.list` | areas |
 | `POST` | `/api/goals` | `goals.create` | areas |
+| `POST` | `/api/goals/:id/restore-status` | `goals.restoreStatus` | areas |
 | `PATCH` | `/api/goals/:id/status` | `goals.changeStatus` | areas |
 | `PATCH` | `/api/goals/:id` | `goals.update` | areas |
 | `DELETE` | `/api/goals/:id` | `goals.archive` | areas |
@@ -317,7 +311,7 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `GET` | `/api/night/mentions` | `night.mentions` | (sin pantalla) |
 | `GET` | `/api/night/meals` | `night.meals` | health-board |
 | `PATCH` | `/api/night/meals` | `night.recordMeals` | health-board |
-| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | health-board, mental, js/api |
+| `PATCH` | `/api/night/checkin` | `night.recordCheckin` | health-board, mental, today, js/api |
 | `PATCH` | `/api/night/reality` | `night.recordReality` | health-board, nutrition |
 | `GET` | `/api/night/checkins` | `night.checkins` | health-board, mental, js/api |
 | `GET` | `/api/night/food-log` | `night.foodLog` | nutrition |
@@ -334,6 +328,12 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `GET` | `/api/night-talk` | `nighttalk.get` | system, today |
 | `PATCH` | `/api/night-talk` | `nighttalk.set` | system, today |
 
+### panels
+
+| Método | Ruta | Operación | Pantalla que la usa |
+|---|---|---|---|
+| `GET` | `/api/panels` | `panels.get` | panel-cards |
+
 ### periods
 
 | Método | Ruta | Operación | Pantalla que la usa |
@@ -342,12 +342,6 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `GET` | `/api/periods/outlook` | `period.outlook` | period |
 | `GET` | `/api/periods/paydays` | `period.paydays.get` | period |
 | `PATCH` | `/api/periods/paydays` | `period.paydays.set` | period |
-
-### panels
-
-| Método | Ruta | Operación | Pantalla que la usa |
-|---|---|---|---|
-| `GET` | `/api/panels` | `panels.get` | panel-cards |
 
 ### plan-schedule
 
@@ -367,6 +361,7 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
+| `POST` | `/api/projects/:id/restore-status` | `projects.restoreStatus` | areas |
 | `GET` | `/api/projects` | `projects.list` | areas |
 | `POST` | `/api/projects` | `projects.create` | areas |
 | `PATCH` | `/api/projects/:id/status` | `projects.changeStatus` | areas |
@@ -409,11 +404,12 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `POST` | `/api/spaces/commitments/payments` | `spaces.commitments.pay` | spaces, js/chat-panel |
 | `GET` | `/api/spaces/commitments/unpaid` | `spaces.commitments.unpaid` | (sin pantalla) |
 | `GET` | `/api/spaces/v2/catalog` | `spacesV2.catalog` | extended-space |
-| `GET` | `/api/spaces/v2/items` | `spacesV2.items.query` | extended-space, health, space-extras |
-| `GET` | `/api/spaces/v2/items/:id` | `spacesV2.items.get` | extended-space, health, space-extras |
-| `POST` | `/api/spaces/v2/items` | `spacesV2.items.save` | extended-space, health, space-extras |
-| `PATCH` | `/api/spaces/v2/items/:id` | `spacesV2.items.update` | extended-space, health, space-extras |
-| `POST` | `/api/spaces/v2/events` | `spacesV2.events.log` | extended-space, health |
+| `GET` | `/api/spaces/v2/items` | `spacesV2.items.query` | extended-space, health, space-board, space-extras |
+| `GET` | `/api/spaces/v2/items/:id` | `spacesV2.items.get` | extended-space, health, space-board, space-extras |
+| `POST` | `/api/spaces/v2/items` | `spacesV2.items.save` | extended-space, health, space-board, space-extras |
+| `PATCH` | `/api/spaces/v2/items/:id` | `spacesV2.items.update` | extended-space, health, space-board, space-extras |
+| `POST` | `/api/spaces/v2/events/undo` | `spacesV2.events.undo` | space-board |
+| `POST` | `/api/spaces/v2/events` | `spacesV2.events.log` | extended-space, health, space-board |
 | `POST` | `/api/spaces/v2/links` | `spacesV2.links.create` | (sin pantalla) |
 | `GET` | `/api/spaces/v2/summary` | `spacesV2.summary` | extended-space, health, hub |
 
@@ -439,6 +435,7 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 
 | Método | Ruta | Operación | Pantalla que la usa |
 |---|---|---|---|
+| `POST` | `/api/tasks/:id/restore-status` | `tasks.restoreStatus` | areas |
 | `GET` | `/api/tasks` | `tasks.list` | areas |
 | `POST` | `/api/tasks` | `tasks.create` | areas |
 | `PATCH` | `/api/tasks/:id/status` | `tasks.changeStatus` | areas |
@@ -500,3 +497,4 @@ En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que d
 | `POST` | `/api/wellbeing/important-dates` | `wellbeing.dates.create` | spaces |
 | `PATCH` | `/api/wellbeing/important-dates/:id` | `wellbeing.dates.update` | spaces |
 | `DELETE` | `/api/wellbeing/important-dates/:id` | `wellbeing.dates.archive` | spaces |
+total 208

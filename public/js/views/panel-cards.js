@@ -30,7 +30,7 @@ const DIBUJOS = {
   fiscal: (p) => {
     ultimoContador = p;
     return tarjeta(`Para tu contador · ${escapeHtml(p.anio)}`, escapeHtml(p.aviso), `
-    <div class="list-stack"><strong>Posibles deducibles de lo que llevas del año</strong>
+    <div class="list-stack"><strong>Gastos que podrían ser deducibles (detectados por su categoría, lo que llevas del año)</strong>
       ${p.posibles_deducibles.map((d) => fila(escapeHtml(d.rubro), `${pesos(d.total)} · ${d.movimientos} mov.`)).join('') || vacio('Ninguno todavía. Se detectan por la categoría del gasto (salud, educación, seguros, donativos…).')}
     </div>
     <div class="list-stack" style="margin-top:12px;"><strong>Qué guardar según tu régimen</strong>

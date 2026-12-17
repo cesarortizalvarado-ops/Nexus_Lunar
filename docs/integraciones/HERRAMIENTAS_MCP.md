@@ -109,11 +109,11 @@ Generado con `node scripts/herramientas-mcp.js` (97 herramientas). No editar a m
 | `nexus_set_periods_publish_time` | Escribe (bitácora y deshacer) | home_logistics | Hora (HH:MM) en que se publican los planes de quincena y mes el último día del periodo. |
 | `nexus_check_drive` | Escribe (bitácora y deshacer) | inbox | Solo cuando el usuario lo pida. |
 | `nexus_publish_plans` | Escribe (bitácora y deshacer) | inbox | Solo cuando el usuario lo pida. |
+| `nexus_void_transaction` | Escribe (bitácora y deshacer) | finance | Quita un movimiento de dinero (ya no cuenta). |
+| `nexus_archive_habit` | Escribe (bitácora y deshacer) | growth | Archiva un hábito (deja de aparecer en el día y la semana; el historial se conserva). |
+| `nexus_space_undo_event` | Escribe (bitácora y deshacer) | creative | Quita un registro suelto de un espacio (servicio, contacto, sesión…) y deja el elemento como estaba. |
 | `nexus_undo_action` | Escribe (bitácora y deshacer) | inbox | Deshace una acción de la bitácora (id de nexus_list_actions). |
 | `nexus_review_action` | Escribe (bitácora y deshacer) | inbox | Marca una acción como revisada: KEPT (la dejo) o MODIFIED (la cambié). |
 | `nexus_recover_from_trash` | Escribe (bitácora y deshacer) | inbox | Recupera algo de la papelera (id de nexus_list_trash). |
 | `nexus_list_actions` | Lee | — | Últimas acciones de la bitácora, con su id y si se pueden deshacer. |
 | `nexus_list_trash` | Lee | — | Lo que está en la papelera y se puede recuperar. |
-| `nexus_void_transaction` | Lee | — | Quita un movimiento de dinero (ya no cuenta). |
-| `nexus_archive_habit` | Lee | — | Archiva un hábito (deja de aparecer en el día y la semana; el historial se conserva). |
-| `nexus_space_undo_event` | Lee | — | Quita un registro suelto de un espacio (servicio, contacto, sesión…) y deja el elemento como estaba. |

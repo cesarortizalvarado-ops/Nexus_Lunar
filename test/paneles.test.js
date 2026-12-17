@@ -42,6 +42,9 @@ test('los paneles calculan con datos de Nexus y no escriben nada', async () => {
     assert.equal(p('desperdicio').caducados.length, 0);
     assert.equal(p('ayuda').ayudan.length, 0);
     assert.deepEqual(p('proyectos_quincena').proyectos, []);
+    // Meses cortos y de otro mes: no deben fallar
+    for (const f of ['2027-02-10', '2026-11-15', '2028-02-29']) for (const id of core.panelsService.ids) assert.doesNotThrow(() => core.panelsService.get(id, { fecha: f }), `${id} ${f}`);
+    assert.equal(core.panelsService.get('dinero', { fecha: '2027-02-10' }).mes, '2027-02');
     assert.throws(() => p('nada'), /Panel desconocido/);
     assert.equal(JSON.stringify(core.persistenceService.getReadDatabase().prepare('SELECT COUNT(*) AS n FROM financial_transactions').get()), antes);
   } finally {

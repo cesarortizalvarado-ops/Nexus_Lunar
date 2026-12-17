@@ -338,7 +338,7 @@ export function createBridgeV2Service({
         if (items.length === 0) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré "${datos.elemento}" en ${area}. Usa el título exacto, o créalo antes con el tipo "espacio".`, { field: 'elemento' });
         if (items.length > 1) throw new NexusError(ERROR_CODES.CONFLICT, `Hay ${items.length} elementos llamados "${datos.elemento}" en ${area}; no sé cuál.`, { field: 'elemento' });
         const evento = { servicio: 'service', contacto: 'contact', sesion: 'session', metrica: 'metric', pago: 'payment' }[datos.tipo];
-        const e = structuredSpacesService.logEvent({ item_id: items[0].id, event_type: evento, event_date: datos.fecha, duration_minutes: datos.minutos, value_num: datos.valor, unit: datos.unidad, notes: datos.notas, origin: 'ai' });
+        const e = structuredSpacesService.logEvent({ item_id: items[0].id, event_type: evento, event_date: datos.fecha, duration_minutes: datos.minutos, value_num: datos.valor, unit: datos.unidad, notes: datos.notas, ...(datos.tema ? { attrs: { tema: datos.tema } } : {}), origin: 'ai' });
         const ev = e.event ?? e;
         return { id: ev.id, action_id: anotar(`${datos.tipo} en "${items[0].title}" (${area})`, `space_v2:${area}`, items[0].id, 'spacesV2.events.undo', { id: ev.id }) };
       }

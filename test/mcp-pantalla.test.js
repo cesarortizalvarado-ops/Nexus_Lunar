@@ -119,3 +119,25 @@ test('deshacer el archivado de una meta la recupera como estaba, no la borra', a
   core.actionLogService.undo(ultima.id);
   assert.equal(core.goalService.getGoal(meta.id).status, 'ACTIVE');
 });
+
+test('archivar un hábito por MCP se puede deshacer; quitar un movimiento y un registro de espacio quedan en la bitácora', async (t) => {
+  const { core, call } = await setup(t);
+  const habito = core.habitService.listHabits({}).find((h) => h.status === 'ACTIVE');
+  const r = await call('nexus_archive_habit', { id: habito.id });
+  assert.equal(core.habitService.listHabits({}).find((h) => h.id === habito.id).status, 'ARCHIVED');
+  assert.equal(r.undoSupported, true);
+  await call('nexus_undo_action', { id: r.actionId });
+  assert.equal(core.habitService.listHabits({}).find((h) => h.id === habito.id).status, 'ACTIVE', 'el hábito vuelve');
+
+  const cuenta = core.financialAccountService.listAccounts({ status: 'ACTIVE' }).find((c) => c.spendable);
+  const gasto = core.financialTransactionService.recordExpense({ account_id: cuenta.id, amount: 33, category: 'otros', description: 'Gasto ficticio' });
+  const v = await call('nexus_void_transaction', { id: gasto.id });
+  assert.ok(v.actionId, 'queda en la bitácora');
+  assert.equal(core.persistenceService.getReadDatabase().prepare('SELECT status FROM financial_transactions WHERE id = ?').get(gasto.id).status, 'VOIDED');
+
+  const item = core.structuredSpacesService.saveItem({ area: 'home_logistics', kind: 'maintenance', title: 'Revisar detector', due_date: '2026-12-30', attrs: { recurrence_months: 1 } });
+  const ev = core.structuredSpacesService.logEvent({ item_id: item.id, event_type: 'service', event_date: '2026-12-14' });
+  const q = await call('nexus_space_undo_event', { id: ev.event.id });
+  assert.ok(q.actionId);
+  assert.equal(core.structuredSpacesService.getItem(item.id).due_date, '2026-12-30', 'el vencimiento vuelve');
+});

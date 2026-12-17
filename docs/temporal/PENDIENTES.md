@@ -36,13 +36,16 @@ Decisiones del 2026-12-16:
 - Cuando las quincenas queden fijas, un pago que cambie muestra un aviso sin reescribir el plan.
 
 **Bloque 1 (motor), hecho el 2026-12-16:** la quincena y el mes quedan fijos al publicarse (`period_plans`, esquema v42)
-y lo que cambie después solo se avisa en la pantalla del periodo; pagos y compromisos pueden ser de monto
-**estimado** (`amount_estimated`, «≈» en pantalla). Leer un periodo no escribe nada: se fija al publicar.
+y lo que cambie después solo se avisa en la pantalla del periodo; los pagos fijos y los compromisos con fecha pueden ser de monto
+**estimado** (`estimated` / `amount_estimated`, «≈» en pantalla; casilla «monto aproximado» en el editor de pagos fijos
+y `estimated` en `nexus_add_commitment`). Parcial: las suscripciones y las compras aún no tienen esa marca, ni hay
+casilla en pantalla para los compromisos con fecha. Leer un periodo no escribe nada: se fija al publicar.
 
 **Bloque 2, hecho el 2026-12-16:** siete paneles con datos de Nexus (`GET /api/panels?id=`): dinero (ahorro del
 mes, colchón en meses, inversiones aparte), cuidado y contactos de emergencia, para tu contador (deducibles, guía
 por régimen y descarga del año), desperdicio de la despensa, lo que te ayuda, aciertos por tema y proyectos de la
-quincena. Cada panel dice cómo llenarlo si faltan datos.
+quincena. Cada panel dice cómo llenarlo si faltan datos. Parcial: «Aciertos por tema» se llena por el puente
+(`registro_espacio` con `tema`) o por MCP; falta el campo «tema» en el formulario de Aprendizaje.
 
 **Bloque 3, hecho el 2026-12-16:** el puente acepta `tarea_hecha`, `pago_hecho` y `registro_espacio` (con deshacer);
 herramientas MCP `nexus_void_transaction`, `nexus_archive_habit` y `nexus_space_undo_event`; el ticket viaja con
@@ -100,11 +103,19 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Decisiones que esperan al usuario
 
-- Módulo de adaptación (`adaptation.*`) y ventanas de disponibilidad (`availability_*`): no se quitaron porque
-  `VISION.md` §5 pide que el plan se adapte (semana de alivio). ¿Se reutilizan como base o se borran?
-- Probar y cambiar tú el `client_id` propio de rclone antes de abril de 2027 (guía en `DRIVE_KUBUNTU.md`).
-- Qué eventos quieres además por Drive: lo que queda fuera por ahora es configuración (cuentas, días de pago,
-  empleos, perfil, horario de sueño, rutinas, pausar o terminar metas).
+- Módulo de adaptación (`adaptation.*`), ventanas de disponibilidad (`availability_*`) y panel clínico con rangos
+  fijos (`clinical-reference-library.js`): no se quitaron. `VISION.md` §5 pide que el plan se adapte (semana de
+  alivio), así que ¿se reutilizan como base o se borran?
+- Seguridad por MCP que sigue abierta: permisos de la IA por área, carpeta compartida, modo datos reales, resolver
+  lo que está en duda y modelo de IA. (Decidido el 2026-12-16: sale todo a Drive y se respalda todo, y la foto del
+  ticket se conserva y viaja en el respaldo.)
+- Cambiar tú el `client_id` propio de rclone antes de abril de 2027 (guía en `DRIVE_KUBUNTU.md`).
+- Qué eventos quieres además por Drive: queda fuera por ahora la configuración (cuentas, días de pago, empleos,
+  perfil, horario de sueño, rutinas, pausar o terminar metas).
+- Limpieza de la carpeta: `entregas/` (724 KB, entregas viejas), `data-demo40/` (2.6 MB, se recrea con
+  `npm run seed:demo40`), `test/perfiles/` (auditoría de 8 perfiles, la mayor parte de los 36 MB de `test/`),
+  `data/app-window-profile/` (287 MB, caché de la ventana; Electron lo recrea) y los documentos de `docs/temporal/`.
+  Ninguno se borró sin tu visto bueno.
 
 ## Detalles pendientes
 

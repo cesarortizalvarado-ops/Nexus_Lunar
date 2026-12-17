@@ -191,6 +191,7 @@ export function createPeriodViewService({ persistenceService, systemRepository, 
   return {
     paydays,
     outlook,
+    isFrozen: (tipo, fecha) => Boolean(findFrozen(periodBounds(tipo, fecha, paydays()).clave)),
     document,
     periodKey,
 

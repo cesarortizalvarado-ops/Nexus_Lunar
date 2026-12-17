@@ -725,6 +725,9 @@ export function createNexusCore(configOverrides = {}) {
     });
     // Deshacer una comida se refleja aquí en la despensa
     await step('despensa', () => runWithOperationContext({ source: { actor_type: 'SYSTEM', actor_id: 'reloj' }, origin: 'SYSTEM' }, () => ticketPurchaseService.syncPantry()));
+    await step('periodos fijos', () => {
+      out.periodosFijos = runWithOperationContext({ source: { actor_type: 'SYSTEM', actor_id: 'reloj' }, origin: 'SYSTEM' }, () => planPublicationService.freezeDue());
+    });
     await step('publicación', async () => {
       if (!puente() || !salida()) return;
       out.publicado = await run('bridge.publish', agente);

@@ -129,6 +129,17 @@ export function createPlanPublicationService({
   }
 
   return {
+    // Fija la quincena y el mes que corren (y los siguientes el último día), con o sin carpeta de Drive
+    freezeDue() {
+      const local = localNow();
+      const fijados = [];
+      for (const { tipo, fecha } of duePeriods(local, getSchedule(), periodViewService.paydays())) {
+        const antes = periodViewService.isFrozen(tipo, fecha);
+        periodViewService.outlook({ tipo, fecha, congelar: true });
+        if (!antes) fijados.push(periodViewService.periodKey(tipo, fecha));
+      }
+      return { fijados };
+    },
     // root: carpeta compartida. Publica lo que ya toca y no se ha publicado.
     publishDue(root) {
       const allowed = allowedFields();

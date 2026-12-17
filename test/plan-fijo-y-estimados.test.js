@@ -35,3 +35,22 @@ test('la quincena queda fija al publicarse y un pago que cambia solo se avisa', 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('el reloj interno fija la quincena y el mes aunque no haya carpeta de Drive', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-reloj-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'data'), backupDir: path.join(root, 'backups'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-16T18:00:00Z') });
+  try {
+    const pv = core.periodViewService;
+    assert.equal(pv.isFrozen('quincena', '2026-12-16'), false);
+    assert.equal(core.bridgeService.status().carpeta, null, 'sin carpeta del puente');
+    const r = await core.runScheduledTick({});
+    assert.deepEqual(r.periodosFijos.fijados.sort(), ['mes:2026-12', 'quincena:2026-12-16']);
+    assert.equal(pv.isFrozen('quincena', '2026-12-16'), true);
+    assert.equal(pv.isFrozen('mes', '2026-12-16'), true);
+    const otra = await core.runScheduledTick({});
+    assert.deepEqual(otra.periodosFijos.fijados, [], 'no se fija dos veces');
+  } finally {
+    core.shutdown();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

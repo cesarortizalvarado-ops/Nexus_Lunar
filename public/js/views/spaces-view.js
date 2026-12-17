@@ -92,6 +92,7 @@ function renderCommitmentsEditor(commitments) {
           </label>
           <label class="field"><span>Día corte (1-31 opc.)</span><input type="number" class="comm-due-day" min="1" max="31" value="${c.dueDayOfMonth !== undefined && c.dueDayOfMonth !== null ? escapeHtml(c.dueDayOfMonth) : ''}"></label>
         </div>
+        <label class="checkbox-inline"><input type="checkbox" class="comm-estimated" ${c.estimated ? 'checked' : ''}><span>El monto es aproximado (luz, agua…): se marca con ≈ hasta que pagues</span></label>
         <label class="checkbox-inline"><input type="checkbox" class="comm-trip" ${c.requiresTrip ? 'checked' : ''}><span>Tengo que ir a pagarlo (banco, Oxxo): aparta 30 min</span></label>
         <button type="button" class="btn btn-danger btn-sm remove-comm-btn" data-comm-index="${idx}" style="margin-top:8px;">Eliminar</button>
       </div>
@@ -413,6 +414,7 @@ function collectCommitmentsFromDom() {
       comm.dueDayOfMonth = Number(rawDue);
     }
     if (row.querySelector('.comm-trip')?.checked) comm.requiresTrip = true;
+    if (row.querySelector('.comm-estimated')?.checked) comm.estimated = true;
     return comm;
   });
 }

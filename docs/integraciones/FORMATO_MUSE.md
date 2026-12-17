@@ -192,7 +192,7 @@ Para decir «ya lo hice» sin crear nada nuevo. Cada marca se puede deshacer des
 ```
 
 - `tarea_hecha` y `pago_hecho` buscan por el **nombre exacto** que tienen en Nexus. Sin `monto`, el pago usa el previsto.
-- `registro_espacio.tipo`: `servicio`, `contacto`, `sesion`, `metrica` (con `valor`) o `pago`. Un servicio de algo que se repite mueve su próximo vencimiento.
+- `registro_espacio.tipo`: `servicio`, `contacto`, `sesion`, `metrica` (con `valor`) o `pago`. Para «aciertos por tema» manda `tipo` `metrica`, `unidad` `aciertos`, `valor` en porcentaje y `tema` con el nombre del tema. Un servicio de algo que se repite mueve su próximo vencimiento.
 - Los hábitos, el ánimo, el sueño, las comidas y los bloques de entrenamiento se marcan en el archivo de lo real del día (sección 3), no aquí.
 
 ## 5. Pendientes, ideas, hábitos, metas, fechas y espacios

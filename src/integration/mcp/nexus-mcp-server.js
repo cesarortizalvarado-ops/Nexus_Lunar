@@ -619,7 +619,7 @@ function buildToolDefinitions() {
       description: 'Agrega un pago recurrente (nombre, monto, día del mes).',
       mode: 'AGENTIC_WRITE',
       area: 'finance',
-      inputSchema: { type: 'object', required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' }, frequency: { type: 'string' }, dueDayOfMonth: { type: 'integer' }, dueMonth: { type: 'integer' } } },
+      inputSchema: { type: 'object', required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' }, frequency: { type: 'string' }, dueDayOfMonth: { type: 'integer' }, dueMonth: { type: 'integer' }, estimated: { type: 'boolean', description: 'true si el monto es aproximado (luz, agua…).' } } },
     },
     {
       name: 'nexus_record_commitment_payment',
@@ -1399,6 +1399,7 @@ export function createNexusMcpServer({ core }) {
         frequency: safeArgs.frequency ?? 'monthly',
         ...(Number.isInteger(safeArgs.dueDayOfMonth) ? { dueDayOfMonth: safeArgs.dueDayOfMonth } : {}),
         ...(Number.isInteger(safeArgs.dueMonth) ? { dueMonth: safeArgs.dueMonth } : {}),
+        ...(safeArgs.estimated === true ? { estimated: true } : {}),
       };
       result = await execOp('spaces.commitments.update', { recurringCommitments: [...(snapshot.profile.recurringCommitments ?? []), commitment] });
       entityType = 'commitment';

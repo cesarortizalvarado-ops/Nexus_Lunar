@@ -75,7 +75,7 @@ const TIPOS_MARCA = {
   pago_hecho: { texto: 'Pago pendiente que ya se pagó (lo busca por su nombre exacto; sin "monto" usa el previsto)', campos: { nombre: 'texto', monto: 'numero?', fecha: 'fecha?', cuenta: 'texto?' } },
   registro_espacio: {
     texto: 'Algo que pasó en un elemento de un espacio (servicio hecho, contacto, sesión, medida o pago)',
-    campos: { area: 'texto', elemento: 'texto', tipo: 'lista:servicio|contacto|sesion|metrica|pago', fecha: 'fecha?', minutos: 'entero?', valor: 'numero?', unidad: 'texto?', notas: 'texto?' },
+    campos: { area: 'texto', elemento: 'texto', tipo: 'lista:servicio|contacto|sesion|metrica|pago', fecha: 'fecha?', minutos: 'entero?', valor: 'numero?', unidad: 'texto?', tema: 'texto?', notas: 'texto?' },
   },
 };
 export const BRIDGE_V2_TYPES = Object.freeze({ ...TIPOS_BASE, ...TIPOS_CREACION, ...TIPOS_MARCA });
