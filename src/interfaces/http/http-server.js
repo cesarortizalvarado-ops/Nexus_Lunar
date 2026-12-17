@@ -356,7 +356,6 @@ const HTTP_REST_ROUTE_DEFINITIONS = Object.freeze([
   },
   { method: 'POST', path: '/api/finance/income', status: 201, operation_type: 'finance.recordIncome', readBody: true },
   { method: 'POST', path: '/api/finance/pay', status: 201, operation_type: 'finance.payDue', readBody: true },
-  { method: 'POST', path: '/api/finance/pay/undo', status: 200, operation_type: 'finance.undoPayDue', readBody: true },
   { method: 'POST', path: '/api/finance/transactions/void', status: 200, operation_type: 'finance.voidTransaction', readBody: true },
   { method: 'POST', path: '/api/finance/expense', status: 201, operation_type: 'finance.recordExpense', readBody: true },
   { method: 'GET', path: '/api/inventory/products', status: 200, operation_type: 'inventory.products.list' },

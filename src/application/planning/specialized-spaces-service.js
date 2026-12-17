@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   validatePersonalProfile,
   validateBiometrics,
@@ -218,7 +219,7 @@ export function createSpecializedSpacesService({ repository, latestWeighIn = () 
       periodKey || computePeriodKey(nowIso, matchedCommitment?.frequency || 'monthly');
 
     const payment = {
-      id: `pay-${resolvedPeriod}-${commitmentName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${state.commitmentPayments.length + 1}`,
+      id: `pay-${resolvedPeriod}-${commitmentName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${randomUUID().slice(0, 8)}`,
       commitmentName,
       amount,
       periodKey: resolvedPeriod,

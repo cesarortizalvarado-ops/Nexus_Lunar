@@ -406,6 +406,11 @@ export function createFinancialCommitmentService({ financeRepository, clock = nu
     settleFinancialCommitment(id, { settled_transaction_id = null } = {}) {
       return this.updateFinancialCommitment(id, { status: 'SETTLED', settled_transaction_id });
     },
+    // El gasto que liquidó un compromiso se quitó: vuelve a estar pendiente
+    reopenByTransaction(transactionId) {
+      const c = financeRepository.listCommitments({ status: 'SETTLED' }).find((x) => x.settled_transaction_id === transactionId);
+      if (c) this.updateFinancialCommitment(c.id, { status: 'PENDING', settled_transaction_id: null });
+    },
     cancelFinancialCommitment(id) {
       return this.updateFinancialCommitment(id, { status: 'CANCELLED' });
     },

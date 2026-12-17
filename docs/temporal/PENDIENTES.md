@@ -15,9 +15,10 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
     pequeñas para no recortar y quedan textos fijos pequeños en algunas plantillas).
 - **Ola 2:**
   - Implementado: tablero de Finanzas (disponible, gastado contra presupuesto, por pagar, en qué se fue,
-    último anotado); «Pagado» en un toque con deshacer; gasto y cobro en uno o dos toques con deshacer.
+    último anotado); «Pagado» en un toque con deshacer (aviso, o «Quitar» el mismo día); gasto y cobro en uno o dos toques con deshacer.
   - Pendiente: registro en un toque fuera de Finanzas (atajos en Inicio); cambiar el monto al marcar
-    «Pagado»; herramienta MCP para anular un movimiento.
+    «Pagado»; herramienta MCP para anular un movimiento
+    (la de pagar ya existe, `nexus_pay_due`, con deshacer); el mes de «Gastado» se corta en hora UTC.
 - **Ola 3:** los demás espacios; después Proyectos, Metas y Hábitos.
 
 Decisiones del 2026-12-16:

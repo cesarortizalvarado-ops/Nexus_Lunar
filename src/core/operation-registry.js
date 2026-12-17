@@ -566,20 +566,22 @@ export function createOperationRegistry(core) {
   );
   m('spaces.commitments.pay', 'finance', 'CREATE', req => {
     const paidAt = req.payload?.paidAt ?? core.clock.nowIso();
-    const payment = core.specializedSpacesService.recordCommitmentPayment({
-      ...req.payload,
-      paidAt,
-    });
+    let financeTransaction = null;
     if (req.payload?.account_id) {
-      const financeTransaction = core.financialTransactionService.recordExpense({
+      financeTransaction = core.financialTransactionService.recordExpense({
         account_id: req.payload.account_id,
         amount: req.payload.amount,
         category: req.payload.category ?? 'recurring_commitment',
         description: `Pago compromiso: ${req.payload.commitmentName}`,
         occurred_at: paidAt,
       });
-      return { ...payment, financeTransaction };
     }
+    const payment = core.specializedSpacesService.recordCommitmentPayment({
+      ...req.payload,
+      paidAt,
+      notes: [req.payload?.notes, financeTransaction && `tx:${financeTransaction.id}`].filter(Boolean).join(' ') || null,
+    });
+    if (financeTransaction) return { ...payment, financeTransaction };
     return payment;
   }, { sensitivity: 'SENSITIVE' });
   // Un toque en «Pagado»: anota el gasto y marca el pago en el mismo paso
@@ -592,7 +594,8 @@ export function createOperationRegistry(core) {
       const pagados = core.specializedSpacesService.getSnapshot().commitmentPayments ?? [];
       if (pagados.some(p => p.periodKey === periodo && p.commitmentName === nombre)) throw new NexusError(ERROR_CODES.CONFLICT, `"${nombre}" ya estaba marcado como pagado.`);
       const tx = gasto('recurring_commitment');
-      const payment = core.specializedSpacesService.recordCommitmentPayment({ commitmentName: nombre, amount, periodKey: periodo, paidAt });
+      // La nota liga el pago con su gasto: si se quita el gasto, el pago vuelve a quedar pendiente
+      const payment = core.specializedSpacesService.recordCommitmentPayment({ commitmentName: nombre, amount, periodKey: periodo, paidAt, notes: `tx:${tx.id}` });
       return { tipo, payment_id: payment.id, transaction_id: tx.id };
     }
     if (!core.financialCommitmentService.listPendingCommitments().some(c => c.id === id)) throw new NexusError(ERROR_CODES.CONFLICT, `"${nombre}" ya no está pendiente.`);
@@ -600,14 +603,15 @@ export function createOperationRegistry(core) {
     core.financialCommitmentService.settleFinancialCommitment(id, { settled_transaction_id: tx.id });
     return { tipo: 'unico', commitment_id: id, transaction_id: tx.id };
   }, { sensitivity: 'SENSITIVE' });
-  m('finance.undoPayDue', 'finance', 'EXECUTE', req => {
-    const { tipo, payment_id: pago, commitment_id: compromiso, transaction_id: tx } = req.payload ?? {};
-    core.financialTransactionService.voidTransaction(tx);
-    if (tipo === 'fijo') core.specializedSpacesService.removeCommitmentPayment(pago);
-    else core.financialCommitmentService.updateFinancialCommitment(compromiso, { status: 'PENDING', settled_transaction_id: null });
-    return { deshecho: true };
-  }, { sensitivity: 'SENSITIVE' });
-  m('finance.voidTransaction', 'finance', 'EXECUTE', req => core.financialTransactionService.voidTransaction(req.payload?.id), { sensitivity: 'SENSITIVE' });
+  // Quitar un movimiento; si era un pago, el pago vuelve a quedar pendiente
+  const quitarMovimiento = id => {
+    const out = core.financialTransactionService.voidTransaction(id);
+    core.financialCommitmentService.reopenByTransaction(id);
+    const pago = (core.specializedSpacesService.getSnapshot()?.commitmentPayments ?? []).find(p => p.notes?.includes(`tx:${id}`));
+    if (pago) core.specializedSpacesService.removeCommitmentPayment(pago.id);
+    return out;
+  };
+  m('finance.voidTransaction', 'finance', 'EXECUTE', req => quitarMovimiento(req.payload?.id), { sensitivity: 'SENSITIVE' });
   // Deshacer de Atrium: quitar el pago recurrente o la marca de pagado que acaba de poner
   m('spaces.commitments.remove', 'finance', 'UPDATE', req => {
     const list = core.specializedSpacesService.getSnapshot().profile?.recurringCommitments ?? [];
@@ -619,7 +623,9 @@ export function createOperationRegistry(core) {
   m('spaces.commitments.unpay', 'finance', 'UPDATE', req => {
     const { id, account_id: account, amount } = req.payload ?? {};
     const removed = core.specializedSpacesService.removeCommitmentPayment(id);
-    if (removed && account) core.financialTransactionService.recordAdjustment({ account_id: account, amount: Number(amount), category: 'reversion_ia', description: `Reversión de pago: ${removed.commitmentName}`, reason: 'Deshiciste el pago de un compromiso' });
+    const ligado = removed?.notes?.match(/tx:(\S+)/)?.[1];
+    if (ligado) core.financialTransactionService.voidTransaction(ligado);
+    else if (removed && account) core.financialTransactionService.recordAdjustment({ account_id: account, amount: Number(amount), category: 'reversion_ia', description: `Reversión de pago: ${removed.commitmentName}`, reason: 'Deshiciste el pago de un compromiso' });
     return { quitado: Boolean(removed) };
   }, { sensitivity: 'SENSITIVE' });
   m('copilot.proposals.draft', 'ai_prepared', 'EXECUTE', async req =>

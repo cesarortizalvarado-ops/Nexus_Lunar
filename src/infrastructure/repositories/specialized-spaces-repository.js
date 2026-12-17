@@ -62,6 +62,14 @@ function createSqliteSpacesRepository(persistenceService) {
       INSERT OR IGNORE INTO specialized_commitment_payments (id, commitment_name, amount, period_key, paid_at, notes)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
+    // Un pago quitado (deshacer) también se quita de la tabla
+    if (Array.isArray(nextState.commitmentPayments)) {
+      const quedan = new Set(nextState.commitmentPayments.map((p) => p.id));
+      const borrar = db.prepare('DELETE FROM specialized_commitment_payments WHERE id = ?');
+      for (const r of db.prepare('SELECT id FROM specialized_commitment_payments').all()) {
+        if (!quedan.has(r.id)) borrar.run(r.id);
+      }
+    }
     for (const p of nextState.commitmentPayments || []) {
       insertPaymentStmt.run(
         p.id,

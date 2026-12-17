@@ -194,8 +194,7 @@ La columna "Pantalla que la usa" se calculó buscando cada ruta en `public/js`. 
 En `/api/finance/summary`, `committed_amount` suma los pagos que vencen hasta el próximo ingreso (`committed_until`)
 y lo vencido sin pagar; `committed_items` los lista. `available_money` es saldo gastable menos apartado menos eso.
 `POST /api/finance/pay` marca un pago de `committed_items` y anota el gasto (no se puede pagar dos veces);
-`POST /api/finance/pay/undo` recibe su respuesta y lo regresa; `POST /api/finance/transactions/void` anula un
-movimiento sin borrarlo.
+`POST /api/finance/transactions/void` anula un movimiento sin borrarlo y, si era un pago, lo deja pendiente.
 En `/api/spaces/snapshot`, `latestWeight` (`kg`, `date`) es el único peso que deben mostrar las pantallas.
 
 ### food

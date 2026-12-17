@@ -33,9 +33,24 @@ test('Pagado en un toque anota el gasto, y deshacer lo regresa todo', async () =
     assert.deepEqual([Number(despues.calculated_balance), Number(despues.committed_amount), Number(despues.available_money)], [700, 0, 700]);
     assert.equal((await api('/api/finance/pay', { ...pago, account_id: cuenta.id })).status >= 400, true, 'no se paga dos veces');
 
-    await api('/api/finance/pay/undo', hecho);
+    await api('/api/finance/transactions/void', { id: hecho.transaction_id });
     const vuelto = await mxn();
     assert.deepEqual([Number(vuelto.calculated_balance), Number(vuelto.committed_amount), Number(vuelto.total_expense)], [1000, 300, 0]);
+
+    // Pago fijo: sale de lo que viene, no se paga dos veces y al quitar el gasto vuelve
+    core.specializedSpacesService.saveProfile({
+      biometrics: { sex: 'male', birthDate: '1986-06-20', heightCm: 175, currentWeightKg: 80 },
+      employments: [{ id: 'emp-1', type: 'fixed', title: 'Trabajo ficticio', workingHoursWindows: [{ dayOfWeek: 1, startHour: 9, endHour: 17 }], income: { amount: 1000, frequency: 'biweekly' } }],
+      recurringCommitments: [{ name: 'Internet ficticio', amount: 100, frequency: 'weekly' }],
+    });
+    const internet = (await mxn()).committed_items.find((p) => p.tipo === 'fijo');
+    const pagado = (await api('/api/finance/pay', { ...internet, account_id: cuenta.id })).data;
+    const sinEse = (await mxn()).committed_items;
+    assert.equal(sinEse.some((p) => p.periodo === internet.periodo), false);
+    assert.equal((await api('/api/finance/pay', { ...internet, account_id: cuenta.id })).status >= 400, true);
+    await api('/api/finance/transactions/void', { id: pagado.transaction_id });
+    assert.equal((await mxn()).committed_items.some((p) => p.periodo === internet.periodo), true);
+    assert.equal(core.specializedSpacesService.getSnapshot().commitmentPayments.length, 0);
   } finally {
     server.close();
     await core.stop?.();

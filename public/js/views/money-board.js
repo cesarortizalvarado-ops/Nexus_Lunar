@@ -5,7 +5,7 @@ import { state } from '../state.js';
 import { nivelDeTope, semaforo } from '../semaforo.js';
 import { cifraDisponible, pesos } from './money-figure.js';
 
-// Los pagos marcados con «Pagado» se deshacen como pago, no como gasto suelto
+// Los pagos no se ofrecen para repetir
 const DE_PAGO = new Set(['recurring_commitment', 'pago_comprometido']);
 const nombreCategoria = (c) => (c === 'recurring_commitment' ? 'pagos fijos' : c === 'pago_comprometido' ? 'pagos con fecha' : String(c).replace(/_/g, ' '));
 
@@ -23,7 +23,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
   const movimientos = state.financeTransactions.filter((t) => t.status === 'POSTED');
   const gastos = movimientos.filter((t) => t.transaction_type === 'EXPENSE');
   const delMes = gastos.filter((t) => t.occurred_at.slice(0, 7) === hoy.slice(0, 7));
-  const gastado = delMes.reduce((s, t) => s + Number(t.amount), 0);
+  const gastado = Number(budget?.spent ?? 0);
   const tope = Number(budget?.budgetLimit);
   const razon = budget?.hasData && tope ? Number(budget.spent) / tope : null;
   const pagos = summary.committed_items ?? [];
@@ -34,7 +34,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
   // Un pago fijo no se ofrece para repetir: ese se marca con «Pagado»
   const fijos = commitments.map((c) => String(c.name).toLowerCase());
   const esFijo = (t) => fijos.some((n) => `${t.category} ${t.description}`.toLowerCase().includes(n));
-  const repetibles = [...new Map(sueltos.filter((t) => !esFijo(t)).map((t) => [`${t.category}|${t.description}|${t.amount}`, t])).values()].slice(0, 4);
+  const repetibles = [...new Map(sueltos.filter((t) => !esFijo(t)).reverse().map((t) => [`${t.category}|${t.description}`, t])).values()].reverse().slice(0, 4);
   const usos = sueltos.reduce((acc, t) => acc.set(t.category, (acc.get(t.category) ?? 0) + 1), new Map());
   const categorias = [...new Set([...[...usos].sort((a, b) => b[1] - a[1]).map(([c]) => c), 'comida', 'transporte', 'casa', 'salud', 'otros'])].slice(0, 6);
   const cobros = employments.map((e) => ({ titulo: e.title || 'Empleo', monto: Number(e.income?.amount ?? e.fixedIncome?.amount ?? 0) })).filter((c) => c.monto > 0);
@@ -72,7 +72,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
         <div class="card-head"><h3>Lo último anotado</h3></div>
         <div class="list-stack">${movimientos.slice(0, 6).map((t) => `<div class="list-row">
           <span><strong>${escapeHtml(t.description || nombreCategoria(t.category))}</strong> <small>${diaMes(t.occurred_at)}</small></span>
-          <span class="tb-paso"><span class="mono">${t.transaction_type === 'EXPENSE' ? '−' : '+'} ${pesos(t.amount)}</span>${DE_PAGO.has(t.category) || t.transaction_type === 'TRANSFER' || !anotadoHoy(t) ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-money-void="${escapeHtml(t.id)}" aria-label="Quitar ${escapeHtml(t.description || t.category)}">Quitar</button>`}</span>
+          <span class="tb-paso"><span class="mono">${t.transaction_type === 'EXPENSE' ? '−' : '+'} ${pesos(t.amount)}</span>${t.transaction_type === 'TRANSFER' || !anotadoHoy(t) ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-money-void="${escapeHtml(t.id)}" aria-label="Quitar ${escapeHtml(t.description || t.category)}">Quitar</button>`}</span>
         </div>`).join('') || '<p class="muted">Sin movimientos todavía.</p>'}</div>
       </article>
     </div>
@@ -98,7 +98,7 @@ export async function handleMoneyClick(e, rerender) {
     if (d.moneyPay !== undefined) {
       const p = Object.values(state.financeSummary?.currencies ?? {})[0].committed_items[Number(d.moneyPay)];
       const hecho = await post('/api/finance/pay', { ...p, account_id: cuentaElegida() });
-      showToast(`${p.nombre}: pagado (${pesos(p.monto)}).`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await post('/api/finance/pay/undo', hecho); await rerender(); } } });
+      showToast(`${p.nombre}: pagado (${pesos(p.monto)}).`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await post('/api/finance/transactions/void', { id: hecho.transaction_id }); await rerender(); } } });
       await rerender();
     } else if (d.moneyRepeat) {
       const t = state.financeTransactions.find((x) => x.id === d.moneyRepeat);

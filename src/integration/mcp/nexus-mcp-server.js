@@ -455,6 +455,20 @@ function buildToolDefinitions() {
       },
     },
     {
+      name: 'nexus_pay_due',
+      description: 'Marca como pagado un pago que viene (de committed_items del resumen de finanzas) y anota el gasto.',
+      mode: 'AGENTIC_WRITE',
+      area: 'finance',
+      inputSchema: {
+        type: 'object',
+        required: ['nombre'],
+        properties: {
+          nombre: { type: 'string', description: 'Nombre del pago tal como aparece en el resumen.' },
+          account_id: { type: 'string', description: 'ID de cuenta (opcional; usa la primera para gastar).' },
+        },
+      },
+    },
+    {
       name: 'nexus_log_mood',
       description: 'Registra check-in emocional en Salud Mental (ánimo, energía y estrés de 1 a 5).',
       mode: 'AGENTIC_WRITE',
@@ -1180,6 +1194,19 @@ export function createNexusMcpServer({ core }) {
         description: `Reversión de ${isIncome ? 'ingreso' : 'gasto'}: ${result.description || result.category}`,
         reason: 'Usuario deshizo movimiento registrado por IA',
       };
+    } else if (name === 'nexus_pay_due') {
+      const resumen = await execOp('finance.summary', {});
+      const pago = Object.values(resumen.currencies ?? {}).flatMap((c) => c.committed_items)
+        .find((p) => p.tipo && p.nombre.trim().toLowerCase() === String(safeArgs.nombre ?? '').trim().toLowerCase());
+      if (!pago) throw new NexusError(ERROR_CODES.NOT_FOUND, `No hay un pago pendiente llamado "${safeArgs.nombre}".`);
+      const cuentas = await execOp('finance.accounts.list', {});
+      const cuenta = safeArgs.account_id ?? cuentas.find((c) => c.spendable)?.id;
+      result = await execOp('finance.payDue', { ...pago, account_id: cuenta });
+      entityType = 'financial_transaction';
+      entityId = result.transaction_id;
+      summary = `Pago marcado: "${pago.nombre}" ($${pago.monto})`;
+      undoOp = 'finance.voidTransaction';
+      undoPayload = { id: result.transaction_id };
     } else if (name === 'nexus_log_mood') {
       const entryDate = safeArgs.entry_date || safeArgs.date || core.clock.todayDate();
       const existingList = await execOp('wellbeing.mood.list', { from: entryDate, to: entryDate });
