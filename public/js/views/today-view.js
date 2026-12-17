@@ -59,7 +59,36 @@ function renderInbox(pendientes) {
     </article>`;
 }
 
+const CATEGORIAS_RAPIDAS = ['comida', 'transporte', 'casa', 'salud', 'otros'];
+const pesosMx = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+
+// Anotar sin cambiar de pantalla: un gasto en dos toques y el peso de hoy
+function renderAnotarRapido(cuenta) {
+  return `<article class="card">
+    <div class="card-head"><h3>Anotar rápido</h3></div>
+    ${cuenta
+      ? `<p class="tb-pregunta">Gasto: escribe cuánto y toca en qué fue</p>
+         <input type="number" id="today-gasto-monto" min="0.01" step="0.01" placeholder="$ 0.00" aria-label="Cuánto gastaste">
+         <div class="tb-opciones">${CATEGORIAS_RAPIDAS.map((c) => `<button type="button" data-today-gasto="${c}" data-cuenta="${escapeHtml(cuenta.id)}">${c}</button>`).join('')}</div>`
+      : '<p class="muted">Crea una cuenta en Finanzas para anotar gastos desde aquí.</p>'}
+    <form id="today-peso-form" class="tb-paso" style="margin-top:10px;"><input type="number" name="peso" step="0.1" min="20" max="400" placeholder="Peso de hoy (kg)" aria-label="Peso de hoy en kilos" required><button type="submit" class="btn btn-secondary btn-sm">Anotar peso</button></form>
+  </article>`;
+}
+
 export async function handleTodayClick(e, rerender) {
+  const gasto = e.target.closest('[data-today-gasto]');
+  if (gasto) {
+    const campo = document.getElementById('today-gasto-monto');
+    const amount = Number(campo?.value);
+    if (!(amount > 0)) { showToast('Primero escribe cuánto gastaste.', { type: 'err' }); campo?.focus(); return true; }
+    gasto.disabled = true;
+    try {
+      const tx = await apiFetch('/api/finance/expense', { method: 'POST', body: JSON.stringify({ account_id: gasto.dataset.cuenta, amount, category: gasto.dataset.todayGasto, description: gasto.dataset.todayGasto }) });
+      showToast(`Gasto anotado: ${pesosMx(amount)} en ${gasto.dataset.todayGasto}.`, { type: 'ok', accion: { texto: 'Deshacer', alClic: async () => { await apiFetch('/api/finance/transactions/void', { method: 'POST', body: JSON.stringify({ id: tx.id }) }); await rerender(); } } });
+      await rerender();
+    } catch (err) { gasto.disabled = false; throw err; }
+    return true;
+  }
   const boton = e.target.closest('[data-inbox-archive], [data-inbox-to-task]');
   if (!boton) return false;
   const tarea = boton.dataset.inboxToTask;
@@ -82,6 +111,13 @@ export async function handleTodayChange(e, rerender) {
 }
 
 export async function handleTodaySubmit(form, rerender) {
+  if (form.id === 'today-peso-form') {
+    const kg = Number(new FormData(form).get('peso'));
+    await apiFetch('/api/night/checkin', { method: 'PATCH', body: JSON.stringify({ date: todayLocalIso(state.health?.timezone), body_weight_kg: kg }) });
+    showToast(`Peso anotado: ${kg} kg. Si te equivocaste, vuelve a anotarlo: queda el último.`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
   if (form.id !== 'dash-inbox-form') return false;
   const fd = new FormData(form);
   const res = await apiFetch('/api/inbox', { method: 'POST', body: JSON.stringify({ content: fd.get('content'), suggestedArea: fd.get('suggestedArea') || 'general' }) });
@@ -97,7 +133,7 @@ export async function handleTodaySubmit(form, rerender) {
 
 export async function renderTodayView(contentEl) {
   const hoy = todayLocalIso(state.health?.timezone);
-  const [ctx, pendiente, fechas, clima, cuarentena, listo, resumen, bandeja, analisis, charla] = await Promise.all([
+  const [ctx, pendiente, fechas, clima, cuarentena, listo, resumen, bandeja, analisis, charla, cuentas] = await Promise.all([
     apiFetch(`/api/night/context?date=${hoy}`).catch(() => null),
     draftPendiente(hoy),
     proximos(hoy),
@@ -108,7 +144,9 @@ export async function renderTodayView(contentEl) {
     apiFetch('/api/inbox?status=PENDING').catch(() => []),
     apiFetch('/api/ai/morning-review').catch(() => []),
     apiFetch('/api/night-talk').catch(() => null),
+    apiFetch('/api/finance/accounts').catch(() => []),
   ]);
+  const cuentaRapida = (Array.isArray(cuentas) ? cuentas : []).find((c) => c.spendable && c.status === 'ACTIVE' && c.currency === 'MXN') ?? null;
   const semana = fechas.filter((i) => i.fecha > hoy);
   const ayuda = (listo?.proactiveAlerts ?? []).find((a) => a.kind === 'crisis_help')?.message ?? state.lastCrisisAlert?.message;
   state.weather = clima;
@@ -165,6 +203,7 @@ export async function renderTodayView(contentEl) {
           <div class="card-head"><h3>Hábitos de hoy</h3><small class="muted">${habitos.filter((h) => h.estado === 'COMPLETED').length} de ${habitos.length}</small></div>
           <div class="list-stack">${habitos.map((h) => `<label class="list-row check-row"><span><input type="checkbox" data-today-habit="${escapeHtml(h.id)}" data-date="${hoy}" ${h.estado === 'COMPLETED' ? 'checked' : ''}> ${escapeHtml(h.nombre)}</span><small class="muted">${h.estado === 'PARTIAL' ? 'a medias' : h.estado === 'MISSED' ? 'no' : ''}</small></label>`).join('')}</div>
         </article>` : ''}
+        ${renderAnotarRapido(cuentaRapida)}
         <article class="card">
           <div class="card-head"><h3>Avisos</h3></div>
           ${avisos.length ? `<div class="list-stack">${avisos.join('')}</div>` : '<p class="muted">Sin avisos.</p>'}
