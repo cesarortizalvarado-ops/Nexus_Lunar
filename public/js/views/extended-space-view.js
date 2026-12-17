@@ -149,7 +149,13 @@ function renderV2ItemRow(item, spaceId, catalogKinds = {}) {
 
   let quickAction = '';
   if (spaceId === 'learning' && item.kind === 'course' && item.status !== 'completed') {
-    quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-session="${escapeHtml(item.id)}" title="Registrar 30 min de práctica">+30 min</button>`;
+    quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-session="${escapeHtml(item.id)}" title="Registrar 30 min de práctica">+30 min</button>
+      <details class="inline-details"><summary class="btn btn-secondary btn-sm">Aciertos</summary>
+        <form class="inline-score-form" data-score-item="${escapeHtml(item.id)}">
+          <input type="text" name="tema" placeholder="Tema (opcional)" maxlength="80" aria-label="Tema">
+          <input type="number" name="pct" min="0" max="100" step="1" required placeholder="% de aciertos" aria-label="Porcentaje de aciertos">
+          <button type="submit" class="btn btn-primary btn-sm">Anotar</button>
+        </form></details>`;
   } else if ((spaceId === 'home_logistics' && ['maintenance', 'obligation', 'asset', 'digital', 'mobility'].includes(item.kind)) || (spaceId === 'family_care' && item.kind === 'care_task') || (spaceId === 'fiscal' && item.kind === 'document')) {
     quickAction = `<button type="button" class="btn btn-secondary btn-sm" data-log-v2-service="${escapeHtml(item.id)}" title="Registrar mantenimiento o renovación">✓ Renovar / Hecho</button>`;
   } else if (spaceId === 'social' && item.kind === 'person') {
@@ -644,6 +650,18 @@ export async function handleExtendedSpaceClick(e, rerender) {
 }
 
 export async function handleExtendedSpaceSubmit(form, rerender) {
+  if (form.classList.contains('inline-score-form')) {
+    const fd = new FormData(form);
+    const tema = String(fd.get('tema') || '').trim();
+    await apiFetch('/api/spaces/v2/events', {
+      method: 'POST',
+      body: JSON.stringify({ item_id: form.dataset.scoreItem, event_type: 'metric', value_num: Number(fd.get('pct')), unit: 'aciertos', notes: tema ? `Aciertos: ${tema}` : 'Aciertos', attrs: tema ? { tema } : {} }),
+    });
+    showToast(`Aciertos anotados${tema ? ` (${tema})` : ''}. Se ven en «Aciertos por tema».`, { type: 'ok' });
+    await rerender();
+    return true;
+  }
+
   if (form.classList.contains('space-v2-inline-form')) {
     const id = form.dataset.id;
     const fd = new FormData(form);

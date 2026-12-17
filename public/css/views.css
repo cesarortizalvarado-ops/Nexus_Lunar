@@ -545,3 +545,11 @@
 .btn-link:focus-visible {
   color: var(--text-primary, #fff);
 }
+
+/* Anotar aciertos de un curso (Aprendizaje) */
+.inline-details { display: inline-block; vertical-align: top; }
+.inline-details > summary { list-style: none; cursor: pointer; }
+.inline-details > summary::-webkit-details-marker { display: none; }
+.inline-score-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.inline-score-form input[type="text"] { min-width: 150px; }
+.inline-score-form input[type="number"] { width: 130px; }

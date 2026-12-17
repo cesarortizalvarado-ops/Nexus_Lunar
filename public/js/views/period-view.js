@@ -90,7 +90,7 @@ function renderOutlook(o) {
       <div class="stats-grid">
         <div class="stat-box"><span>ENTRA</span><strong>${cents(o.cobro.monto_centavos)}</strong><small>${escapeHtml(o.cobro.partes.map((x) => x.nota).join(' · ') || 'sin ingreso en tu perfil')}</small></div>
         <div class="stat-box"><span>APARTAR</span><strong>${money(o.apartados.reduce((s, a) => s + a.monto_centavos, 0))}</strong><small>${o.apartados.length} pago(s)</small></div>
-        <div class="stat-box"><span>AHORRO + COMIDA</span><strong>${money(o.ahorro_centavos + (o.comida_centavos ?? 0))}</strong><small>comida ${cents(o.comida_centavos)}</small></div>
+        <div class="stat-box"><span>AHORRO + COMIDA</span><strong>${money(o.ahorro_centavos + (o.comida_centavos ?? 0))}</strong><small>comida estimada ${cents(o.comida_centavos)}</small></div>
         <div class="stat-box"><span>LIBRE</span><strong>${cents(o.margen_libre_centavos)}</strong></div>
       </div>
       ${o.avisos.length ? `<div class="alert-banner warn" style="margin-top:12px;"><span>${o.avisos.map(escapeHtml).join(' ')}</span></div>` : ''}
