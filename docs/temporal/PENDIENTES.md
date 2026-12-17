@@ -107,6 +107,21 @@ Primero lo pequeño, para que se cierre y no se pierda; luego la interfaz; despu
 IA de Nexus (N7, cuando Atrium pase su aceptación)** y **probar con Gemini y Muse el formato** (la parte de Nexus ya está
 probada: 418 pruebas). **Cargar los datos reales es lo último**, con Nexus completo al 100 %.
 
+## Medición de lo que falta por MCP (2026-12-17)
+
+Medido contra el código, no contra `TRES_VIAS.md` (que es del 12 de diciembre). Hay 253 operaciones que escriben; 100 herramientas MCP. De las 253, **93 de uso diario no tienen herramienta propia** (sin contar sistema, respaldos, bibliotecas ni IA, que quedan fuera a propósito). Ojo: algunas se cubren de otra forma (por ejemplo, `nexus_propose_operation` deja una propuesta que tú aceptas), así que **no se puede decir «todo se puede por MCP»**. Lo que falta, por área:
+
+- **Agenda y tiempo:** crear, mover y confirmar eventos del calendario; pagos fijos (completar y cancelar); ventanas de disponibilidad y bloques de tiempo.
+- **Ejecución:** iniciar, pausar y terminar una ejecución o sesión de trabajo; resultados y observaciones.
+- **Finanzas:** transferencias entre cuentas, reembolsos, corregir un movimiento, presupuestos, reservas, liquidar compromisos, importar CSV del banco.
+- **Inventario y compras:** crear y recibir compras, ajustar existencias, pagos y correcciones de consumo.
+- **Hábitos y rutinas:** pausar y reanudar hábitos, cambiar su frecuencia, corregir una ocurrencia; editar rutinas, agregar y reordenar pasos, ejecutarlas.
+- **Metas, proyectos y tareas:** cambiar estado y etapa de proyectos, relacionarlos con metas y tareas, dependencias, actividades, prioridades, relaciones entre personas.
+- **Memoria:** corregir, relacionar y retirar recuerdos; registrar fuentes y evidencias.
+- **Noche y planeación:** confirmar el ajuste de la noche; el borrador automático.
+
+**Siguiente paso (propuesto):** agregar las herramientas de estas áreas por tandas pequeñas, empezando por las que más se piden hablando (calendario, transferencias, pausar hábitos, proyectos y rutinas), cada una con bitácora y deshacer. Se hace junto con la aceptación de Atrium, para que ellos prueben con la lista completa.
+
 ## Decisiones que esperan al usuario
 
 - **Seguridad por MCP: decidida el 2026-12-16** (falta construir lo marcado «por construir»):
