@@ -10,8 +10,9 @@ Base: la Especificación v1.0 (estructura) y la guía para el equipo técnico (c
 - **Ola 1:**
   - Implementado: un solo peso con su fecha; disponible, saldo y comprometido con su cuenta a la vista; sin
     peso en 14 días el menú usa el último que haya.
-  - Parcial: semáforo (solo en Finanzas); estados vacíos (cifras «0 de 0» y cuenta sin crear); iconos de línea
-    (solo el menú lateral; en lo demás se quitaron los emojis); letra de 13 px (la agenda conserva etiquetas
+  - Parcial (2026-12-17): semáforo en Finanzas, Inicio (hábitos) y Nutrición (comidas, existencias); estados vacíos
+    con guía en Inicio, Agenda del día, movimientos y Nutrición (`public/js/ui-kit.js`, para usarlos en el resto);
+    iconos de línea en menú y títulos de Inicio (faltan los demás títulos); letra de 13 px (la agenda conserva etiquetas
     pequeñas para no recortar y quedan textos fijos pequeños en algunas plantillas).
 - **Ola 2:**
   - Implementado: tablero de Finanzas (disponible, gastado contra presupuesto, por pagar, en qué se fue,

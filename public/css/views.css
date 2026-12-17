@@ -561,3 +561,12 @@
 .pending-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .pending-text { flex: 1 1 320px; }
 .pending-actions { display: flex; gap: 8px; }
+
+/* Iconos de línea y estados vacíos con guía */
+.ui-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.title-icon { display: flex; align-items: center; gap: 8px; }
+.title-icon .ui-icon { color: var(--accent, #8b5cf6); }
+.empty-hint { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px dashed rgba(255, 255, 255, 0.18); border-radius: 12px; color: var(--muted, #a9a3c2); }
+.empty-hint .ui-icon { width: 22px; height: 22px; margin-top: 2px; }
+.empty-hint > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.empty-hint strong { color: var(--text, #ece9f8); font-weight: 600; }

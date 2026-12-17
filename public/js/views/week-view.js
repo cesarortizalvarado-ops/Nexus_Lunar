@@ -1,3 +1,4 @@
+import { vacio } from '../ui-kit.js';
 import { renderWeatherNotice } from './imports-widget.js';
 // Vista "Semana" (paso 11b, F1.12; decisiones V-1 a V-3 y V-5).
 // Borrador editable por versiones, entregables, aprobación con sello y, en una
@@ -224,7 +225,7 @@ function renderDay(draft, date, layer, layersByDay, bloques) {
             return b.editable
               ? `<button type="button" class="list-row ag-row kind-${b.tipo}" data-week-edit="${escapeHtml(b.id)}">${dentro}</button>`
               : `<div class="list-row ag-row kind-${b.tipo} ${b.clase ?? ''}">${dentro}</div>`;
-          }).join('') || '<p class="muted">Sin bloques este día.</p>'}
+          }).join('') || vacio({ icon: 'agenda', titulo: 'Sin bloques este día', texto: 'Este día no tiene nada planeado.' })}
         </div>
         ${delDia.some((b) => b.hasta <= b.desde) ? `<h4>Extras del día</h4><div class="list-stack">${delDia.filter((b) => b.hasta <= b.desde).map((b) => (b.editable ? `<button type="button" class="list-row ag-row" data-week-edit="${escapeHtml(b.id)}"><span>${escapeHtml(b.titulo)}</span></button>` : `<div class="list-row"><span>${escapeHtml(b.titulo)}</span></div>`)).join('')}</div>` : ''}
         ${sueno.sleep ? `<div class="week-sleep">${escapeHtml(sueno.sleep)}</div>` : ''}

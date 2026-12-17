@@ -1,5 +1,7 @@
 // Inicio: el día de hoy, lo que toca, los avisos y los 7 días siguientes.
 // Solo muestra lo que calculó el motor.
+import { icono, vacio, tituloConIcono } from '../ui-kit.js';
+import { semaforo } from '../semaforo.js';
 import { apiFetch, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { humanizeDomain } from '../human-labels.js';
 import { state } from '../state.js';
@@ -189,27 +191,27 @@ export async function renderTodayView(contentEl) {
     ${renderWeatherNotice()}
     <div class="today-grid">
       <article class="card">
-        <div class="card-head"><h3>Hoy</h3></div>
+        <div class="card-head">${tituloConIcono('agenda', 'Hoy')}</div>
         ${destacado ? `<div class="today-now"><small>${actual ? 'Ahora' : 'Sigue'} · ${hhmm(destacado.inicio)}–${hhmm(destacado.fin)}</small><strong>${escapeHtml(destacado.titulo)}</strong></div>` : ''}
         ${bloques.length
           ? `<div class="list-stack">${bloques.map((b) => `<div class="list-row${b === actual ? ' is-now' : ''}"><span><span class="mono">${hhmm(b.inicio)}</span> ${escapeHtml(b.titulo)}</span>${b.tipo === 'review' ? '<button type="button" class="btn btn-primary btn-sm" data-jump-view="cierre">Empezar</button>' : `<small class="muted">${b.realidad ? 'registrado' : ''}</small>`}</div>`).join('')}</div>`
-          : '<p class="muted">No hay semana aprobada para hoy.</p>'}
+          : vacio({ icon: 'agenda', titulo: 'Hoy no hay agenda aprobada', texto: 'Aprueba la semana para ver aquí tus bloques.', accion: { texto: 'Ir a la Agenda', vista: 'plan' } })}
         ${extras.length ? `<h4 class="today-extras">Extras del día</h4><div class="list-stack">${extras.map((x) => `<div class="list-row"><span>${escapeHtml(x.titulo)}</span><small class="muted">${x.monto ? `$${escapeHtml(x.monto)}` : ''}</small></div>`).join('')}</div>` : ''}
         ${resumen?.texto ? `<details class="collapsible"><summary>Resumen del día</summary><pre class="today-brief-text">${escapeHtml(resumen.texto)}</pre></details>` : ''}
         <p class="today-actions"><button type="button" class="btn btn-primary" data-jump-view="cierre">Cerrar el día</button></p>
       </article>
       <div class="view-stack">
         ${habitos.length ? `<article class="card">
-          <div class="card-head"><h3>Hábitos de hoy</h3><small class="muted">${habitos.filter((h) => h.estado === 'COMPLETED').length} de ${habitos.length}</small></div>
+          <div class="card-head">${tituloConIcono('habito', 'Hábitos de hoy')}<small class="muted">${habitos.every((h) => h.estado === 'COMPLETED') ? semaforo('bien', 'Todos hechos') : `${habitos.filter((h) => h.estado === 'COMPLETED').length} de ${habitos.length}`}</small></div>
           <div class="list-stack">${habitos.map((h) => `<label class="list-row check-row"><span><input type="checkbox" data-today-habit="${escapeHtml(h.id)}" data-date="${hoy}" ${h.estado === 'COMPLETED' ? 'checked' : ''}> ${escapeHtml(h.nombre)}</span><small class="muted">${h.estado === 'PARTIAL' ? 'a medias' : h.estado === 'MISSED' ? 'no' : ''}</small></label>`).join('')}</div>
         </article>` : ''}
         ${renderAnotarRapido(cuentaRapida)}
         <article class="card">
-          <div class="card-head"><h3>Avisos</h3></div>
-          ${avisos.length ? `<div class="list-stack">${avisos.join('')}</div>` : '<p class="muted">Sin avisos.</p>'}
+          <div class="card-head">${tituloConIcono('aviso', 'Avisos')}</div>
+          ${avisos.length ? `<div class="list-stack">${avisos.join('')}</div>` : vacio({ icon: 'aviso', titulo: 'Todo en orden', texto: 'No hay avisos por ahora.' })}
         </article>
         <article class="card">
-          <div class="card-head"><h3>Próximos 7 días</h3></div>
+          <div class="card-head">${tituloConIcono('agenda', 'Próximos 7 días')}</div>
           ${semana.length
             ? `<div class="list-stack">${semana.map((i) => `<div class="list-row"><span><span class="mono">${corto(i.fecha)}</span> ${escapeHtml(i.titulo)}</span><small class="muted">${i.monto ? `$${escapeHtml(i.monto)}` : ''}</small></div>`).join('')}</div>`
             : '<p class="muted">Nada con fecha.</p>'}

@@ -1,3 +1,5 @@
+import { semaforo } from '../semaforo.js';
+import { vacio } from '../ui-kit.js';
 import { apiFetch, escapeHtml, shiftDateIso, showToast, todayLocalIso } from '../api.js';
 import { renderFoodBoard } from './health-board.js';
 import { renderPanel } from './panel-cards.js';
@@ -29,9 +31,9 @@ export async function renderNutritionView(contentEl) {
     bodyHtml = `
       <div class="stats-grid">
         <div class="stat-box"><span>CATÁLOGO DE ALIMENTOS</span><strong>${state.inventoryProducts.length}</strong><small>Fichas base (no implica stock en casa)</small></div>
-        <div class="stat-box"><span>EXISTENCIAS EN DESPENSA</span><strong>${state.inventoryStock.length}</strong><small>${state.inventoryStock.length > 0 ? 'Lotes físicos disponibles hoy' : 'Sin lotes en casa aún'}</small></div>
+        <div class="stat-box"><span>EXISTENCIAS EN DESPENSA</span><strong>${state.inventoryStock.length}</strong><small>${state.inventoryStock.length > 0 ? semaforo('bien', 'Con existencias') : 'Sin lotes en casa aún'}</small></div>
         <div class="stat-box"><span>RECETAS Y GUÍAS</span><strong>${nutritionDocCount}</strong><small>${spaceLibs.length} biblioteca(s) de nutrición</small></div>
-        <div class="stat-box"><span>COMIDAS REGISTRADAS</span><strong>${recentMeals.length}</strong><small>${recentMeals.length > 0 ? 'Historial reciente de ingesta' : 'Sin comidas registradas hoy'}</small></div>
+        <div class="stat-box"><span>COMIDAS REGISTRADAS</span><strong>${recentMeals.length}</strong><small>${recentMeals.length > 0 ? semaforo('bien', 'Al día') : semaforo('atencion', 'Sin comidas anotadas')}</small></div>
       </div>
 
       ${
@@ -66,7 +68,7 @@ export async function renderNutritionView(contentEl) {
                 `
                     )
                     .join('')
-                : '<small style="color:var(--text-secondary);">Sin comidas registradas todavía. Captura una o pídele al Copiloto que anote lo que comiste.</small>'
+                : vacio({ icon: 'comida', titulo: 'Aún no hay comidas anotadas', texto: 'Registra una con el botón de arriba o dile al asistente lo que comiste.' })
             }
           </div>
         </article>

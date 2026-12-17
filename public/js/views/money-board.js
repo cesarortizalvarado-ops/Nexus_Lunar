@@ -1,5 +1,6 @@
 // Tablero de Finanzas: cómo vas de un vistazo y registrar en uno o dos toques.
 // Cada toque pasa por el motor y se puede deshacer.
+import { vacio } from '../ui-kit.js';
 import { apiFetch, diaMes, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
 import { nivelDeTope, semaforo } from '../semaforo.js';
@@ -73,7 +74,7 @@ export function renderMoneyBoard({ summary, budget, employments, commitments }) 
         <div class="list-stack">${movimientos.slice(0, 6).map((t) => `<div class="list-row">
           <span><strong>${escapeHtml(t.description || nombreCategoria(t.category))}</strong> <small>${diaMes(t.occurred_at)}</small></span>
           <span class="tb-paso"><span class="mono">${t.transaction_type === 'EXPENSE' ? '−' : '+'} ${pesos(t.amount)}</span>${t.transaction_type === 'TRANSFER' || !anotadoHoy(t) ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-money-void="${escapeHtml(t.id)}" aria-label="Quitar ${escapeHtml(t.description || t.category)}">Quitar</button>`}</span>
-        </div>`).join('') || '<p class="muted">Sin movimientos todavía.</p>'}</div>
+        </div>`).join('') || vacio({ icon: 'dinero', titulo: 'Aún no hay movimientos', texto: 'Anota tu primer gasto desde Inicio → «Anotar rápido» o con el botón de gasto.' })}</div>
       </article>
     </div>
   </div>`;
