@@ -101,6 +101,12 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 - Al final: quitar el chat de Nexus (N7). Mientras tanto, falta probar las herramientas MCP nuevas con el
   modelo de verdad (el chat de Nexus recibe como mucho 12 por mensaje).
 
+## Orden decidido el 2026-12-17
+
+Primero lo pequeño, para que se cierre y no se pierda; luego la interfaz; después, en este orden, **quitar el chat y la
+IA de Nexus (N7, cuando Atrium pase su aceptación)** y **probar con Gemini y Muse el formato** (la parte de Nexus ya está
+probada: 418 pruebas). **Cargar los datos reales es lo último**, con Nexus completo al 100 %.
+
 ## Decisiones que esperan al usuario
 
 - **Seguridad por MCP: decidida el 2026-12-16** (falta construir lo marcado «por construir»):
@@ -109,17 +115,15 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
     quite al confirmar o cancelar. **Por construir:** hoy, con «pedir confirmación», la IA recibe un error
     («Autorización explícita ausente») y no queda nada pendiente para ti (comprobado con una prueba en el motor).
   - Lo que está en duda: la IA lo **deja pendiente con aviso visible** (mismo mecanismo que arriba) y se resuelve con
-    tu «sí». **Por decidir:** hoy las menciones vencen a las 48 h y las propuestas a los 7 días; el usuario pidió que
-    el aviso se quite solo al resolverlo, lo que choca con ese vencimiento.
+    tu «sí». **Decidido el 2026-12-17:** las menciones siguen venciendo a las 48 h y las propuestas a los 7 días.
   - Carpeta compartida: **sin cambios**: cero fricción; todo lo que pueda ser automático, lo es.
   - Modo datos reales: **no debe existir**. Solo la purga (una sola frase de confirmación). **Por construir:** quitar
     «Marcar inicio de datos reales» y el flag `productionDataStarted` (purge-service, ecosystem-hub-service, Ajustes).
-  - Modelo de IA: **solo el usuario lo cambia**. Idea nueva: añadir **modelos en la nube por API** que convivan con el
-    local; Atrium (centro de control de IA de todo el ecosistema) activaría uno **solo con su autorización** mientras el
-    local trabaja en otra cosa. Es de Atrium; en Nexus sería registrar en la bitácora qué modelo hizo cada acción.
-    **Choca con** «solo modelos locales, sin nube» (decidido antes) y con «local-first» de `VISION.md` §6: con un modelo
-    de nube, lo que lea por MCP sale de la computadora. Hay que confirmar con el usuario qué datos puede ver un modelo
-    de nube y si cada activación pide autorización.
+  - Modelo de IA: **solo el usuario lo cambia**. **Decidido el 2026-12-17:** ya no se mantiene «solo local»: la conexión con
+    modelos potentes ya existe por Drive (Muse y Gemini Tasks) y Atrium podrá sumar modelos de nube por API que convivan
+    con el local, activados **solo con autorización del usuario**. Esto reemplaza «un solo modelo» y «solo local» de
+    `VISION.md` (§6, §9, §10): falta que el usuario apruebe el cambio de texto de `VISION.md`. Por confirmar: qué datos
+    de Nexus puede leer un modelo de nube. Mensaje para Atrium: `atrium/MENSAJE_PARA_ATRIUM_2026-12-17.md`.
   - Datos reales: se cargan **solo cuando Nexus esté completo al 100 %**; mientras, Demo 40 es la fuente.
 - Cambiar tú el `client_id` propio de rclone antes de abril de 2027: **lo hará después**; la guía quedó reescrita
   paso a paso en `DRIVE_KUBUNTU.md`.
