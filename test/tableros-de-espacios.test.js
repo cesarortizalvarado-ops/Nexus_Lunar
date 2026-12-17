@@ -75,3 +75,23 @@ test('deshacer un cambio de estado repone el de antes aunque la regla de avance 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('una persona sin «cada cuántos días» aparece al final de «Lo que toca» pidiendo el dato', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-persona-'));
+  const core = createNexusCore({ dataDir: path.join(root, 'data'), backupDir: path.join(root, 'backups') });
+  await core.start?.();
+  try {
+    const s = core.structuredSpacesService;
+    const toca = () => s.getAreaSummary({ area: 'social', referenceDate: '2026-12-16' });
+    const ana = s.saveItem({ area: 'social', kind: 'person', title: 'Ana ficticia' });
+    s.saveItem({ area: 'social', kind: 'person', title: 'Beto ficticio', attrs: { contact_frequency_days: 7 } });
+    assert.deepEqual(toca().proximos.map((p) => [p.title, p.accion]), [['Beto ficticio', 'contacto'], ['Ana ficticia', 'dato']]);
+    assert.match(toca().proximos[1].nota, /cada cuántos días/);
+    assert.equal(toca().porContactar, 1, 'solo cuenta a quien ya toca contactar');
+    s.saveItem({ id: ana.id, area: 'social', kind: 'person', title: 'Ana ficticia', attrs: { contact_frequency_days: 15 } });
+    assert.deepEqual(toca().proximos.map((p) => p.accion), ['contacto', 'contacto']);
+  } finally {
+    await core.stop?.();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

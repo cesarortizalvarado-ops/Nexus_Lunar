@@ -596,6 +596,8 @@ export function createStructuredSpacesService({
       if (i.kind === 'person') {
         const last = i.attrs?.last_contact_date ?? null;
         if (freq > 0 && (!last || diffDaysIso(last, refDate) >= freq)) proximos.push({ ...base, accion: 'contacto', nota: last ? `último: ${last}` : 'sin contacto anotado' });
+        // Sin «cada cuántos días»: no se puede saber cuándo toca; se pide el dato
+        else if (!(freq > 0)) proximos.push({ ...base, accion: 'dato', nota: 'Falta decir cada cuántos días contactarla (edítala)' });
       } else if (i.kind === 'course') {
         if (i.status === 'active') proximos.push({ ...base, accion: 'sesion', nota: `${Number(i.attrs?.progress_pct || 0)} % de avance` });
       } else if (i.due_date && i.due_date <= in30Days) {
@@ -607,7 +609,7 @@ export function createStructuredSpacesService({
         proximos.push({ ...base, accion: 'hecho', cierre: cierreDe(i), nota: null });
       }
     }
-    proximos.sort((a, b) => String(a.due_date ?? '9999').localeCompare(String(b.due_date ?? '9999')));
+    proximos.sort((a, b) => (a.accion === 'dato') - (b.accion === 'dato') || String(a.due_date ?? '9999').localeCompare(String(b.due_date ?? '9999')));
 
     return {
       proximos: proximos.slice(0, 8),
