@@ -10,20 +10,20 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 
 ## 0. Lo primero al retomar
 
-**Estado al 2026-12-16 (cierre de la sesión):** hechas las tres olas de la interfaz definitiva y los bloques 1 a 4 del
-«último estirón»: motor (quincena y mes fijos con el reloj interno, montos estimados), siete paneles, puente con
-tres marcas nuevas, herramientas MCP nuevas, ticket con su foto en el respaldo, guía del `client_id`, estado de
-Atrium y limpieza de carpeta y documentos. 406 pruebas, esquema v42, `prueba:f114` 49/49 y `simular:semana` 44/44.
-Todo en `main`; **nada está subido a GitHub** (falta que el usuario lo pida).
+**Estado al 2026-12-16 (cierre de la sesión):** hechas las tres olas de la interfaz definitiva y los bloques 1 a 5
+del «último estirón» (motor, paneles, puente, herramientas MCP, ticket con foto en el respaldo, guía del `client_id`,
+estado de Atrium, limpieza, y ahora la fecha/zona horaria para Atrium y las pruebas del formato de Drive).
+415 pruebas, esquema v42, `prueba:f114` 49/49 y `simular:semana` 44/44. El usuario revisó las pantallas nuevas (bien)
+y autorizó subir `main` a GitHub.
 
 **Sigue (en orden):**
-1. El usuario revisa las pantallas nuevas (Inicio «Anotar rápido», paneles, aviso de cambios en Mes y quincena) y
-   pide ajustes.
-2. Bloque 5: pruebas de punta a punta (`RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1 npm test`, `npm run check`,
-   `npm run prueba:f114`, `npm run simular:semana -- 1,2`, y recorrer la app real con Demo 40).
-3. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
-4. Werewolf Atrium: el usuario pide al equipo lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md`; cuando cierren
-   su auditoría y él autorice, se traslada el chat (N7 al final).
+1. El usuario decide la seguridad por MCP (permisos por área, carpeta compartida, modo datos reales, resolver lo que
+   está en duda, modelo de IA); se le explicó en simple y falta su respuesta.
+2. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
+3. Werewolf Atrium: el usuario pasa al equipo `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` (trae la respuesta de
+   Nexus y cómo preparar Demo 40); cuando cierren su auditoría y él autorice, se prueba la conexión y luego se traslada
+   el chat (N7 al final).
+4. El usuario crea su `client_id` propio de rclone (antes de abril de 2027, guía en `DRIVE_KUBUNTU.md`).
 
 **Parcial (detalle en `PENDIENTES.md`):** estimados en suscripciones y compras y casilla en pantalla para compromisos
 con fecha; campo «tema» en el formulario de Aprendizaje; quitar un movimiento o un registro de espacio por IA no

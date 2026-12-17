@@ -103,13 +103,22 @@ agente y se prueban. Del clima solo falta **la hora a la que Muse lo manda** (su
 
 ## Decisiones que esperan al usuario
 
-- Seguridad por MCP que sigue abierta: permisos de la IA por área, carpeta compartida, modo datos reales, resolver
-  lo que está en duda y modelo de IA.
-- Cambiar tú el `client_id` propio de rclone antes de abril de 2027 (guía en `DRIVE_KUBUNTU.md`).
-- Qué eventos quieres además por Drive: queda fuera por ahora la configuración (cuentas, días de pago, empleos,
-  perfil, horario de sueño, rutinas, pausar o terminar metas). Recomendación: dejarla fuera.
-- Pedir al equipo de Atrium lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` y autorizar la conexión
-  cuando cierren su auditoría.
+- Seguridad por MCP que sigue abierta (se le explicó en simple el 2026-12-16; falta que decida): permisos de la IA por
+  área, carpeta compartida, modo datos reales, resolver lo que está en duda y modelo de IA.
+- Cambiar tú el `client_id` propio de rclone antes de abril de 2027: **lo hará después**; la guía quedó reescrita
+  paso a paso en `DRIVE_KUBUNTU.md`.
+- Qué más debe llegar por Drive: **decidido el 2026-12-16: nada más por ahora** (la configuración queda fuera).
+- Pedir al equipo de Atrium lo de `docs/temporal/atrium/PEDIDO_AL_EQUIPO_ATRIUM.md` (ya incluye la respuesta de Nexus
+  a su solicitud) y autorizar la conexión cuando cierren su auditoría.
+
+**Revisado el 2026-12-16:** pantallas nuevas (Inicio «Anotar rápido», paneles, aviso de cambios en Mes y quincena):
+el usuario dice que están bien. Subir `main` a GitHub: **autorizado**.
+
+**Hecho el 2026-12-16 (bloque 5):** Atrium recibe la fecha local y la zona horaria (`nexus/clock`, `initialize`);
+pruebas de las reglas de la semana y de que el resumen de la mañana no llama a modelos; pruebas del formato que llega
+por Drive (`test/formato-drive.test.js`: la tabla de `INSTRUCCIONES_AGENTES.md` contra el contrato, envíos válidos,
+malos, repetidos y corregidos, y el real del día). Hallazgo corregido: el tipo `proyecto` no estaba en las
+instrucciones de Gemini. 415 pruebas, `prueba:f114` 49/49, `simular:semana` 44/44.
 
 **Decidido el 2026-12-16:** sale todo a Drive y se respalda todo; la foto del ticket se conserva y viaja en el
 respaldo; se conservan la adaptación (`adaptation.*`), las ventanas de disponibilidad (`availability_*`) y el

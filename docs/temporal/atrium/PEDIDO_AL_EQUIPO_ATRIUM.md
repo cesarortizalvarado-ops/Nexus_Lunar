@@ -46,3 +46,41 @@ del lado suyo; lo que falta es de Atrium. Contexto completo: `docs/temporal/atri
 
 Cuando Atrium pase la lista de §7 de `PARA_WEREWOLF_ATRIUM.md` contra una Nexus con Demo 40, con el usuario
 mirando, y los hallazgos A1–A12 estén cerrados o aceptados.
+
+---
+
+## Respuesta de Nexus a la solicitud de Atrium (2026-12-16)
+
+Revisado contra el código (97 herramientas, 415 pruebas, `test/atrium-socket.test.js`). Solo se implementó lo que faltaba.
+
+| # | Requisito | Estado |
+|---|---|---|
+| 1 | Socket `$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`, `POST /mcp`, JSON-RPC, atendido por el núcleo abierto | Ya estaba. Permisos 0600; no abre otro motor ni otra base |
+| 2 | `tools/list` dinámico | Ya estaba (hoy 97; el número cambia, no lo copien) |
+| 3 | `params._meta.nexus` (`app`, `conversacion`, `origen`, `peticion`, `modelo`, `permiso`) conservado en la bitácora | Ya estaba. En la bitácora: «Atrium · pediste: «…»» y la conversación `atrium:<conversacion>` |
+| 4 | Fecha local y zona horaria | **Hecho ahora.** `nexus/clock` y `initialize` (en `result.nexus`) devuelven `{hoy, hora_local, zona_horaria, ahora_utc}`. La zona sale del sistema de la persona (o de `NEXUS_LUNAR_TIMEZONE`) |
+| 5 | Contexto, agenda, pagos con fechas exactas, propuestas, procesos; pedido contra `nexus_infer` | Ya estaba (`nexus_morning_brief`, `nexus_day_agenda`, `nexus_dated_payments`, `nexus_current_week`, `nexus_list_pending_proposals`, `nexus_night_context`…). `inferido` solo escribe con `nexus_infer` |
+| 6 | `nexus/actions` y `nexus/undo {actionId}` | Ya estaba, solo para lo que originó Atrium (`atrium:*`) |
+| 7 | Fuera de la IA: borrado definitivo, restaurar, purgar, importar, fichas, permisos | Ya estaba, con una prueba que lo vigila. Aviso: `nexus_recover_from_trash` (sacar algo de la papelera) existe, pero Atrium lo tiene bloqueado; use `nexus/undo` |
+| 8 | Semana: la IA no la arma; aprobar a pedido del usuario; sin aprobación, sella el sábado 23:00; sin frase | Ya estaba; **se agregaron pruebas**. `nexus_week_approve` no recibe ninguna frase y exige `origen: "pedido"` con la petición |
+| 9 | Resumen matutino y lectura de tickets sin IA | Ya estaba; **se agregó una prueba** de que el resumen no llama a ningún modelo |
+
+**Qué cambia para Atrium:** nada obligatorio salvo leer `result.nexus` de `initialize` (o llamar a `nexus/clock`) para la fecha de la conversación diaria.
+
+### Cómo preparar Demo 40 sin riesgo (para la prueba integrada, cuando el usuario la autorice)
+
+Nada de esto toca `data/` ni `~/AsistentePersonal`. Cambien `RUTA` por una carpeta temporal suya (no dentro de Nexus ni de Atrium).
+
+```bash
+cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RUTA=/tmp/atrium-demo40 && mkdir -p $RUTA && node scripts/seed-demo-40.js --dir=$RUTA/data
+```
+
+```bash
+cd /home/dante/PROYECTOS/Apps/Nexus_Lunar && RUTA=/tmp/atrium-demo40 && RCLONE_CONFIG=/dev/null NEXUS_LUNAR_SIN_RED=1 NEXUS_LUNAR_DATA_DIR=$RUTA/data NEXUS_LUNAR_BACKUP_DIR=$RUTA/b NEXUS_LUNAR_PORT=4399 NEXUS_LUNAR_SOCKET=$RUTA/mcp.sock node src/index.js
+```
+
+- `NEXUS_LUNAR_SIN_RED=1` **apaga la puerta de Atrium** si no se da `NEXUS_LUNAR_SOCKET`; por eso la prueba lo pone con una ruta temporal. El socket real (`$XDG_RUNTIME_DIR/nexus-lunar/mcp.sock`) no se usa en la prueba.
+- Con `RCLONE_CONFIG=/dev/null` el respaldo a Drive falla de forma segura (se ve «No se pudo subir a Drive» en el arranque y es lo esperado).
+- Comprobado con curl: `nexus/clock` y `tools/list` responden; el socket queda con permisos `srw-------`.
+- Al terminar: Ctrl+C y borrar la carpeta temporal.
+- Atrium no abre la base por su cuenta ni arranca Nexus; el usuario lo arranca.
