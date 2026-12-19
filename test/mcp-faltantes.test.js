@@ -9,10 +9,11 @@ import { createNexusCore } from '../src/core/nexus-core.js';
 import { seedDemo40Database } from '../scripts/seed-demo-40.js';
 
 async function setup(t) {
+  let tick = 0; // el reloj avanza unos milisegundos por llamada para que cada acción tenga su propio momento
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nl-mcp-falt-'));
   const dataDir = path.join(root, 'data');
   await seedDemo40Database({ dataDir, backupDir: path.join(root, 'b') });
-  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date('2026-12-14T18:00:00Z') });
+  const core = createNexusCore({ dataDir, backupDir: path.join(root, 'b'), timezone: 'America/Mexico_City', nowFn: () => new Date(Date.parse('2026-12-14T18:00:00Z') + (tick += 5)) });
   core.ecosystemHubService.updateAiPermissions({ finance: 'auto_capture_with_undo' });
   t.after(() => { core.close?.(); fs.rmSync(root, { recursive: true, force: true }); });
   const call = (name, args = {}) => core.mcpServer.callTool(name, args);
@@ -87,4 +88,43 @@ test('corregir un recuerdo por MCP se deshace', async (t) => {
   assert.match(op('memory.get', { id }).content, /poca azúcar/);
   await call('nexus_undo_action', { id: c.actionId });
   assert.match(op('memory.get', { id }).content, /sin azúcar/);
+});
+
+test('dependencias entre tareas por MCP: agregar y quitar se deshacen', async (t) => {
+  const { core, call, op } = await setup(t);
+  const a0 = op('tasks.create', { title: 'Tarea A ficticia' });
+  op('tasks.create', { title: 'Tarea B ficticia' });
+  const a = a0.task ?? a0;
+  const deps = () => core.taskService.getTaskDependencies(a.id).length;
+  const antes = deps();
+  const agregado = await call('nexus_task_dependency', { accion: 'agregar', task: 'Tarea A ficticia', depends_on: 'Tarea B ficticia' });
+  assert.equal(deps(), antes + 1);
+  await call('nexus_undo_action', { id: agregado.actionId });
+  assert.equal(deps(), antes);
+  await call('nexus_task_dependency', { accion: 'agregar', task: 'Tarea A ficticia', depends_on: 'Tarea B ficticia' });
+  const quitado = await call('nexus_task_dependency', { accion: 'quitar', task: 'Tarea A ficticia', depends_on: 'Tarea B ficticia' });
+  assert.equal(deps(), antes);
+  await call('nexus_undo_action', { id: quitado.actionId });
+  assert.equal(deps(), antes + 1, 'deshacer quitar la vuelve a poner');
+  await assert.rejects(call('nexus_task_dependency', { accion: 'agregar', task: 'Tarea A ficticia', depends_on: 'Tarea A ficticia' }), /misma|sí misma/);
+  await assert.rejects(call('nexus_task_dependency', { accion: 'rara', task: 'x', depends_on: 'y' }), /accion debe ser/);
+});
+
+test('bloques de tiempo por MCP: crear, mover y quitar se deshacen', async (t) => {
+  const { op, call } = await setup(t);
+  const creado = await call('nexus_time_block', { accion: 'crear', start_at: '2026-12-18T15:00:00Z', end_at: '2026-12-18T16:00:00Z' });
+  const id = (creado.result.block ?? creado.result).id;
+  const get = () => (() => { const r = op('timeBlocks.list', { from: '2026-12-18T00:00:00Z', to: '2026-12-19T00:00:00Z' }); return Array.isArray(r) ? r : (r.blocks ?? r.time_blocks ?? []); })().find((x) => x.id === id);
+  assert.equal(get().status, 'PLANNED');
+  const movido = await call('nexus_time_block', { accion: 'mover', id, start_at: '2026-12-18T17:00:00Z', end_at: '2026-12-18T18:00:00Z' });
+  assert.match(get().start_at, /17:00/);
+  await call('nexus_undo_action', { id: movido.actionId });
+  assert.match(get().start_at, /15:00/);
+  assert.equal(get().status, 'PLANNED');
+  const quitado = await call('nexus_time_block', { accion: 'quitar', id });
+  assert.equal(get(), undefined, 'un bloque quitado ya no aparece');
+  await call('nexus_undo_action', { id: quitado.actionId });
+  assert.equal(get().status, 'PLANNED');
+  await call('nexus_undo_action', { id: creado.actionId });
+  assert.equal(get(), undefined, 'deshacer la creación lo quita');
 });

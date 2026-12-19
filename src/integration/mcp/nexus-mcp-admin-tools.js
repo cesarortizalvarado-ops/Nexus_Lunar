@@ -385,6 +385,52 @@ export const ADMIN_WRITE_TOOLS = Object.freeze([
     },
   },
   {
+    name: 'nexus_task_dependency',
+    area: 'growth',
+    operationType: 'tasks.addDependency',
+    description: 'Hace que una tarea dependa de otra (accion «agregar») o quita esa dependencia («quitar»). Pasa task y depends_on por id o por título exacto. Se deshace.',
+    inputSchema: obj({ accion: text, task: text, depends_on: text, dependency_type: text }, ['accion', 'task', 'depends_on']),
+    async run({ args, execOp }) {
+      const accion = String(args.accion ?? '').toLowerCase();
+      if (!['agregar', 'quitar'].includes(accion)) throw invalid('accion debe ser «agregar» o «quitar».', 'accion');
+      const a = await mustFind(execOp, 'tasks.list', { id: null, name: args.task }, 'la tarea');
+      const b = await mustFind(execOp, 'tasks.list', { id: null, name: args.depends_on }, 'la tarea de la que depende');
+      const payload = { task_id: a.id, depends_on_task_id: b.id };
+      if (accion === 'agregar') {
+        const result = await execOp('tasks.addDependency', { ...payload, ...given(args, ['dependency_type']) });
+        return { result, entityType: 'task_dependency', entityId: `${a.id}:${b.id}`, summary: `«${a.title}» ahora depende de «${b.title}»`, undoOp: 'tasks.removeDependency', undoPayload: payload };
+      }
+      const result = await execOp('tasks.removeDependency', payload);
+      return { result, entityType: 'task_dependency', entityId: `${a.id}:${b.id}`, summary: `«${a.title}» ya no depende de «${b.title}»`, undoOp: 'tasks.addDependency', undoPayload: payload };
+    },
+  },
+  {
+    name: 'nexus_time_block',
+    area: 'growth',
+    operationType: 'timeBlocks.create',
+    description: 'Bloques de tiempo del día: crear (accion «crear»: start_at, end_at, block_type opcional), mover («mover»: id, start_at, end_at) o quitar («quitar»: id). Se deshace.',
+    inputSchema: obj({ accion: text, id: text, start_at: text, end_at: text, block_type: text, related_entity_type: text, related_entity_id: text }, ['accion']),
+    async run({ args, execOp }) {
+      const accion = String(args.accion ?? '').toLowerCase();
+      if (!['crear', 'mover', 'quitar'].includes(accion)) throw invalid('accion debe ser «crear», «mover» o «quitar».', 'accion');
+      if (accion === 'crear') {
+        const result = await execOp('timeBlocks.create', given(args, ['start_at', 'end_at', 'block_type', 'related_entity_type', 'related_entity_id']));
+        return { result, entityType: 'time_block', entityId: (result.block ?? result).id, summary: `Bloque de tiempo creado (${args.start_at})`, undoOp: 'timeBlocks.remove', undoPayload: { id: (result.block ?? result).id } };
+      }
+      if (!args.id) throw invalid('Indica el id del bloque.', 'id');
+      const before = (await execOp('timeBlocks.list', {})) ?? [];
+      const current = (Array.isArray(before) ? before : before.blocks ?? []).find((x) => x.id === args.id);
+      if (!current) throw new NexusError(ERROR_CODES.NOT_FOUND, `No encontré el bloque ${args.id}.`, { field: 'id' });
+      const restore = { id: current.id, start_at: current.start_at, end_at: current.end_at, status: current.status };
+      if (accion === 'mover') {
+        const result = await execOp('timeBlocks.move', { id: args.id, start_at: args.start_at, end_at: args.end_at });
+        return { result, entityType: 'time_block', entityId: args.id, summary: 'Bloque de tiempo movido', undoOp: 'timeBlocks.update', undoPayload: restore };
+      }
+      const result = await execOp('timeBlocks.remove', { id: args.id });
+      return { result, entityType: 'time_block', entityId: args.id, summary: 'Bloque de tiempo quitado', undoOp: 'timeBlocks.update', undoPayload: restore };
+    },
+  },
+  {
     name: 'nexus_record_transfer',
     area: 'finance',
     operationType: 'finance.recordTransfer',

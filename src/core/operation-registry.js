@@ -191,6 +191,7 @@ export function createOperationRegistry(core) {
   m('timeBlocks.create', 'time', 'CREATE', req => core.timeBlockService.createTimeBlock(req.payload));
   m('timeBlocks.move', 'time', 'UPDATE', req => core.timeBlockService.moveTimeBlock(req.payload.id, req.payload));
   m('timeBlocks.remove', 'time', 'ARCHIVE', req => core.timeBlockService.removeTimeBlock(req.payload.id));
+  m('timeBlocks.update', 'time', 'UPDATE', req => core.timeBlockService.updateTimeBlock(req.payload.id, req.payload));
 
   // === EXECUTION & TRACKING ===
   q('executions.list', 'execution', req => core.executionService.listExecutions(req.payload));

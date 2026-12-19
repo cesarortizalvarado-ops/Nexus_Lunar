@@ -1,6 +1,6 @@
 # Herramientas MCP de Nexus y sus permisos
 
-Generado con `node scripts/herramientas-mcp.js` (105 herramientas). No editar a mano.
+Generado con `node scripts/herramientas-mcp.js` (107 herramientas). No editar a mano.
 
 ## Conexión de Werewolf Atrium
 
@@ -118,6 +118,8 @@ Generado con `node scripts/herramientas-mcp.js` (105 herramientas). No editar a 
 | `nexus_leave_pending` | Escribe (bitácora y deshacer) | inbox | Cuando NO estés seguro de algo (un dato dudoso, una acción que el usuario no pidió claro), déjalo pendiente con un aviso visible en Nexus en vez de adivinar. |
 | `nexus_calendar_event` | Escribe (bitácora y deshacer) | growth | Calendario: crea un evento (accion «crear»: title, start_at, end_at con zona horaria ISO), cambia sus datos («editar»), lo mueve («mover»: id, start_at, end_at), lo confirma («confirmar») o lo cancela («cancelar»). |
 | `nexus_pause_habit` | Escribe (bitácora y deshacer) | growth | Pausa un hábito (accion «pausar») o lo reanuda («reanudar»). |
+| `nexus_task_dependency` | Escribe (bitácora y deshacer) | growth | Hace que una tarea dependa de otra (accion «agregar») o quita esa dependencia («quitar»). |
+| `nexus_time_block` | Escribe (bitácora y deshacer) | growth | Bloques de tiempo del día: crear (accion «crear»: start_at, end_at, block_type opcional), mover («mover»: id, start_at, end_at) o quitar («quitar»: id). |
 | `nexus_record_transfer` | Escribe (bitácora y deshacer) | finance | Mueve dinero entre dos cuentas tuyas (de la misma moneda). |
 | `nexus_save_reserve` | Escribe (bitácora y deshacer) | finance | Aparta dinero para algo (accion «crear»: name, amount, currency, purpose) o libera una reserva («liberar»: id o name). |
 | `nexus_correct_memory` | Escribe (bitácora y deshacer) | inbox | Corrige el texto de un recuerdo que ya está guardado (id y content nuevo). |
