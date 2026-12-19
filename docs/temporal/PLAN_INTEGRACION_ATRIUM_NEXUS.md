@@ -10,8 +10,8 @@ Atrium es el centro de modelos de IA y de chats del ecosistema: cada aplicación
 |---|---|---|---|
 | 1 | Revisar Atrium, corregir su verificación (tipos y una prueba), dejar el diseño de perfiles | Atrium | **Hecho** (118 pruebas, 22 de contrato) |
 | 2 | Nexus acepta `nexus_leave_pending` inferido (Atrium lo pidió) | Nexus | **Hecho** |
-| 3 | Unificar «propuestas» con los avisos de confirmación: una sola vía (`nexus_leave_pending` con acción + `nexus_resolve_confirmation`), y que Atrium deje de depender de `copilot.proposals.*` (que se va con N7) | Nexus + Atrium | Pendiente |
-| 4 | Fase 5, espacio Nexus: chat diario con fecha local, lecturas y escrituras, avisos de Finanzas (confirmar/cancelar), deshacer solo lo suyo, borrador semanal y aprobación, noche, alertas, cola de IA | Atrium | Parcial (hay código sin verificar) |
+| 3 | Unificar «propuestas» con los avisos de confirmación: una sola vía (`nexus_leave_pending` + `nexus_resolve_confirmation`). Atrium ya no usa propuestas (panel y herramientas quitados); `nexus_propose_operation` y `nexus_list_pending_proposals` siguen en Nexus solo hasta N7 | Nexus + Atrium | **Hecho** (2026-12-19) |
+| 4 | Fase 5, espacio Nexus: chat diario con fecha local, lecturas y escrituras, avisos de Finanzas (confirmar/cancelar), deshacer solo lo suyo, borrador semanal y aprobación, noche, alertas, cola de IA | Atrium | Parcial: el cliente de Atrium ya se probó contra Nexus con Demo 40 (lecturas, escritura, aviso de Finanzas, duda inferida, deshacer); falta la interfaz completa y la aceptación |
 | 5 | Perfiles de chat, modelo por chat y cola única con prioridades; guía y módulo ficticio con dos personalidades | Atrium | Pendiente |
 | 6 | Proveedores API de nube intercambiables (activación visible, sin elegir proveedor) | Atrium | Pendiente |
 | 7 | Prueba de punta a punta con Demo 40 (otra carpeta, otro puerto) y aceptación de §7 con el usuario presente | Ambos | Pendiente |
