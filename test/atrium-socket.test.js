@@ -176,3 +176,11 @@ test('las lecturas de Atrium no piden origen ni petición, y «solo lectura» no
   assert.equal(r.result?.isError, false, JSON.stringify(r));
   assert.ok((await tool('nexus_save_memory', { content: 'x' }, { permiso: 'lectura' })).error, 'una escritura declarada de lectura sí se frena');
 });
+
+test('una duda inferida sí puede quedar pendiente; cualquier otra escritura inferida sigue rechazada', async (t) => {
+  const { tool, core } = await setup(t);
+  const r = await tool('nexus_leave_pending', { mensaje: '¿Quisiste decir el súper de ayer?' }, { origen: 'inferido', peticion: '' });
+  assert.equal(r.error, undefined, JSON.stringify(r));
+  assert.equal(core.pendingConfirmationService.list({}).length, 1);
+  assert.ok((await tool('nexus_save_memory', { content: 'x' }, { origen: 'inferido' })).error);
+});

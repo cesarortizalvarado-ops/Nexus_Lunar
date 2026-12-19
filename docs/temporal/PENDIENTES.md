@@ -89,6 +89,8 @@ escribe de verdad.
 
 ## Werewolf Atrium (chat e IA)
 
+**Actualización 2026-12-19:** el equipo de Atrium renunció; se trabaja desde esta sesión. Plan por bloques en `PLAN_INTEGRACION_ATRIUM_NEXUS.md`. Ya se aceptó `nexus_leave_pending` inferido y se documentó la visión de varios chats con perfiles, modelo por chat y cola única.
+
 - Decidido el 2026-12-13: el chat y la IA pasan a Atrium **sin cambiar nada**: solo cambia dónde está el
   chat y quién controla el modelo; los permisos por área son los mismos. Se hace entre las dos sesiones
   cuando Atrium esté listo para recibirlo, paso a paso.

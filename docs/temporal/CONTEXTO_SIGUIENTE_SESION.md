@@ -32,6 +32,8 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 5. Cargar los datos reales (solo cuando el usuario diga que Nexus está terminado).
 6. El usuario crea su `client_id` propio de rclone (antes de abril de 2027, guía en `DRIVE_KUBUNTU.md`).
 
+**Atrium (2026-12-19):** el equipo de Atrium renunció; esta sesión también trabaja `/home/dante/PROYECTOS/Apps/Werewolf_Atrium` (autorizado, con commits propios). Plan y estado: `PLAN_INTEGRACION_ATRIUM_NEXUS.md`.
+
 **Decisiones abiertas:** qué datos puede ver un modelo de nube; aceptación de Atrium (A1–A12 y fase 5).
 
 **Lo que NO se debe hacer:** tocar `data/real/`, `~/AsistentePersonal`, `/home/dante/PROYECTOS/ollama/models` ni
