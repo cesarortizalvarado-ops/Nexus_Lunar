@@ -3,6 +3,7 @@ import { renderMindBoard } from './health-board.js';
 import { renderPanel } from './panel-cards.js';
 import { renderMoodEnergySparkline } from '../charts-svg.js';
 import { state } from '../state.js';
+import { tituloConIcono, vacio } from '../ui-kit.js';
 import {
   loadSpaceLibraries,
   renderSpaceSubTabs,
@@ -130,14 +131,14 @@ export async function renderMentalView(contentEl) {
 
       <article class="card">
         <div class="card-head">
-          <h3>Historial Reciente de Sueño</h3>
+          ${tituloConIcono('salud', 'Historial Reciente de Sueño')}
           <button type="button" class="btn btn-secondary btn-sm" data-space-tab-space="mental" data-space-tab="update">+ Registrar sueño</button>
         </div>
         <div class="list-stack">
           ${
             recentSleep.length > 0
               ? recentSleep.map((s) => `<div class="list-row"><span>${escapeHtml(s.date)}</span><small>${escapeHtml(`${s.hours} h${s.quality ? ` · ${s.quality}` : ''}`)}</small></div>`).join('')
-              : '<small style="color:var(--text-secondary);">Sin registros de sueño todavía. Registra tus horas de descanso para cruzarlas con tu energía.</small>'
+              : vacio({ icon: 'salud', titulo: 'Sin registros de sueño todavía', texto: 'Registra tus horas de descanso para cruzarlas con tu energía.', accion: { texto: '+ Registrar sueño', atributos: 'data-space-tab-space="mental" data-space-tab="update"' } })
           }
         </div>
       </article>

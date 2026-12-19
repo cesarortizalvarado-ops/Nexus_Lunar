@@ -3,6 +3,7 @@
 // Cada toque se puede deshacer.
 import { apiFetch, diaMes, escapeHtml, showToast, todayLocalIso } from '../api.js';
 import { state } from '../state.js';
+import { icono, tituloConIcono, vacio } from '../ui-kit.js';
 import { semaforo } from '../semaforo.js';
 
 const BOTON = { servicio: 'Hecho', contacto: 'Contactado', sesion: '+30 min', hecho: 'Hecho' };
@@ -24,11 +25,11 @@ export function renderSpaceBoard({ spaceId, meta, summary, catalogKinds }) {
   return `<div class="tb">
     <div class="tb-dos">
       <article class="card">
-        <div class="card-head"><h3>Lo que toca</h3></div>
+        <div class="card-head">${tituloConIcono('lista', 'Lo que toca')}</div>
         <div class="list-stack">${proximos.map((p) => `<div class="list-row">
           <span><strong>${escapeHtml(p.title)}</strong> <small>${cuando(p)}</small></span>
           ${p.accion === 'dato' ? '' : `<button type="button" class="btn btn-primary btn-sm" data-board-do="${escapeHtml(p.accion)}" data-board-id="${escapeHtml(p.id)}" data-board-title="${escapeHtml(p.title)}" data-board-status="${escapeHtml(p.status)}" data-board-cierre="${escapeHtml(p.cierre ?? 'completed')}">${BOTON[p.accion]}</button>`}
-        </div>`).join('') || '<p class="muted">Nada pendiente por ahora.</p>'}</div>
+        </div>`).join('') || vacio({ icon: 'habito', titulo: 'Nada pendiente por ahora', texto: 'Cuando algo de este espacio toque, aparece aquí; abajo puedes anotar algo nuevo.' })}</div>
       </article>
       <article class="card" data-board-add-box>
         <div class="card-head"><h3>Anotar algo nuevo</h3></div>

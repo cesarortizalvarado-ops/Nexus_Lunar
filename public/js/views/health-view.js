@@ -2,6 +2,7 @@ import { renderActivityImportCard } from './imports-widget.js';
 import { apiFetch, escapeHtml, FALLBACK_CLINICAL_RANGES, FALLBACK_EXERCISES, loadSleepLog, showToast, todayLocalIso } from '../api.js';
 import { renderBodyBoard } from './health-board.js';
 import { state } from '../state.js';
+import { tituloConIcono } from '../ui-kit.js';
 import {
   loadSpacesData,
   renderBiometricsAndClinicalCards,
@@ -81,7 +82,7 @@ export async function renderHealthView(contentEl) {
       <article class="card" style="margin-top:14px;">
         <div class="card-head">
           <div>
-            <h3>Citas Médicas y Medicación Preventiva (${medicalItems.length})</h3>
+            ${tituloConIcono('salud', `Citas Médicas y Medicación Preventiva (${medicalItems.length})`)}
             <small>Seguimiento privado de consultas, estudios y tomas (marcado como sensible: no se envía al contexto de la IA)</small>
           </div>
           <span class="badge space-chip-sensitive">Privado · Solo local</span>
