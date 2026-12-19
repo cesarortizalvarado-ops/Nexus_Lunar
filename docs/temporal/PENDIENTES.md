@@ -194,3 +194,26 @@ Ollama con las herramientas nuevas (105), Open-Meteo y Gemini y Muse escribiendo
 - Espacios como vista de avances y más personalizados (fase 2 de `VISION.md`).
 - Cargar los datos reales, cuando Nexus esté terminado.
 - Apps del ecosistema (Efecto Luna Music, Animación, Motion, Escuela).
+
+
+## Estado al 2026-12-19 (sesión de integración con Atrium)
+
+**Hecho:**
+- MCP: `nexus_task_dependency` y `nexus_time_block` (con operación inversa `timeBlocks.update`). 107 herramientas.
+- Interfaz: iconos de línea y estados vacíos con guía en Salud (citas), Mente (sueño) y «Lo que toca» de los espacios.
+- Atrium: perfiles de chat, modelo preferido por chat, cola única con prioridades y `snapshot()`, proveedores de nube
+  (registro, activación visible por app con vencimiento, cola de nube aparte, sin respaldo automático al local),
+  «sí»/«no» para un único aviso pendiente. Se quitó el panel «Propuestas» (vía única: avisos).
+
+**Sigue pendiente (Nexus):**
+- MCP sin herramienta (necesitan primero su operación inversa): relacionar proyectos/metas/tareas, pasos de rutinas,
+  retirar recuerdos, presupuestos, compras y pagos de despensa, sesiones de trabajo, disponibilidad.
+- Interfaz: semáforo, vacíos e iconos en Metas y hábitos, Aprendizaje y los demás espacios; los tableros los revisa el usuario.
+- N7 (quitar chat e IA de Nexus): después de la aceptación §7 con el usuario presente.
+
+**Sigue pendiente (Atrium):** falta construir las pantallas del selector de perfil/modelo/cola y de activación de nube
+en la interfaz (la API local, el IPC y `preload` ya están), adaptadores reales de proveedores de nube (hoy solo la
+interfaz común), borrador semanal/noche/alertas del espacio Nexus, comandos de voz, pruebas de errores (Nexus cerrado,
+versión incompatible) y verificación de instalación limpia. Aceptación §7 y conexión real: con el usuario presente.
+
+**Del usuario:** prueba real con Gemini y Muse; `client_id` de rclone; qué datos puede ver un modelo de nube; datos reales al final.

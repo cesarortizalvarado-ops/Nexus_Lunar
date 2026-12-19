@@ -1,4 +1,4 @@
-# Contexto para la siguiente sesión (actualizado el 2026-12-17)
+# Contexto para la siguiente sesión (actualizado el 2026-12-19)
 
 Documento de traspaso entre conversaciones. Dice **dónde quedó Nexus Lunar, qué se decidió y qué sigue**,
 en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigente sigue en `VISION.md`
@@ -9,6 +9,14 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 ---
 
 ## 0. Lo primero al retomar
+
+**Estado al 2026-12-19 (cierre):** 107 herramientas MCP (se sumaron dependencias entre tareas y bloques de tiempo),
+434 pruebas, esquema v43. Interfaz: iconos y estados vacíos también en Salud, Mente y los tableros de espacios.
+**Atrium** (repo aparte, sin remote, solo commits locales; 132 pruebas): perfiles de chat por espacio con historial
+propio, preferencia de modelo por chat, cola única con prioridades visible, proveedores de nube intercambiables con
+activación visible por aplicación y cola aparte, y confirmar/cancelar con un «sí»/«no» claro si hay un solo aviso.
+Verificado contra un Nexus con Demo 40 temporal (ya apagado). Sigue sin conexión real y sin N7.
+
 
 **Estado al 2026-12-17 (cierre de la sesión):** el usuario decidió la seguridad por MCP y se construyó:
 - **Finanzas pide confirmación** (esquema v43): la acción de la IA no se ejecuta; queda un aviso visible en todas
@@ -21,7 +29,7 @@ en orden. Es temporal: se borra con `docs/temporal/` al terminar Nexus. Lo vigen
 - `VISION.md` actualizado (varios modelos, solo el usuario los cambia; nube vía Atrium con su permiso).
 - 431 pruebas, esquema v43. Caché `data/app-window-profile` borrada (se regenera).
 
-**Sigue (en orden):**
+**Sigue (en orden; el estado del 2026-12-17 de arriba es histórico):**
 1. **Herramientas MCP que faltan:** hechas calendario, pausar hábitos, transferencias, reservas y corregir recuerdos
    (105 herramientas). El resto necesita primero su operación inversa; detalle en `PENDIENTES.md`.
 2. **Interfaz pendiente:** extender semáforo, estados vacíos e iconos (`public/js/ui-kit.js`, `semaforo.js`) a Salud,

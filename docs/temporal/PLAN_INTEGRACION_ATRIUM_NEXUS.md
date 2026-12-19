@@ -23,3 +23,10 @@ Atrium es el centro de modelos de IA y de chats del ecosistema: cada aplicación
 - El usuario: prueba real con Gemini y Muse (`PROTOCOLO_PRUEBA_GEMINI_MUSE.md`), `client_id` de rclone (antes de abril de 2027).
 - Decisión abierta: qué datos de Nexus puede leer un modelo de nube.
 - Al final: cargar los datos reales.
+
+
+## Avance al 2026-12-19
+- Bloque 5 (perfiles, modelo por chat, cola única): **hecho** en la capa de datos, servicios, API local, IPC y renderer del espacio. Falta el selector visible de modelo y la vista de la cola en la ventana.
+- Bloque 6 (nube): **hecho** el registro, la activación con confirmación nativa, el enrutador y la cola aparte; faltan adaptadores reales por proveedor y la pantalla de activación.
+- Confirmar con «sí» (decisión del usuario): hecho en el espacio Nexus de Atrium.
+- Bloques 7 y 8 (aceptación §7 y N7): siguen esperando al usuario presente.
